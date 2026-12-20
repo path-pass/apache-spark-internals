@@ -1,13 +1,13 @@
-# DAGSchedulerSource
+# DAGSchedulerSource { #dagschedulersource }
 
-`DAGSchedulerSource` is the [metrics source](../metrics/Source.md) of [DAGScheduler](DAGScheduler.md#DAGSchedulerSource).
+`DAGSchedulerSource` 是 [DAGScheduler](DAGScheduler.md#DAGSchedulerSource) 的[指标源](../metrics/Source.md)。
 
-The name of the source is **DAGScheduler**.
+该指标源的名称为 **DAGScheduler**。
 
-`DAGSchedulerSource` emits the following metrics:
+`DAGSchedulerSource` 输出以下指标：
 
-* **stage.failedStages** - the number of failed stages
-* **stage.runningStages** - the number of running stages
-* **stage.waitingStages** - the number of waiting stages
-* **job.allJobs** - the number of all jobs
-* **job.activeJobs** - the number of active jobs
+* **stage.failedStages** - 失败的阶段数
+* **stage.runningStages** - 正在运行的阶段数
+* **stage.waitingStages** - 等待中的阶段数
+* **job.allJobs** - 作业总数
+* **job.activeJobs** - 活跃作业数

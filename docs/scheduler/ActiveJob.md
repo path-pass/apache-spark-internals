@@ -1,41 +1,41 @@
-# ActiveJob
+# ActiveJob { #activejob }
 
-`ActiveJob` (_job_, _action job_) is a top-level work item (computation) submitted to [DAGScheduler](DAGScheduler.md) for execution (usually to compute the result of an `RDD` action).
+`ActiveJob`（*作业*、*由行动操作触发的作业*）是提交给 [DAGScheduler](DAGScheduler.md) 执行的顶层工作单元，即一次计算，通常用于计算 `RDD` 行动操作的结果。
 
-![RDD actions submit jobs to DAGScheduler](../images/scheduler/action-job.png)
+![RDD 行动操作向 DAGScheduler 提交作业](../images/scheduler/action-job.png)
 
-Executing a job is equivalent to computing the partitions of the RDD an action has been executed upon. The number of partitions (`numPartitions`) to compute in a job depends on the type of a stage ([ResultStage](ResultStage.md) or [ShuffleMapStage](ShuffleMapStage.md)).
+执行作业就相当于计算目标 RDD 的各个相关分区，该 RDD 就是执行行动操作的对象。一个作业中要计算的分区数（`numPartitions`）取决于该阶段是 [ResultStage](ResultStage.md) 还是 [ShuffleMapStage](ShuffleMapStage.md)。
 
-A job starts with a single target RDD, but can ultimately include other `RDD`s that are all part of [RDD lineage](../rdd/lineage.md).
+作业从单个目标 RDD 开始，但最终可能包含其他 `RDD`，它们都是该 [RDD 血缘图](../rdd/lineage.md)的一部分。
 
-The parent stages are always [ShuffleMapStage](ShuffleMapStage.md)s.
+父阶段总是 [ShuffleMapStage](ShuffleMapStage.md)。
 
-![Computing a job is computing the partitions of an RDD](../images/scheduler/rdd-job-partitions.png)
+![计算作业就是计算 RDD 的分区](../images/scheduler/rdd-job-partitions.png)
 
 !!! note
-    Not always all partitions have to be computed for [ResultStage](ResultStage.md)s (e.g. for actions like `first()` and `lookup()`).
+    对于 [ResultStage](ResultStage.md)，并非总要计算所有分区，例如执行 `first()` 和 `lookup()` 这样的行动操作时。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ActiveJob` takes the following to be created:
+创建 `ActiveJob` 需要以下参数：
 
-* <span id="jobId"> Job ID
-* [Final Stage](#finalStage)
+* <span id="jobId"> 作业 ID
+* [最终阶段](#finalStage)
 * <span id="callSite"> `CallSite`
 * <span id="listener"> [JobListener](JobListener.md)
 * <span id="properties"> `Properties`
 
-`ActiveJob` is created when:
+以下情况会创建 `ActiveJob`：
 
-* `DAGScheduler` is requested to [handleJobSubmitted](DAGScheduler.md#handleJobSubmitted) and [handleMapStageSubmitted](DAGScheduler.md#handleMapStageSubmitted)
+* 调用 `DAGScheduler` 的 [handleJobSubmitted](DAGScheduler.md#handleJobSubmitted) 或 [handleMapStageSubmitted](DAGScheduler.md#handleMapStageSubmitted) 时
 
-## <span id="finalStage"> Final Stage
+## <span id="finalStage"> 最终阶段 { #final-stage }
 
-`ActiveJob` is given a [Stage](Stage.md) when [created](#creating-instance) that determines a logical type:
+[创建](#creating-instance) `ActiveJob` 时需要传入一个 [Stage](Stage.md)，它决定了作业的逻辑类型：
 
-1. **Map-Stage Job** that computes the map output files for a [ShuffleMapStage](ShuffleMapStage.md) (for `submitMapStage`) before any downstream stages are submitted
-1. **Result job** that computes a [ResultStage](ResultStage.md) to execute an action
+1. **Map 阶段作业**（用于 `submitMapStage`）：在提交任何下游阶段之前，为 [ShuffleMapStage](ShuffleMapStage.md) 计算 map 输出文件
+1. **结果作业**：计算 [ResultStage](ResultStage.md)，以执行行动操作
 
-## <Span id="finished"> Finished (Computed) Partitions
+## <Span id="finished"> 已完成（已计算）的分区 { #finished-computed-partitions }
 
-`ActiveJob` uses `finished` registry of flags to track partitions that have already been computed (`true`) or not (`false`).
+`ActiveJob` 使用标志注册表 `finished` 跟踪各分区是否已经计算完成，已完成为 `true`，否则为 `false`。
