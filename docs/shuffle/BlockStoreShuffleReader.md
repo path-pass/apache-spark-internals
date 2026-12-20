@@ -57,36 +57,36 @@ codec concatenation: [codecConcatenation], use old shuffle fetch protocol:
 ```
 
 <!---
-## Review Me
+## 待审校
 
-## Reading Combined Records For Reduce Task { #read }
+## 为 reduce 任务读取合并后的记录 { #read }
 
-Internally, `read` first [creates a `ShuffleBlockFetcherIterator`](../storage/ShuffleBlockFetcherIterator.md#creating-instance) (passing in the values of spark.reducer.maxSizeInFlight, spark.reducer.maxReqsInFlight and spark.shuffle.detectCorrupt Spark properties).
-
-!!! note
-
-    `read` uses [`MapOutputTracker` to find the BlockManagers with the shuffle blocks and sizes](../scheduler/MapOutputTracker.md#getMapSizesByExecutorId) to create `ShuffleBlockFetcherIterator`.
-
-`read` creates a new [SerializerInstance](../serializer/SerializerInstance.md) (using [`Serializer` from ShuffleDependency](../rdd/ShuffleDependency.md#serializer)).
-
-`read` creates a key/value iterator by `deserializeStream` every shuffle block stream.
-
-`read` updates the [context task metrics](../scheduler/TaskContext.md#taskMetrics) for each record read.
+在内部，`read` 首先[创建一个 `ShuffleBlockFetcherIterator`](../storage/ShuffleBlockFetcherIterator.md#creating-instance)（传入 Spark 属性 spark.reducer.maxSizeInFlight、spark.reducer.maxReqsInFlight 和 spark.shuffle.detectCorrupt 的值）。
 
 !!! note
 
-    `read` uses `CompletionIterator` (to count the records read) and [InterruptibleIterator](../InterruptibleIterator.md) (to support task cancellation).
+    `read` 使用 [`MapOutputTracker` 查找持有 shuffle 数据块的 BlockManager 及数据块大小](../scheduler/MapOutputTracker.md#getMapSizesByExecutorId)，以此创建 `ShuffleBlockFetcherIterator`。
 
-If the [`ShuffleDependency` has an `Aggregator` defined](../rdd/ShuffleDependency.md#aggregator), `read` wraps the current iterator inside an iterator defined by [Aggregator.combineCombinersByKey](../rdd/Aggregator.md#combineCombinersByKey) (for [`mapSideCombine` enabled](../rdd/ShuffleDependency.md#mapSideCombine)) or [Aggregator.combineValuesByKey](../rdd/Aggregator.md#combineValuesByKey) otherwise.
+`read` 使用 [ShuffleDependency 的 `Serializer`](../rdd/ShuffleDependency.md#serializer) 创建一个新的 [SerializerInstance](../serializer/SerializerInstance.md)。
+
+`read` 对每个 shuffle 数据块流执行 `deserializeStream`，创建一个键值对迭代器。
+
+每读取一条记录，`read` 都会更新[任务上下文的任务指标](../scheduler/TaskContext.md#taskMetrics)。
 
 !!! note
 
-    `run` reports an exception when [`ShuffleDependency` has no `Aggregator` defined](../rdd/ShuffleDependency.md#aggregator) with [`mapSideCombine` flag enabled](../rdd/ShuffleDependency.md#mapSideCombine).
+    `read` 使用 `CompletionIterator`（统计读取的记录数）和 [InterruptibleIterator](../InterruptibleIterator.md)（支持任务取消）。
 
-For [keyOrdering](../rdd/ShuffleDependency.md#keyOrdering) defined in the `ShuffleDependency`, `run` does the following:
+如果 [`ShuffleDependency` 定义了 `Aggregator`](../rdd/ShuffleDependency.md#aggregator)，`read` 会把当前迭代器包装在一个新的迭代器中：[启用 `mapSideCombine`](../rdd/ShuffleDependency.md#mapSideCombine) 时由 [Aggregator.combineCombinersByKey](../rdd/Aggregator.md#combineCombinersByKey) 定义，否则由 [Aggregator.combineValuesByKey](../rdd/Aggregator.md#combineValuesByKey) 定义。
 
-1. [Creates an `ExternalSorter`](ExternalSorter.md#creating-instance)
-2. [Inserts all the records](ExternalSorter.md#insertAll) into the `ExternalSorter`
-3. Updates context `TaskMetrics`
-4. Returns a `CompletionIterator` for the `ExternalSorter`
+!!! note
+
+    如果 [`ShuffleDependency` 没有定义 `Aggregator`](../rdd/ShuffleDependency.md#aggregator) 却[启用了 `mapSideCombine` 标志](../rdd/ShuffleDependency.md#mapSideCombine)，`run` 会报告异常。
+
+如果 `ShuffleDependency` 定义了 [keyOrdering](../rdd/ShuffleDependency.md#keyOrdering)，`run` 会执行以下操作：
+
+1. [创建一个 `ExternalSorter`](ExternalSorter.md#creating-instance)
+2. 把所有记录[插入](ExternalSorter.md#insertAll)该 `ExternalSorter`
+3. 更新上下文中的 `TaskMetrics`
+4. 返回该 `ExternalSorter` 的 `CompletionIterator`
 -->

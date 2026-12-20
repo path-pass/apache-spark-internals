@@ -36,77 +36,77 @@ boolean handle(
 ## <span id="REMOTE"> --remote { #remote }
 
 <!---
-## Review Me
+## 待审校
 
-## Others
+## 其他
 
-**`spark-submit` Command-Line Options**
+**`spark-submit` 命令行选项**
 
-| Command-Line Option | Description |
+| 命令行选项 | 说明 |
 |---|---|
 | `--archives` |  |
-| `--class` | The main class to run (as `mainClass` internal attribute). |
-| `--conf [prop=value]` or `-c [prop=value]` | All ``=``-separated values end up in `conf` potentially overriding existing settings. Order on command-line matters. |
-| `--deploy-mode` | `deployMode` internal property |
-| `--driver-class-path` | `spark.driver.extraClassPath` in `conf` -- the driver class path |
+| `--class` | 要运行的主类（保存为内部属性 `mainClass`）。 |
+| `--conf [prop=value]` 或 `-c [prop=value]` | 所有以 `=` 分隔的值最终都会放入 `conf`，可能覆盖已有设置。命令行中的顺序有影响。 |
+| `--deploy-mode` | 内部属性 `deployMode` |
+| `--driver-class-path` | `conf` 中的 `spark.driver.extraClassPath`，即 driver 的类路径 |
 | `--driver-cores` |  |
-| `--driver-java-options` | `spark.driver.extraJavaOptions` in `conf` -- the driver VM options |
-| `--driver-library-path` | `spark.driver.extraLibraryPath` in `conf` -- the driver native library path |
-| `--driver-memory` | `spark.driver.memory` in `conf` |
+| `--driver-java-options` | `conf` 中的 `spark.driver.extraJavaOptions`，即 driver 的 VM 选项 |
+| `--driver-library-path` | `conf` 中的 `spark.driver.extraLibraryPath`，即 driver 的本地库路径 |
+| `--driver-memory` | `conf` 中的 `spark.driver.memory` |
 | `--exclude-packages` |  |
 | `--executor-cores` |  |
 | `--executor-memory` |  |
 | `--files` |  |
-| `--help` or `-h` | The option is added to `sparkArgs` |
+| `--help` 或 `-h` | 该选项会被添加到 `sparkArgs` |
 | `--jars` |  |
 | `--keytab` |  |
-| `--kill` | The option and a value are added to `sparkArgs` |
-| `--master` | `master` internal property |
+| `--kill` | 该选项及其值会被添加到 `sparkArgs` |
+| `--master` | 内部属性 `master` |
 | `--name` |  |
 | `--num-executors` |  |
 | `--packages` |  |
 | `--principal` |  |
-| `--properties-file [FILE]` | `propertiesFile` internal property. Refer to [Custom Spark Properties File -- `--properties-file` command-line option](index.md#properties-file). |
+| `--properties-file [FILE]` | 内部属性 `propertiesFile`。参见[自定义 Spark 属性文件：命令行选项 `--properties-file`](index.md#properties-file)。 |
 | `--proxy-user` |  |
 | `--py-files` |  |
 | `--queue` |  |
 | `--repositories` |  |
-| `--status` | The option and a value are added to `sparkArgs` |
+| `--status` | 该选项及其值会被添加到 `sparkArgs` |
 | `--supervise` |  |
 | `--total-executor-cores` |  |
-| `--usage-error` | The option is added to `sparkArgs` |
-| `--verbose` or `-v` |  |
-| `--version` | The option is added to `sparkArgs` |
+| `--usage-error` | 该选项会被添加到 `sparkArgs` |
+| `--verbose` 或 `-v` |  |
+| `--version` | 该选项会被添加到 `sparkArgs` |
 
-## SparkSubmitOptionParser Callbacks { #callbacks }
+## SparkSubmitOptionParser 的回调 { #callbacks }
 
-`SparkSubmitOptionParser` is supposed to be overriden for the following capabilities (as callbacks).
+子类应重写 `SparkSubmitOptionParser` 的以下回调方法，以提供相应功能。
 
-**Callbacks**
+**回调**
 
-| Callback | Description |
+| 回调 | 说明 |
 |---|---|
-| `handle` | Executed when an option with an argument is parsed. |
-| `handleUnknown` | Executed when an unrecognized option is parsed. |
-| `handleExtraArgs` | Executed for the command-line arguments that `handle` and `handleUnknown` callbacks have not processed. |
+| `handle` | 解析到带参数的选项时执行。 |
+| `handleUnknown` | 解析到无法识别的选项时执行。 |
+| `handleExtraArgs` | 针对 `handle` 和 `handleUnknown` 回调都没有处理的命令行参数执行。 |
 
-`SparkSubmitOptionParser` belongs to `org.apache.spark.launcher` Scala package and `spark-launcher` Maven/sbt module.
+`SparkSubmitOptionParser` 属于 Scala 包 `org.apache.spark.launcher` 和 Maven/sbt 模块 `spark-launcher`。
 
 !!! note
 
-    `org.apache.spark.launcher.SparkSubmitArgumentsParser` is a custom `SparkSubmitOptionParser`.
+    `org.apache.spark.launcher.SparkSubmitArgumentsParser` 是一个自定义的 `SparkSubmitOptionParser`。
 
-## Parsing Command-Line Arguments -- `parse` Method { #parse }
+## 解析命令行参数：方法 `parse` { #parse }
 
 ```scala
 final void parse(List<String> args)
 ```
 
-`parse` parses a list of command-line arguments.
+`parse` 解析一组命令行参数。
 
-`parse` calls `handle` callback whenever it finds a known command-line option or a switch (a command-line option with no parameter). It calls `handleUnknown` callback for unrecognized command-line options.
+每当遇到已知的命令行选项或开关（不带参数的命令行选项）时，`parse` 都会调用回调 `handle`；遇到无法识别的命令行选项时，则调用回调 `handleUnknown`。
 
-`parse` keeps processing command-line arguments until `handle` or `handleUnknown` callback return `false` or all command-line arguments have been consumed.
+`parse` 会一直处理命令行参数，直到回调 `handle` 或 `handleUnknown` 返回 `false`，或者所有命令行参数都已处理完。
 
-Ultimately, `parse` calls `handleExtraArgs` callback.
+最后，`parse` 调用回调 `handleExtraArgs`。
 -->

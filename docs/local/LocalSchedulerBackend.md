@@ -54,34 +54,34 @@ logger.LocalSchedulerBackend.level = all
 参见[日志](../spark-logging.md)。
 
 <!---
-## Review Me
+## 待审校
 
-While being [created](#creating-instance), LocalSchedulerBackend requests the LauncherBackend to [connect](LauncherBackend.md#connect).
+[创建](#creating-instance)过程中，LocalSchedulerBackend 会调用 LauncherBackend 的 [connect](LauncherBackend.md#connect) 方法。
 
-When an executor sends task status updates (using `ExecutorBackend.statusUpdate`), they are passed along as StatusUpdate to [LocalEndpoint](LocalEndpoint.md).
+executor 发送任务状态更新时（使用 `ExecutorBackend.statusUpdate`），这些更新会以 StatusUpdate 的形式转发给 [LocalEndpoint](LocalEndpoint.md)。
 
 <span id="appId"></span>
 
 <span id="applicationId"></span>
-When requested for the [applicationId](../scheduler/SchedulerBackend.md#applicationId), LocalSchedulerBackend uses *local-[currentTimeMillis]*.
+调用 LocalSchedulerBackend 的 [applicationId](../scheduler/SchedulerBackend.md#applicationId) 时，它 使用 *local-[currentTimeMillis]*。
 
 <span id="maxNumConcurrentTasks"></span>
-When requested for the [maxNumConcurrentTasks](../scheduler/SchedulerBackend.md#maxNumConcurrentTasks), LocalSchedulerBackend simply divides the [total number of CPU cores](#totalCores) by [spark.task.cpus](../scheduler/TaskSchedulerImpl.md#CPUS_PER_TASK) configuration (default: `1`).
+调用 LocalSchedulerBackend 的 [maxNumConcurrentTasks](../scheduler/SchedulerBackend.md#maxNumConcurrentTasks) 时，它只是用 [CPU 核总数](#totalCores)除以配置 [spark.task.cpus](../scheduler/TaskSchedulerImpl.md#CPUS_PER_TASK)（默认值：`1`）。
 
 <span id="defaultParallelism"></span>
-When requested for the [defaultParallelism](../scheduler/SchedulerBackend.md#defaultParallelism), LocalSchedulerBackend uses [spark.default.parallelism](../configuration-properties.md) configuration (if defined) or the [total number of CPU cores](#totalCores).
+调用 LocalSchedulerBackend 的 [defaultParallelism](../scheduler/SchedulerBackend.md#defaultParallelism) 时，它使用配置 [spark.default.parallelism](../configuration-properties.md)（如果已定义），否则使用 [CPU 核总数](#totalCores)。
 
 <span id="userClassPath"></span>
-When [created](#creating-instance), LocalSchedulerBackend uses the [spark.executor.extraClassPath](../configuration-properties.md) configuration property (in the given [SparkConf](#conf)) for the *user-defined class path for executors* that is used exclusively when LocalSchedulerBackend is requested to start (and creates a [LocalEndpoint](LocalEndpoint.md) that in turn uses it to create the one [Executor](LocalEndpoint.md#executor)).
+[创建](#creating-instance) LocalSchedulerBackend 时，会使用给定 [SparkConf](#conf) 中的配置属性 [spark.executor.extraClassPath](../configuration-properties.md) 作为 *executor 的用户自定义类路径*。只有在启动 LocalSchedulerBackend 时才会用到它：启动时会创建一个 [LocalEndpoint](LocalEndpoint.md)，后者再用它创建唯一的 [Executor](LocalEndpoint.md#executor)。
 
 <span id="internal-registries"></span>
 
-**LocalSchedulerBackend's Internal Properties (e.g. Registries, Counters and Flags)**
+**LocalSchedulerBackend 的内部属性（注册表、计数器和标志等）**
 
 <table markdown="1">
 <tr markdown="1">
-<th markdown="span">Name</th>
-<th markdown="span">Description</th>
+<th markdown="span">名称</th>
+<th markdown="span">说明</th>
 </tr>
 <tr markdown="1">
 <td markdown="block">
@@ -91,17 +91,17 @@ localEndpoint
 </td>
 <td markdown="block">
 
-<span id="localEndpoint"></span> [RpcEndpointRef](../rpc/RpcEndpointRef.md) to *LocalSchedulerBackendEndpoint* RPC endpoint (that is [LocalEndpoint](LocalEndpoint.md) which LocalSchedulerBackend registers when started)
+<span id="localEndpoint"></span> 指向 RPC 端点 *LocalSchedulerBackendEndpoint* 的 [RpcEndpointRef](../rpc/RpcEndpointRef.md)（即 LocalSchedulerBackend 启动时注册的 [LocalEndpoint](LocalEndpoint.md)）
 
-Used when LocalSchedulerBackend is requested for the following:
+调用 LocalSchedulerBackend 的以下方法时使用：
 
-* reviveOffers (and sends a [ReviveOffers](LocalEndpoint.md#ReviveOffers) one-way asynchronous message)
+* reviveOffers（并发送单向异步消息 [ReviveOffers](LocalEndpoint.md#ReviveOffers)）
 
-* killTask (and sends a [KillTask](LocalEndpoint.md#KillTask) one-way asynchronous message)
+* killTask（并发送单向异步消息 [KillTask](LocalEndpoint.md#KillTask)）
 
-* statusUpdate (and sends a [StatusUpdate](LocalEndpoint.md#StatusUpdate) one-way asynchronous message)
+* statusUpdate（并发送单向异步消息 [StatusUpdate](LocalEndpoint.md#StatusUpdate)）
 
-* stop (and sends a [StopExecutor](LocalEndpoint.md#StopExecutor) asynchronous message)
+* stop（并发送异步消息 [StopExecutor](LocalEndpoint.md#StopExecutor)）
 
 </td>
 </tr>
@@ -115,7 +115,7 @@ launcherBackend
 
 <span id="launcherBackend"></span> [LauncherBackend](LauncherBackend.md)
 
-Used when LocalSchedulerBackend is [created](#creating-instance), started and stopped
+[创建](#creating-instance)、启动和停止 LocalSchedulerBackend 时使用
 
 </td>
 </tr>
@@ -127,13 +127,13 @@ listenerBus
 </td>
 <td markdown="block">
 
-<span id="listenerBus"></span> [LiveListenerBus](../scheduler/LiveListenerBus.md) that is used exclusively when LocalSchedulerBackend is requested to start
+<span id="listenerBus"></span> [LiveListenerBus](../scheduler/LiveListenerBus.md)，只在启动 LocalSchedulerBackend 时使用
 
 </td>
 </tr>
 </table>
 
-## Starting Scheduling Backend -- `start` Method { #start }
+## 启动调度后端：方法 `start` { #start }
 
 ```scala
 start(): Unit
@@ -141,25 +141,25 @@ start(): Unit
 
 !!! note
 
-    `start` is part of the [SchedulerBackend Contract](../scheduler/SchedulerBackend.md#start) to start the scheduling backend.
+    `start` 是 [SchedulerBackend 契约](../scheduler/SchedulerBackend.md#start)的一部分，用于启动调度后端。
 
-`start` requests the `SparkEnv` object for the current [RpcEnv](../SparkEnv.md#rpcEnv).
+`start` 从 `SparkEnv` 对象获取当前的 [RpcEnv](../SparkEnv.md#rpcEnv)。
 
-`start` then creates a [LocalEndpoint](LocalEndpoint.md) and requests the `RpcEnv` to [register it](../rpc/RpcEnv.md#setupEndpoint) as *LocalSchedulerBackendEndpoint* RPC endpoint.
+然后，`start` 创建一个 [LocalEndpoint](LocalEndpoint.md)，并请求该 `RpcEnv` 把它[注册](../rpc/RpcEnv.md#setupEndpoint)为 RPC 端点 *LocalSchedulerBackendEndpoint*。
 
-`start` requests the LiveListenerBus to [post](../scheduler/LiveListenerBus.md#post) a [SparkListenerExecutorAdded](../SparkListener.md) event.
+`start` 调用 LiveListenerBus 的 [post](../scheduler/LiveListenerBus.md#post) 方法发布一个 [SparkListenerExecutorAdded](../SparkListener.md) 事件。
 
-In the end, `start` requests the LauncherBackend to [setAppId](LauncherBackend.md#setAppId) as the appId and [setState](LauncherBackend.md#setState) as `RUNNING`.
+最后，`start` 调用 LauncherBackend 的 [setAppId](LauncherBackend.md#setAppId) 方法，将应用程序 ID 设为 appId，再调用 [setState](LauncherBackend.md#setState) 方法将状态设为 `RUNNING`。
 
-## User-Defined Class Path for Executors -- `getUserClasspath` Method { #getUserClasspath }
+## executor 的用户自定义类路径：方法 `getUserClasspath` { #getUserClasspath }
 
 ```scala
 getUserClasspath(conf: SparkConf): Seq[URL]
 ```
 
-`getUserClasspath` simply requests the given `SparkConf` for the [spark.executor.extraClassPath](../configuration-properties.md) configuration property and converts the entries (separated by the system-dependent path separator) to URLs.
+`getUserClasspath` 只是从给定的 `SparkConf` 获取配置属性 [spark.executor.extraClassPath](../configuration-properties.md)，并把其中的条目（以系统相关的路径分隔符分隔）转换为 URL。
 
 !!! note
 
-    `getUserClasspath` is used exclusively when LocalSchedulerBackend is created.
+    只有在创建 LocalSchedulerBackend 时才会使用 `getUserClasspath`。
     -->

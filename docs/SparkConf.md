@@ -111,13 +111,13 @@ log4j.logger.org.apache.spark.SparkConf=ALL
 参见[日志](spark-logging.md)。
 
 <!---
-## Review Me
+## 待审校
 
-Every user program starts with creating an instance of `SparkConf` that holds the `master URL` to connect to (`spark.master`), the name for your Spark application (that is later displayed in [web UI](webui/index.md) and becomes `spark.app.name`) and other Spark properties required for proper runs. The instance of `SparkConf` can be used to create [SparkContext](SparkContext.md).
+每个用户程序都从创建一个 `SparkConf` 实例开始。它保存要连接的 `master URL`（`spark.master`）、Spark 应用程序的名称（之后显示在 [Web UI](webui/index.md) 中，并成为 `spark.app.name`），以及正常运行所需的其他 Spark 属性。`SparkConf` 实例可用于创建 [SparkContext](SparkContext.md)。
 
 !!! tip
 
-    Start [Spark shell](tools/spark-shell.md) with `--conf spark.logConf=true` to log the effective Spark configuration as INFO when SparkContext is started.
+    使用 `--conf spark.logConf=true` 启动 [Spark shell](tools/spark-shell.md)，即可在 SparkContext 启动时以 INFO 级别记录生效的 Spark 配置。
 
     ```
     $ ./bin/spark-shell --conf spark.logConf=true
@@ -134,9 +134,9 @@ Every user program starts with creating an instance of `SparkConf` that holds th
     ...
     ```
 
-    Use `sc.getConf.toDebugString` to have a richer output once SparkContext has finished initializing.
+    SparkContext 初始化完成后，使用 `sc.getConf.toDebugString` 可以得到更详细的输出。
 
-You can query for the values of Spark properties in [Spark shell](tools/spark-shell.md) as follows:
+可以按如下方式在 [Spark shell](tools/spark-shell.md) 中查询 Spark 属性的值：
 
 ```text
 scala> sc.getConf.getOption("spark.local.dir")
@@ -149,26 +149,26 @@ scala> sc.getConf.get("spark.master")
 res2: String = local[*]
 ```
 
-## Setting up Spark Properties
+## 设置 Spark 属性
 
-There are the following places where a Spark application looks for Spark properties (in the order of importance from the least important to the most important):
+Spark 应用程序会在以下位置查找 Spark 属性（按配置优先级从低到高排列）：
 
-* `conf/spark-defaults.conf` - the configuration file with the default Spark properties. Read [spark-defaults.conf](spark-properties.md#spark-defaults-conf).
-* `--conf` or `-c` - the command-line option used by [spark-submit](tools/spark-submit/index.md) (and other shell scripts that use `spark-submit` or `spark-class` under the covers, e.g. `spark-shell`)
+* `conf/spark-defaults.conf`：包含默认 Spark 属性的配置文件。参见 [spark-defaults.conf](spark-properties.md#spark-defaults-conf)。
+* `--conf` 或 `-c`：[spark-submit](tools/spark-submit/index.md) 使用的命令行选项（底层使用 `spark-submit` 或 `spark-class` 的其他 shell 脚本也适用，例如 `spark-shell`）
 * `SparkConf`
 
-## Default Configuration { #default-configuration }
+## 默认配置 { #default-configuration }
 
-The default Spark configuration is created when you execute the following code:
+执行以下代码时，会创建默认的 Spark 配置：
 
 ```scala
 import org.apache.spark.SparkConf
 val conf = new SparkConf
 ```
 
-It simply loads `spark.*` system properties.
+它只是加载 `spark.*` 系统属性。
 
-You can use `conf.toDebugString` or `conf.getAll` to have the `spark.*` system properties loaded printed out.
+可以使用 `conf.toDebugString` 或 `conf.getAll` 打印已加载的 `spark.*` 系统属性。
 
 ```scala
 scala> conf.getAll
@@ -188,27 +188,27 @@ spark.master=local[*]
 spark.submit.deployMode=client
 ```
 
-## Unique Identifier of Spark Application -- getAppId Method { #getAppId }
+## Spark 应用程序的唯一标识符：方法 getAppId { #getAppId }
 
 ```scala
 getAppId: String
 ```
 
-getAppId returns the value of [spark.app.id](configuration-properties.md#spark.app.id) configuration property or throws a `NoSuchElementException` if not set.
+getAppId 返回配置属性 [spark.app.id](configuration-properties.md#spark.app.id) 的值；如果未设置，则抛出 `NoSuchElementException`。
 
-getAppId is used when:
+以下情况会使用 getAppId：
 
-* NettyBlockTransferService is requested to [init](storage/NettyBlockTransferService.md#init) (and creates a [NettyBlockRpcServer](storage/NettyBlockRpcServer.md#creating-instance) as well as [saves the identifier for later use](storage/NettyBlockTransferService.md)).
+* 调用 NettyBlockTransferService 的 [init](storage/NettyBlockTransferService.md#init) 时（同时创建一个 [NettyBlockRpcServer](storage/NettyBlockRpcServer.md#creating-instance)，并[保存该标识符供以后使用](storage/NettyBlockTransferService.md)）
 
-* Executor [is created](executor/Executor.md#creating-instance) (in non-local mode and [requests `BlockManager` to initialize](storage/BlockManager.md#initialize)).
+* 在非本地模式下[创建](executor/Executor.md#creating-instance) Executor，并[请求 `BlockManager` 初始化](storage/BlockManager.md#initialize)时
 
-## getAvroSchema Method { #getAvroSchema }
+## 方法 getAvroSchema { #getAvroSchema }
 
 ```scala
 getAvroSchema: Map[Long, String]
 ```
 
-getAvroSchema takes all *avro.schema*-prefixed configuration properties from [getAll](#getAll) and...FIXME
+getAvroSchema 从 [getAll](#getAll) 中取出所有以 *avro.schema* 为前缀的配置属性，然后……FIXME
 
-getAvroSchema is used when KryoSerializer is created (and initializes avroSchemas).
+创建 KryoSerializer 并初始化 avroSchemas 时，会使用 getAvroSchema。
 -->

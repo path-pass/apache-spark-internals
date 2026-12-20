@@ -115,34 +115,34 @@ void growAndRehash()
 * 调用 `Location` 的 `append`（为某个键追加新值）时
 
 <!---
-## Review Me
+## 待审校
 
 ## SerializerManager { #serializerManager }
 
-BytesToBytesMap is given a [SerializerManager](serializer/SerializerManager.md) when [created](#creating-instance).
+创建 BytesToBytesMap 时会传入一个 [SerializerManager](serializer/SerializerManager.md)（参见[创建](#creating-instance)）。
 
-BytesToBytesMap uses the SerializerManager when (MapIterator is) requested to advanceToNextPage (to request UnsafeSorterSpillWriter for a [UnsafeSorterSpillReader](memory/UnsafeSorterSpillWriter.md)).
+调用 MapIterator 的 advanceToNextPage 时，BytesToBytesMap 会使用该 SerializerManager（从 UnsafeSorterSpillWriter 获取 [UnsafeSorterSpillReader](memory/UnsafeSorterSpillWriter.md)）。
 
 ## UnsafeSorterSpillWriters { #spillWriters }
 
-BytesToBytesMap manages [UnsafeSorterSpillWriters](memory/UnsafeSorterSpillWriter.md).
+BytesToBytesMap 管理多个 [UnsafeSorterSpillWriter](memory/UnsafeSorterSpillWriter.md)。
 
-BytesToBytesMap registers a new UnsafeSorterSpillWriter when requested to [spill](#spill).
+调用 BytesToBytesMap 的 [spill](#spill) 时，它会注册一个新的 UnsafeSorterSpillWriter。
 
-BytesToBytesMap uses the UnsafeSorterSpillWriters when:
+以下情况会使用这些 UnsafeSorterSpillWriter：
 
-* Freeing Up Allocated Memory
+* 释放已分配的内存
 
 * FIXME
 
-## Allocating { #allocate }
+## 分配 { #allocate }
 
 ```java
 void allocate(
   int capacity)
 ```
 
-allocate uses the input capacity to compute a number that is a power of 2 and greater or equal than capacity, but not greater than [maximum supported capacity](#MAX_CAPACITY). The computed number is at least 64.
+allocate 根据输入的 capacity 计算一个 2 的幂，它大于或等于 capacity，但不超过[支持的最大容量](#MAX_CAPACITY)。计算结果至少为 64。
 
 ```scala
 def _c(capacity: Int) = {
@@ -152,11 +152,11 @@ def _c(capacity: Int) = {
 }
 ```
 
-allocate [allocates an array](memory/MemoryConsumer.md) twice as big as the power-of-two capacity and fills it all with 0s.
+allocate [分配一个数组](memory/MemoryConsumer.md)，大小是上述计算所得容量的两倍，并全部填充为 0。
 
-allocate initializes the [growthThreshold](#growthThreshold) and mask internal properties.
+allocate 初始化内部属性 [growthThreshold](#growthThreshold) 和 mask。
 
-allocate requires that the input capacity is positive.
+allocate 要求输入的 capacity 为正数。
 
-allocate is used when...FIXME
+以下情况会使用 allocate：……FIXME
 -->

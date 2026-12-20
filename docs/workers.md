@@ -36,16 +36,16 @@ executor 反序列化命令（之所以能做到，是因为它已经加载了�
 
 [在 WordCount 示例中](exercises/spark-examples-wordcount-spark-shell.md)，RDD 图如下：
 
-file -> lines -> words -> per-word count -> global word count -> output
+文件 -> 行 -> 单词 -> 逐词计数 -> 按单词全局汇总 -> 输出
 
 基于这个图，会创建两个阶段。*阶段（stage）* 的创建规则基于 *流水线（pipelining）* 的思想：尽可能多地把[窄转换](rdd/index.md)串在一起。具有“窄”依赖的 RDD 操作（如 `map()` 和 `filter()`）会被流水线化，在每个阶段中合并为一组任务。
 
 最终，每个阶段只会对其他阶段存在 shuffle 依赖，而阶段内部可以计算多个操作。
 
-在 WordCount 示例中，窄转换在 per-word count 处结束。因此会得到两个阶段：
+在 WordCount 示例中，窄转换在“逐词计数”处结束。因此会得到两个阶段：
 
-* file -> lines -> words -> per-word count
-* global word count -> output
+* 文件 -> 行 -> 单词 -> 单词计数
+* 按单词全局汇总 -> 输出
 
 阶段确定之后，Spark 会从[阶段](scheduler/Stage.md)生成[任务](scheduler/Task.md)。第一个阶段会创建 [ShuffleMapTask](scheduler/ShuffleMapTask.md)，最后一个阶段则创建 [ResultTask](scheduler/ResultTask.md)，因为最后一个阶段包含一个用来产生结果的行动操作。
 
