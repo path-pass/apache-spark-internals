@@ -1,74 +1,74 @@
-# AccumulatorV2
+# AccumulatorV2 { #accumulatorv2 }
 
-`AccumulatorV2[IN, OUT]` is an [abstraction](#contract) of [accumulators](#implementations)
+`AccumulatorV2[IN, OUT]` 是[累加器](#implementations)的[抽象](#contract)
 
-`AccumulatorV2` is a Java [Serializable]({{ java.api }}/java/io/Serializable.html).
+`AccumulatorV2` 实现了 Java 的 [Serializable]({{ java.api }}/java/io/Serializable.html) 接口。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="add"> Adding Value
+### <span id="add"> 添加值 { #adding-value }
 
 ```scala
 add(
   v: IN): Unit
 ```
 
-Accumulates (_adds_) the given `v` value to this accumulator
+把给定的值 `v` 累积（_加_）到该累加器
 
-### <span id="copy"> Copying Accumulator
+### <span id="copy"> 复制累加器 { #copying-accumulator }
 
 ```scala
 copy(): AccumulatorV2[IN, OUT]
 ```
 
-### <span id="isZero"> Is Zero Value
+### <span id="isZero"> 是否为零值 { #is-zero-value }
 
 ```scala
 isZero: Boolean
 ```
 
-### <span id="merge"> Merging Updates
+### <span id="merge"> 合并更新 { #merging-updates }
 
 ```scala
 merge(
   other: AccumulatorV2[IN, OUT]): Unit
 ```
 
-### <span id="reset"> Resetting Accumulator
+### <span id="reset"> 重置累加器 { #resetting-accumulator }
 
 ```scala
 reset(): Unit
 ```
 
-### <span id="value"> Value
+### <span id="value"> 值 { #value }
 
 ```scala
 value: OUT
 ```
 
-The current value of this accumulator
+该累加器的当前值
 
-Used when:
+以下情况会使用：
 
-* `TaskRunner` is requested to [collectAccumulatorsAndResetStatusOnFailure](../executor/TaskRunner.md#collectAccumulatorsAndResetStatusOnFailure)
-* `AccumulatorSource` is requested to [register](AccumulatorSource.md#register)
-* `DAGScheduler` is requested to [update accumulators](../scheduler/DAGScheduler.md#updateAccumulators)
-* `TaskSchedulerImpl` is requested to [executorHeartbeatReceived](../scheduler/TaskSchedulerImpl.md#executorHeartbeatReceived)
-* `TaskSetManager` is requested to [handleSuccessfulTask](../scheduler/TaskSetManager.md#handleSuccessfulTask)
-* `JsonProtocol` is requested to [taskEndReasonFromJson](../history-server/JsonProtocol.md#taskEndReasonFromJson)
-* _others_
+* 调用 `TaskRunner` 的 [collectAccumulatorsAndResetStatusOnFailure](../executor/TaskRunner.md#collectAccumulatorsAndResetStatusOnFailure) 时
+* 调用 `AccumulatorSource` 的 [register](AccumulatorSource.md#register) 时
+* 请求 `DAGScheduler` [更新累加器](../scheduler/DAGScheduler.md#updateAccumulators)时
+* 调用 `TaskSchedulerImpl` 的 [executorHeartbeatReceived](../scheduler/TaskSchedulerImpl.md#executorHeartbeatReceived) 时
+* 调用 `TaskSetManager` 的 [handleSuccessfulTask](../scheduler/TaskSetManager.md#handleSuccessfulTask) 时
+* 调用 `JsonProtocol` 的 [taskEndReasonFromJson](../history-server/JsonProtocol.md#taskEndReasonFromJson) 时
+* _其他_
 
-## Implementations
+## 实现 { #implementations }
 
 * AggregatingAccumulator ([Spark SQL]({{ book.spark_sql }}/physical-operators/CollectMetricsExec/#accumulator))
 * CollectionAccumulator
 * DoubleAccumulator
 * EventTimeStatsAccum ([Spark Structured Streaming]({{ book.structured_streaming }}/EventTimeStatsAccum))
 * LongAccumulator
-* SetAccumulator (Spark SQL)
+* SetAccumulator（Spark SQL）
 * SQLMetric ([Spark SQL]({{ book.spark_sql }}/physical-operators/SQLMetric))
 
-## <span id="toInfo"> Converting this Accumulator to AccumulableInfo
+## <span id="toInfo"> 把该累加器转换为 AccumulableInfo { #converting-this-accumulator-to-accumulableinfo }
 
 ```scala
 toInfo(
@@ -76,17 +76,17 @@ toInfo(
   value: Option[Any]): AccumulableInfo
 ```
 
-`toInfo` determines whether the accumulator is internal based on the [name](#name) (and whether it uses the [internal.metrics](InternalAccumulator.md#METRICS_PREFIX) prefix) and uses it to create an [AccumulableInfo](AccumulableInfo.md).
+`toInfo` 根据[名称](#name)（是否使用前缀 [internal.metrics](InternalAccumulator.md#METRICS_PREFIX)）判断该累加器是否为内部累加器，并据此创建 [AccumulableInfo](AccumulableInfo.md)。
 
-`toInfo` is used when:
+以下情况会使用 `toInfo`：
 
-* `TaskRunner` is requested to [collectAccumulatorsAndResetStatusOnFailure](../executor/TaskRunner.md#collectAccumulatorsAndResetStatusOnFailure)
-* `DAGScheduler` is requested to [updateAccumulators](../scheduler/DAGScheduler.md#updateAccumulators)
-* `TaskSchedulerImpl` is requested to [executorHeartbeatReceived](../scheduler/TaskSchedulerImpl.md#executorHeartbeatReceived)
-* `JsonProtocol` is requested to [taskEndReasonFromJson](../history-server/JsonProtocol.md#taskEndReasonFromJson)
-* `SQLAppStatusListener` ([Spark SQL]({{ book.spark_sql }}/SQLAppStatusListener/)) is requested to handle a `SparkListenerTaskEnd` event (`onTaskEnd`)
+* 调用 `TaskRunner` 的 [collectAccumulatorsAndResetStatusOnFailure](../executor/TaskRunner.md#collectAccumulatorsAndResetStatusOnFailure) 时
+* 调用 `DAGScheduler` 的 [updateAccumulators](../scheduler/DAGScheduler.md#updateAccumulators) 时
+* 调用 `TaskSchedulerImpl` 的 [executorHeartbeatReceived](../scheduler/TaskSchedulerImpl.md#executorHeartbeatReceived) 时
+* 调用 `JsonProtocol` 的 [taskEndReasonFromJson](../history-server/JsonProtocol.md#taskEndReasonFromJson) 时
+* 请求 `SQLAppStatusListener`（[Spark SQL]({{ book.spark_sql }}/SQLAppStatusListener/)）处理 `SparkListenerTaskEnd` 事件（`onTaskEnd`）时
 
-## <span id="register"> Registering Accumulator
+## <span id="register"> 注册累加器 { #registering-accumulator }
 
 ```scala
 register(
@@ -95,36 +95,36 @@ register(
   countFailedValues: Boolean = false): Unit
 ```
 
-`register`...FIXME
+`register`……FIXME
 
-`register` is used when:
+以下情况会使用 `register`：
 
-* `SparkContext` is requested to [register an accumulator](../SparkContext.md#register)
-* `TaskMetrics` is requested to [register task accumulators](../executor/TaskMetrics.md#register)
-* `CollectMetricsExec` ([Spark SQL]({{ book.spark_sql }}/physical-operators/CollectMetricsExec/)) is requested for an `AggregatingAccumulator`
-* `SQLMetrics` ([Spark SQL]({{ book.spark_sql }}/physical-operators/SQLMetric)) is used to create a performance metric
+* 请求 `SparkContext` [注册累加器](../SparkContext.md#register)时
+* 请求 `TaskMetrics` [注册任务累加器](../executor/TaskMetrics.md#register)时
+* 从 `CollectMetricsExec`（[Spark SQL]({{ book.spark_sql }}/physical-operators/CollectMetricsExec/)）获取 `AggregatingAccumulator` 时
+* 使用 `SQLMetrics`（[Spark SQL]({{ book.spark_sql }}/physical-operators/SQLMetric)）创建性能指标时
 
-## <span id="writeReplace"> Serializing AccumulatorV2
+## <span id="writeReplace"> 序列化 AccumulatorV2 { #serializing-accumulatorv2 }
 
 ```scala
 writeReplace(): Any
 ```
 
-`writeReplace` is part of the `Serializable` ([Java]({{ java.api }}/java/io/Serializable.html)) abstraction (to designate an alternative object to be used when writing an object to the stream).
+`writeReplace` 是 `Serializable`（[Java]({{ java.api }}/java/io/Serializable.html)）抽象的一部分，用于指定把对象写入流时使用的替代对象。
 
-`writeReplace`...FIXME
+`writeReplace`……FIXME
 
-## <span id="readObject"> Deserializing AccumulatorV2
+## <span id="readObject"> 反序列化 AccumulatorV2 { #deserializing-accumulatorv2 }
 
 ```scala
 readObject(
   in: ObjectInputStream): Unit
 ```
 
-`readObject` is part of the `Serializable` ([Java]({{ java.api }}/java/io/Serializable.html)) abstraction (for special handling during deserialization).
+`readObject` 是 `Serializable`（[Java]({{ java.api }}/java/io/Serializable.html)）抽象的一部分，用于在反序列化时做特殊处理。
 
-`readObject` reads the non-static and non-transient fields of the `AccumulatorV2` from the given `ObjectInputStream`.
+`readObject` 从给定的 `ObjectInputStream` 中读取 `AccumulatorV2` 的非静态、非 transient 字段。
 
-If the `atDriverSide` internal flag is turned on, `readObject` turns it off (to indicate `readObject` is executed on an executor). Otherwise, `atDriverSide` internal flag is turned on.
+如果内部标志 `atDriverSide` 已打开，`readObject` 会把它关闭（表示 `readObject` 在 executor 上执行）；否则打开内部标志 `atDriverSide`。
 
-`readObject` requests the active [TaskContext](../scheduler/TaskContext.md#get) to [register this accumulator](../scheduler/TaskContext.md#registerAccumulator).
+`readObject` 请求当前活动的 [TaskContext](../scheduler/TaskContext.md#get) [注册该累加器](../scheduler/TaskContext.md#registerAccumulator)。

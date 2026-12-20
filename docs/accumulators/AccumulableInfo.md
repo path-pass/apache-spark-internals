@@ -1,38 +1,38 @@
-# AccumulableInfo
+# AccumulableInfo { #accumulableinfo }
 
-`AccumulableInfo` represents an update to an [AccumulatorV2](AccumulatorV2.md).
+`AccumulableInfo` 表示对 [AccumulatorV2](AccumulatorV2.md) 的一次更新。
 
-`AccumulableInfo` is used to transfer accumulator updates from executors to the driver every executor heartbeat or when a task finishes.
+每次 executor 心跳或任务结束时，`AccumulableInfo` 用于把累加器更新从 executor 传给 driver。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`AccumulableInfo` takes the following to be created:
+创建 `AccumulableInfo` 需要以下参数：
 
-* <span id="id"> Accumulator ID
-* <span id="name"> Name
-* <span id="update"> Partial Update
-* <span id="value"> Partial Value
-* [internal](#internal) flag
-* <span id="countFailedValues"> `countFailedValues` flag
-* <span id="metadata"> Metadata (default: `None`)
+* <span id="id"> 累加器 ID
+* <span id="name"> 名称
+* <span id="update"> 部分更新
+* <span id="value"> 部分值
+* [internal](#internal) 标志
+* <span id="countFailedValues"> `countFailedValues` 标志
+* <span id="metadata"> 元数据（默认值：`None`）
 
-`AccumulableInfo` is created when:
+以下情况会创建 `AccumulableInfo`：
 
-* `AccumulatorV2` is requested to [convert itself to an AccumulableInfo](AccumulatorV2.md#toInfo)
-* `JsonProtocol` is requested to [accumulableInfoFromJson](../history-server/JsonProtocol.md#accumulableInfoFromJson)
-* `SQLMetric` ([Spark SQL]({{ book.spark_sql }}/physical-operators/SQLMetric)) is requested to convert itself to an `AccumulableInfo`
+* 请求 `AccumulatorV2` [把自身转换为 AccumulableInfo](AccumulatorV2.md#toInfo)时
+* 调用 `JsonProtocol` 的 [accumulableInfoFromJson](../history-server/JsonProtocol.md#accumulableInfoFromJson) 时
+* 请求 `SQLMetric`（[Spark SQL]({{ book.spark_sql }}/physical-operators/SQLMetric)）把自身转换为 `AccumulableInfo` 时
 
-## <span id="internal"> internal Flag
+## <span id="internal"> internal 标志 { #internal-flag }
 
 ```scala
 internal: Boolean
 ```
 
-`AccumulableInfo` is given an `internal` flag when [created](#creating-instance).
+[创建](#creating-instance) `AccumulableInfo` 时会传入 `internal` 标志。
 
-`internal` flag denotes whether this accumulator is internal.
+`internal` 标志表示该累加器是否为内部累加器。
 
-`internal` is used when:
+以下情况会使用 `internal`：
 
-* `LiveEntityHelpers` is requested for `newAccumulatorInfos`
-* `JsonProtocol` is requested to [accumulableInfoToJson](../history-server/JsonProtocol.md#accumulableInfoToJson)
+* 从 `LiveEntityHelpers` 获取 `newAccumulatorInfos` 时
+* 调用 `JsonProtocol` 的 [accumulableInfoToJson](../history-server/JsonProtocol.md#accumulableInfoToJson) 时

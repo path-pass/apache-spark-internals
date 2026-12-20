@@ -1,3 +1,3 @@
-# AccumulatorSource
+# AccumulatorSource { #accumulatorsource }
 
-`AccumulatorSource` is...FIXME
+`AccumulatorSource` 是……FIXME
