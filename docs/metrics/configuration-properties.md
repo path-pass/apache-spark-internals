@@ -8,7 +8,7 @@
 
 以下情况会使用：
 
-* 使用工具 `AppStatusSource` [创建 AppStatusSource](../status/AppStatusSource.md#createSource) 时
+* 使用工具 `AppStatusSource` [创建 AppStatusSource](../status/AppStatusSource.md) 时
 
 ## <span id="spark.metrics.conf"> spark.metrics.conf { #sparkmetricsconf }
 
@@ -31,7 +31,7 @@
 
 指标上报的根命名空间
 
-默认值：[Spark 应用程序 ID](../SparkConf.md#spark.app.id)（即配置属性 `spark.app.id`）
+默认值：[Spark 应用程序 ID](../SparkConf.md)（即配置属性 `spark.app.id`）
 
 由于 Spark 应用程序的 ID 每次执行都会变化，可以指定自定义命名空间，让指标上报更方便。
 

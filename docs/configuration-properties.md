@@ -26,12 +26,12 @@ Spark 应用程序的唯一标识符，Spark 用它来唯一标识[指标源](me
 
 默认值：`true`
 
-通常建议开启。压缩会使用 [spark.io.compression.codec](#spark.io.compression.codec)
+通常建议开启。压缩会使用 spark.io.compression.codec
 
 以下情况会使用：
 
 * 调用 `TorrentBroadcast` 的 [setConf](broadcast-variables/TorrentBroadcast.md#compressionCodec) 时
-* [创建](serializer/SerializerManager.md#compressBroadcast) `SerializerManager` 时
+* [创建](serializer/SerializerManager.md) `SerializerManager` 时
 
 ## <span id="BUFFER_PAGESIZE"> spark.buffer.pageSize { #spark.buffer.pageSize }
 
@@ -63,7 +63,7 @@ Spark 应用程序的唯一标识符，Spark 用它来唯一标识[指标源](me
 
 driver（各端点）的地址
 
-默认值：[Utils.localCanonicalHostName](Utils.md#localCanonicalHostName)
+默认值：[Utils.localCanonicalHostName](Utils.md)
 
 ## <span id="spark.driver.log.allowErasureCoding"><span id="DRIVER_LOG_ALLOW_EC"> spark.driver.log.allowErasureCoding
 
@@ -81,7 +81,7 @@ driver（各端点）的地址
 
 以下情况会使用：
 
-* 调用 `FsHistoryProvider` 的 [startPolling](history-server/FsHistoryProvider.md#startPolling)（以及 [cleanDriverLogs](history-server/FsHistoryProvider.md#cleanDriverLogs)）时
+* 调用 `FsHistoryProvider` 的 [startPolling](history-server/FsHistoryProvider.md#startPolling)（以及 [cleanDriverLogs](history-server/FsHistoryProvider.md)）时
 * 调用 `DfsAsyncWriter` 的 `init` 时
 * 使用 `DriverLogger` 工具[创建 DriverLogger](DriverLogger.md#apply)（用于 [SparkContext](SparkContext.md#_driverLogger)）时
 
@@ -105,7 +105,7 @@ driver（各端点）的地址
 
 * 请求 `TaskRunner` [运行任务](executor/TaskRunner.md#run)（并[决定序列化任务结果的类型](executor/TaskRunner.md#run-serializedResult)）时
 
-* 请求 `TaskSetManager` [检查任务结果的可用内存](scheduler/TaskSetManager.md#canFetchMoreResults)时
+* 请求 `TaskSetManager` [检查任务结果的可用内存](scheduler/TaskSetManager.md)时
 
 ## <span id="spark.driver.port"><span id="DRIVER_PORT"> spark.driver.port
 
@@ -139,9 +139,9 @@ driver（各端点）的端口
 
 以下情况会使用：
 
-* [创建](SparkContext.md#_heartbeater) `SparkContext` 时
-* [创建](executor/Executor.md#HEARTBEAT_INTERVAL_MS) `Executor` 以及调用其 [reportHeartBeat](executor/Executor.md#reportHeartBeat) 时
-* [创建](HeartbeatReceiver.md#executorHeartbeatIntervalMs) `HeartbeatReceiver` 时
+* [创建](SparkContext.md) `SparkContext` 时
+* [创建](executor/Executor.md) `Executor` 以及调用其 [reportHeartBeat](executor/Executor.md#reportHeartBeat) 时
+* [创建](HeartbeatReceiver.md) `HeartbeatReceiver` 时
 
 ## <span id="spark.executor.id"> spark.executor.id
 
@@ -155,11 +155,11 @@ driver（各端点）的端口
 
 ## <span id="spark.executor.memory"> spark.executor.memory
 
-[Executor](executor/Executor.md#memory) 使用的内存量
+[Executor](executor/Executor.md) 使用的内存量
 
 默认值：`1g`
 
-等同于环境变量 [SPARK_EXECUTOR_MEMORY](SparkContext.md#environment-variables)。
+等同于环境变量 [SPARK_EXECUTOR_MEMORY](SparkContext.md)。
 
 ## <span id="spark.executor.memoryOverhead"><span id="EXECUTOR_MEMORY_OVERHEAD"> spark.executor.memoryOverhead
 
@@ -187,7 +187,7 @@ driver（各端点）的端口
 
 以下情况会使用：
 
-* [创建](executor/Executor.md#METRICS_POLLING_INTERVAL_MS) `Executor` 时
+* [创建](executor/Executor.md) `Executor` 时
 
 ## <span id="spark.executor.userClassPathFirst"><span id="EXECUTOR_USER_CLASS_PATH_FIRST"> spark.executor.userClassPathFirst
 
@@ -197,7 +197,7 @@ driver（各端点）的端口
 
 以下情况会使用：
 
-* 请求 `CoarseGrainedExecutorBackend` [创建 ClassLoader](executor/CoarseGrainedExecutorBackend.md#createClassLoader) 时
+* 请求 `CoarseGrainedExecutorBackend` [创建 ClassLoader](executor/CoarseGrainedExecutorBackend.md) 时
 * [创建](executor/Executor.md#userClassPathFirst) `Executor` 时
 * 使用 `Client` 工具（Spark on YARN）执行 `isUserClassPathFirst` 时
 
@@ -248,7 +248,7 @@ driver（各端点）的端口
 
 以下情况会使用：
 
-* [创建](serializer/KryoSerializer.md#usePool) `KryoSerializer` 时
+* [创建](serializer/KryoSerializer.md) `KryoSerializer` 时
 
 ## <span id="spark.kryo.unsafe"><span id="KRYO_USE_UNSAFE"> spark.kryo.unsafe
 
@@ -276,8 +276,8 @@ driver（各端点）的端口
 
 以下情况会使用：
 
-* [创建](scheduler/TaskSchedulerImpl.md#legacyLocalityWaitReset) `TaskSchedulerImpl` 时
-* [创建](scheduler/TaskSetManager.md#legacyLocalityWaitReset) `TaskSetManager` 时
+* [创建](scheduler/TaskSchedulerImpl.md) `TaskSchedulerImpl` 时
+* [创建](scheduler/TaskSetManager.md) `TaskSetManager` 时
 
 ## <span id="spark.locality.wait.node"><span id="LOCALITY_WAIT_NODE"> spark.locality.wait.node
 
@@ -366,7 +366,7 @@ JVM 堆空间中用于执行和存储的比例。
 以下情况会使用：
 
 * [创建](memory/UnifiedMemoryManager.md#apply) `UnifiedMemoryManager` 时
-* [创建](memory/MemoryManager.md#offHeapStorageMemory) `MemoryManager` 时
+* [创建](memory/MemoryManager.md) `MemoryManager` 时
 
 ## <span id="spark.network.io.preferDirectBufs"> spark.network.io.preferDirectBufs
 
@@ -468,10 +468,10 @@ RPC 通信允许的最大消息大小（除非指定，否则单位为 `MB`）
 
 以下情况会使用：
 
-* 请求 `CoarseGrainedSchedulerBackend` [启动任务](scheduler/CoarseGrainedSchedulerBackend.md#launchTasks)时
+* 请求 `CoarseGrainedSchedulerBackend` [启动任务](scheduler/CoarseGrainedSchedulerBackend.md)时
 * 从 `RpcUtils` 获取[最大消息大小](rpc/RpcUtils.md#maxMessageSizeBytes)时
     * [创建](executor/Executor.md#maxDirectResultSize) `Executor` 时
-    * [创建](scheduler/MapOutputTrackerMaster.md#maxRpcMessageSize) `MapOutputTrackerMaster` 时（并确保 [spark.shuffle.mapOutput.minSizeForBroadcast](#spark.shuffle.mapOutput.minSizeForBroadcast) 低于这个阈值）
+    * [创建](scheduler/MapOutputTrackerMaster.md#maxRpcMessageSize) `MapOutputTrackerMaster` 时（并确保 spark.shuffle.mapOutput.minSizeForBroadcast 低于这个阈值）
 
 ## spark.scheduler
 
@@ -512,7 +512,7 @@ RPC 通信允许的最大消息大小（除非指定，否则单位为 `MB`）
 以下情况会使用：
 
 * 使用 `SparkEnv` 工具[创建 SparkEnv](SparkEnv.md#create) 时
-* 调用 `SparkConf` 的 [registerKryoClasses](SparkConf.md#registerKryoClasses) 时（作为副作用）
+* 调用 `SparkConf` 的 [registerKryoClasses](SparkConf.md) 时（作为副作用）
 
 ## spark.shuffle
 
@@ -619,7 +619,7 @@ Spark 应用程序中 [ShuffleManager](shuffle/ShuffleManager.md) 的全限定�
 
 **spark.shuffle.minNumPartitionsToHighlyCompress**
 
-**（内部）** `MapStatus` 工具优先选用 [HighlyCompressedMapStatus](scheduler/MapStatus.md#HighlyCompressedMapStatus)（而不是 [CompressedMapStatus](scheduler/MapStatus.md#CompressedMapStatus)）的最小分区数（阈值）（用于 [ShuffleWriter](shuffle/ShuffleWriter.md)）。
+**（内部）** `MapStatus` 工具优先选用 [HighlyCompressedMapStatus](scheduler/MapStatus.md)（而不是 [CompressedMapStatus](scheduler/MapStatus.md)）的最小分区数（阈值）（用于 [ShuffleWriter](shuffle/ShuffleWriter.md)）。
 
 默认值：`2000`
 
@@ -788,7 +788,7 @@ reduce 分区数的上限：低于这个值且没有 map 端聚合时，[SortShu
 
 * [创建](dynamic-allocation/ExecutorAllocationManager.md#tasksPerExecutorForFullParallelism) `ExecutorAllocationManager` 时
 * [创建](scheduler/TaskSchedulerImpl.md#CPUS_PER_TASK) `TaskSchedulerImpl` 时
-* 请求 `AppStatusListener` [处理 SparkListenerEnvironmentUpdate 事件](status/AppStatusListener.md#onEnvironmentUpdate)时
+* 请求 `AppStatusListener` [处理 SparkListenerEnvironmentUpdate 事件](status/AppStatusListener.md)时
 * 使用 `SparkContext` 工具[创建 TaskScheduler](SparkContext.md#createTaskScheduler) 时
 * 调用 `ResourceProfile` 的 [getDefaultTaskResources](stage-level-scheduling/ResourceProfile.md#getDefaultTaskResources) 时
 * 调用 `LocalityPreferredContainerPlacementStrategy` 的 `numExecutorsPending` 时

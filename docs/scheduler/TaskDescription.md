@@ -30,7 +30,7 @@ resources: Map[String, ResourceInformation]
 
 [创建](#creating-instance) `TaskDescription` 时会传入资源。
 
-这些资源要么在调用 `TaskSetManager` 的 [resourceOffer](TaskSetManager.md#resourceOffer) 和 [prepareLaunchingTask](TaskSetManager.md#prepareLaunchingTask) 时指定，要么[从字节中解码](#deserializeResources)得到。
+这些资源要么在调用 `TaskSetManager` 的 [resourceOffer](TaskSetManager.md#resourceOffer) 和 [prepareLaunchingTask](TaskSetManager.md#prepareLaunchingTask) 时指定，要么从字节中解码得到。
 
 ## <span id="toString"> 文本表示 { #text-representation }
 

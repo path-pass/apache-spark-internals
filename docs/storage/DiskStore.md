@@ -119,7 +119,7 @@ Attempting to put block [blockId]
 
 `put` 从 [DiskBlockManager](#diskManager) 获取输入 [BlockId](BlockId.md) 对应的[数据块文件](DiskBlockManager.md#getFile)。
 
-`put` [以写模式打开数据块文件](#openForWrite)，并将文件的写入通道包装成 `CountingWritableChannel`，以统计写入的字节数。`put` 以数据块文件的 `WritableByteChannel` 为参数执行给定的 `writeFunc` 函数，并把写入的字节数保存到注册表 [blockSizes](#blockSizes) 中。
+`put` 以写模式打开数据块文件，并将文件的写入通道包装成 `CountingWritableChannel`，以统计写入的字节数。`put` 以数据块文件的 `WritableByteChannel` 为参数执行给定的 `writeFunc` 函数，并把写入的字节数保存到注册表 [blockSizes](#blockSizes) 中。
 
 最后，`put` 会记录如下 DEBUG 日志：
 

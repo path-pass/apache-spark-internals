@@ -14,7 +14,7 @@
 
 ![把一个值广播到各 executor](../images/sparkcontext-broadcast-executors.png)
 
-Spark 用 `SparkContext` 创建[广播变量](../SparkContext.md#broadcast)，用 [BroadcastManager](BroadcastManager.md) 和 [ContextCleaner](../core/ContextCleaner.md) 管理它们的生命周期。
+Spark 用 `SparkContext` 创建[广播变量](../SparkContext.md)，用 [BroadcastManager](BroadcastManager.md) 和 [ContextCleaner](../core/ContextCleaner.md) 管理它们的生命周期。
 
 ![SparkContext 借助 BroadcastManager 和 ContextCleaner 进行广播](../images/sparkcontext-broadcastmanager-contextcleaner.png)
 
@@ -24,7 +24,7 @@ Spark 用 `SparkContext` 创建[广播变量](../SparkContext.md#broadcast)，�
 
 ## <span id="lifecycle"> 广播变量的生命周期 { #lifecycle-of-broadcast-variable }
 
-广播变量（实际上是 [TorrentBroadcast](TorrentBroadcast.md)）通过 [SparkContext.broadcast](../SparkContext.md#broadcast) 方法创建。
+广播变量（实际上是 [TorrentBroadcast](TorrentBroadcast.md)）通过 [SparkContext.broadcast](../SparkContext.md) 方法创建。
 
 ```text
 scala> val b = sc.broadcast(1)

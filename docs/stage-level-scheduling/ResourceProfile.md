@@ -4,7 +4,7 @@
 
 可以使用 [RDD.withResources](../rdd/RDD.md#withResources) 方法把 `ResourceProfile` 与 `RDD` 关联。
 
-可以使用 [RDD.getResourceProfile](#getResourceProfile) 方法获取 `RDD` 的 `ResourceProfile`。
+可以使用 RDD.getResourceProfile 方法获取 `RDD` 的 `ResourceProfile`。
 
 ## 创建实例 { #creating-instance }
 
@@ -44,8 +44,8 @@ getCustomExecutorResources(): Map[String, ExecutorResourceRequest]
 
 * 调用 `ApplicationDescription` 的 `resourceReqsPerExecutor` 时
 * 调用 `ApplicationInfo` 的 `createResourceDescForResourceProfile` 时
-* 调用 `ResourceProfile` 的 [calculateTasksAndLimitingResource](#calculateTasksAndLimitingResource) 时
-* 调用 `ResourceUtils` 的 [getOrDiscoverAllResourcesForResourceProfile](ResourceUtils.md#getOrDiscoverAllResourcesForResourceProfile)、[warnOnWastedResources](ResourceUtils.md#warnOnWastedResources) 时
+* 调用 `ResourceProfile` 的 calculateTasksAndLimitingResource 时
+* 调用 `ResourceUtils` 的 [getOrDiscoverAllResourcesForResourceProfile](ResourceUtils.md)、[warnOnWastedResources](ResourceUtils.md) 时
 
 ## 限制性资源 { #limitingResource }
 
@@ -54,14 +54,14 @@ limitingResource(
   sparkConf: SparkConf): String
 ```
 
-如果之前已经计算过，`limitingResource` 直接取 [_limitingResource](#_limitingResource)；否则执行 [calculateTasksAndLimitingResource](#calculateTasksAndLimitingResource)。
+如果之前已经计算过，`limitingResource` 直接取 [_limitingResource](#_limitingResource)；否则执行 calculateTasksAndLimitingResource。
 
 ---
 
 以下情况会使用 `limitingResource`：
 
 * 请求 `ResourceProfileManager` [添加新的 ResourceProfile](ResourceProfileManager.md#addResourceProfile) 时（用于提前重新计算限制性资源）
-* 调用 `ResourceUtils` 的 [warnOnWastedResources](ResourceUtils.md#warnOnWastedResources) 时（仅用于报告）
+* 调用 `ResourceUtils` 的 [warnOnWastedResources](ResourceUtils.md) 时（仅用于报告）
 
 ### _limitingResource { #_limitingResource }
 
@@ -69,7 +69,7 @@ limitingResource(
 _limitingResource: Option[String] = None
 ```
 
-`ResourceProfile` 定义了变量 `_limitingResource`。如果存在限制性资源，则在执行 [calculateTasksAndLimitingResource](#calculateTasksAndLimitingResource) 时确定该变量的值。
+`ResourceProfile` 定义了变量 `_limitingResource`。如果存在限制性资源，则在执行 calculateTasksAndLimitingResource 时确定该变量的值。
 
 `_limitingResource` 可以是以下之一：
 
@@ -85,7 +85,7 @@ _limitingResource: Option[String] = None
 
 可以通过 [getOrCreateDefaultProfile](#getOrCreateDefaultProfile) 访问 `defaultProfile`。
 
-[clearDefaultProfile](#clearDefaultProfile) 会清除（_移除_）`defaultProfile`。
+clearDefaultProfile 会清除（_移除_）`defaultProfile`。
 
 ### getOrCreateDefaultProfile { #getOrCreateDefaultProfile }
 
@@ -125,17 +125,17 @@ getDefaultExecutorResources(
 
 属性 | 配置属性
 ---------|----------
- [cores](ExecutorResourceRequests.md#cores)   | [spark.executor.cores](../configuration-properties.md#spark.executor.cores)
- [memory](ExecutorResourceRequests.md#memory) | [spark.executor.memory](../configuration-properties.md#spark.executor.memory)
- [memoryOverhead](ExecutorResourceRequests.md#memoryOverhead) | [spark.executor.memoryOverhead](../configuration-properties.md#spark.executor.memoryOverhead)
- [pysparkMemory](ExecutorResourceRequests.md#pysparkMemory)   | [spark.executor.pyspark.memory](../configuration-properties.md#spark.executor.pyspark.memory)
- [offHeapMemory](ExecutorResourceRequests.md#offHeapMemory)   | [spark.memory.offHeap.size](../Utils.md#executorOffHeapMemorySizeAsMb)
+ [cores](ExecutorResourceRequests.md)   | [spark.executor.cores](../configuration-properties.md#spark.executor.cores)
+ [memory](ExecutorResourceRequests.md) | [spark.executor.memory](../configuration-properties.md#spark.executor.memory)
+ [memoryOverhead](ExecutorResourceRequests.md) | [spark.executor.memoryOverhead](../configuration-properties.md#spark.executor.memoryOverhead)
+ [pysparkMemory](ExecutorResourceRequests.md)   | [spark.executor.pyspark.memory](../configuration-properties.md)
+ [offHeapMemory](ExecutorResourceRequests.md)   | [spark.memory.offHeap.size](../Utils.md)
 
 `getDefaultExecutorResources` 根据组件名 `spark.executor`，在给定的 [SparkConf](../SparkConf.md) 中为 [ExecutorResourceRequests](ExecutorResourceRequests.md#resource) [查找 executor 资源请求](ResourceUtils.md#parseAllResourceRequests)。
 
-`getDefaultExecutorResources` 用这些 executor 资源请求初始化 [defaultProfileExecutorResources](#defaultProfileExecutorResources)。
+`getDefaultExecutorResources` 用这些 executor 资源请求初始化 defaultProfileExecutorResources。
 
-最后，`getDefaultExecutorResources` 从 `ExecutorResourceRequests` 获取[全部资源请求](ExecutorResourceRequests.md#requests)
+最后，`getDefaultExecutorResources` 从 `ExecutorResourceRequests` 获取[全部资源请求](ExecutorResourceRequests.md)
 
 ### 默认任务资源请求 { #getDefaultTaskResources }
 
@@ -164,7 +164,7 @@ getResourcesForClusterManager(
 
 `getResourcesForClusterManager` [获取 DefaultProfileExecutorResources](#getDefaultProfileExecutorResources)。
 
-`getResourcesForClusterManager` 根据以下内容[计算内存开销](#calculateOverHeadMemory)：
+`getResourcesForClusterManager` 根据以下内容计算内存开销：
 
 * `DefaultProfileExecutorResources` 的 `memoryOverheadMiB` 和 `executorMemoryMiB`
 * 给定的 `overheadFactor`

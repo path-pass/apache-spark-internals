@@ -55,7 +55,7 @@ logger.hadoop.level = off
 
 ## <span id="setting-default-log-level"> 以编程方式设置默认日志级别 { #setting-default-log-level-programatically }
 
-[以编程方式设置默认日志级别](SparkContext.md#setting-default-log-level)
+[以编程方式设置默认日志级别](SparkContext.md)
 
 ## <span id="setting-log-levels-applications"> 在 Spark 应用程序中设置日志级别 { #setting-log-levels-in-spark-applications }
 

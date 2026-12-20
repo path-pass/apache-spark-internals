@@ -22,7 +22,7 @@
 
 `executorPlugins` 在 [SparkConf](../SparkEnv.md#conf) 中查找所有带 `spark.plugins.internal.conf.` 前缀的配置属性，作为给定 [SparkPlugin](#plugins) 中每个 [ExecutorPlugin](SparkPlugin.md#executorPlugin) 的额外配置。
 
-对于给定的各个 [SparkPlugin](#plugins)，如果某个 `SparkPlugin` 定义了 [ExecutorPlugin](SparkPlugin.md#executorPlugin)，`executorPlugins` 就会创建一个 [PluginContextImpl](PluginContextImpl.md)，然后调用 `ExecutorPlugin` 的 [init](ExecutorPlugin.md#init)，传入该 `PluginContextImpl` 和额外配置，最后调用 `PluginContextImpl` 的 [registerMetrics](PluginContextImpl.md#registerMetrics)。
+对于给定的各个 [SparkPlugin](#plugins)，如果某个 `SparkPlugin` 定义了 [ExecutorPlugin](SparkPlugin.md#executorPlugin)，`executorPlugins` 就会创建一个 [PluginContextImpl](PluginContextImpl.md)，然后调用 `ExecutorPlugin` 的 [init](ExecutorPlugin.md)，传入该 `PluginContextImpl` 和额外配置，最后调用 `PluginContextImpl` 的 [registerMetrics](PluginContextImpl.md)。
 
 最后，`executorPlugins` 会为每个 `ExecutorPlugin` 记录如下 INFO 日志：
 

@@ -6,7 +6,7 @@
 
 在 Spark 应用程序的分布式环境中，`SparkListenerInterface` 被大量用于管理内部组件之间的通信（例如 [web UI](webui/index.md)、[为历史服务器持久化事件](history-server/EventLoggingListener.md)、[Executor 动态分配](dynamic-allocation/ExecutorAllocationManager.md)、[跟踪 executor](HeartbeatReceiver.md)）。
 
-可以通过 [SparkContext.addSparkListener](SparkContext.md#addSparkListener) 方法或配置属性 [spark.extraListeners](configuration-properties.md#spark.extraListeners)，在 Spark 应用程序中注册 `SparkListenerInterface`。
+可以通过 [SparkContext.addSparkListener](SparkContext.md) 方法或配置属性 [spark.extraListeners](configuration-properties.md#spark.extraListeners)，在 Spark 应用程序中注册 `SparkListenerInterface`。
 
 !!! tip
     为 [org.apache.spark.SparkContext](SparkContext.md#logging) logger 启用 `INFO` 日志级别，即可查看注册了哪些自定义 Spark 监听器以及注册时间。

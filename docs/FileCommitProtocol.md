@@ -2,7 +2,7 @@
 
 `FileCommitProtocol` 是[文件提交器](#implementations)的[抽象](#contract)，可以在写出键值对 RDD 及其分区时，设置、提交或中止 Spark 作业或任务。
 
-[RDD.saveAsNewAPIHadoopDataset](rdd/PairRDDFunctions.md#saveAsNewAPIHadoopDataset) 和 [RDD.saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset) 这两个转换操作都会使用 `FileCommitProtocol`，它们使用 `SparkHadoopWriter` 工具[写出键值 RDD](SparkHadoopWriter.md#write)。
+[RDD.saveAsNewAPIHadoopDataset](rdd/PairRDDFunctions.md#saveAsNewAPIHadoopDataset) 和 [RDD.saveAsHadoopDataset](rdd/PairRDDFunctions.md) 这两个转换操作都会使用 `FileCommitProtocol`，它们使用 `SparkHadoopWriter` 工具[写出键值 RDD](SparkHadoopWriter.md#write)。
 
 `FileCommitProtocol` 由工具方法 [FileCommitProtocol.instantiate](#instantiate) 创建。
 
@@ -95,7 +95,7 @@ newTaskTempFile(
 
 参见：
 
-* [HadoopMapReduceCommitProtocol](HadoopMapReduceCommitProtocol.md#newTaskTempFile)
+* [HadoopMapReduceCommitProtocol](HadoopMapReduceCommitProtocol.md)
 * `DelayedCommitProtocol` ([Delta Lake]({{ book.delta }}/DelayedCommitProtocol#newTaskTempFile))
 
 以下情况会使用：
@@ -198,7 +198,7 @@ requirement failed: Dynamic Partition Overwrite is enabled but the committer [cl
 
 以下情况会使用 `instantiate`：
 
-* 请求 [HadoopMapRedWriteConfigUtil](HadoopMapRedWriteConfigUtil.md#createCommitter) 和 [HadoopMapReduceWriteConfigUtil](HadoopMapReduceWriteConfigUtil.md#createCommitter) 创建 [HadoopMapReduceCommitProtocol](HadoopMapReduceCommitProtocol.md) 提交器时
+* 请求 [HadoopMapRedWriteConfigUtil](HadoopMapRedWriteConfigUtil.md) 和 [HadoopMapReduceWriteConfigUtil](HadoopMapReduceWriteConfigUtil.md) 创建 [HadoopMapReduceCommitProtocol](HadoopMapReduceCommitProtocol.md) 提交器时
 * （Spark SQL）执行逻辑命令 `InsertIntoHadoopFsRelationCommand`、`InsertIntoHiveDirCommand` 和 `InsertIntoHiveTable` 时
 * （[Spark Structured Streaming]({{ book.structured_streaming }}/datasources/file/FileStreamSink/#addBatch)）请求 `FileStreamSink` 写出一个微批次的数据时
 

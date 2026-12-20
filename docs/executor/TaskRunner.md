@@ -99,13 +99,13 @@ Running [taskName] (TID [taskId])
 
 `run` 通知 [ExecutorBackend](#execBackend)，[taskId](#taskId) 对应的[任务状态已变为](ExecutorBackend.md#statusUpdate) `RUNNING`。
 
-`run` [计算这个 JVM 进程在垃圾回收上花费的总时间](#computeTotalGcTime)。
+`run` 计算这个 JVM 进程在垃圾回收上花费的总时间。
 
 `run` 使用给定 [TaskDescription](#taskDescription) 的 [addedFiles](../scheduler/TaskDescription.md#addedFiles) 和 [addedJars](../scheduler/TaskDescription.md#addedJars) [更新依赖](Executor.md#updateDependencies)。
 
 `run` 取出给定 [TaskDescription](#taskDescription) 的 [serializedTask](../scheduler/TaskDescription.md#serializedTask)，并请求闭包 `Serializer` [反序列化该任务](../serializer/SerializerInstance.md#deserialize)。`run` 把反序列化后的任务保存到内部引用 [task](#task) 中。
 
-在非本地环境中，`run` 会先记录如下 DEBUG 日志，然后请求 `MapOutputTrackerWorker` 使用待执行 [Task](#task) 的 [epoch](../scheduler/Task.md#epoch) [更新 epoch](../scheduler/MapOutputTrackerWorker.md#updateEpoch)。`run` 通过 `SparkEnv` [访问 MapOutputTrackerWorker](../SparkEnv.md#mapOutputTracker)。
+在非本地环境中，`run` 会先记录如下 DEBUG 日志，然后请求 `MapOutputTrackerWorker` 使用待执行 [Task](#task) 的 [epoch](../scheduler/Task.md) [更新 epoch](../scheduler/MapOutputTrackerWorker.md)。`run` 通过 `SparkEnv` [访问 MapOutputTrackerWorker](../SparkEnv.md#mapOutputTracker)。
 
 ```text
 Task [taskId]'s epoch is [epoch]
@@ -128,11 +128,11 @@ Task [taskId]'s epoch is [epoch]
 !!! note
     `run` 通过 `SparkEnv` [访问 Serializer](../SparkEnv.md#serializer)。
 
-`run` 更新已执行 [Task](#task) 的[指标](../scheduler/Task.md#metrics)。
+`run` 更新已执行 [Task](#task) 的[指标](../scheduler/Task.md)。
 
-`run` 更新 [ExecutorSource](#executorSource) 中的指标计数器。
+`run` 更新 ExecutorSource 中的指标计数器。
 
-`run` 从已执行的 [Task](#task) 获取[累加器更新](../scheduler/Task.md#collectAccumulatorUpdates)，从 [ExecutorMetricsPoller](#metricsPoller) 获取[指标峰值](ExecutorMetricsPoller.md#getTaskMetricPeaks)。
+`run` 从已执行的 [Task](#task) 获取[累加器更新](../scheduler/Task.md#collectAccumulatorUpdates)，从 ExecutorMetricsPoller 获取[指标峰值](ExecutorMetricsPoller.md)。
 
 ### <span id="run-serializedResult"> 序列化的任务结果 { #serialized-task-result }
 
@@ -166,7 +166,7 @@ Task [taskId]'s epoch is [epoch]
 
 ### <span id="run-ExecutorSource-succeededTasks"> 递增 succeededTasks 计数器 { #incrementing-succeededtasks-counter }
 
-`run` 请求 [ExecutorSource](#executorSource) 递增计数器 `succeededTasks`。
+`run` 请求 ExecutorSource 递增计数器 `succeededTasks`。
 
 ### <span id="run-setTaskFinishedAndClearInterruptStatus"> 标记任务完成 { #marking-task-finished }
 
@@ -183,7 +183,7 @@ Task [taskId]'s epoch is [epoch]
 
 最后，无论任务执行成功还是失败，`run` 都会从注册表 [runningTasks](Executor.md#runningTasks) 中移除 [taskId](#taskId)。
 
-如果已经发出过 [onTaskStart](ExecutorMetricsPoller.md#onTaskStart) 通知，`run` 会调用 [ExecutorMetricsPoller](#metricsPoller) 的 [onTaskCompletion](ExecutorMetricsPoller.md#onTaskCompletion)。
+如果已经发出过 [onTaskStart](ExecutorMetricsPoller.md) 通知，`run` 会调用 ExecutorMetricsPoller 的 [onTaskCompletion](ExecutorMetricsPoller.md)。
 
 ### <span id="run-exceptions"> 异常 { #exceptions }
 

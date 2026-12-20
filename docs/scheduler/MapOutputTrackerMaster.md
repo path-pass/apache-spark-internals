@@ -48,11 +48,11 @@
 
 `MapOutputTrackerMaster` 使用以下配置属性：
 
-* <span id="spark.shuffle.mapOutput.minSizeForBroadcast"><span id="minSizeForBroadcast"> [spark.shuffle.mapOutput.minSizeForBroadcast](../configuration-properties.md#spark.shuffle.mapOutput.minSizeForBroadcast)
+* <span id="spark.shuffle.mapOutput.minSizeForBroadcast"><span id="minSizeForBroadcast"> [spark.shuffle.mapOutput.minSizeForBroadcast](../configuration-properties.md)
 
-* <span id="spark.shuffle.mapOutput.dispatcher.numThreads"> [spark.shuffle.mapOutput.dispatcher.numThreads](../configuration-properties.md#spark.shuffle.mapOutput.dispatcher.numThreads)
+* <span id="spark.shuffle.mapOutput.dispatcher.numThreads"> [spark.shuffle.mapOutput.dispatcher.numThreads](../configuration-properties.md)
 
-* <span id="spark.shuffle.reduceLocality.enabled"><span id="shuffleLocalityEnabled"> [spark.shuffle.reduceLocality.enabled](../configuration-properties.md#spark.shuffle.reduceLocality.enabled)
+* <span id="spark.shuffle.reduceLocality.enabled"><span id="shuffleLocalityEnabled"> [spark.shuffle.reduceLocality.enabled](../configuration-properties.md)
 
 ## <span id="SHUFFLE_PREF_MAP_THRESHOLD"><span id="SHUFFLE_PREF_REDUCE_THRESHOLD"> 首选位置的 Map 和 Reduce 任务数阈值 { #map-and-reduce-task-thresholds-for-preferred-locations }
 
@@ -104,7 +104,7 @@ threadpool: ThreadPoolExecutor
 
 `threadpool` 是一个固定大小的守护线程池，线程名前缀为 **map-output-dispatcher**。
 
-`threadpool` 根据配置属性 [spark.shuffle.mapOutput.dispatcher.numThreads](../configuration-properties.md#spark.shuffle.mapOutput.dispatcher.numThreads) 的值确定 [MessageLoop 分发线程](#MessageLoop)的数量，这些线程处理收到的 `GetMapOutputMessage` 消息。
+`threadpool` 根据配置属性 [spark.shuffle.mapOutput.dispatcher.numThreads](../configuration-properties.md) 的值确定 [MessageLoop 分发线程](#MessageLoop)的数量，这些线程处理收到的 `GetMapOutputMessage` 消息。
 
 [创建](#creating-instance) `MapOutputTrackerMaster` 时会立即启动这些分发线程。
 
@@ -205,7 +205,7 @@ getLocationsWithLargestOutputs(
 !!! note
     输入的 `numReducers` 并未使用。
 
-在内部，`getLocationsWithLargestOutputs` 针对输入的 `shuffleId` 查询内部缓存 [mapStatuses](#mapStatuses)。
+在内部，`getLocationsWithLargestOutputs` 针对输入的 `shuffleId` 查询内部缓存 mapStatuses。
 
 !!! note
     内部缓存 `mapStatuses` 中的每个条目都是一个按分区 ID 索引的 [MapStatus](MapStatus.md) 数组。
@@ -241,7 +241,7 @@ containsShuffle(
   shuffleId: Int): Boolean
 ```
 
-`containsShuffle` 检查输入的 `shuffleId` 是否已注册到内部缓存 [cachedSerializedStatuses](#cachedSerializedStatuses) 或 [mapStatuses](MapOutputTracker.md#mapStatuses) 中。
+`containsShuffle` 检查输入的 `shuffleId` 是否已注册到内部缓存 cachedSerializedStatuses 或 [mapStatuses](MapOutputTracker.md) 中。
 
 为 [ShuffleDependency](../rdd/ShuffleDependency.md) 调用 `DAGScheduler` 的 [createShuffleMapStage](DAGScheduler.md#createShuffleMapStage) 时会使用 `containsShuffle`。
 
@@ -274,11 +274,11 @@ registerMapOutputs(
   changeEpoch: Boolean = false): Unit
 ```
 
-`registerMapOutputs` 把输入的 `statuses` 作为 shuffle map 输出，以输入的 `shuffleId` 注册到内部缓存 [mapStatuses](MapOutputTracker.md#mapStatuses) 中。
+`registerMapOutputs` 把输入的 `statuses` 作为 shuffle map 输出，以输入的 `shuffleId` 注册到内部缓存 [mapStatuses](MapOutputTracker.md) 中。
 
 如果启用了输入的 `changeEpoch`（默认不启用），`registerMapOutputs` 会[递增 epoch](#incrementEpoch)。
 
-`DAGScheduler` 处理 [`ShuffleMapTask` 成功完成事件](DAGSchedulerEventProcessLoop.md#handleTaskCompletion-Success-ShuffleMapTask)和 [executor 丢失事件](DAGSchedulerEventProcessLoop.md#handleExecutorLost)时，会使用 `registerMapOutputs`。
+`DAGScheduler` 处理 [`ShuffleMapTask` 成功完成事件](DAGSchedulerEventProcessLoop.md)和 [executor 丢失事件](DAGSchedulerEventProcessLoop.md)时，会使用 `registerMapOutputs`。
 
 ## <span id="getSerializedMapOutputStatuses"> 查找序列化后的 Map 输出状态（可能会广播） { #finding-serialized-map-output-statuses-and-possibly-broadcasting-them }
 
@@ -291,7 +291,7 @@ getSerializedMapOutputStatuses(
 
 如果找到，`getSerializedMapOutputStatuses` 就返回缓存的序列化后的 map 输出状态。
 
-否则，`getSerializedMapOutputStatuses` 获取 `shuffleId` 的 [shuffle 锁](#shuffleIdLocks)，然后再次[查找缓存的序列化后的 map 输出状态](#checkCachedStatuses)，因为其他线程未能更新内部缓存 [cachedSerializedStatuses](#cachedSerializedStatuses)。
+否则，`getSerializedMapOutputStatuses` 获取 `shuffleId` 的 shuffle 锁，然后再次[查找缓存的序列化后的 map 输出状态](#checkCachedStatuses)，因为其他线程未能更新内部缓存 cachedSerializedStatuses。
 
 如果找到，`getSerializedMapOutputStatuses` 就返回序列化后的 map 输出状态。
 
@@ -303,7 +303,7 @@ getSerializedMapOutputStatuses(
 Size of output statuses for shuffle [shuffleId] is [bytes] bytes
 ```
 
-如果在此期间 [epoch](#epoch) 没有变化，`getSerializedMapOutputStatuses` 会把序列化的 map 输出状态保存到内部缓存 [cachedSerializedStatuses](#cachedSerializedStatuses) 中，同时把它的广播版本保存到内部缓存 [cachedSerializedBroadcast](#cachedSerializedBroadcast) 中。
+如果在此期间 [epoch](#epoch) 没有变化，`getSerializedMapOutputStatuses` 会把序列化的 map 输出状态保存到内部缓存 cachedSerializedStatuses 中，同时把它的广播版本保存到内部缓存 cachedSerializedBroadcast 中。
 
 如果在此期间 [epoch](#epoch) 发生了变化，就不会保存序列化的 map 输出状态及其广播版本，`getSerializedMapOutputStatuses` 会记录如下 INFO 日志：
 
@@ -311,7 +311,7 @@ Size of output statuses for shuffle [shuffleId] is [bytes] bytes
 Epoch changed, not caching!
 ```
 
-`getSerializedMapOutputStatuses` [移除该广播](#removeBroadcast)。
+`getSerializedMapOutputStatuses` 移除该广播。
 
 `getSerializedMapOutputStatuses` 返回序列化后的 map 输出状态。
 
@@ -327,7 +327,7 @@ checkCachedStatuses(): Boolean
 
 在内部，`checkCachedStatuses` 获取 [`epochLock` 锁](MapOutputTracker.md#epochLock)，并把 [epoch](#epoch) 与缓存的 `cacheEpoch` 进行比较。
 
-如果 `epoch` 比 `cacheEpoch` 更新（即数值更大），`checkCachedStatuses` 会清空内部缓存 [cachedSerializedStatuses](#cachedSerializedStatuses) 和缓存的广播，并把 `cacheEpoch` 设为 `epoch`。
+如果 `epoch` 比 `cacheEpoch` 更新（即数值更大），`checkCachedStatuses` 会清空内部缓存 cachedSerializedStatuses 和缓存的广播，并把 `cacheEpoch` 设为 `epoch`。
 
 `checkCachedStatuses` 获取外层 [getSerializedMapOutputStatuses](#getSerializedMapOutputStatuses) 中 `shuffleId` 对应的序列化 map 输出状态。
 
@@ -339,7 +339,7 @@ checkCachedStatuses(): Boolean
 cached status not found for : [shuffleId]
 ```
 
-`checkCachedStatuses` 从内部缓存 [mapStatuses](MapOutputTracker.md#mapStatuses) 中获取外层 [getSerializedMapOutputStatuses](#getSerializedMapOutputStatuses) 中 `shuffleId` 对应的 map 输出状态，如果没有找到，就使用空数组，然后将结果赋给局部变量 `statuses`。`checkCachedStatuses` 把局部变量 `epochGotten` 设为当前的 [epoch](#epoch)，并返回 `false`。
+`checkCachedStatuses` 从内部缓存 [mapStatuses](MapOutputTracker.md) 中获取外层 [getSerializedMapOutputStatuses](#getSerializedMapOutputStatuses) 中 `shuffleId` 对应的 map 输出状态，如果没有找到，就使用空数组，然后将结果赋给局部变量 `statuses`。`checkCachedStatuses` 把局部变量 `epochGotten` 设为当前的 [epoch](#epoch)，并返回 `false`。
 
 ## <span id="registerMapOutput"> 注册 Shuffle Map 输出 { #registering-shuffle-map-output }
 
@@ -369,7 +369,7 @@ getStatistics(
 
 `getStatistics` 假定该 `ShuffleStatus` 一定在注册表 [shuffleStatuses](#shuffleStatuses) 中。
 
-`getStatistics` 从该 `ShuffleStatus` 获取 `ShuffleDependency` 的 [MapStatus](ShuffleStatus.md#withMapStatuses)。
+`getStatistics` 从该 `ShuffleStatus` 获取 `ShuffleDependency` 的 [MapStatus](ShuffleStatus.md)。
 
 `getStatistics` 根据配置属性 [spark.shuffle.mapOutput.parallelAggregationThreshold](../configuration-properties.md#spark.shuffle.mapOutput.parallelAggregationThreshold) 决定计算统计信息时的并行度。
 
@@ -473,12 +473,12 @@ getMapSizesByExecutorId(
 Fetching outputs for shuffle [id], partitions [startPartition]-[endPartition]
 ```
 
-`getMapSizesByExecutorId` 针对输入的 `shuffleId` [查找 map 输出](#getStatuses)。
+`getMapSizesByExecutorId` 针对输入的 `shuffleId` 查找 map 输出。
 
 !!! note
     尽管方法签名中指定了分区范围，`getMapSizesByExecutorId` 仍会获取所有分区的 map 输出。
 
-最后，`getMapSizesByExecutorId` 把以 `MapStatuses` 表示的 shuffle map 输出[转换](#convertMapStatuses)为带有数据块及其大小的 [BlockManagerId](../storage/BlockManagerId.md) 集合。
+最后，`getMapSizesByExecutorId` 把以 `MapStatuses` 表示的 shuffle map 输出转换为带有数据块及其大小的 [BlockManagerId](../storage/BlockManagerId.md) 集合。
 
 ## 日志 { #logging }
 

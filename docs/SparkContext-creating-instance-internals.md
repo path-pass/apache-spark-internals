@@ -68,11 +68,11 @@ sparkUser: String
 _conf: SparkConf
 ```
 
-`SparkContext` 克隆 [SparkConf](#config)，并调用它的 [validateSettings](SparkConf.md#validateSettings)。
+`SparkContext` 克隆 SparkConf，并调用它的 [validateSettings](SparkConf.md)。
 
 ## <span id="spark.master"> 强制检查必需的配置属性 { #enforcing-mandatory-configuration-properties }
 
-`SparkContext` 断言 [SparkConf](#config) 中定义了 [spark.master](configuration-properties.md#spark.master) 和 [spark.app.name](configuration-properties.md#spark.app.name)。
+`SparkContext` 断言 SparkConf 中定义了 [spark.master](configuration-properties.md#spark.master) 和 [spark.app.name](configuration-properties.md)。
 
 ```text
 A master URL must be set in your configuration
@@ -96,7 +96,7 @@ _driverLogger: Option[DriverLogger]
 _resources: Map[String, ResourceInformation]
 ```
 
-`SparkContext` 使用配置属性 [spark.driver.resourcesFile](configuration-properties.md#spark.driver.resourcesFile) 发现 driver 资源，并记录如下 INFO 日志：
+`SparkContext` 使用配置属性 [spark.driver.resourcesFile](configuration-properties.md) 发现 driver 资源，并记录如下 INFO 日志：
 
 ```text
 ==============================================================
@@ -107,7 +107,7 @@ Resources for [componentName]:
 
 ## 已提交的应用程序 { #submitted-application }
 
-`SparkContext` 会记录如下 INFO 日志（其中包含配置属性 [spark.app.name](configuration-properties.md#spark.app.name) 的值）：
+`SparkContext` 会记录如下 INFO 日志（其中包含配置属性 [spark.app.name](configuration-properties.md) 的值）：
 
 ```text
 Submitted application: [appName]
@@ -169,7 +169,7 @@ _eventLogDir: Option[URI]
 _eventLogCodec: Option[String]
 ```
 
-此外，如果启用了 [spark.eventLog.compress](history-server/EventLoggingListener.md)（默认不启用），会把 `CompressionCodec` 的短名称赋给 `_eventLogCodec`。对应的配置键是 [spark.io.compression.codec](broadcast-variables/BroadcastManager.md#spark_io_compression_codec)（默认：`lz4`）。
+此外，如果启用了 [spark.eventLog.compress](history-server/EventLoggingListener.md)（默认不启用），会把 `CompressionCodec` 的短名称赋给 `_eventLogCodec`。对应的配置键是 [spark.io.compression.codec](broadcast-variables/BroadcastManager.md)（默认：`lz4`）。
 
 ## <span id="_listenerBus"> 创建 LiveListenerBus { #creating-livelistenerbus }
 
@@ -185,7 +185,7 @@ _listenerBus: LiveListenerBus
 _statusStore: AppStatusStore
 ```
 
-`SparkContext` [创建一个内存存储](status/AppStatusStore.md#createLiveStore)（如果[启用](metrics/configuration-properties.md#spark.metrics.appStatusSource.enabled)了 [AppStatusSource](status/AppStatusSource.md#createSource)，则在创建时传入该可选参数），并请求 [LiveListenerBus](#listenerBus) 把 [AppStatusListener](status/AppStatusStore.md#listener) 注册到[状态队列](scheduler/LiveListenerBus.md#addToStatusQueue)。
+`SparkContext` [创建一个内存存储](status/AppStatusStore.md#createLiveStore)（如果[启用](metrics/configuration-properties.md#spark.metrics.appStatusSource.enabled)了 [AppStatusSource](status/AppStatusSource.md)，则在创建时传入该可选参数），并请求 LiveListenerBus 把 [AppStatusListener](status/AppStatusStore.md#listener) 注册到[状态队列](scheduler/LiveListenerBus.md#addToStatusQueue)。
 
 `AppStatusStore` 可以通过 `SparkContext` 的 [statusStore](SparkContext.md#statusStore) 属性访问。
 
@@ -195,11 +195,11 @@ _statusStore: AppStatusStore
 _env: SparkEnv
 ```
 
-`SparkContext` 创建一个 [SparkEnv](#createSparkEnv)，并请求 `SparkEnv` [把该实例用作默认 SparkEnv](SparkEnv.md#set)。
+`SparkContext` 创建一个 SparkEnv，并请求 `SparkEnv` [把该实例用作默认 SparkEnv](SparkEnv.md)。
 
 ## <span id="spark.repl.class.uri"><span id="spark.repl.class.outputDir"> spark.repl.class.uri { #sparkreplclassuri }
 
-定义了配置属性 [spark.repl.class.outputDir](configuration-properties.md#spark.repl.class.outputDir) 时，`SparkContext` 把配置属性 [spark.repl.class.uri](configuration-properties.md#spark.repl.class.uri) 设为……FIXME
+定义了配置属性 [spark.repl.class.outputDir](configuration-properties.md) 时，`SparkContext` 把配置属性 [spark.repl.class.uri](configuration-properties.md#spark.repl.class.uri) 设为……FIXME
 
 ## <span id="_statusTracker"> 创建 SparkStatusTracker { #creating-sparkstatustracker }
 
@@ -225,7 +225,7 @@ _ui: Option[SparkUI]
 
 只有启用了配置属性 [spark.ui.enabled](webui/configuration-properties.md#spark.ui.enabled) 时，`SparkContext` 才会创建 [SparkUI](webui/SparkUI.md#create)。
 
-`SparkContext` 调用 `SparkUI` 的 [bind](webui/SparkUI.md#bind)。
+`SparkContext` 调用 `SparkUI` 的 [bind](webui/SparkUI.md)。
 
 ## <span id="_hadoopConfiguration"> Hadoop 配置 { #hadoop-configuration }
 
@@ -279,7 +279,7 @@ _shuffleDriverComponents: ShuffleDriverComponents
 _plugins: Option[PluginContainer]
 ```
 
-`SparkContext` 使用自身和 [_resources](#_resources) 创建一个 [PluginContainer](plugins/PluginContainer.md)。
+`SparkContext` 使用自身和 _resources 创建一个 [PluginContainer](plugins/PluginContainer.md)。
 
 ## <span id="createTaskScheduler"> 创建 SchedulerBackend 和 TaskScheduler { #creating-schedulerbackend-and-taskscheduler }
 
@@ -301,7 +301,7 @@ _plugins: Option[PluginContainer]
 
 ## <span id="taskScheduler-start"> 启动 TaskScheduler { #starting-taskscheduler }
 
-`SparkContext` 调用 [TaskScheduler](#_taskScheduler) 的 [start](scheduler/TaskScheduler.md#start)。
+`SparkContext` 调用 TaskScheduler 的 [start](scheduler/TaskScheduler.md#start)。
 
 ## <span id="_applicationId"><span id="_applicationAttemptId"> 设置 Spark 应用程序及执行尝试的 ID { #setting-spark-applications-and-execution-attempts-ids }
 
@@ -342,7 +342,7 @@ _plugins: Option[PluginContainer]
 
 ## <span id="attach-handlers"> 把 Servlet 处理器挂载到 Web UI { #attaching-servlet-handlers-to-web-ui }
 
-`SparkContext` 从 `MetricsSystem` 获取 [Servlet 处理器](metrics/MetricsSystem.md#getServletHandlers)，并请求 [SparkUI](#_ui) [挂载它们](webui/WebUI.md#attachHandler)。
+`SparkContext` 从 `MetricsSystem` 获取 [Servlet 处理器](metrics/MetricsSystem.md#getServletHandlers)，并请求 [SparkUI](#_ui) [挂载它们](webui/WebUI.md)。
 
 ## <span id="_eventLogger"> 启动 EventLoggingListener（启用事件日志时） { #starting-eventlogginglistener-with-event-log-enabled }
 
@@ -352,7 +352,7 @@ _eventLogger: Option[EventLoggingListener]
 
 启用配置属性 [spark.eventLog.enabled](history-server/configuration-properties.md#spark.eventLog.enabled) 时，`SparkContext` 会创建一个 [EventLoggingListener](history-server/EventLoggingListener.md)，并调用它的 [start](history-server/EventLoggingListener.md#start)。
 
-`SparkContext` 请求 [LiveListenerBus](#listenerBus) 把 `EventLoggingListener` [添加](scheduler/LiveListenerBus.md#addToEventLogQueue)到事件队列 `eventLog`。
+`SparkContext` 请求 LiveListenerBus 把 `EventLoggingListener` [添加](scheduler/LiveListenerBus.md#addToEventLogQueue)到事件队列 `eventLog`。
 
 禁用 `spark.eventLog.enabled` 时，`_eventLogger` 为 `None`（未定义）。
 
@@ -496,7 +496,7 @@ INFO Registered listener [className]
 [className] did not have a zero-argument constructor or a single-argument constructor that accepts SparkConf. Note: if the class is defined inside of another Scala class, then its constructors may accept an implicit parameter that references the enclosing class; in this case, you must define the listener as a top-level class in order to prevent this extra parameter from breaking Spark's ability to find a valid constructor.
 ```
 
-注册 [SparkListenerInterface](SparkListenerInterface.md) 监听器时出现任何异常，都会[停止 SparkContext](SparkContext.md#stop)，并抛出带有原始异常消息的 `SparkException`。
+注册 [SparkListenerInterface](SparkListenerInterface.md) 监听器时出现任何异常，都会[停止 SparkContext](SparkContext.md)，并抛出带有原始异常消息的 `SparkException`。
 
 ```text
 Exception when registering SparkListener

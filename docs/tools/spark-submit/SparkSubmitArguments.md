@@ -2,9 +2,9 @@
 
 调用 `SparkSubmit` 的 [parseArguments](SparkSubmit.md#parseArguments) 时，会创建 `SparkSubmitArguments`。
 
-`SparkSubmitArguments` 是一种自定义的 `SparkSubmitArgumentsParser`，通过 [handle](#handle) 处理脚本 [spark-submit](index.md) 的命令行参数，[各操作](index.md#actions)执行时会用到这些参数（可能还会显式传入环境 `env`）。
+`SparkSubmitArguments` 是一种自定义的 `SparkSubmitArgumentsParser`，通过 [handle](#handle) 处理脚本 [spark-submit](index.md) 的命令行参数，[各操作](index.md)执行时会用到这些参数（可能还会显式传入环境 `env`）。
 
-[启动脚本 spark-submit](#main) 时，会只传入 `args` 创建 `SparkSubmitArguments`，之后在 [verbose 模式](#verbose-mode)下用它打印参数。
+启动脚本 spark-submit 时，会只传入 `args` 创建 `SparkSubmitArguments`，之后在 verbose 模式下用它打印参数。
 
 ## 创建实例 { #creating-instance }
 
@@ -30,13 +30,13 @@ action: SparkSubmitAction
 操作 | 说明
 -------|------------
  `SUBMIT` | 未指定时的默认操作
- `KILL` | 对应开关 [--kill](SparkSubmitOptionParser.md#KILL_SUBMISSION)
- `REQUEST_STATUS` | 对应开关 [--status](SparkSubmitOptionParser.md#STATUS)
- `PRINT_VERSION` | 对应开关 [--version](SparkSubmitOptionParser.md#VERSION)
+ `KILL` | 对应开关 [--kill](SparkSubmitOptionParser.md)
+ `REQUEST_STATUS` | 对应开关 [--status](SparkSubmitOptionParser.md)
+ `PRINT_VERSION` | 对应开关 [--version](SparkSubmitOptionParser.md)
 
 默认情况下（[创建](#creating-instance) `SparkSubmitAction` 时），`action` 未定义（`null`）。
 
-执行 [validateArguments](#validateArguments) 时会校验 `action`。
+执行 validateArguments 时会校验 `action`。
 
 ## 命令行选项 { #command-line-options }
 
@@ -86,7 +86,7 @@ loadEnvironmentArguments(): Unit
  用户选项（`opt`）| 属性
 ----|---------
  `--kill` | [action](#action)
- `--name` | [name](#name)
+ `--name` | name
  [--remote](SparkSubmitOptionParser.md#REMOTE) | [maybeRemote](#maybeRemote)
  `--status` | [action](#action)
  `--version` | [action](#action)
@@ -104,12 +104,12 @@ maybeRemote: Option[String]
 1. 配置属性 `spark.remote`
 1. 环境变量 `SPARK_REMOTE`
 
-`maybeRemote` 不能与 [master](#maybeMaster) 或[部署模式](#deployMode)同时使用。
+`maybeRemote` 不能与 master 或部署模式同时使用。
 它们是互斥的。
 
-如果没有指定 `maybeRemote`，就使用 [maybeMaster](#maybeMaster)。
+如果没有指定 `maybeRemote`，就使用 maybeMaster。
 
-调用 `SparkSubmitArguments` 的 [toString](#toString) 时，可能会显示 `maybeRemote`。
+调用 `SparkSubmitArguments` 的 toString 时，可能会显示 `maybeRemote`。
 
 ## <span id="mergeDefaultSparkProperties"> mergeDefaultSparkProperties { #mergedefaultsparkproperties }
 
@@ -127,11 +127,11 @@ isPython: Boolean = false
 
 `isPython` 表示应用程序资源是否为 [PySpark 应用程序](SparkSubmit.md#isPython)（Python 脚本或 [pyspark](../pyspark.md) shell）。
 
-请求 `SparkSubmitArguments` [处理未知选项](#handleUnknown)时，`isPython` 取 [isPython](SparkSubmit.md#isPython) 的结果。
+请求 `SparkSubmitArguments` 处理未知选项时，`isPython` 取 [isPython](SparkSubmit.md#isPython) 的结果。
 
 ### Client 部署模式 { #client-deploy-mode }
 
-启用标志 [isPython](#isPython) 时，[SparkSubmit](SparkSubmit.md#prepareSubmitEnvironment) 根据 [primaryResource](#primaryResource) 确定 [mainClass](#mainClass)（以及 [childArgs](#childArgs)）。
+启用标志 [isPython](#isPython) 时，[SparkSubmit](SparkSubmit.md#prepareSubmitEnvironment) 根据 primaryResource 确定 mainClass（以及 childArgs）。
 
 primaryResource | mainClass
 ----------------|----------

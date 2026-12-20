@@ -40,7 +40,7 @@ memoryFree
 
 * 调用 `ExecutionMemoryPool` 的 [acquireMemory](ExecutionMemoryPool.md#acquireMemory) 时
 * 调用 `StorageMemoryPool` 的 [acquireMemory](StorageMemoryPool.md#acquireMemory) 和 [freeSpaceToShrinkPool](StorageMemoryPool.md#freeSpaceToShrinkPool) 时
-* 请求 `UnifiedMemoryManager` 获取[执行](UnifiedMemoryManager.md#acquireExecutionMemory)内存和[存储](UnifiedMemoryManager.md#acquireStorageMemory)内存时
+* 请求 `UnifiedMemoryManager` 获取[执行](UnifiedMemoryManager.md#acquireExecutionMemory)内存和[存储](UnifiedMemoryManager.md)内存时
 
 ## <span id="decrementPoolSize"> decrementPoolSize { #decrementpoolsize }
 
@@ -53,4 +53,4 @@ decrementPoolSize(
 
 以下情况会使用 `decrementPoolSize`：
 
-* 调用 `UnifiedMemoryManager` 的 [acquireExecutionMemory](UnifiedMemoryManager.md#acquireExecutionMemory) 和 [acquireStorageMemory](UnifiedMemoryManager.md#acquireStorageMemory) 时
+* 调用 `UnifiedMemoryManager` 的 [acquireExecutionMemory](UnifiedMemoryManager.md#acquireExecutionMemory) 和 [acquireStorageMemory](UnifiedMemoryManager.md) 时

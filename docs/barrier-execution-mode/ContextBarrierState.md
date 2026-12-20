@@ -50,12 +50,12 @@ timerTask: TimerTask
 
 `ContextBarrierState` 使用一个 `TimerTask`（[Java]({{ java.api }}/java/util/TimerTask.html)）来确保 `barrier()` 调用可以超时。
 
-收到第一条全局同步消息时（[requesters](#requesters) 为空），`ContextBarrierState` 会在[处理 RequestToSync 消息](#handleRequest)的过程中调用 [initTimerTask](#initTimerTask)，创建一个 `TimerTask`（[Java]({{ java.api }}/java/util/TimerTask.html)）。随后立即调度这个 `TimerTask`，使其在 [spark.barrier.sync.timeout](../configuration-properties.md#spark.barrier.sync.timeout) 之后执行。
+收到第一条全局同步消息时（[requesters](#requesters) 为空），`ContextBarrierState` 会在[处理 RequestToSync 消息](#handleRequest)的过程中调用 [initTimerTask](#initTimerTask)，创建一个 `TimerTask`（[Java]({{ java.api }}/java/util/TimerTask.html)）。随后立即调度这个 `TimerTask`，使其在 [spark.barrier.sync.timeout](../configuration-properties.md) 之后执行。
 
 !!! note "spark.barrier.sync.timeout"
-    由于 [spark.barrier.sync.timeout](../configuration-properties.md#spark.barrier.sync.timeout) 默认是 `365d`（1 年），这个 `TimerTask` 要到一年之后才会运行。
+    由于 [spark.barrier.sync.timeout](../configuration-properties.md) 默认是 `365d`（1 年），这个 `TimerTask` 要到一年之后才会运行。
 
-[cancelTimerTask](#cancelTimerTask) 会停止这个 `TimerTask`。
+cancelTimerTask 会停止这个 `TimerTask`。
 
 ## 初始化 TimerTask { #initTimerTask }
 
@@ -64,7 +64,7 @@ initTimerTask(
   state: ContextBarrierState): Unit
 ```
 
-`initTimerTask` 创建一个新的 `TimerTask`（[Java]({{ java.api }}/java/util/TimerTask.html)），它执行时会向所有 [requesters](#requesters) 发送一个带有以下消息的 `SparkException`，随后对这个 [ContextBarrierId](#barrierId) 执行 [cleanupBarrierStage](BarrierCoordinator.md#cleanupBarrierStage)。
+`initTimerTask` 创建一个新的 `TimerTask`（[Java]({{ java.api }}/java/util/TimerTask.html)），它执行时会向所有 [requesters](#requesters) 发送一个带有以下消息的 `SparkException`，随后对这个 [ContextBarrierId](#barrierId) 执行 [cleanupBarrierStage](BarrierCoordinator.md)。
 
 ```text
 The coordinator didn't get all barrier sync requests
@@ -95,7 +95,7 @@ handleRequest(
   request: RequestToSync): Unit
 ```
 
-`handleRequest` 通过 [requestMethods](#requestMethods) 注册表，确保各屏障任务发来的 [RequestToSync](RequestToSync.md) 使用相同的 [RequestMethod](RequestMethod.md)。
+`handleRequest` 通过 requestMethods 注册表，确保各屏障任务发来的 [RequestToSync](RequestToSync.md) 使用相同的 [RequestMethod](RequestMethod.md)。
 
 `handleRequest` 断言请求中的[任务数](RequestToSync.md#numTasks)等于当前的 [numTasks](#numTasks)，以确保各屏障任务报告的任务数一致。否则，`handleRequest` 会报告 `IllegalArgumentException`：
 
@@ -136,11 +136,11 @@ Barrier sync epoch [barrierEpoch] from [barrierId] received all updates from tas
 finished successfully.
 ```
 
-`handleRequest` 将 [barrierEpoch](#barrierEpoch) 加一，清空 [requesters](#requesters) 和 [requestMethods](#requestMethods)，然后执行 [cancelTimerTask](#cancelTimerTask)。
+`handleRequest` 将 [barrierEpoch](#barrierEpoch) 加一，清空 [requesters](#requesters) 和 requestMethods，然后执行 cancelTimerTask。
 
 ---
 
-如果给定 [RequestToSync](RequestToSync.md) 的 [epoch](RequestToSync.md#epoch) 与当前的 [barrierEpoch](#barrierEpoch) 不同，`handleRequest` 会向给定的 `requester` 发回一条失败消息（带有 `SparkException`）：
+如果给定 [RequestToSync](RequestToSync.md) 的 [epoch](RequestToSync.md) 与当前的 [barrierEpoch](#barrierEpoch) 不同，`handleRequest` 会向给定的 `requester` 发回一条失败消息（带有 `SparkException`）：
 
 ```text
 The request to sync of [barrierId] with barrier epoch [barrierEpoch] has already finished.
@@ -149,14 +149,14 @@ Maybe task [taskId] is not properly killed.
 
 ---
 
-如果 [requestMethods](#requestMethods) 注册表中存在多种 [RequestMethod](RequestMethod.md)，`handleRequest` 会向 [requesters](#requesters)（包括给定的 `requester`）发回一条失败消息：
+如果 requestMethods 注册表中存在多种 [RequestMethod](RequestMethod.md)，`handleRequest` 会向 [requesters](#requesters)（包括给定的 `requester`）发回一条失败消息：
 
 ```text
 Different barrier sync types found for the sync [barrierId]: [requestMethods].
 Please use the same barrier sync type within a single sync.
 ```
 
-`handleRequest` 执行 [clear](#clear)。
+`handleRequest` 执行 clear。
 
 ---
 

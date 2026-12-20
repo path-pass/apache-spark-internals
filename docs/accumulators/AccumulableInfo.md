@@ -19,7 +19,7 @@
 以下情况会创建 `AccumulableInfo`：
 
 * 请求 `AccumulatorV2` [把自身转换为 AccumulableInfo](AccumulatorV2.md#toInfo)时
-* 调用 `JsonProtocol` 的 [accumulableInfoFromJson](../history-server/JsonProtocol.md#accumulableInfoFromJson) 时
+* 调用 `JsonProtocol` 的 [accumulableInfoFromJson](../history-server/JsonProtocol.md) 时
 * 请求 `SQLMetric`（[Spark SQL]({{ book.spark_sql }}/physical-operators/SQLMetric)）把自身转换为 `AccumulableInfo` 时
 
 ## <span id="internal"> internal 标志 { #internal-flag }
@@ -35,4 +35,4 @@ internal: Boolean
 以下情况会使用 `internal`：
 
 * 从 `LiveEntityHelpers` 获取 `newAccumulatorInfos` 时
-* 调用 `JsonProtocol` 的 [accumulableInfoToJson](../history-server/JsonProtocol.md#accumulableInfoToJson) 时
+* 调用 `JsonProtocol` 的 [accumulableInfoToJson](../history-server/JsonProtocol.md) 时

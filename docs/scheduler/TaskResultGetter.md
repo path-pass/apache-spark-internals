@@ -98,7 +98,7 @@ enqueueSuccessfulTask(
 对于 [DirectTaskResult](TaskResult.md#DirectTaskResult)，该任务会[检查可用于任务结果的内存](TaskSetManager.md)；如果任务结果的总大小超过 [spark.driver.maxResultSize](../configuration-properties.md#spark.driver.maxResultSize)，就直接返回。
 
 !!! note
-    `enqueueSuccessfulTask` 只是一个线程，从线程返回就意味着不再做其他事情。正因如此，内存不足时，[配额检查会中止任务集](TaskSetManager.md#canFetchMoreResults)。
+    `enqueueSuccessfulTask` 只是一个线程，从线程返回就意味着不再做其他事情。正因如此，内存不足时，[配额检查会中止任务集](TaskSetManager.md)。
 
 否则，当 _确实_ 有足够的内存容纳任务结果时，它会使用内部的线程本地变量 [taskResultSerializer](#taskResultSerializer) 反序列化该 `DirectTaskResult`。
 

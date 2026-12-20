@@ -49,4 +49,4 @@ addListener(
 
 * 调用 `LiveListenerBus` 的 [addToQueue](scheduler/LiveListenerBus.md#addToQueue) 时
 * 调用 `EventLogFileCompactor` 的 `initializeBuilders` 时
-* 调用 `FsHistoryProvider` 的 [doMergeApplicationListing](history-server/FsHistoryProvider.md#doMergeApplicationListing) 和 [rebuildAppStore](history-server/FsHistoryProvider.md#rebuildAppStore) 时
+* 调用 `FsHistoryProvider` 的 [doMergeApplicationListing](history-server/FsHistoryProvider.md) 和 [rebuildAppStore](history-server/FsHistoryProvider.md#rebuildAppStore) 时

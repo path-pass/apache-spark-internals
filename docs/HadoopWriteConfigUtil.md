@@ -1,6 +1,6 @@
 # HadoopWriteConfigUtil { #hadoopwriteconfigutil }
 
-`HadoopWriteConfigUtil[K, V]` 是[写入配置器](#implementations)的[抽象](#contract)，供 [SparkHadoopWriter](SparkHadoopWriter.md) [写出键值 RDD](SparkHadoopWriter.md#write) 时使用，服务于算子 [RDD.saveAsNewAPIHadoopDataset](rdd/PairRDDFunctions.md#saveAsNewAPIHadoopDataset) 和 [RDD.saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset)。
+`HadoopWriteConfigUtil[K, V]` 是[写入配置器](#implementations)的[抽象](#contract)，供 [SparkHadoopWriter](SparkHadoopWriter.md) [写出键值 RDD](SparkHadoopWriter.md#write) 时使用，服务于算子 [RDD.saveAsNewAPIHadoopDataset](rdd/PairRDDFunctions.md#saveAsNewAPIHadoopDataset) 和 [RDD.saveAsHadoopDataset](rdd/PairRDDFunctions.md)。
 
 ## 契约 { #contract }
 

@@ -24,7 +24,7 @@ sourceName: String
 
 以下情况会使用：
 
-* 请求 `MetricsSystem` [构建指标源标识符](MetricsSystem.md#buildRegistryName)，以及调用它的 [getSourcesByName](MetricsSystem.md#getSourcesByName) 时
+* 请求 `MetricsSystem` [构建指标源标识符](MetricsSystem.md#buildRegistryName)，以及调用它的 [getSourcesByName](MetricsSystem.md) 时
 
 ## 实现 { #implementations }
 

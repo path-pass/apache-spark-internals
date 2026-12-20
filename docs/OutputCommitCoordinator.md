@@ -35,7 +35,7 @@ coordinatorRef: Option[RpcEndpointRef]
 
 执行 [canCommit](#canCommit) 时，executor 通过 `coordinatorRef` 向 `OutputCommitCoordinator` 发送 `AskPermissionToCommitOutput`。
 
-执行 [stop](#stop) 时，通过 `coordinatorRef` 停止 driver 上的 `OutputCommitCoordinator`。
+执行 stop 时，通过 `coordinatorRef` 停止 driver 上的 `OutputCommitCoordinator`。
 
 ## <span id="canCommit"> canCommit { #cancommit }
 

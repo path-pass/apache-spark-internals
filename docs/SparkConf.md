@@ -23,7 +23,7 @@ getAllWithPrefix(
   prefix: String): Array[(String, String)]
 ```
 
-`getAllWithPrefix` 从 [getAll](#getAll) 的返回结果中收集以给定 `prefix` 开头的键。
+`getAllWithPrefix` 从 getAll 的返回结果中收集以给定 `prefix` 开头的键。
 
 最后，`getAllWithPrefix` 从这些键中去掉给定的 `prefix`。
 
@@ -31,9 +31,9 @@ getAllWithPrefix(
 
 以下情况会使用 `getAllWithPrefix`：
 
-* 调用 `SparkConf` 的 [getExecutorEnv](#getExecutorEnv)（前缀 `spark.executorEnv.`）和 [fillMissingMagicCommitterConfsIfNeeded](#fillMissingMagicCommitterConfsIfNeeded)（前缀 `spark.hadoop.fs.s3a.bucket.`）时
+* 调用 `SparkConf` 的 [getExecutorEnv](#getExecutorEnv)（前缀 `spark.executorEnv.`）和 fillMissingMagicCommitterConfsIfNeeded（前缀 `spark.hadoop.fs.s3a.bucket.`）时
 * 从 `ExecutorPluginContainer` 获取 [executorPlugins](plugins/ExecutorPluginContainer.md#executorPlugins)（前缀 `spark.plugins.internal.conf.`）时
-* 调用 `ResourceUtils` 的 [parseResourceRequest](stage-level-scheduling/ResourceUtils.md#parseResourceRequest)、[listResourceIds](stage-level-scheduling/ResourceUtils.md#listResourceIds)、[addTaskResourceRequests](stage-level-scheduling/ResourceUtils.md#addTaskResourceRequests)、[parseResourceRequirements](stage-level-scheduling/ResourceUtils.md#parseResourceRequirements) 时
+* 调用 `ResourceUtils` 的 [parseResourceRequest](stage-level-scheduling/ResourceUtils.md)、[listResourceIds](stage-level-scheduling/ResourceUtils.md#listResourceIds)、[addTaskResourceRequests](stage-level-scheduling/ResourceUtils.md#addTaskResourceRequests)、[parseResourceRequirements](stage-level-scheduling/ResourceUtils.md#parseResourceRequirements) 时
 * 调用 `SortShuffleManager` 的 [loadShuffleExecutorComponents](shuffle/SortShuffleManager.md#loadShuffleExecutorComponents)（前缀 `spark.shuffle.plugin.__config__.`）时
 * 调用 `ServerInfo` 的 `addFilters` 时
 
@@ -44,7 +44,7 @@ loadFromSystemProperties(
   silent: Boolean): SparkConf
 ```
 
-`loadFromSystemProperties` 把所有以 `spark.` 为前缀的系统属性[记录](#set)到这个 `SparkConf` 中。
+`loadFromSystemProperties` 把所有以 `spark.` 为前缀的系统属性记录到这个 `SparkConf` 中。
 
 !!! tip "静默加载系统属性"
 
@@ -77,7 +77,7 @@ getExecutorEnv: Seq[(String, String)]
 
 以下情况会使用 `getExecutorEnv`：
 
-* [创建](SparkContext.md) `SparkContext`（并获取 [executorEnvs](SparkContext.md#executorEnvs)）时
+* [创建](SparkContext.md) `SparkContext`（并获取 [executorEnvs](SparkContext.md)）时
 
 ### <span id="setExecutorEnv"> setExecutorEnv { #setexecutorenv }
 
@@ -90,13 +90,13 @@ setExecutorEnv(
   variable: String, value: String): SparkConf
 ```
 
-`setExecutorEnv` 为给定的各个键值对中的键加上 [spark.executorEnv.](#spark.executorEnv) 前缀，然后[设置](#set)相应的环境变量。
+`setExecutorEnv` 为给定的各个键值对中的键加上 [spark.executorEnv.](#spark.executorEnv) 前缀，然后设置相应的环境变量。
 
 ---
 
 以下情况会使用 `setExecutorEnv`：
 
-* 调用 `SparkContext` 的 [updatedConf](SparkContext.md#updatedConf) 时
+* 调用 `SparkContext` 的 [updatedConf](SparkContext.md) 时
 
 ## 日志 { #logging }
 

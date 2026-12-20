@@ -9,7 +9,7 @@ tags:
 
 ## <span id="TaskMetrics"> TaskMetrics { #taskmetrics }
 
-`ShuffleReadMetrics` 可以通过 [TaskMetrics.shuffleReadMetrics](TaskMetrics.md#shuffleReadMetrics) 访问。
+`ShuffleReadMetrics` 可以通过 [TaskMetrics.shuffleReadMetrics](TaskMetrics.md) 访问。
 
 ## <span id="Serializable"> Serializable { #serializable }
 

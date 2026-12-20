@@ -58,7 +58,7 @@ registerMetrics(
   appId: String): Unit
 ```
 
-为[应用程序 ID](../SparkContext.md#applicationId) 注册指标
+为[应用程序 ID](../SparkContext.md) 注册指标
 
 仅用于 [DriverPluginContainer](DriverPluginContainer.md)
 
@@ -74,8 +74,8 @@ shutdown(): Unit
 
 以下情况会使用：
 
-* 调用 `SparkContext` 的 [stop](../SparkContext.md#stop) 时
-* 调用 `Executor` 的 [stop](../executor/Executor.md#stop) 时
+* 调用 `SparkContext` 的 [stop](../SparkContext.md) 时
+* 调用 `Executor` 的 [stop](../executor/Executor.md) 时
 
 ## 实现 { #implementations }
 

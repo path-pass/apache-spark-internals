@@ -2,7 +2,7 @@
 
 `SparkSubmitCommandBuilder` 是一种 [AbstractCommandBuilder](../AbstractCommandBuilder.md)。
 
-`SparkSubmitCommandBuilder` 用于构建命令，[spark-submit](index.md#main) 和 [SparkLauncher](../SparkLauncher.md) 用这个命令启动 Spark 应用程序。
+`SparkSubmitCommandBuilder` 用于构建命令，[spark-submit](index.md) 和 [SparkLauncher](../SparkLauncher.md) 用这个命令启动 Spark 应用程序。
 
 `SparkSubmitCommandBuilder` 根据第一个参数区分各种 shell：
 
@@ -27,7 +27,7 @@
 
 以下情况会使用 `pyspark-shell-main`：
 
-* [创建](#creating-instance) `SparkSubmitCommandBuilder`，然后请求它[构建命令](#buildCommand)（实际上是 [buildPySparkShellCommand](#buildPySparkShellCommand)）时
+* 创建 `SparkSubmitCommandBuilder`，然后请求它[构建命令](#buildCommand)（实际上是 [buildPySparkShellCommand](#buildPySparkShellCommand)）时
 
 ## 构建命令 { #buildCommand }
 
@@ -44,8 +44,8 @@
 
 应用程序资源 | 命令构建方法
 ---------------------|----------------
- [pyspark-shell-main](#pyspark-shell-main)（且 [isSpecialCommand](#isSpecialCommand) 为假）| [buildPySparkShellCommand](#buildPySparkShellCommand)
- `sparkr-shell-main`（且 [isSpecialCommand](#isSpecialCommand) 为假）| [buildSparkRCommand](#buildSparkRCommand)
+ [pyspark-shell-main](#pyspark-shell-main)（且 isSpecialCommand 为假）| [buildPySparkShellCommand](#buildPySparkShellCommand)
+ `sparkr-shell-main`（且 isSpecialCommand 为假）| buildSparkRCommand
  *其他任何值* | [buildSparkSubmitCommand](#buildSparkSubmitCommand)
 
 ### buildPySparkShellCommand { #buildPySparkShellCommand }
@@ -58,15 +58,15 @@ List<String> buildPySparkShellCommand(
 ??? note "appArgs 应为空"
     `buildPySparkShellCommand` 会确保：
 
-    * 没有 [appArgs](#appArgs)
-    * 如果有 [appArgs](#appArgs)，第一个参数不是 Python 脚本（扩展名为 `.py` 的文件）
+    * 没有 appArgs
+    * 如果有 appArgs，第一个参数不是 Python 脚本（扩展名为 `.py` 的文件）
 
 `buildPySparkShellCommand` 把[应用程序资源](../AbstractCommandBuilder.md#appResource)设为 `pyspark-shell`。
 
 ??? note "pyspark-shell-main 被重新定义为 pyspark-shell"
     针对应用程序资源 `pyspark-shell-main` 请求[命令](#buildCommand)时，会执行 `buildPySparkShellCommand`，此时该应用程序资源被重新定义（*重置*）为 `pyspark-shell`。
 
-`buildPySparkShellCommand` 用给定的 `env` 和 `PYSPARK_SUBMIT_ARGS` 执行 [constructEnvVarArgs](#constructEnvVarArgs)。
+`buildPySparkShellCommand` 用给定的 `env` 和 `PYSPARK_SUBMIT_ARGS` 执行 constructEnvVarArgs。
 
 `buildPySparkShellCommand` 定义一个内部集合 `pyargs`，存放要执行的 shell 命令的各个部分。
 
@@ -83,7 +83,7 @@ List<String> buildPySparkShellCommand(
 环境变量 | 配置属性
 ---------------------|-----------------------
  `PYSPARK_PYTHON` | `spark.pyspark.python`
- `SPARK_REMOTE` | 选项 [remote](../AbstractCommandBuilder.md#remote) 或 `spark.remote`
+ `SPARK_REMOTE` | 选项 [remote](../AbstractCommandBuilder.md) 或 `spark.remote`
 
 最后，如果指定了 `PYSPARK_DRIVER_PYTHON_OPTS`，`buildPySparkShellCommand` 会复制其中的所有选项。
 
@@ -94,7 +94,7 @@ List<String> buildSparkSubmitCommand(
   Map<String, String> env)
 ```
 
-`buildSparkSubmitCommand` 首先[构建所谓的有效配置](#getEffectiveConfig)。处于 [client 模式](#isClientMode)时，`buildSparkSubmitCommand` 会把 [spark.driver.extraClassPath](../../driver.md#spark_driver_extraClassPath) 添加到生成的 Spark 命令中。
+`buildSparkSubmitCommand` 首先构建所谓的有效配置。处于 client 模式时，`buildSparkSubmitCommand` 会把 [spark.driver.extraClassPath](../../driver.md) 添加到生成的 Spark 命令中。
 
 `buildSparkSubmitCommand` 传入额外的类路径（仅限 `client` 部署模式），[构建 Java 命令的第一部分](../AbstractCommandBuilder.md#buildJavaCommand)。
 
@@ -125,8 +125,8 @@ List<String> buildSparkSubmitArgs()
 以下情况会使用 `buildSparkSubmitArgs`：
 
 * 调用 `InProcessLauncher` 的 `startApplication` 时
-* 调用 `SparkLauncher` 的 [createBuilder](../SparkLauncher.md#createBuilder) 时
-* 调用 `SparkSubmitCommandBuilder` 的 [buildSparkSubmitCommand](#buildSparkSubmitCommand) 和 [constructEnvVarArgs](#constructEnvVarArgs) 时
+* 调用 `SparkLauncher` 的 [createBuilder](../SparkLauncher.md) 时
+* 调用 `SparkSubmitCommandBuilder` 的 [buildSparkSubmitCommand](#buildSparkSubmitCommand) 和 constructEnvVarArgs 时
 
 ## SparkSubmitCommandBuilder 属性与 SparkSubmitOptionParser 属性的对应关系 { #sparksubmitcommandbuilder-properties-and-sparksubmitoptionparser-attributes }
 

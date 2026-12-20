@@ -1,6 +1,6 @@
 # SerializedShuffleHandle { #serializedshufflehandle }
 
-`SerializedShuffleHandle` 是一种 [BaseShuffleHandle](BaseShuffleHandle.md)，`SortShuffleManager` 在[注册 shuffle](SortShuffleManager.md#registerShuffle) 时，如果无法选用 [BypassMergeSortShuffleHandle](BypassMergeSortShuffleHandle.md)，且 [canUseSerializedShuffle](SortShuffleWriter.md#canUseSerializedShuffle) 返回 `true`，就会使用它。
+`SerializedShuffleHandle` 是一种 [BaseShuffleHandle](BaseShuffleHandle.md)，`SortShuffleManager` 在[注册 shuffle](SortShuffleManager.md#registerShuffle) 时，如果无法选用 [BypassMergeSortShuffleHandle](BypassMergeSortShuffleHandle.md)，且 [canUseSerializedShuffle](SortShuffleWriter.md) 返回 `true`，就会使用它。
 
 `SerializedShuffleHandle` 指示 `SortShuffleManager` 在收到获取 [ShuffleWriter](SortShuffleManager.md#getWriter) 的请求时使用 [UnsafeShuffleWriter](UnsafeShuffleWriter.md)。
 

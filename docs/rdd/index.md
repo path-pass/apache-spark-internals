@@ -82,7 +82,7 @@ RDD 是 [SparkContext](../SparkContext.md)（可通过 `context` 属性获取）
 RDD 只存在于唯一的一个 [SparkContext](../SparkContext.md) 中，SparkContext 构成了一道逻辑边界。
 
 !!! note
-    RDD [不能在](../SparkContext.md#sparkcontext-and-rdd)多个 `SparkContexts` 之间共享。
+    RDD [不能在](../SparkContext.md)多个 `SparkContexts` 之间共享。
 
 RDD 可以有一个可选的友好名称，通过 `name` 访问，并可用 `=` 修改：
 

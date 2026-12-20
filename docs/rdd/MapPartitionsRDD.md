@@ -16,9 +16,9 @@
 
 以下情况会创建 `MapPartitionsRDD`：
 
-* 调用 `PairRDDFunctions` 的 [mapValues](PairRDDFunctions.md#mapValues) 和 [flatMapValues](PairRDDFunctions.md#flatMapValues) 时
-* 调用 `RDD` 的 [map](RDD.md#map)、[flatMap](RDD.md#flatMap)、[filter](RDD.md#filter)、[glom](RDD.md#glom)、[mapPartitions](RDD.md#mapPartitions)、[mapPartitionsWithIndexInternal](RDD.md#mapPartitionsWithIndexInternal)、[mapPartitionsInternal](RDD.md#mapPartitionsInternal)、[mapPartitionsWithIndex](RDD.md#mapPartitionsWithIndex) 时
-* 调用 `RDDBarrier` 的 [mapPartitions](../barrier-execution-mode/RDDBarrier.md#mapPartitions)、[mapPartitionsWithIndex](../barrier-execution-mode/RDDBarrier.md#mapPartitionsWithIndex) 时
+* 调用 `PairRDDFunctions` 的 [mapValues](PairRDDFunctions.md) 和 [flatMapValues](PairRDDFunctions.md) 时
+* 调用 `RDD` 的 [map](RDD.md)、[flatMap](RDD.md)、[filter](RDD.md)、[glom](RDD.md)、[mapPartitions](RDD.md)、[mapPartitionsWithIndexInternal](RDD.md)、[mapPartitionsInternal](RDD.md)、[mapPartitionsWithIndex](RDD.md) 时
+* 调用 `RDDBarrier` 的 [mapPartitions](../barrier-execution-mode/RDDBarrier.md)、[mapPartitionsWithIndex](../barrier-execution-mode/RDDBarrier.md) 时
 
 ## 屏障 RDD { #barrier-rdd }
 
@@ -30,8 +30,8 @@
 
 标志 `isFromBarrier` 默认关闭（`false`），只能通过 [RDDBarrier](../barrier-execution-mode/RDDBarrier.md) 的转换操作打开（`true`）：
 
-* [RDDBarrier.mapPartitions](../barrier-execution-mode/RDDBarrier.md#mapPartitions)
-* [RDDBarrier.mapPartitionsWithIndex](../barrier-execution-mode/RDDBarrier.md#mapPartitionsWithIndex)
+* [RDDBarrier.mapPartitions](../barrier-execution-mode/RDDBarrier.md)
+* [RDDBarrier.mapPartitionsWithIndex](../barrier-execution-mode/RDDBarrier.md)
 
 ### isBarrier_ { #isBarrier_ }
 

@@ -15,7 +15,7 @@
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 
-请求 `SparkContext` [初始化](../SparkContext.md#listenerBus)时，会创建并[启动](#start) `LiveListenerBus`。
+请求 `SparkContext` [初始化](../SparkContext.md)时，会创建并[启动](#start) `LiveListenerBus`。
 
 ## <span id="queues"> 事件队列 { #event-queues }
 
@@ -31,7 +31,7 @@ queues: CopyOnWriteArrayList[AsyncEventQueue]
 
 * [向队列注册监听器](#addToQueue)
 * [向所有队列发布事件](#post)
-* [注销监听器](#removeListener)
+* 注销监听器
 * [启动 LiveListenerBus](#start)
 
 ## <span id="metrics"> LiveListenerBusMetrics { #livelistenerbusmetrics }
@@ -123,7 +123,7 @@ addToStatusQueue(
   listener: SparkListenerInterface): Unit
 ```
 
-`addToStatusQueue` 把给定的 [SparkListenerInterface](../SparkListenerInterface.md) [添加](#addToQueue)到 [appStatus](#APP_STATUS_QUEUE) 队列。
+`addToStatusQueue` 把给定的 [SparkListenerInterface](../SparkListenerInterface.md) [添加](#addToQueue)到 appStatus 队列。
 
 以下情况会使用 `addToStatusQueue`：
 
@@ -139,11 +139,11 @@ addToSharedQueue(
   listener: SparkListenerInterface): Unit
 ```
 
-`addToSharedQueue` 把给定的 [SparkListenerInterface](../SparkListenerInterface.md) [添加](#addToQueue)到 [shared](#SHARED_QUEUE) 队列。
+`addToSharedQueue` 把给定的 [SparkListenerInterface](../SparkListenerInterface.md) [添加](#addToQueue)到 shared 队列。
 
 以下情况会使用 `addToSharedQueue`：
 
-* 请求 `SparkContext` [注册 SparkListener](../SparkContext.md#addSparkListener) 以及[注册额外的 SparkListener](../SparkContext.md#setupAndStartListenerBus)时
+* 请求 `SparkContext` [注册 SparkListener](../SparkContext.md) 以及[注册额外的 SparkListener](../SparkContext.md)时
 * 创建 `ExecutionListenerBus`（Spark Structured Streaming）时
 
 ## <span id="addToManagementQueue"> 向 executorManagement 队列注册监听器 { #registering-listener-with-executormanagement-queue }
@@ -153,7 +153,7 @@ addToManagementQueue(
   listener: SparkListenerInterface): Unit
 ```
 
-`addToManagementQueue` 把给定的 [SparkListenerInterface](../SparkListenerInterface.md) [添加](#addToQueue)到 [executorManagement](#EXECUTOR_MANAGEMENT_QUEUE) 队列。
+`addToManagementQueue` 把给定的 [SparkListenerInterface](../SparkListenerInterface.md) [添加](#addToQueue)到 executorManagement 队列。
 
 以下情况会使用 `addToManagementQueue`：
 
@@ -167,7 +167,7 @@ addToEventLogQueue(
   listener: SparkListenerInterface): Unit
 ```
 
-`addToEventLogQueue` 把给定的 [SparkListenerInterface](../SparkListenerInterface.md) [添加](#addToQueue)到 [eventLog](#EVENT_LOG_QUEUE) 队列。
+`addToEventLogQueue` 把给定的 [SparkListenerInterface](../SparkListenerInterface.md) [添加](#addToQueue)到 eventLog 队列。
 
 以下情况会使用 `addToEventLogQueue`：
 

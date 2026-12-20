@@ -11,10 +11,10 @@
 
 以下情况会创建 `TransportContext`：
 
-* 调用 `ExternalBlockStoreClient` 的 [init](../storage/ExternalBlockStoreClient.md#init) 时
+* 调用 `ExternalBlockStoreClient` 的 [init](../storage/ExternalBlockStoreClient.md) 时
 * 调用 `ExternalShuffleService` 的 [start](../external-shuffle-service/ExternalShuffleService.md#start) 时
 * 调用 `NettyBlockTransferService` 的 [init](../storage/NettyBlockTransferService.md#init) 时
-* [创建](../rpc/NettyRpcEnv.md#transportContext) `NettyRpcEnv` 以及调用其 [downloadClient](../rpc/NettyRpcEnv.md#downloadClient) 时
+* [创建](../rpc/NettyRpcEnv.md) `NettyRpcEnv` 以及调用其 [downloadClient](../rpc/NettyRpcEnv.md) 时
 * 调用 `YarnShuffleService`（Spark on YARN）的 `serviceInit` 时
 
 ## <span id="createServer"> 创建服务器 { #creating-server }
@@ -35,8 +35,8 @@ TransportServer createServer(
 
 * 调用 `YarnShuffleService`（Spark on YARN）的 `serviceInit` 时
 * 调用 `ExternalShuffleService` 的 [start](../external-shuffle-service/ExternalShuffleService.md#start) 时
-* 调用 `NettyBlockTransferService` 的 [createServer](../storage/NettyBlockTransferService.md#createServer) 时
-* 调用 `NettyRpcEnv` 的 [startServer](../rpc/NettyRpcEnv.md#startServer) 时
+* 调用 `NettyBlockTransferService` 的 [createServer](../storage/NettyBlockTransferService.md) 时
+* 调用 `NettyRpcEnv` 的 [startServer](../rpc/NettyRpcEnv.md) 时
 
 ## <span id="createClientFactory"> 创建 TransportClientFactory { #creating-transportclientfactory }
 
@@ -52,6 +52,6 @@ TransportClientFactory createClientFactory(
 
 以下情况会使用 `createClientFactory`：
 
-* 调用 `ExternalBlockStoreClient` 的 [init](../storage/ExternalBlockStoreClient.md#init) 时
+* 调用 `ExternalBlockStoreClient` 的 [init](../storage/ExternalBlockStoreClient.md) 时
 * 调用 `NettyBlockTransferService` 的 [init](../storage/NettyBlockTransferService.md#init) 时
-* [创建](../rpc/NettyRpcEnv.md#clientFactory) `NettyRpcEnv` 以及调用其 [downloadClient](../rpc/NettyRpcEnv.md#downloadClient) 时
+* [创建](../rpc/NettyRpcEnv.md) `NettyRpcEnv` 以及调用其 [downloadClient](../rpc/NettyRpcEnv.md) 时

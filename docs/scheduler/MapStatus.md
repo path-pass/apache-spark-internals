@@ -33,8 +33,8 @@ shuffle map 输出的 [BlockManagerId](../storage/BlockManagerId.md)，即 `Shuf
 
 以下情况会使用：
 
-* 调用 `ShuffleStatus` 的 [removeMapOutput](ShuffleStatus.md#removeMapOutput) 和 [removeOutputsByFilter](ShuffleStatus.md#removeOutputsByFilter) 时
-* 从 `MapOutputTrackerMaster` 获取 [shuffle map 输出最多的位置](MapOutputTrackerMaster.md#getLocationsWithLargestOutputs)以及调用其 [getMapLocation](MapOutputTrackerMaster.md#getMapLocation) 时
+* 调用 `ShuffleStatus` 的 [removeMapOutput](ShuffleStatus.md#removeMapOutput) 和 [removeOutputsByFilter](ShuffleStatus.md) 时
+* 从 `MapOutputTrackerMaster` 获取 [shuffle map 输出最多的位置](MapOutputTrackerMaster.md#getLocationsWithLargestOutputs)以及调用其 [getMapLocation](MapOutputTrackerMaster.md) 时
 * 使用 `MapOutputTracker` 工具[转换 MapStatus](MapOutputTracker.md#convertMapStatuses) 时
 * 请求 `DAGScheduler` [处理 ShuffleMapTask 完成事件](DAGScheduler.md#handleTaskCompletion)时
 

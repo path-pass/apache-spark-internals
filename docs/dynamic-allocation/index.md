@@ -27,11 +27,11 @@
 
 ## SparkContext.killExecutors { #sparkcontextkillexecutors }
 
-启用动态分配时，不支持 [SparkContext.killExecutors](../SparkContext.md#killExecutors)。
+启用动态分配时，不支持 [SparkContext.killExecutors](../SparkContext.md)。
 
 ## 可编程的动态分配 { #programmable-dynamic-allocation }
 
-`SparkContext` 提供了一个[用于增减 executor 的开发者 API](../SparkContext.md#dynamic-allocation)。
+`SparkContext` 提供了一个[用于增减 executor 的开发者 API](../SparkContext.md)。
 
 ## <span id="getDynamicAllocationInitialExecutors"> 获取动态分配的初始 executor 数 { #getting-initial-number-of-executors-for-dynamic-allocation }
 
@@ -76,7 +76,7 @@ spark.executor.instances less than spark.dynamicAllocation.minExecutors is inval
 Using initial executors = [initialExecutors], max of spark.dynamicAllocation.initialExecutors, spark.dynamicAllocation.minExecutors and spark.executor.instances
 ```
 
-请求 `ExecutorAllocationManager` [设置初始 executor 数](ExecutorAllocationManager.md#initialNumExecutors)时，会使用 `getDynamicAllocationInitialExecutors`。
+请求 `ExecutorAllocationManager` [设置初始 executor 数](ExecutorAllocationManager.md)时，会使用 `getDynamicAllocationInitialExecutors`。
 
 ## 参考资料 { #resources }
 

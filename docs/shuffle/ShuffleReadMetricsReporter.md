@@ -16,7 +16,7 @@ Shuffle 读取指标 | 使用时机
  从远程拉取的合并数据分片数（Merged Remote Chunks Fetched）| FIXME
  从远程合并数据中读取的字节数（Merged Remote Bytes Read）| FIXME
  远程合并数据请求耗时（Merged Remote Requests Duration）| FIXME
- 拉取的远程数据块数（Remote Blocks Fetched）| [ShuffleBlockFetcherIterator](../storage/ShuffleBlockFetcherIterator.md#shuffleRemoteMetricsUpdate) 处理 [ShuffleBlockChunkId](../storage/BlockId.md#ShuffleBlockChunkId) 时
+ 拉取的远程数据块数（Remote Blocks Fetched）| [ShuffleBlockFetcherIterator](../storage/ShuffleBlockFetcherIterator.md) 处理 [ShuffleBlockChunkId](../storage/BlockId.md#ShuffleBlockChunkId) 时
  从远程读取的字节数（Remote Bytes Read）| FIXME
  从远程读取并写入磁盘的字节数（Remote Bytes Read To Disk）| FIXME
  远程请求耗时（Remote Requests Duration）| FIXME

@@ -25,5 +25,5 @@ void onBlockFetchSuccess(
 ## 实现 { #implementations }
 
 * [ShuffleBlockFetcherIterator](../storage/ShuffleBlockFetcherIterator.md#sendRequest) 中的匿名实现
-* [BlockTransferService](../storage/BlockTransferService.md#fetchBlockSync) 中的匿名实现
+* [BlockTransferService](../storage/BlockTransferService.md) 中的匿名实现
 * [RetryingBlockFetchListener](RetryingBlockFetcher.md#RetryingBlockFetchListener)

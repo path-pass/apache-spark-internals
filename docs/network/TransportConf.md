@@ -17,8 +17,8 @@
 创建 `TransportConf` 时会传入一个模块名称，表示这些传输相关的配置属性属于哪个模块。根据 [SparkTransportConf](SparkTransportConf.md#fromSparkConf)，取值如下：
 
 * `shuffle`
-* 对于 [NettyRpcEnv](../rpc/NettyRpcEnv.md#transportConf)，为 `rpc`
-* 对于 [NettyRpcEnv](../rpc/NettyRpcEnv.md#downloadClient)，为 `files`
+* 对于 [NettyRpcEnv](../rpc/NettyRpcEnv.md)，为 `rpc`
+* 对于 [NettyRpcEnv](../rpc/NettyRpcEnv.md)，为 `files`
 
 ### <span id="getModuleName"> getModuleName { #getmodulename }
 
@@ -84,7 +84,7 @@ spark.[module].[suffix]
 
 ### <span id="SPARK_NETWORK_IO_RETRYWAIT_KEY"><span id="io.retryWait"><span id="ioRetryWaitTimeMs"> io.retryWait { #ioretrywait }
 
-发生 `IOException` 后，重试前等待的时间。仅当 [maxIORetries](#maxIORetries) 大于 0 时才有意义。
+发生 `IOException` 后，重试前等待的时间。仅当 maxIORetries 大于 0 时才有意义。
 
 默认值：`5s`
 

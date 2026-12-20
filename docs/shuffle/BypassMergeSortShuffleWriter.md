@@ -25,13 +25,13 @@
 DiskBlockObjectWriter[] partitionWriters
 ```
 
-`BypassMergeSortShuffleWriter` 为 [Partitioner](#partitioner) 确定的每个[分区](#numPartitions)使用一个 [DiskBlockObjectWriter](../storage/DiskBlockObjectWriter.md)。
+`BypassMergeSortShuffleWriter` 为 Partitioner 确定的每个[分区](#numPartitions)使用一个 [DiskBlockObjectWriter](../storage/DiskBlockObjectWriter.md)。
 
 [把记录写入 shuffle 文件](#write)时，`BypassMergeSortShuffleWriter` 会断言此前没有创建过 `partitionWriters`。
 
-[写入](#write)时，`BypassMergeSortShuffleWriter` 从 [BlockManager](#blockManager) 获取与 [Partitioner](#partitioner) 的[分区](#numPartitions)数相同数量的 [DiskBlockObjectWriter](../storage/BlockManager.md#getDiskWriter)。
+[写入](#write)时，`BypassMergeSortShuffleWriter` 从 [BlockManager](#blockManager) 获取与 Partitioner 的[分区](#numPartitions)数相同数量的 [DiskBlockObjectWriter](../storage/BlockManager.md#getDiskWriter)。
 
-[写入](#write)时，`BypassMergeSortShuffleWriter` 根据记录的键从 [Partitioner](#partitioner) 获取[分区](../rdd/Partitioner.md#getPartition)，找到该分区对应的 `DiskBlockObjectWriter`，请求它[写出该分区的记录](../storage/DiskBlockObjectWriter.md#write)。所有记录都写入各自的 shuffle 文件后，会调用这些 `DiskBlockObjectWriter` 的 [commitAndGet](../storage/DiskBlockObjectWriter.md#commitAndGet)。
+[写入](#write)时，`BypassMergeSortShuffleWriter` 根据记录的键从 Partitioner 获取[分区](../rdd/Partitioner.md#getPartition)，找到该分区对应的 `DiskBlockObjectWriter`，请求它[写出该分区的记录](../storage/DiskBlockObjectWriter.md#write)。所有记录都写入各自的 shuffle 文件后，会调用这些 `DiskBlockObjectWriter` 的 [commitAndGet](../storage/DiskBlockObjectWriter.md#commitAndGet)。
 
 `BypassMergeSortShuffleWriter` 在[写出分区数据](#writePartitionedData)时使用这些分区写入器，最后移除对它们的引用（置为 `null`）。
 
@@ -62,7 +62,7 @@ DiskBlockObjectWriter[] partitionWriters
 
 ### <span id="transferToEnabled"><span id="spark.file.transferTo"> spark.file.transferTo { #sparkfiletransferto }
 
-BypassMergeSortShuffleWriter 根据配置属性 [spark.file.transferTo](../configuration-properties.md#spark.file.transferTo) 控制在[写入分区文件](#writePartitionedFile)时是否使用 Java New I/O。
+BypassMergeSortShuffleWriter 根据配置属性 [spark.file.transferTo](../configuration-properties.md#spark.file.transferTo) 控制在写入分区文件时是否使用 Java New I/O。
 
 ## <span id="write"> 把记录写入 Shuffle 文件 { #writing-out-records-to-shuffle-file }
 
@@ -79,9 +79,9 @@ void write(
 
 `write` 从 [BlockManager](#blockManager) 获取 [DiskBlockManager](../storage/BlockManager.md#diskBlockManager)，然后，`write` 为[每个分区](#numPartitions)从中获取一个 [shuffle 数据块 ID 及对应文件](../storage/DiskBlockManager.md#createTempShuffleBlock)。`write`（使用 [BlockManager](#blockManager)）为该 shuffle 数据块创建一个 [DiskBlockObjectWriter](../storage/BlockManager.md#getDiskWriter)。`write` 将对 `DiskBlockObjectWriters` 的引用保存到内部注册表 [partitionWriters](#partitionWriters) 中。
 
-创建完所有 `DiskBlockObjectWriters` 后，`write` 请求 [ShuffleWriteMetrics](#writeMetrics) [增加 shuffle 写入时间指标](../executor/ShuffleWriteMetrics.md#incWriteTime)。
+创建完所有 `DiskBlockObjectWriters` 后，`write` 请求 [ShuffleWriteMetrics](#writeMetrics) [增加 shuffle 写入时间指标](../executor/ShuffleWriteMetrics.md)。
 
-对每条记录（一个键值对），write 根据键从 [Partitioner](#partitioner) 获取[分区 ID](../rdd/Partitioner.md#getPartition)。然后以这个分区 ID 为下标，在 [DiskBlockObjectWriter](#partitionWriters) 中找到对应的分区写入器，[把当前记录写入数据块文件](../storage/DiskBlockObjectWriter.md#write)。
+对每条记录（一个键值对），write 根据键从 Partitioner 获取[分区 ID](../rdd/Partitioner.md#getPartition)。然后以这个分区 ID 为下标，在 [DiskBlockObjectWriter](#partitionWriters) 中找到对应的分区写入器，[把当前记录写入数据块文件](../storage/DiskBlockObjectWriter.md#write)。
 
 所有记录都写入各自的数据块文件后，write 对每个 [DiskBlockObjectWriter](#partitionWriters) 执行以下操作：
 
@@ -94,14 +94,14 @@ void write(
 !!! note
     此时，所有记录都已保存在本地磁盘上的 shuffle 数据块文件中，并按键分布到各个数据块文件里。
 
-`write` 从 [IndexShuffleBlockResolver](#shuffleBlockResolver) 获取该 [shuffle](#shuffleId) 和 [map ID](#mapId) 的 [shuffle 文件](IndexShuffleBlockResolver.md#getDataFile)。
+`write` 从 [IndexShuffleBlockResolver](#shuffleBlockResolver) 获取该 shuffle 和 [map ID](#mapId) 的 [shuffle 文件](IndexShuffleBlockResolver.md#getDataFile)。
 
-`write` 根据 shuffle 文件的名称创建一个临时文件，并[把所有按分区划分的 shuffle 文件写入其中](#writePartitionedFile)。每个分区 shuffle 文件的大小保存在内部注册表 [partitionLengths](#partitionLengths) 中。
+`write` 根据 shuffle 文件的名称创建一个临时文件，并把所有按分区划分的 shuffle 文件写入其中。每个分区 shuffle 文件的大小保存在内部注册表 [partitionLengths](#partitionLengths) 中。
 
 !!! note
     此时，所有按分区划分的 shuffle 数据块文件已合并为一个 map shuffle 数据文件。
 
-`write` 请求 [IndexShuffleBlockResolver](#shuffleBlockResolver) 使用 [partitionLengths](#partitionLengths) 和临时 shuffle 输出文件，为该 [shuffle](#shuffleId) 和 [map ID](#mapId) [写入 shuffle 索引文件和数据文件](IndexShuffleBlockResolver.md#writeIndexFileAndCommit)。
+`write` 请求 [IndexShuffleBlockResolver](#shuffleBlockResolver) 使用 [partitionLengths](#partitionLengths) 和临时 shuffle 输出文件，为该 shuffle 和 [map ID](#mapId) [写入 shuffle 索引文件和数据文件](IndexShuffleBlockResolver.md#writeIndexFileAndCommit)。
 
 `write` 返回一个 [shuffle map 输出状态](../scheduler/MapStatus.md)（包含 [shuffle 服务器 ID](../storage/BlockManager.md#shuffleServerId) 和 [partitionLengths](#partitionLengths)）。
 
@@ -126,11 +126,11 @@ long[] writePartitionedData(
 
 `writePartitionedData` 确保 [DiskBlockObjectWriter](#partitionWriters) 可用（`partitionWriters != null`）。
 
-对[每个分区](#numPartitions)，`writePartitionedData` 从 [FileSegment](#partitionWriterSegments) 中取出分区文件。只有分区文件存在时，`writePartitionedData` 才会从给定的 [ShuffleMapOutputWriter](ShuffleMapOutputWriter.md) 获取一个 [ShufflePartitionWriter](ShuffleMapOutputWriter.md#getPartitionWriter)，并写出分区数据。最后，`writePartitionedData` 删除该文件。
+对[每个分区](#numPartitions)，`writePartitionedData` 从 [FileSegment](#partitionWriterSegments) 中取出分区文件。只有分区文件存在时，`writePartitionedData` 才会从给定的 [ShuffleMapOutputWriter](ShuffleMapOutputWriter.md) 获取一个 [ShufflePartitionWriter](ShuffleMapOutputWriter.md)，并写出分区数据。最后，`writePartitionedData` 删除该文件。
 
 `writePartitionedData` 请求 [ShuffleWriteMetricsReporter](#writeMetrics) [增加写入时间](ShuffleWriteMetricsReporter.md#incWriteTime)。
 
-最后，`writePartitionedData` 调用 `ShuffleMapOutputWriter` 的 [commitAllPartitions](ShuffleMapOutputWriter.md#commitAllPartitions)，并返回 map 输出文件中每个分区的大小。
+最后，`writePartitionedData` 调用 `ShuffleMapOutputWriter` 的 [commitAllPartitions](ShuffleMapOutputWriter.md)，并返回 map 输出文件中每个分区的大小。
 
 ## <span id="copyStream"> 在输入流之间复制原始字节 { #copying-raw-bytes-between-input-streams }
 

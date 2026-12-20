@@ -8,9 +8,9 @@ Spark 应用程序启动时，也就是[创建](../SparkContext.md#creating-inst
 
 `TaskSchedulerImpl` [根据 executor 资源 offer 生成任务](#resourceOffers)。
 
-`TaskSchedulerImpl` 可以[按主机和端口跟踪机架](#getRackForHost)，不过这只在 Hadoop YARN 集群管理器中使用。
+`TaskSchedulerImpl` 可以按主机和端口跟踪机架，不过这只在 Hadoop YARN 集群管理器中使用。
 
-可以通过配置属性 [spark.scheduler.mode](../configuration-properties.md#spark.scheduler.mode) 选择[调度策略](SchedulingMode.md)。
+可以通过配置属性 [spark.scheduler.mode](../configuration-properties.md) 选择[调度策略](SchedulingMode.md)。
 
 `TaskSchedulerImpl` 借助 [SchedulableBuilder](SchedulableBuilder.md) [提交任务](#submitTasks)。
 
@@ -23,7 +23,7 @@ Spark 应用程序启动时，也就是[创建](../SparkContext.md#creating-inst
 * <span id="isLocal"> `isLocal` 标志（默认值：`false`）
 * <span id="clock"> `Clock`（默认值：`SystemClock`）
 
-创建过程中，`TaskSchedulerImpl` 把 [schedulingMode](TaskScheduler.md#schedulingMode) 设为配置属性 [spark.scheduler.mode](../configuration-properties.md#spark.scheduler.mode) 的值。
+创建过程中，`TaskSchedulerImpl` 把 [schedulingMode](TaskScheduler.md#schedulingMode) 设为配置属性 [spark.scheduler.mode](../configuration-properties.md) 的值。
 
 !!! note
     `schedulingMode` 是 [TaskScheduler](TaskScheduler.md#schedulingMode) 抽象的一部分。
@@ -66,11 +66,11 @@ backend: SchedulerBackend
 
 `TaskSchedulerImpl` 会先[等待 SchedulerBackend 就绪](#waitBackendReady)，再请求它执行以下操作：
 
-* 调用 [submitTasks](#submitTasks)、[statusUpdate](#statusUpdate)、[handleFailedTask](#handleFailedTask)、[checkSpeculatableTasks](#checkSpeculatableTasks) 和 [executorLost](#executorLost) 时，[重新发起资源 offer](SchedulerBackend.md#reviveOffers)
+* 调用 [submitTasks](#submitTasks)、[statusUpdate](#statusUpdate)、[handleFailedTask](#handleFailedTask)、[checkSpeculatableTasks](#checkSpeculatableTasks) 和 executorLost 时，[重新发起资源 offer](SchedulerBackend.md#reviveOffers)
 
-* 调用 [killTaskAttempt](#killTaskAttempt) 和 [killAllTaskAttempts](#killAllTaskAttempts) 时，[杀死任务](SchedulerBackend.md#killTask)
+* 调用 killTaskAttempt 和 killAllTaskAttempts 时，[杀死任务](SchedulerBackend.md#killTask)
 
-* 获取 [defaultParallelism](#defaultParallelism)、[applicationId](#applicationId) 和 [applicationAttemptId](#applicationAttemptId) 时，分别提供[默认并行度](SchedulerBackend.md#defaultParallelism)、[applicationId](SchedulerBackend.md#applicationId) 和 [applicationAttemptId](SchedulerBackend.md#applicationAttemptId)
+* 获取 [defaultParallelism](#defaultParallelism)、[applicationId](#applicationId) 和 applicationAttemptId 时，分别提供[默认并行度](SchedulerBackend.md#defaultParallelism)、[applicationId](SchedulerBackend.md#applicationId) 和 [applicationAttemptId](SchedulerBackend.md#applicationAttemptId)
 
 ## <span id="applicationId"> Spark 应用程序的唯一标识符 { #unique-identifier-of-spark-application }
 
@@ -107,7 +107,7 @@ handleSuccessfulTask(
   taskResult: DirectTaskResult[_]): Unit
 ```
 
-`handleSuccessfulTask` 调用给定 [TaskSetManager](TaskSetManager.md) 的 [handleSuccessfulTask](TaskSetManager.md#handleSuccessfulTask)，并传入 `tid` 和 `taskResult`。
+`handleSuccessfulTask` 调用给定 [TaskSetManager](TaskSetManager.md) 的 [handleSuccessfulTask](TaskSetManager.md)，并传入 `tid` 和 `taskResult`。
 
 以下情况会使用 `handleSuccessfulTask`：
 
@@ -300,7 +300,7 @@ defaultParallelism(): Int
 `defaultParallelism` 从 [SchedulerBackend](#backend) 获取[默认并行度](SchedulerBackend.md#defaultParallelism)。
 
 !!! note
-    **默认并行度** 是确定作业规模的提示值。在没有显式指定分区数时，`SparkContext` 用它来[创建分区数合适的 RDD](../SparkContext.md#defaultParallelism)。
+    **默认并行度** 是确定作业规模的提示值。在没有显式指定分区数时，`SparkContext` 用它来[创建分区数合适的 RDD](../SparkContext.md)。
 
 ## <span id="submitTasks"> 提交 TaskSet 中的任务以供执行 { #submitting-tasks-of-taskset-for-execution }
 
@@ -428,7 +428,7 @@ Removed TaskSet [id], whose tasks have all completed, from pool [name]
 
 以下情况会使用 `taskSetFinished`：
 
-* 调用 `TaskSetManager` 的 [maybeFinishTaskSet](TaskSetManager.md#maybeFinishTaskSet) 时
+* 调用 `TaskSetManager` 的 [maybeFinishTaskSet](TaskSetManager.md) 时
 
 ## <span id="executorAdded"> 通知 DAGScheduler 有新的 executor { #notifying-dagscheduler-about-new-executor }
 
@@ -442,7 +442,7 @@ executorAdded(
 
 !!! note
 
-    `executorAdded` 使用的是调用 setDAGScheduler 时传入的 [DAGScheduler](#dagScheduler)。
+    `executorAdded` 使用的是调用 setDAGScheduler 时传入的 DAGScheduler。
 
 ## 为可用的 executor 资源 offer 创建 TaskDescription { #resourceOffers }
 
@@ -530,7 +530,7 @@ parentName: [name], name: [name], runningTasks: [count]
 maybeInitBarrierCoordinator(): Unit
 ```
 
-除非已经注册了 [BarrierCoordinator](#barrierCoordinator)，否则 `maybeInitBarrierCoordinator` 会创建一个 [BarrierCoordinator](../barrier-execution-mode/BarrierCoordinator.md)，并以 **barrierSync** 这个名称注册它。
+除非已经注册了 BarrierCoordinator，否则 `maybeInitBarrierCoordinator` 会创建一个 [BarrierCoordinator](../barrier-execution-mode/BarrierCoordinator.md)，并以 **barrierSync** 这个名称注册它。
 
 最后，`maybeInitBarrierCoordinator` 会记录如下 INFO 日志：
 
@@ -615,7 +615,7 @@ workerRemoved(
 Handle removed worker [workerId]: [message]
 ```
 
-最后，`workerRemoved` 调用 [DAGScheduler](#dagScheduler) 的 [workerRemoved](DAGScheduler.md#workerRemoved)。
+最后，`workerRemoved` 调用 DAGScheduler 的 [workerRemoved](DAGScheduler.md#workerRemoved)。
 
 ## calculateAvailableSlots { #calculateAvailableSlots }
 

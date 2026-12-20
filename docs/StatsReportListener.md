@@ -7,7 +7,7 @@ tags:
 
 `org.apache.spark.scheduler.StatsReportListener`（参见 [该监听器的 scaladoc](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.scheduler.StatsReportListener)）是一种 [SparkListener](SparkListener.md)，在每个阶段完成时记录汇总统计信息。
 
-`StatsReportListener` 监听 [SparkListenerTaskEnd](SparkListenerTaskEnd.md) 和 [SparkListenerStageCompleted](SparkListener.md#SparkListenerStageCompleted) 事件，并以 `INFO` 日志级别打印出来。
+`StatsReportListener` 监听 [SparkListenerTaskEnd](SparkListenerTaskEnd.md) 和 [SparkListenerStageCompleted](SparkListener.md) 事件，并以 `INFO` 日志级别打印出来。
 
 !!! tip
 

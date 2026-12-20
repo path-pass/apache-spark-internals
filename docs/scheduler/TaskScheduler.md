@@ -125,7 +125,7 @@ defaultParallelism(): Int
 
 *默认并行度*
 
-从 `SparkContext` 获取[默认并行度](../SparkContext.md#defaultParallelism)时使用
+从 `SparkContext` 获取[默认并行度](../SparkContext.md)时使用
 
 </td>
 </tr>

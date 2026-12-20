@@ -33,7 +33,7 @@
 * [pageSizeBytes](#pageSizeBytes)
 * [为 Tungsten 消费者分配内存块](#allocatePage)
 * [freePage](#freePage)
-* [getMemoryConsumptionForThisTask](#getMemoryConsumptionForThisTask)
+* getMemoryConsumptionForThisTask
 
 ## <span id="pageTable"> 页表（MemoryBlock） { #page-table-memoryblocks }
 
@@ -91,7 +91,7 @@ BitSet allocatedPages
 * [allocatePage](#allocatePage)
 * [cleanUpAllAllocatedMemory](#cleanUpAllAllocatedMemory)
 
-在 `OFF_HEAP` 模式下，`TaskMemoryManager` 在执行 [encodePageNumberAndOffset](#encodePageNumberAndOffset) 和 [getOffsetInPage](#getOffsetInPage) 时必须调整偏移量。
+在 `OFF_HEAP` 模式下，`TaskMemoryManager` 在执行 encodePageNumberAndOffset 和 [getOffsetInPage](#getOffsetInPage) 时必须调整偏移量。
 
 在 `OFF_HEAP` 模式下，`TaskMemoryManager` 不返回[页](#getPage)。
 
@@ -112,18 +112,18 @@ long acquireExecutionMemory(
 
 `acquireExecutionMemory` 从 [MemoryManager](#memoryManager) 为 [MemoryConsumer](MemoryConsumer.md) 分配最多 `required` 字节的执行内存。
 
-如果一开始分配不到足够的内存，`acquireExecutionMemory` 会请求所有具有相同 [MemoryMode](MemoryConsumer.md#getMode) 的消费者进行[溢写](MemoryConsumer.md#spill)，包括本次申请内存的消费者自身。
+如果一开始分配不到足够的内存，`acquireExecutionMemory` 会请求所有具有相同 [MemoryMode](MemoryConsumer.md) 的消费者进行[溢写](MemoryConsumer.md#spill)，包括本次申请内存的消费者自身。
 
 `acquireExecutionMemory` 返回分配到的内存量。
 
 以下情况会使用 `acquireExecutionMemory`：
 
-* 请求 `MemoryConsumer` [获取执行内存](MemoryConsumer.md#acquireMemory)时
+* 请求 `MemoryConsumer` [获取执行内存](MemoryConsumer.md)时
 * 请求 `TaskMemoryManager` [分配页](#allocatePage)时
 
 ---
 
-`acquireExecutionMemory` 以 `required` 字节数、[taskAttemptId](#taskAttemptId) 以及 [MemoryConsumer](MemoryConsumer.md) 的 [MemoryMode](MemoryConsumer.md#getMode) 为参数，请求 [MemoryManager](#memoryManager) [获取执行内存](MemoryManager.md#acquireExecutionMemory)。
+`acquireExecutionMemory` 以 `required` 字节数、[taskAttemptId](#taskAttemptId) 以及 [MemoryConsumer](MemoryConsumer.md) 的 [MemoryMode](MemoryConsumer.md) 为参数，请求 [MemoryManager](#memoryManager) [获取执行内存](MemoryManager.md#acquireExecutionMemory)。
 
 最后，`acquireExecutionMemory` 注册该 `MemoryConsumer`，即把它添加到注册表 [consumers](#consumers) 中，并记录如下 DEBUG 日志：
 
@@ -133,7 +133,7 @@ Task [taskAttemptId] acquired [got] for [consumer]
 
 ---
 
-如果 `MemoryManager` 提供的内存少于 `required`，`acquireExecutionMemory` 会在注册表 [consumers](#consumers) 中找出 [MemoryMode](MemoryConsumer.md#getMode) 相同且[已用内存](MemoryConsumer.md#getUsed)不为零的 [MemoryConsumer](MemoryConsumer.md)，并按内存用量排序。然后逐个请求这些消费者[溢写](MemoryConsumer.md#spill)，直到获得足够的内存，或没有消费者能再通过溢写释放内存为止。
+如果 `MemoryManager` 提供的内存少于 `required`，`acquireExecutionMemory` 会在注册表 [consumers](#consumers) 中找出 [MemoryMode](MemoryConsumer.md) 相同且[已用内存](MemoryConsumer.md)不为零的 [MemoryConsumer](MemoryConsumer.md)，并按内存用量排序。然后逐个请求这些消费者[溢写](MemoryConsumer.md#spill)，直到获得足够的内存，或没有消费者能再通过溢写释放内存为止。
 
 某个 `MemoryConsumer` 释放内存时，`acquireExecutionMemory` 会记录如下 DEBUG 日志：
 
@@ -165,11 +165,11 @@ void releaseExecutionMemory(
 Task [taskAttemptId] release [size] from [consumer]
 ```
 
-最后，`releaseExecutionMemory` 调用 [MemoryManager](#memoryManager) 的 [releaseExecutionMemory](MemoryManager.md#releaseExecutionMemory)。
+最后，`releaseExecutionMemory` 调用 [MemoryManager](#memoryManager) 的 [releaseExecutionMemory](MemoryManager.md)。
 
 以下情况会使用 `releaseExecutionMemory`：
 
-* 请求 `MemoryConsumer` [释放内存](MemoryConsumer.md#freeMemory)时
+* 请求 `MemoryConsumer` [释放内存](MemoryConsumer.md)时
 * 调用 `TaskMemoryManager` 的 [allocatePage](#allocatePage) 和 [freePage](#freePage) 时
 
 ## 页大小 { #pageSizeBytes }
@@ -185,7 +185,7 @@ long pageSizeBytes()
 以下情况会使用 `pageSizeBytes`：
 
 * [创建](MemoryConsumer.md#pageSize) `MemoryConsumer` 时
-* [创建](../shuffle/ShuffleExternalSorter.md#pageSize)作为 `MemoryConsumer` 的 `ShuffleExternalSorter` 时
+* [创建](../shuffle/ShuffleExternalSorter.md)作为 `MemoryConsumer` 的 `ShuffleExternalSorter` 时
 
 ## <span id="showMemoryUsage"> 报告内存使用情况 { #reporting-memory-usage }
 
@@ -199,13 +199,13 @@ void showMemoryUsage()
 Memory used in task [taskAttemptId]
 ```
 
-`showMemoryUsage` 请求每个 [MemoryConsumer](#consumers) [报告已用内存](MemoryConsumer.md#getUsed)。对于内存用量不为零的消费者，`showMemoryUsage` 会记录如下 INFO 日志：
+`showMemoryUsage` 请求每个 [MemoryConsumer](#consumers) [报告已用内存](MemoryConsumer.md)。对于内存用量不为零的消费者，`showMemoryUsage` 会记录如下 INFO 日志：
 
 ```text
 Acquired by [consumer]: [memUsage]
 ```
 
-`showMemoryUsage` 调用 [MemoryManager](#memoryManager) 的 [getExecutionMemoryUsageForTask](MemoryManager.md#getExecutionMemoryUsageForTask)，计算未计入任何特定消费者名下的内存量。
+`showMemoryUsage` 调用 [MemoryManager](#memoryManager) 的 [getExecutionMemoryUsageForTask](MemoryManager.md)，计算未计入任何特定消费者名下的内存量。
 
 `showMemoryUsage` 会记录如下 INFO 日志：
 
@@ -213,7 +213,7 @@ Acquired by [consumer]: [memUsage]
 [memoryNotAccountedFor] bytes of memory were used by task [taskAttemptId] but are not associated with specific consumers
 ```
 
-`showMemoryUsage` 从 [MemoryManager](#memoryManager) 获取 [executionMemoryUsed](MemoryManager.md#executionMemoryUsed) 和 [storageMemoryUsed](MemoryManager.md#storageMemoryUsed)，并记录如下 INFO 日志：
+`showMemoryUsage` 从 [MemoryManager](#memoryManager) 获取 [executionMemoryUsed](MemoryManager.md) 和 [storageMemoryUsed](MemoryManager.md#storageMemoryUsed)，并记录如下 INFO 日志：
 
 ```text
 [executionMemoryUsed] bytes of memory are used for execution and
@@ -222,7 +222,7 @@ Acquired by [consumer]: [memUsage]
 
 以下情况会使用 `showMemoryUsage`：
 
-* 请求 `MemoryConsumer` [抛出 OutOfMemoryError](MemoryConsumer.md#throwOom)时
+* 请求 `MemoryConsumer` [抛出 OutOfMemoryError](MemoryConsumer.md)时
 
 ## <span id="cleanUpAllAllocatedMemory"> 清理所有已分配的内存 { #cleaning-up-all-allocated-memory }
 
@@ -232,7 +232,7 @@ long cleanUpAllAllocatedMemory()
 
 然后清空 `consumers` 集合。
 
-`cleanUpAllAllocatedMemory` 在注册表 [consumers](#consumers) 中找出所有仍[占用内存](MemoryConsumer.md#getUsed)的已注册 [MemoryConsumer](MemoryConsumer.md)，并为每个这样的消费者记录如下 DEBUG 日志：
+`cleanUpAllAllocatedMemory` 在注册表 [consumers](#consumers) 中找出所有仍[占用内存](MemoryConsumer.md)的已注册 [MemoryConsumer](MemoryConsumer.md)，并为每个这样的消费者记录如下 DEBUG 日志：
 
 ```text
 unreleased [getUsed] memory from [consumer]
@@ -254,9 +254,9 @@ unreleased page: [page] in task [taskAttemptId]
 
 ---
 
-`cleanUpAllAllocatedMemory` 以 [acquiredButNotUsed](#acquiredButNotUsed) 和 [tungstenMemoryMode](#tungstenMemoryMode) 为参数，请求 [MemoryManager](#memoryManager) [释放未被任何消费者使用的执行内存](MemoryManager.md#releaseExecutionMemory)。
+`cleanUpAllAllocatedMemory` 以 [acquiredButNotUsed](#acquiredButNotUsed) 和 [tungstenMemoryMode](#tungstenMemoryMode) 为参数，请求 [MemoryManager](#memoryManager) [释放未被任何消费者使用的执行内存](MemoryManager.md)。
 
-最后，`cleanUpAllAllocatedMemory` 请求 [MemoryManager](#memoryManager) [释放该任务的全部执行内存](MemoryManager.md#releaseAllExecutionMemoryForTask)。
+最后，`cleanUpAllAllocatedMemory` 请求 [MemoryManager](#memoryManager) [释放该任务的全部执行内存](MemoryManager.md)。
 
 ---
 
@@ -275,7 +275,7 @@ MemoryBlock allocatePage(
 `allocatePage` 分配一块满足以下条件的内存，即 _页_：
 
 1. 页大小小于上限 [MAXIMUM_PAGE_SIZE_BYTES](#MAXIMUM_PAGE_SIZE_BYTES)
-1. 供与 [TaskMemoryManager](#tungstenMemoryMode) 具有相同 [MemoryMode](MemoryConsumer.md#getMode) 的 [MemoryConsumer](MemoryConsumer.md) 使用
+1. 供与 [TaskMemoryManager](#tungstenMemoryMode) 具有相同 [MemoryMode](MemoryConsumer.md) 的 [MemoryConsumer](MemoryConsumer.md) 使用
 
 `allocatePage` 以 `size` 和 [MemoryConsumer](MemoryConsumer.md) 为参数调用 [acquireExecutionMemory](#acquireExecutionMemory)。如果这次分配最终得到的字节数不大于 `0`，`allocatePage` 会立即返回 `null`。
 
@@ -295,7 +295,7 @@ Allocate page number [pageNumber] ([acquired] bytes)
 
 以下情况会使用 `allocatePage`：
 
-* 请求 `MemoryConsumer` 分配[数组](MemoryConsumer.md#allocateArray)和[页](MemoryConsumer.md#allocatePage)时
+* 请求 `MemoryConsumer` 分配[数组](MemoryConsumer.md)和[页](MemoryConsumer.md)时
 
 ### <span id="allocatePage-TooLargePageException"> TooLargePageException { #toolargepageexception }
 
@@ -325,7 +325,7 @@ void freePage(
 
 以下情况会使用 `pageSizeBytes`：
 
-* 调用 `MemoryConsumer` 的 [freePage](MemoryConsumer.md#freePage) 和 [throwOom](MemoryConsumer.md#throwOom) 时
+* 调用 `MemoryConsumer` 的 [freePage](MemoryConsumer.md) 和 [throwOom](MemoryConsumer.md) 时
 
 ## <span id="getPage"> 获取页 { #getting-page }
 

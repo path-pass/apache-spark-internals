@@ -25,7 +25,7 @@ render(
 
 `render` 需要请求参数 `poolname` 和 `attempt`。
 
-`render` 从[父 StagesTab](#parent) 的 [AppStatusStore](../status/AppStatusStore.md) 获取 [PoolData](../status/AppStatusStore.md#pool)，用它渲染 `Fair Scheduler Pool` 页面。
+`render` 从[父 StagesTab](#parent) 的 [AppStatusStore](../status/AppStatusStore.md) 获取 [PoolData](../status/AppStatusStore.md)，用它渲染 `Fair Scheduler Pool` 页面。
 
 ## 简介 { #introduction }
 

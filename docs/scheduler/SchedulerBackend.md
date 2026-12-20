@@ -21,7 +21,7 @@ applicationAttemptId(): Option[String]
 
 以下情况会使用：
 
-* 从 `TaskSchedulerImpl` 获取 [Spark 应用程序的执行尝试 ID](TaskSchedulerImpl.md#applicationAttemptId)时
+* 从 `TaskSchedulerImpl` 获取 [Spark 应用程序的执行尝试 ID](TaskSchedulerImpl.md)时
 
 ### <span id="applicationId"><span id="appId"> applicationId { #applicationid }
 
@@ -59,7 +59,7 @@ getDriverAttributes: Option[Map[String, String]]
 
 以下情况会使用：
 
-* 调用 `SparkContext` 的 [postApplicationStart](../SparkContext.md#postApplicationStart) 时
+* 调用 `SparkContext` 的 [postApplicationStart](../SparkContext.md) 时
 
 ### <span id="getDriverLogUrls"> getDriverLogUrls { #getdriverlogurls }
 
@@ -73,7 +73,7 @@ getDriverLogUrls: Option[Map[String, String]]
 
 以下情况会使用：
 
-* 调用 `SparkContext` 的 [postApplicationStart](../SparkContext.md#postApplicationStart) 时
+* 调用 `SparkContext` 的 [postApplicationStart](../SparkContext.md) 时
 
 ### <span id="isReady"> isReady { #isready }
 
@@ -105,8 +105,8 @@ killTask(
 
 以下情况会使用：
 
-* 调用 `TaskSchedulerImpl` 的 [killTaskAttempt](TaskSchedulerImpl.md#killTaskAttempt) 和 [killAllTaskAttempts](TaskSchedulerImpl.md#killAllTaskAttempts) 时
-* 请求 `TaskSetManager` [处理已成功完成的任务尝试](TaskSetManager.md#handleSuccessfulTask)时
+* 调用 `TaskSchedulerImpl` 的 [killTaskAttempt](TaskSchedulerImpl.md) 和 [killAllTaskAttempts](TaskSchedulerImpl.md) 时
+* 请求 `TaskSetManager` [处理已成功完成的任务尝试](TaskSetManager.md)时
 
 ### 最大并发任务数 { #maxNumConcurrentTasks }
 
@@ -144,7 +144,7 @@ reviveOffers(): Unit
 
 * [检查是否有可进行推测执行的任务](TaskSchedulerImpl.md#checkSpeculatableTasks)
 
-* [处理 executor 丢失事件](TaskSchedulerImpl.md#executorLost)
+* [处理 executor 丢失事件](TaskSchedulerImpl.md)
 
 ### <span id="start"> 启动 SchedulerBackend { #starting-schedulerbackend }
 

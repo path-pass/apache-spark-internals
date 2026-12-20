@@ -23,7 +23,7 @@
 
 * [堆内 ExecutionMemoryPool](MemoryManager.md#onHeapExecutionMemoryPool) 与[堆内 StorageMemoryPool](MemoryManager.md#onHeapStorageMemoryPool) 的池大小之和正好等于[最大堆内存](#maxHeapMemory)
 
-* [堆外 ExecutionMemoryPool](MemoryManager.md#offHeapExecutionMemoryPool) 与[堆外 StorageMemoryPool](MemoryManager.md#offHeapStorageMemoryPool) 的池大小之和正好等于[最大堆外内存](MemoryManager.md#maxOffHeapMemory)
+* [堆外 ExecutionMemoryPool](MemoryManager.md#offHeapExecutionMemoryPool) 与[堆外 StorageMemoryPool](MemoryManager.md#offHeapStorageMemoryPool) 的池大小之和正好等于[最大堆外内存](MemoryManager.md)
 
 ## <span id="maxOnHeapStorageMemory"> 可用堆内存储内存总量 { #total-available-on-heap-memory-for-storage }
 
@@ -33,7 +33,7 @@ maxOnHeapStorageMemory: Long
 
 `maxOnHeapStorageMemory` 是 [MemoryManager](MemoryManager.md#maxOnHeapStorageMemory) 抽象的一部分。
 
-`maxOnHeapStorageMemory` 等于[最大堆内存](#maxHeapMemory)减去[堆内执行内存池](MemoryManager.md#onHeapExecutionMemoryPool)的[已用内存](ExecutionMemoryPool.md#memoryUsed)。
+`maxOnHeapStorageMemory` 等于[最大堆内存](#maxHeapMemory)减去[堆内执行内存池](MemoryManager.md#onHeapExecutionMemoryPool)的[已用内存](ExecutionMemoryPool.md)。
 
 ## <span id="onHeapStorageRegionSize"> 堆内存储内存的大小 { #size-of-the-on-heap-storage-memory }
 
@@ -127,8 +127,8 @@ MemoryMode | ON_HEAP | OFF_HEAP
 -----------|---------|---------
 executionPool | [onHeapExecutionMemoryPool](MemoryManager.md#onHeapExecutionMemoryPool) | [offHeapExecutionMemoryPool](MemoryManager.md#offHeapExecutionMemoryPool)
 storagePool   | [onHeapStorageMemoryPool](MemoryManager.md#onHeapStorageMemoryPool) | [offHeapStorageMemoryPool](MemoryManager.md#offHeapStorageMemoryPool)
-storageRegionSize | [onHeapStorageRegionSize](#onHeapStorageRegionSize) | [offHeapStorageMemory](MemoryManager.md#offHeapStorageMemory)
-maxMemory     | [maxHeapMemory](#maxHeapMemory) | [maxOffHeapMemory](MemoryManager.md#maxOffHeapMemory)
+storageRegionSize | [onHeapStorageRegionSize](#onHeapStorageRegionSize) | [offHeapStorageMemory](MemoryManager.md)
+maxMemory     | [maxHeapMemory](#maxHeapMemory) | [maxOffHeapMemory](MemoryManager.md)
 
 最后，`acquireExecutionMemory` 传入 [maybeGrowExecutionPool](#maybeGrowExecutionPool) 函数和[用于计算执行内存池最大容量的函数](#computeMaxExecutionPoolSize)，请求 [ExecutionMemoryPool](ExecutionMemoryPool.md) [获取](ExecutionMemoryPool.md#acquireMemory) `numBytes` 字节的内存。
 
@@ -154,6 +154,6 @@ computeMaxExecutionPoolSize(): Long
 `computeMaxExecutionPoolSize` 根据当前内存模式（`ON_HEAP` 或 `OFF_HEAP`），取以下两个值中的较小值：
 
 * [堆内](MemoryManager.md#onHeapStorageMemoryPool)或[堆外](MemoryManager.md#offHeapStorageMemoryPool)存储内存池的[已用内存](StorageMemoryPool.md#memoryUsed)
-* [堆内](#onHeapStorageRegionSize)或[堆外](MemoryManager.md#offHeapStorageMemory)存储内存大小
+* [堆内](#onHeapStorageRegionSize)或[堆外](MemoryManager.md)存储内存大小
 
-最后，`computeMaxExecutionPoolSize` 返回最大内存减去上述较小值后的剩余内存量。对于 `ON_HEAP` 和 `OFF_HEAP` 内存模式，最大内存分别是 [maxHeapMemory](#maxHeapMemory) 和 [maxOffHeapMemory](MemoryManager.md#maxOffHeapMemory)。
+最后，`computeMaxExecutionPoolSize` 返回最大内存减去上述较小值后的剩余内存量。对于 `ON_HEAP` 和 `OFF_HEAP` 内存模式，最大内存分别是 [maxHeapMemory](#maxHeapMemory) 和 [maxOffHeapMemory](MemoryManager.md)。

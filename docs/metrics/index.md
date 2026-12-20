@@ -1,6 +1,6 @@
 # Spark 指标 { #spark-metrics }
 
-**Spark 指标** 提供 [Spark 子系统](MetricsSystem.md#subsystems)（*指标实例*，例如 Spark 应用程序的 driver 或 Spark Standalone 集群的 master）的执行指标。
+**Spark 指标** 提供 [Spark 子系统](MetricsSystem.md)（*指标实例*，例如 Spark 应用程序的 driver 或 Spark Standalone 集群的 master）的执行指标。
 
 Spark 指标使用 Java 库 [Dropwizard Metrics]({{ codahale.home }}) 作为指标基础设施。
 

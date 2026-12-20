@@ -17,7 +17,7 @@ DriverPlugin driverPlugin()
 
 以下情况会使用：
 
-* [创建](DriverPluginContainer.md#driverPlugins) `DriverPluginContainer` 时
+* [创建](DriverPluginContainer.md) `DriverPluginContainer` 时
 
 ### <span id="executorPlugin"> Executor 端组件 { #executor-side-component }
 

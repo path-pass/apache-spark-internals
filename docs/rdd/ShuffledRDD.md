@@ -40,7 +40,7 @@ tags:
 以下情况也会使用该 `Partitioner`：
 
 * [getDependencies](#getDependencies)（创建唯一的 [ShuffleDependency](ShuffleDependency.md#partitioner)）
-* [getPartitions](#getPartitions)（按 `Partitioner` 的 [numPartitions](Partitioner.md#numPartitions) 创建相同数量的 `ShuffledRDDPartition`）
+* getPartitions（按 `Partitioner` 的 [numPartitions](Partitioner.md#numPartitions) 创建相同数量的 `ShuffledRDDPartition`）
 
 ## <span id="getDependencies"> 依赖 { #dependencies }
 
@@ -50,7 +50,7 @@ tags:
     getDependencies: Seq[Dependency[_]]
     ```
 
-    `getDependencies` 是 [RDD](RDD.md#getDependencies) 抽象的一部分。
+    `getDependencies` 是 [RDD](RDD.md) 抽象的一部分。
 
 如果定义了[用户指定的 Serializer](#userSpecifiedSerializer)，`getDependencies` 就使用它，否则从当前的 [SerializerManager](../serializer/SerializerManager.md) [获取一个](../serializer/SerializerManager.md#getSerializer)。
 

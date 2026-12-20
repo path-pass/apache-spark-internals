@@ -13,7 +13,7 @@
 
 ## 配置属性 { #configuration-properties }
 
-[创建](#creating-instance)时，`TransportClientFactory` 从给定的 [TransportContext](#context) 获取 [TransportConf](TransportContext.md#getConf)，用于读取以下（配置）属性的值：
+[创建](#creating-instance)时，`TransportClientFactory` 从给定的 [TransportContext](#context) 获取 [TransportConf](TransportContext.md)，用于读取以下（配置）属性的值：
 
 * [io.numConnectionsPerPeer](TransportConf.md#numConnectionsPerPeer)
 * [io.mode](TransportConf.md#ioMode)

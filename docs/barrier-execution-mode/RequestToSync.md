@@ -21,7 +21,7 @@ executor 上的屏障任务通过 [BarrierTaskContext](BarrierTaskContext.md) �
 * <span id="stageId"> 阶段 ID
 * <span id="stageAttemptId"> 阶段尝试 ID
 * <span id="taskAttemptId"> 任务尝试 ID
-* <span id="barrierEpoch"> [BarrierEpoch](BarrierTaskContext.md#barrierEpoch)
+* <span id="barrierEpoch"> [BarrierEpoch](BarrierTaskContext.md)
 * <span id="partitionId"> 分区 ID
 * <span id="message"> 消息
 * <span id="requestMethod"> [RequestMethod](RequestMethod.md)

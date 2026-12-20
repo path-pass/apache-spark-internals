@@ -85,7 +85,7 @@ buildRegistryName(
 
 FIXME 补全其他组件的情况。
 
-请求 `MetricsSystem` [注册](#registerSource)或[移除](#removeSource)指标源时，会使用 `buildRegistryName`。
+请求 `MetricsSystem` [注册](#registerSource)或移除指标源时，会使用 `buildRegistryName`。
 
 ## <span id="registerSources"> 为 Spark 实例注册指标源 { #registering-metrics-sources-for-spark-instance }
 
@@ -216,7 +216,7 @@ log4j.logger.org.apache.spark.metrics.MetricsSystem=ALL
 
 以下情况会使用：
 
-* 请求 MetricsSystem [注册](#registerSource)或[移除](#removeSource)指标源时
+* 请求 MetricsSystem [注册](#registerSource)或移除指标源时
 * 请求 MetricsSystem [启动](#start)（进而[注册指标 sink](#registerSinks)）时
 
 ### <span id="metricsConfig"> MetricsConfig { #metricsconfig }

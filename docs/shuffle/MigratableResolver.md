@@ -13,7 +13,7 @@ getMigrationBlocks(
 
 以下情况会使用：
 
-* 调用 `ShuffleMigrationRunnable` 的 [run](../storage/ShuffleMigrationRunnable.md#run) 时
+* 调用 `ShuffleMigrationRunnable` 的 [run](../storage/ShuffleMigrationRunnable.md) 时
 
 ### <span id="getStoredShuffles"> getStoredShuffles { #getstoredshuffles }
 
@@ -23,7 +23,7 @@ getStoredShuffles(): Seq[ShuffleBlockInfo]
 
 以下情况会使用：
 
-* 调用 `BlockManagerDecommissioner` 的 [refreshOffloadingShuffleBlocks](../storage/BlockManagerDecommissioner.md#refreshOffloadingShuffleBlocks) 时
+* 调用 `BlockManagerDecommissioner` 的 [refreshOffloadingShuffleBlocks](../storage/BlockManagerDecommissioner.md) 时
 
 ### <span id="putShuffleBlockAsStream"> putShuffleBlockAsStream { #putshuffleblockasstream }
 

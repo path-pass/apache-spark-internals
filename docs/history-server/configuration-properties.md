@@ -98,7 +98,7 @@ Spark 默认提供四种编解码器：lz4、lzf、snappy 和 zstd。
 
 **spark.eventLog.overwrite**
 
-控制是否删除（或至少覆盖）已有的 [.inprogress](EventLoggingListener.md#inprogress) 事件日志文件
+控制是否删除（或至少覆盖）已有的 [.inprogress](EventLoggingListener.md) 事件日志文件
 
 默认值：`false`
 
@@ -167,7 +167,7 @@ Kerberos 主体（principal）。启用 `spark.history.kerberos.enabled` 时必�
 
 **spark.history.retainedApplications**
 
-[HistoryServer](HistoryServer.md#retainedApplications) 应保留的 Spark 应用程序数量
+[HistoryServer](HistoryServer.md) 应保留的 Spark 应用程序数量
 
 默认值：`50`
 
@@ -183,7 +183,7 @@ Kerberos 主体（principal）。启用 `spark.history.kerberos.enabled` 时必�
 
 **spark.history.ui.maxApplications**
 
-[HistoryServer](HistoryServer.md#maxApplications) 在 UI 中应显示的 Spark 应用程序数量
+[HistoryServer](HistoryServer.md) 在 UI 中应显示的 Spark 应用程序数量
 
 默认值：（无上限）
 

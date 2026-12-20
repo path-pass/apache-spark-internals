@@ -35,7 +35,7 @@ tags:
 
 * [StatsReportListener](../StatsReportListener.md)（[阶段完成](../StatsReportListener.md#onStageCompleted)时）
     * shuffle bytes written
-* [JsonProtocol](../history-server/JsonProtocol.md)（调用 [taskMetricsToJson](../history-server/JsonProtocol.md#taskMetricsToJson) 时）
+* [JsonProtocol](../history-server/JsonProtocol.md)（调用 [taskMetricsToJson](../history-server/JsonProtocol.md) 时）
     * Shuffle Bytes Written
     * Shuffle Write Time
     * Shuffle Records Written
@@ -43,10 +43,10 @@ tags:
 以下情况会使用 `shuffleWriteMetrics`：
 
 * 从 `ShuffleWriteProcessor` 获取 [ShuffleWriteMetricsReporter](../shuffle/ShuffleWriteProcessor.md#createMetricsReporter) 时
-* [创建](../shuffle/SortShuffleWriter.md#writeMetrics) `SortShuffleWriter` 时
-* 请求 `AppStatusListener` [处理 SparkListenerTaskEnd](../status/AppStatusListener.md#onTaskEnd) 时
+* [创建](../shuffle/SortShuffleWriter.md) `SortShuffleWriter` 时
+* 请求 `AppStatusListener` [处理 SparkListenerTaskEnd](../status/AppStatusListener.md) 时
 * 调用 `LiveTask` 的 `updateMetrics` 时
-* 调用 `ExternalSorter` 的 [writePartitionedFile](../shuffle/ExternalSorter.md#writePartitionedFile)（用于创建 [DiskBlockObjectWriter](../storage/DiskBlockObjectWriter.md#writeMetrics)）或 [writePartitionedMapOutput](../shuffle/ExternalSorter.md#writePartitionedMapOutput) 时
+* 调用 `ExternalSorter` 的 [writePartitionedFile](../shuffle/ExternalSorter.md)（用于创建 [DiskBlockObjectWriter](../storage/DiskBlockObjectWriter.md#writeMetrics)）或 [writePartitionedMapOutput](../shuffle/ExternalSorter.md#writePartitionedMapOutput) 时
 * 从 `ShuffleExchangeExec`（[Spark SQL]({{ book.spark_sql }}/physical-operators/ShuffleExchangeExec)）获取 `ShuffleWriteProcessor`（用于创建 [ShuffleDependency](../rdd/ShuffleDependency.md#shuffleWriterProcessor)）时
 
 ### <span id="_memoryBytesSpilled"><span id="memoryBytesSpilled"><span id="incMemoryBytesSpilled"><span id="MEMORY_BYTES_SPILLED"> 内存溢写字节数 { #memory-bytes-spilled }
@@ -55,7 +55,7 @@ tags:
 
 `_memoryBytesSpilled` 是一个名为 `internal.metrics.memoryBytesSpilled` 的 `LongAccumulator`。
 
-`memoryBytesSpilled` 指标通过 [ExecutorSource](ExecutorSource.md)（使用 Dropwizard 指标系统）以 [memoryBytesSpilled](ExecutorSource.md#METRIC_MEMORY_BYTES_SPILLED) 的名称对外暴露。
+`memoryBytesSpilled` 指标通过 [ExecutorSource](ExecutorSource.md)（使用 Dropwizard 指标系统）以 [memoryBytesSpilled](ExecutorSource.md) 的名称对外暴露。
 
 #### memoryBytesSpilled { #memorybytesspilled }
 
@@ -72,7 +72,7 @@ memoryBytesSpilled: Long
 * 调用 `SpillListener` 的 [onStageCompleted](../SpillListener.md#onStageCompleted) 时
 * 调用 `TaskRunner` 的 [run](TaskRunner.md#run)（并更新 Dropwizard 指标系统中的任务指标）时
 * 调用 `LiveTask` 的 `updateMetrics` 时
-* 调用 `JsonProtocol` 的 [taskMetricsToJson](../history-server/JsonProtocol.md#taskMetricsToJson) 时
+* 调用 `JsonProtocol` 的 [taskMetricsToJson](../history-server/JsonProtocol.md) 时
 
 #### incMemoryBytesSpilled { #incmemorybytesspilled }
 
@@ -89,11 +89,11 @@ incMemoryBytesSpilled(
 
 * 调用 `Aggregator` 的 [updateMetrics](../rdd/Aggregator.md#updateMetrics) 时
 * 调用 `BasePythonRunner.ReaderIterator` 的 `handleTimingData` 时
-* 请求 `CoGroupedRDD` [计算分区](../rdd/CoGroupedRDD.md#compute)时
+* 请求 `CoGroupedRDD` [计算分区](../rdd/CoGroupedRDD.md)时
 * 调用 `ShuffleExternalSorter` 的 [spill](../shuffle/ShuffleExternalSorter.md#spill) 时
-* 调用 `JsonProtocol` 的 [taskMetricsFromJson](../history-server/JsonProtocol.md#taskMetricsFromJson) 时
-* 调用 `ExternalSorter` 的 [insertAllAndUpdateMetrics](../shuffle/ExternalSorter.md#insertAllAndUpdateMetrics)、[writePartitionedFile](../shuffle/ExternalSorter.md#writePartitionedFile)、[writePartitionedMapOutput](../shuffle/ExternalSorter.md#writePartitionedMapOutput) 时
-* 调用 `UnsafeExternalSorter` 的 [createWithExistingInMemorySorter](../memory/UnsafeExternalSorter.md#createWithExistingInMemorySorter)、[spill](../memory/UnsafeExternalSorter.md#spill) 时
+* 调用 `JsonProtocol` 的 [taskMetricsFromJson](../history-server/JsonProtocol.md) 时
+* 调用 `ExternalSorter` 的 [insertAllAndUpdateMetrics](../shuffle/ExternalSorter.md)、[writePartitionedFile](../shuffle/ExternalSorter.md)、[writePartitionedMapOutput](../shuffle/ExternalSorter.md#writePartitionedMapOutput) 时
+* 调用 `UnsafeExternalSorter` 的 [createWithExistingInMemorySorter](../memory/UnsafeExternalSorter.md#createWithExistingInMemorySorter)、[spill](../memory/UnsafeExternalSorter.md) 时
 * 调用 `UnsafeExternalSorter.SpillableIterator` 的 `spill` 时
 
 ## <span id="TaskContext"> TaskContext { #taskcontext }
@@ -110,7 +110,7 @@ TaskContext.get.taskMetrics
 
 ## <span id="Task"> Task { #task }
 
-`TaskMetrics` 是 [Task](../scheduler/Task.md#metrics) 的一部分。
+`TaskMetrics` 是 [Task](../scheduler/Task.md) 的一部分。
 
 ```scala
 task.metrics

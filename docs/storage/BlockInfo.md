@@ -31,11 +31,11 @@
 
 以下情况下 `readerCount` 会重置为 `0`：
 
-* 请求 `BlockInfoManager` [移除数据块](BlockInfoManager.md#removeBlock)以及调用其 [clear](BlockInfoManager.md#clear) 时
+* 请求 `BlockInfoManager` [移除数据块](BlockInfoManager.md)以及调用其 [clear](BlockInfoManager.md) 时
 
 [获取读锁](BlockInfoManager.md#lockForReading)时 `readerCount` 加一，在以下情况下减少：
 
-* 请求 `BlockInfoManager` [释放锁](BlockInfoManager.md#unlock)和调用其 [releaseAllLocksForTask](BlockInfoManager.md#releaseAllLocksForTask) 时
+* 请求 `BlockInfoManager` [释放锁](BlockInfoManager.md#unlock)和调用其 [releaseAllLocksForTask](BlockInfoManager.md) 时
 
 ## <span id="writerTask"><span id="NO_WRITER"> 写者任务 { #writer-task }
 
@@ -46,4 +46,4 @@
 
 以下情况下会将任务 ID 赋给 `writerTask`：
 
-* 调用 `BlockInfoManager` 的 [lockForWriting](BlockInfoManager.md#lockForWriting)、[unlock](#unlock)、[releaseAllLocksForTask](#releaseAllLocksForTask)、[removeBlock](#removeBlock)、[clear](#clear) 时
+* 调用 `BlockInfoManager` 的 [lockForWriting](BlockInfoManager.md#lockForWriting)、unlock、releaseAllLocksForTask、removeBlock、clear 时

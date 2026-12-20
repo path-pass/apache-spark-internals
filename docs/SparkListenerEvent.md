@@ -26,7 +26,7 @@ logEvent: Boolean
 
 以下情况会使用 `logEvent`：
 
-* 请求 `EventLoggingListener` [处理“其他”事件](history-server/EventLoggingListener.md#onOtherEvent)时
+* 请求 `EventLoggingListener` [处理“其他”事件](history-server/EventLoggingListener.md)时
 
 ## 实现 { #implementations }
 

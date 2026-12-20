@@ -11,7 +11,7 @@
 
 以下情况会创建 `PrometheusServlet`：
 
-* 请求 `MetricsSystem` [注册指标 sink](#registerSinks)（且带有 `sink.prometheusServlet` 配置）时
+* 请求 `MetricsSystem` 注册指标 sink（且带有 `sink.prometheusServlet` 配置）时
 
 ## <span id="ServletContextHandler"> ServletContextHandler { #servletcontexthandler }
 

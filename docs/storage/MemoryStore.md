@@ -32,7 +32,7 @@ entries: LinkedHashMap[BlockId, MemoryEntry[_]]
 
 `MemoryEntries` 在 [putBytes](#putBytes) 和 [putIterator](#putIterator) 中添加。
 
-`MemoryEntries` 在 [remove](#remove)、[clear](#clear) 以及[驱逐数据块以释放内存](#evictBlocksToFreeSpace)时移除。
+`MemoryEntries` 在 [remove](#remove)、clear 以及[驱逐数据块以释放内存](#evictBlocksToFreeSpace)时移除。
 
 ### <span id="DeserializedMemoryEntry"> DeserializedMemoryEntry { #deserializedmemoryentry }
 
@@ -104,7 +104,7 @@ dropBlock[T](
 
 `dropBlock` 请求 [BlockEvictionHandler](#blockEvictionHandler) [从内存中删除该数据块](BlockEvictionHandler.md#dropFromMemory)。
 
-如果其他任何存储中都已没有该数据块，`dropBlock` 会请求 [BlockInfoManager](#blockInfoManager) [移除该数据块的信息](BlockInfoManager.md#removeBlock)。
+如果其他任何存储中都已没有该数据块，`dropBlock` 会请求 [BlockInfoManager](#blockInfoManager) [移除该数据块的信息](BlockInfoManager.md)。
 
 ## <span id="blockInfoManager"> BlockInfoManager { #blockinfomanager }
 
@@ -212,7 +212,7 @@ putIterator[T](
 
 `putIterator` 要求该[数据块尚不在 MemoryStore 中](#contains)。
 
-`putIterator` 以 [spark.storage.unrollMemoryThreshold](../configuration-properties.md#spark.storage.unrollMemoryThreshold) 作为初始内存阈值，执行 [reserveUnrollMemoryForThisTask](#reserveUnrollMemoryForThisTask)。
+`putIterator` 以 [spark.storage.unrollMemoryThreshold](../configuration-properties.md#spark.storage.unrollMemoryThreshold) 作为初始内存阈值，执行 reserveUnrollMemoryForThisTask。
 
 如果 `putIterator` 未能为展开（即在内存中计算数据块）预留内存，它会记录如下 WARN 日志：
 
@@ -221,7 +221,7 @@ Failed to reserve initial memory threshold of [initialMemoryThreshold]
 for computing block [blockId] in memory.
 ```
 
-对于给定迭代器 `values` 中的每个值，`putIterator` 都调用 `ValuesHolder` 的 `storeValue`。`putIterator` 会定期检查内存用量是否可能已超过阈值，并在需要时执行 [reserveUnrollMemoryForThisTask](#reserveUnrollMemoryForThisTask)。
+对于给定迭代器 `values` 中的每个值，`putIterator` 都调用 `ValuesHolder` 的 `storeValue`。`putIterator` 会定期检查内存用量是否可能已超过阈值，并在需要时执行 reserveUnrollMemoryForThisTask。
 
 `putIterator` 通过 `getBuilder` 从 `ValuesHolder` 获取一个 `MemoryEntryBuilder`，再调用它的 `build` 构建 `MemoryEntry`。
 
@@ -265,7 +265,7 @@ Not enough space to cache [blockId] in memory! (computed [size] so far)
 logMemoryUsage(): Unit
 ```
 
-`logMemoryUsage` 会记录如下 INFO 日志，其中包含 [blocksMemoryUsed](#blocksMemoryUsed)、[currentUnrollMemory](#currentUnrollMemory)、[numTasksUnrolling](#numTasksUnrolling)、[memoryUsed](#memoryUsed) 和 [maxMemory](#maxMemory)：
+`logMemoryUsage` 会记录如下 INFO 日志，其中包含 [blocksMemoryUsed](#blocksMemoryUsed)、currentUnrollMemory、numTasksUnrolling、[memoryUsed](#memoryUsed) 和 [maxMemory](#maxMemory)：
 
 ```text
 Memory use = [blocksMemoryUsed] (blocks) + [currentUnrollMemory]
@@ -308,7 +308,7 @@ Block [blockId] stored as bytes in memory (estimated size [size], free [size])
 blocksMemoryUsed: Long
 ```
 
-`blocksMemoryUsed` 等于[已用内存总量](#memoryUsed)*减去*[用于展开的内存](#currentUnrollMemory)。
+`blocksMemoryUsed` 等于[已用内存总量](#memoryUsed)*减去* 用于展开的内存。
 
 调用 `MemoryStore` 的 [putBytes](#putBytes)、[putIterator](#putIterator)、[remove](#remove)、[evictBlocksToFreeSpace](#evictBlocksToFreeSpace) 和 [logMemoryUsage](#logMemoryUsage) 时，会使用 `blocksMemoryUsed` 记录日志。
 
@@ -350,13 +350,13 @@ remove(
   blockId: BlockId): Boolean
 ```
 
-如果 `remove` 在注册表 [entries](#entries) 中找到并成功移除给定的数据块（[BlockId](BlockId.md)），且已通过 [MemoryManager](#memoryManager) [释放相应的内存](../memory/MemoryManager.md#releaseStorageMemory)，`remove` 返回 `true`。
+如果 `remove` 在注册表 [entries](#entries) 中找到并成功移除给定的数据块（[BlockId](BlockId.md)），且已通过 [MemoryManager](#memoryManager) [释放相应的内存](../memory/MemoryManager.md)，`remove` 返回 `true`。
 
 ---
 
 `remove` 从注册表 [entries](#entries) 中移除（_删除_）该数据块（[BlockId](BlockId.md)）。
 
-如果找到并移除了该数据块，`remove` 会调用 [MemoryManager](#memoryManager) 的 [releaseStorageMemory](../memory/MemoryManager.md#releaseStorageMemory)，并记录如下 DEBUG 日志，其中包含 [maxMemory](#maxMemory) 和 [blocksMemoryUsed](#blocksMemoryUsed)：
+如果找到并移除了该数据块，`remove` 会调用 [MemoryManager](#memoryManager) 的 [releaseStorageMemory](../memory/MemoryManager.md)，并记录如下 DEBUG 日志，其中包含 [maxMemory](#maxMemory) 和 [blocksMemoryUsed](#blocksMemoryUsed)：
 
 ```text
 Block [blockId] of size [size] dropped from memory (free [memory])
@@ -376,9 +376,9 @@ releaseUnrollMemoryForThisTask(
 
 `releaseUnrollMemoryForThisTask` 查找当前任务的任务尝试 ID。
 
-`releaseUnrollMemoryForThisTask` 根据给定的 `MemoryMode`，使用 [onHeapUnrollMemoryMap](#onHeapUnrollMemoryMap) 或 [offHeapUnrollMemoryMap](#offHeapUnrollMemoryMap)。
+`releaseUnrollMemoryForThisTask` 根据给定的 `MemoryMode`，使用 onHeapUnrollMemoryMap 或 offHeapUnrollMemoryMap。
 
-仅当展开内存映射中包含该任务尝试 ID 时，`releaseUnrollMemoryForThisTask` 才会从展开内存映射中为该任务尝试登记的内存用量中扣除给定的内存量，并调用 [MemoryManager](#memoryManager) 的 [releaseUnrollMemory](../memory/MemoryManager.md#releaseUnrollMemory)。最后，如果该任务尝试的展开内存用量为 `0`，`releaseUnrollMemoryForThisTask` 会从展开内存映射中移除该任务尝试 ID 对应的条目。
+仅当展开内存映射中包含该任务尝试 ID 时，`releaseUnrollMemoryForThisTask` 才会从展开内存映射中为该任务尝试登记的内存用量中扣除给定的内存量，并调用 [MemoryManager](#memoryManager) 的 [releaseUnrollMemory](../memory/MemoryManager.md)。最后，如果该任务尝试的展开内存用量为 `0`，`releaseUnrollMemoryForThisTask` 会从展开内存映射中移除该任务尝试 ID 对应的条目。
 
 以下情况会使用 `releaseUnrollMemoryForThisTask`：
 

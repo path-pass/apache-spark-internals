@@ -29,7 +29,7 @@ getHostLocalShuffleData(
 
 以下情况会使用：
 
-* 调用 `ShuffleBlockFetcherIterator` 的 [fetchHostLocalBlock](ShuffleBlockFetcherIterator.md#fetchHostLocalBlock) 时
+* 调用 `ShuffleBlockFetcherIterator` 的 [fetchHostLocalBlock](ShuffleBlockFetcherIterator.md) 时
 
 ### <span id="getLocalBlockData"> getLocalBlockData { #getlocalblockdata }
 
@@ -79,7 +79,7 @@ putBlockDataAsStream(
 
 以下情况会使用：
 
-* 调用 `NettyBlockRpcServer` 的 [receiveStream](NettyBlockRpcServer.md#receiveStream) 时
+* 调用 `NettyBlockRpcServer` 的 [receiveStream](NettyBlockRpcServer.md) 时
 
 ### <span id="releaseLock"> releaseLock { #releaselock }
 
@@ -91,8 +91,8 @@ releaseLock(
 
 以下情况会使用：
 
-* 调用 `TorrentBroadcast` 的 [releaseBlockManagerLock](../broadcast-variables/TorrentBroadcast.md#releaseBlockManagerLock) 时
-* 调用 `BlockManager` 的 [handleLocalReadFailure](BlockManager.md#handleLocalReadFailure)、[getLocalValues](BlockManager.md#getLocalValues)、[getOrElseUpdate](BlockManager.md#getOrElseUpdate)、[doPut](BlockManager.md#doPut)、[releaseLockAndDispose](BlockManager.md#releaseLockAndDispose) 时
+* 调用 `TorrentBroadcast` 的 [releaseBlockManagerLock](../broadcast-variables/TorrentBroadcast.md) 时
+* 调用 `BlockManager` 的 [handleLocalReadFailure](BlockManager.md)、[getLocalValues](BlockManager.md#getLocalValues)、[getOrElseUpdate](BlockManager.md#getOrElseUpdate)、[doPut](BlockManager.md#doPut)、[releaseLockAndDispose](BlockManager.md) 时
 
 ## 实现 { #implementations }
 

@@ -41,7 +41,7 @@ shell 脚本 `spark-submit` 用于管理 Spark 应用程序。
 
 内部属性：`driverExtraClassPath`
 
-Spark 属性：[spark.driver.extraClassPath](../../driver.md#spark_driver_extraClassPath)
+Spark 属性：[spark.driver.extraClassPath](../../driver.md)
 
 !!! note
     命令行选项（例如 `--driver-class-path`）的优先级高于 Spark 属性文件中对应的 Spark 设置（例如 `spark.driver.extraClassPath`）。因此，可以在命令行上用命令行选项覆盖 Spark 设置，从而控制最终的设置。

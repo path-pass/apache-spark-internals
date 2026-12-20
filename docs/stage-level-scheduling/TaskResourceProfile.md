@@ -11,7 +11,7 @@
 以下情况会创建 `TaskResourceProfile`：
 
 * 请求 `ResourceProfileBuilder` [构建 ResourceProfile](ResourceProfileBuilder.md#build) 时
-* 请求 `DAGScheduler` [合并 ResourceProfile](../scheduler/DAGScheduler.md#mergeResourceProfiles) 时
+* 请求 `DAGScheduler` [合并 ResourceProfile](../scheduler/DAGScheduler.md) 时
 
 ## getCustomExecutorResources { #getCustomExecutorResources }
 

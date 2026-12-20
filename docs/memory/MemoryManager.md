@@ -51,7 +51,7 @@ acquireUnrollMemory(
 
 以下情况会使用：
 
-* 调用 `MemoryStore` 的 [reserveUnrollMemoryForThisTask](../storage/MemoryStore.md#reserveUnrollMemoryForThisTask) 时
+* 调用 `MemoryStore` 的 [reserveUnrollMemoryForThisTask](../storage/MemoryStore.md) 时
 
 ### <span id="maxOffHeapStorageMemory"> 可用堆外存储内存总量 { #total-available-off-heap-storage-memory }
 
@@ -135,7 +135,7 @@ setMemoryStore(
 onHeapExecutionMemoryPool: ExecutionMemoryPool
 ```
 
-[创建](#creating-instance) `MemoryManager` 时，它会为 `ON_HEAP` 内存模式创建一个 [ExecutionMemoryPool](ExecutionMemoryPool.md)，并立即调用其 [incrementPoolSize](MemoryPool.md#incrementPoolSize)，把池大小增加 [onHeapExecutionMemory](#onHeapExecutionMemory)。
+[创建](#creating-instance) `MemoryManager` 时，它会为 `ON_HEAP` 内存模式创建一个 [ExecutionMemoryPool](ExecutionMemoryPool.md)，并立即调用其 [incrementPoolSize](MemoryPool.md)，把池大小增加 [onHeapExecutionMemory](#onHeapExecutionMemory)。
 
 ### <span id="offHeapExecutionMemoryPool"> 堆外 { #off-heap }
 
@@ -143,7 +143,7 @@ onHeapExecutionMemoryPool: ExecutionMemoryPool
 offHeapExecutionMemoryPool: ExecutionMemoryPool
 ```
 
-[创建](#creating-instance) `MemoryManager` 时，它会为 `OFF_HEAP` 内存模式创建一个 [ExecutionMemoryPool](ExecutionMemoryPool.md)，并立即调用其 [incrementPoolSize](MemoryPool.md#incrementPoolSize)，把池大小增加……FIXME
+[创建](#creating-instance) `MemoryManager` 时，它会为 `OFF_HEAP` 内存模式创建一个 [ExecutionMemoryPool](ExecutionMemoryPool.md)，并立即调用其 [incrementPoolSize](MemoryPool.md)，把池大小增加……FIXME
 
 ## 存储内存池 { #storage-memory-pools }
 
@@ -153,18 +153,18 @@ offHeapExecutionMemoryPool: ExecutionMemoryPool
 onHeapStorageMemoryPool: StorageMemoryPool
 ```
 
-[创建](#creating-instance) `MemoryManager` 时，它会为 `ON_HEAP` 内存模式创建一个 [StorageMemoryPool](StorageMemoryPool.md)，并立即调用其 [incrementPoolSize](MemoryPool.md#incrementPoolSize)，把池大小增加 [onHeapExecutionMemory](#onHeapExecutionMemory)。
+[创建](#creating-instance) `MemoryManager` 时，它会为 `ON_HEAP` 内存模式创建一个 [StorageMemoryPool](StorageMemoryPool.md)，并立即调用其 [incrementPoolSize](MemoryPool.md)，把池大小增加 [onHeapExecutionMemory](#onHeapExecutionMemory)。
 
 调用 `MemoryManager` 的 [setMemoryStore](#setMemoryStore) 时，会调用 `onHeapStorageMemoryPool` 的 [setMemoryStore](StorageMemoryPool.md#setMemoryStore)。
 
-请求 `MemoryManager` [释放堆内存储内存](#releaseStorageMemory)时，会请求 `onHeapStorageMemoryPool` [释放内存](StorageMemoryPool.md#releaseMemory)。
+请求 `MemoryManager` 释放堆内存储内存时，会请求 `onHeapStorageMemoryPool` [释放内存](StorageMemoryPool.md)。
 
-请求 `MemoryManager` [释放全部存储内存](#releaseAllStorageMemory)时，会请求 `onHeapStorageMemoryPool` [释放全部内存](StorageMemoryPool.md#releaseAllMemory)。
+请求 `MemoryManager` 释放全部存储内存时，会请求 `onHeapStorageMemoryPool` [释放全部内存](StorageMemoryPool.md)。
 
 以下情况会使用 `onHeapStorageMemoryPool`：
 
-* 从 `MemoryManager` 获取 [storageMemoryUsed](#storageMemoryUsed) 和 [onHeapStorageMemoryUsed](#onHeapStorageMemoryUsed) 时
-* 请求 `UnifiedMemoryManager` 获取堆内[执行](UnifiedMemoryManager.md#acquireExecutionMemory)内存和[存储](UnifiedMemoryManager.md#acquireStorageMemory)内存时
+* 从 `MemoryManager` 获取 [storageMemoryUsed](#storageMemoryUsed) 和 onHeapStorageMemoryUsed 时
+* 请求 `UnifiedMemoryManager` 获取堆内[执行](UnifiedMemoryManager.md#acquireExecutionMemory)内存和[存储](UnifiedMemoryManager.md)内存时
 
 ### <span id="offHeapStorageMemoryPool"> 堆外 { #off-heap_1 }
 
@@ -172,20 +172,20 @@ onHeapStorageMemoryPool: StorageMemoryPool
 offHeapStorageMemoryPool: StorageMemoryPool
 ```
 
-[创建](#creating-instance) `MemoryManager` 时，它会为 `OFF_HEAP` 内存模式创建一个 [StorageMemoryPool](StorageMemoryPool.md)，并立即调用其 [incrementPoolSize](MemoryPool.md#incrementPoolSize)，把池大小增加 [offHeapStorageMemory](#offHeapStorageMemory)。
+[创建](#creating-instance) `MemoryManager` 时，它会为 `OFF_HEAP` 内存模式创建一个 [StorageMemoryPool](StorageMemoryPool.md)，并立即调用其 [incrementPoolSize](MemoryPool.md)，把池大小增加 offHeapStorageMemory。
 
 调用 [setMemoryStore](#setMemoryStore) 时，`MemoryManager` 会请求这些 `MemoryPool` [使用给定的 MemoryStore](StorageMemoryPool.md#setMemoryStore)。
 
-调用 [releaseStorageMemory](#releaseStorageMemory) 时，`MemoryManager` 会请求这些 `MemoryPool` [释放内存](StorageMemoryPool.md#releaseMemory)。
+调用 releaseStorageMemory 时，`MemoryManager` 会请求这些 `MemoryPool` [释放内存](StorageMemoryPool.md)。
 
-请求 `MemoryManager` [释放全部存储内存](#releaseAllStorageMemory)时，它会请求这些 `MemoryPool` [释放全部内存](StorageMemoryPool.md#releaseAllMemory)。
+请求 `MemoryManager` 释放全部存储内存时，它会请求这些 `MemoryPool` [释放全部内存](StorageMemoryPool.md)。
 
 获取 [storageMemoryUsed](#storageMemoryUsed) 时，`MemoryManager` 会从这些 `MemoryPool` 获取 [memoryUsed](StorageMemoryPool.md#memoryUsed)。
 
 以下情况会使用 `offHeapStorageMemoryPool`：
 
-* 从 `MemoryManager` 获取 [offHeapStorageMemoryUsed](#offHeapStorageMemoryUsed) 时
-* 请求 `UnifiedMemoryManager` 获取堆外[执行](UnifiedMemoryManager.md#acquireExecutionMemory)内存和[存储](UnifiedMemoryManager.md#acquireStorageMemory)内存时
+* 从 `MemoryManager` 获取 offHeapStorageMemoryUsed 时
+* 请求 `UnifiedMemoryManager` 获取堆外[执行](UnifiedMemoryManager.md#acquireExecutionMemory)内存和[存储](UnifiedMemoryManager.md)内存时
 
 ## <span id="storageMemoryUsed"> 已用存储内存总量 { #total-storage-memory-used }
 

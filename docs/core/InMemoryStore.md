@@ -8,5 +8,5 @@
 
 以下情况会创建 `InMemoryStore`：
 
-* [创建](../history-server/FsHistoryProvider.md#listing) `FsHistoryProvider` 以及调用其 [createInMemoryStore](../history-server/FsHistoryProvider.md#createInMemoryStore) 时
+* [创建](../history-server/FsHistoryProvider.md) `FsHistoryProvider` 以及调用其 [createInMemoryStore](../history-server/FsHistoryProvider.md#createInMemoryStore) 时
 * 使用 `AppStatusStore` 工具[为运行中的 Spark 应用程序创建 AppStatusStore](../status/AppStatusStore.md#createLiveStore) 时

@@ -56,7 +56,7 @@ rangeBounds: Array[K]
 
 [分区](#partitions)多于 1 个时，`rangeBounds` 会确定每个分区的样本量。总样本量是 [samplePointsPerPartitionHint](#samplePointsPerPartitionHint) 乘以[分区数](#partitions)，上限为 `1e6`。`rangeBounds` 允许每个分区 3 倍过采样。
 
-`rangeBounds`（按 `sampleSizePerPartition`）对[输入 RDD](#rdd) 的键进行[采样，生成摘要](#sketch)。
+`rangeBounds`（按 `sampleSizePerPartition`）对[输入 RDD](#rdd) 的键进行采样，生成摘要。
 
 !!! note
     `rangeBounds` 中还有更多细节。

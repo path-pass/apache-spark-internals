@@ -23,13 +23,13 @@
 resourceProfileIdToResourceProfile: HashMap[Int, ResourceProfile]
 ```
 
-`ResourceProfileManager` 创建注册表 `resourceProfileIdToResourceProfile`，按 [ID](ResourceProfile.md#id) 保存 [ResourceProfile](ResourceProfile.md)。
+`ResourceProfileManager` 创建注册表 `resourceProfileIdToResourceProfile`，按 [ID](ResourceProfile.md) 保存 [ResourceProfile](ResourceProfile.md)。
 
 执行 [addResourceProfile](#addResourceProfile) 时会添加新的 `ResourceProfile`。
 
-通过 [resourceProfileFromId](#resourceProfileFromId) 解析（_查找_）`ResourceProfile`。
+通过 resourceProfileFromId 解析（_查找_）`ResourceProfile`。
 
-如果两个 `ResourceProfile` 指定了[相同的资源](ResourceProfile.md#resourcesEqual)，就可以将它们视为[等价](#getEquivalentProfile)。
+如果两个 `ResourceProfile` 指定了[相同的资源](ResourceProfile.md)，就可以将它们视为等价。
 
 以下情况会使用 `resourceProfileIdToResourceProfile`：
 
@@ -53,9 +53,9 @@ defaultResourceProfile: ResourceProfile
 
 以下情况会使用 `defaultResourceProfile`：
 
-* [创建](../dynamic-allocation/ExecutorAllocationManager.md#defaultProfileId) `ExecutorAllocationManager` 时
-* 调用 `SparkContext` 的 [requestTotalExecutors](../SparkContext.md#requestTotalExecutors) 和 [createTaskScheduler](../SparkContext.md#createTaskScheduler) 时
-* 调用 `DAGScheduler` 的 [mergeResourceProfilesForStage](../scheduler/DAGScheduler.md#mergeResourceProfilesForStage) 时
+* [创建](../dynamic-allocation/ExecutorAllocationManager.md) `ExecutorAllocationManager` 时
+* 调用 `SparkContext` 的 [requestTotalExecutors](../SparkContext.md) 和 [createTaskScheduler](../SparkContext.md#createTaskScheduler) 时
+* 调用 `DAGScheduler` 的 [mergeResourceProfilesForStage](../scheduler/DAGScheduler.md) 时
 * 调用 `CoarseGrainedSchedulerBackend` 的 [requestExecutors](../scheduler/CoarseGrainedSchedulerBackend.md#requestExecutors) 时
 * 创建 `StandaloneSchedulerBackend`（[Spark Standalone]({{ book.spark_standalone }}/StandaloneSchedulerBackend)）时
 * 创建 `KubernetesClusterSchedulerBackend`（[Spark on Kubernetes]({{ book.spark_k8s}}/KubernetesClusterSchedulerBackend)）时
@@ -70,7 +70,7 @@ addResourceProfile(
 
 `addResourceProfile` [检查给定的 ResourceProfile 是否受支持](#isSupported)。
 
-`addResourceProfile` 根据 [ResourceProfile ID](ResourceProfile.md#id) 判断给定的 [ResourceProfile](ResourceProfile.md) 是否已注册。如果尚未注册，就将其加入注册表 [resourceProfileIdToResourceProfile](#resourceProfileIdToResourceProfile)。
+`addResourceProfile` 根据 [ResourceProfile ID](ResourceProfile.md) 判断给定的 [ResourceProfile](ResourceProfile.md) 是否已注册。如果尚未注册，就将其加入注册表 [resourceProfileIdToResourceProfile](#resourceProfileIdToResourceProfile)。
 
 对于新的 `ResourceProfile`，`addResourceProfile` 会从给定的 [ResourceProfile](ResourceProfile.md) 获取[限制性资源](ResourceProfile.md#limitingResource)（这样做只是为了提前计算限制性资源），并记录如下 INFO 日志：
 
@@ -78,7 +78,7 @@ addResourceProfile(
 Added ResourceProfile id: [id]
 ```
 
-最后（对于新的 `ResourceProfile`），`addResourceProfile` 调用 [LiveListenerBus](#listenerBus) 的 [post](../scheduler/LiveListenerBus.md#post) 方法发布一个 [SparkListenerResourceProfileAdded](../SparkListenerEvent.md#SparkListenerResourceProfileAdded) 事件。
+最后（对于新的 `ResourceProfile`），`addResourceProfile` 调用 [LiveListenerBus](#listenerBus) 的 [post](../scheduler/LiveListenerBus.md#post) 方法发布一个 [SparkListenerResourceProfileAdded](../SparkListenerEvent.md) 事件。
 
 ---
 
@@ -86,7 +86,7 @@ Added ResourceProfile id: [id]
 
 * 使用 [RDD.withResources](../rdd/RDD.md#withResources) 算子时
 * 创建 `ResourceProfileManager`（并注册[默认资源配置](#defaultProfile)）时
-* 调用 `DAGScheduler` 的 [mergeResourceProfilesForStage](../scheduler/DAGScheduler.md#mergeResourceProfilesForStage) 时
+* 调用 `DAGScheduler` 的 [mergeResourceProfilesForStage](../scheduler/DAGScheduler.md) 时
 
 ## 动态分配 { #dynamicEnabled }
 
@@ -120,7 +120,7 @@ canBeScheduled(
 Tasks and executors must have valid resource profile id
 ```
 
-`canBeScheduled` [查找 ResourceProfile](#resourceProfileFromId)。
+`canBeScheduled` 查找 ResourceProfile。
 
 满足以下任一条件时，`canBeScheduled` 返回 `true`：
 

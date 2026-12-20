@@ -36,7 +36,7 @@ Master URL | CPU 核总数
 
     `maxNumConcurrentTasks` 是 [SchedulerBackend](../scheduler/SchedulerBackend.md#maxNumConcurrentTasks) 抽象的一部分。
 
-`maxNumConcurrentTasks` 根据给定的 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md)（以及本 [SparkConf](#conf)）[计算每个任务的 CPU 核数](../stage-level-scheduling/ResourceProfile.md#getTaskCpusOrDefaultForProfile)。
+`maxNumConcurrentTasks` 根据给定的 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md)（以及本 [SparkConf](#conf)）[计算每个任务的 CPU 核数](../stage-level-scheduling/ResourceProfile.md)。
 
 最终，`maxNumConcurrentTasks` 等于可用的 [CPU 核总数](#totalCores)除以每个任务的 CPU 核数。
 

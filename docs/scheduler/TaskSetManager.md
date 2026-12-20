@@ -22,10 +22,10 @@
 
 ---
 
-创建过程中，`TaskSetManager` [从 `MapOutputTracker` 获取当前 epoch](MapOutputTracker.md#getEpoch)，并把它设置到任务集中的所有任务上。
+创建过程中，`TaskSetManager` [从 `MapOutputTracker` 获取当前 epoch](MapOutputTracker.md)，并把它设置到任务集中的所有任务上。
 
 !!! note
-    `TaskSetManager` 通过 [TaskSchedulerImpl](#sched) [访问当前的 `MapOutputTracker`](TaskSchedulerImpl.md#mapOutputTracker)。
+    `TaskSetManager` 通过 [TaskSchedulerImpl](#sched) [访问当前的 `MapOutputTracker`](TaskSchedulerImpl.md)。
 
 `TaskSetManager` 会记录如下 DEBUG 日志：
 
@@ -33,11 +33,11 @@
 Epoch for [taskSet]: [epoch]
 ```
 
-`TaskSetManager` 按分区编号从大到小的顺序，[把任务添加为待执行任务](#addPendingTask)。
+`TaskSetManager` 按分区编号从大到小的顺序，把任务添加为待执行任务。
 
 ### 任务失败次数 { #maxTaskFailures }
 
-传给 `TaskSetManager` 的 `maxTaskFailures` 表示[单个任务的失败](#handleFailedTask)次数上限。达到该上限时，就会[中止](#abort)整个 [TaskSet](#taskSet)。
+传给 `TaskSetManager` 的 `maxTaskFailures` 表示单个任务的失败次数上限。达到该上限时，就会中止整个 [TaskSet](#taskSet)。
 
 Master URL | 任务失败次数
 -----------|------
@@ -59,7 +59,7 @@ isBarrier: Boolean
 以下情况会使用 `isBarrier`：
 
 * 调用 `TaskSchedulerImpl` 的 [resourceOfferSingleTaskSet](TaskSchedulerImpl.md#resourceOfferSingleTaskSet) 和 [resourceOffers](TaskSchedulerImpl.md#resourceOffers) 时
-* 调用 `TaskSetManager` 的 [resourceOffer](#resourceOffer)、[checkSpeculatableTasks](#checkSpeculatableTasks) 和 [getLocalityWait](#getLocalityWait) 时
+* 调用 `TaskSetManager` 的 [resourceOffer](#resourceOffer)、checkSpeculatableTasks 和 [getLocalityWait](#getLocalityWait) 时
 
 ## resourceOffer { #resourceOffer }
 
@@ -72,15 +72,15 @@ resourceOffer(
   taskResourceAssignments: Map[String, ResourceInformation] = Map.empty): (Option[TaskDescription], Boolean, Int)
 ```
 
-如果给定的 `TaskLocality` 不是 `NO_PREF`，`resourceOffer` 会[确定允许的本地性级别](#getAllowedLocalityLevel)。
+如果给定的 `TaskLocality` 不是 `NO_PREF`，`resourceOffer` 会确定允许的本地性级别。
 
-`resourceOffer` 针对给定的 `execId`、`host` 和允许的本地性级别执行 [dequeueTask](#dequeueTask)，结果可能得到一个 [TaskDescription](TaskDescription.md)，也可能得不到。
+`resourceOffer` 针对给定的 `execId`、`host` 和允许的本地性级别执行 dequeueTask，结果可能得到一个 [TaskDescription](TaskDescription.md)，也可能得不到。
 
 最后，`resourceOffer` 返回 `TaskDescription`、`hasScheduleDelayReject`，以及取出的任务的索引（如果有）。
 
 ---
 
-如果该 `TaskSetManager` 的 [isZombie](#isZombie) 为真，或者应忽略（即 _排除_）来自给定 `host` 或 `execId` 的 offer，`resourceOffer` 就返回元组 `(None, false, -1)`。
+如果该 `TaskSetManager` 的 isZombie 为真，或者应忽略（即 _排除_）来自给定 `host` 或 `execId` 的 offer，`resourceOffer` 就返回元组 `(None, false, -1)`。
 
 ---
 
@@ -95,7 +95,7 @@ getLocalityWait(
   level: TaskLocality.TaskLocality): Long
 ```
 
-如果 [legacyLocalityWaitReset](#legacyLocalityWaitReset) 和 [isBarrier](#isBarrier) 标志都已启用，`getLocalityWait` 为 `0`。
+如果 legacyLocalityWaitReset 和 [isBarrier](#isBarrier) 标志都已启用，`getLocalityWait` 为 `0`。
 
 `getLocalityWait` 根据给定的 `TaskLocality.TaskLocality` 确定本地性等待时长。
 
@@ -114,11 +114,11 @@ TaskLocality | 配置属性
 
 以下情况会使用 `getLocalityWait`：
 
-* [创建](#localityWaits) `TaskSetManager` 以及它[重新计算本地性偏好](#recomputeLocality)时
+* 创建 `TaskSetManager` 以及它[重新计算本地性偏好](#recomputeLocality)时
 
 ## spark.driver.maxResultSize { #maxResultSize }
 
-`TaskSetManager` 使用配置属性 [spark.driver.maxResultSize](../configuration-properties.md#spark.driver.maxResultSize) [检查是否有足够内存容纳更多任务结果](#canFetchMoreResults)。
+`TaskSetManager` 使用配置属性 [spark.driver.maxResultSize](../configuration-properties.md#spark.driver.maxResultSize) 检查是否有足够内存容纳更多任务结果。
 
 ## 重新计算任务本地性偏好 { #recomputeLocality }
 
@@ -126,25 +126,25 @@ TaskLocality | 配置属性
 recomputeLocality(): Unit
 ```
 
-如果处于[僵尸](#isZombie)状态，`recomputeLocality` 什么也不做。
+如果处于僵尸状态，`recomputeLocality` 什么也不做。
 
-`recomputeLocality` 重新计算内部字段 [myLocalityLevels](#myLocalityLevels)、[localityWaits](#localityWaits) 和 [currentLocalityIndex](#currentLocalityIndex)。
+`recomputeLocality` 重新计算内部字段 myLocalityLevels、localityWaits 和 currentLocalityIndex。
 
-`recomputeLocality` [为已调度的任务计算本地性级别](#computeValidLocalityLevels)，并把结果保存到内部字段 [myLocalityLevels](#myLocalityLevels) 中。
+`recomputeLocality` [为已调度的任务计算本地性级别](#computeValidLocalityLevels)，并把结果保存到内部字段 myLocalityLevels 中。
 
-`recomputeLocality` 为 [myLocalityLevels](#myLocalityLevels) 中的每个本地性级别[确定本地性等待时长](#getLocalityWait)，以此计算 [localityWaits](#localityWaits)。
+`recomputeLocality` 为 myLocalityLevels 中的每个本地性级别[确定本地性等待时长](#getLocalityWait)，以此计算 localityWaits。
 
-`recomputeLocality` 以之前的本地性级别调用 [getLocalityIndex](#getLocalityIndex)，以此计算 [currentLocalityIndex](#currentLocalityIndex)。如果当前本地性索引大于之前的值，`recomputeLocality` 会重新计算 [currentLocalityIndex](#currentLocalityIndex)。
+`recomputeLocality` 以之前的本地性级别调用 getLocalityIndex，以此计算 currentLocalityIndex。如果当前本地性索引大于之前的值，`recomputeLocality` 会重新计算 currentLocalityIndex。
 
 ---
 
 以下情况会使用 `recomputeLocality`：
 
-* `TaskSetManager` 收到 executor 状态变化的通知时，即 executor [丢失](#executorLost)、[下线](#executorDecommission)或[新增](#executorAdded)
+* `TaskSetManager` 收到 executor 状态变化的通知时，即 executor 丢失、下线或[新增](#executorAdded)
 
 ## 僵尸状态 { #zombie }
 
-当任务集中的所有任务都已成功完成（无论任务尝试了多少次），或者任务集已被[中止](#abort)时，`TaskSetManager` 就处于 **僵尸** 状态。
+当任务集中的所有任务都已成功完成（无论任务尝试了多少次），或者任务集已被中止时，`TaskSetManager` 就处于 **僵尸** 状态。
 
 处于僵尸状态时，`TaskSetManager` 不能启动新任务，在响应 [resourceOffers](#resourceOffer) 时也不会返回任何 `TaskDescription`。
 
@@ -161,12 +161,12 @@ computeValidLocalityLevels(): Array[TaskLocality.TaskLocality]
 !!! note
     [TaskLocality](TaskSchedulerImpl.md) 是任务的本地性偏好，其取值按本地性从高到低依次为 `PROCESS_LOCAL`、`NODE_LOCAL`、`NO_PREF`、`RACK_LOCAL` 和 `ANY`。
 
-对于注册表 [pendingTasks](#pendingTasks) 中的每个待执行任务，`computeValidLocalityLevels` 向 [TaskSchedulerImpl](#sched) 查询可接受的 `TaskLocality`：
+对于注册表 pendingTasks 中的每个待执行任务，`computeValidLocalityLevels` 向 [TaskSchedulerImpl](#sched) 查询可接受的 `TaskLocality`：
 
-* 对于每个 executor，`computeValidLocalityLevels` 调用 [TaskSchedulerImpl](#sched) 的 [isExecutorAlive](TaskSchedulerImpl.md#isExecutorAlive)，并添加 `PROCESS_LOCAL`
-* 对于每个主机，`computeValidLocalityLevels` 调用 [TaskSchedulerImpl](#sched) 的 [hasExecutorsAliveOnHost](TaskSchedulerImpl.md#hasExecutorsAliveOnHost)，并添加 `NODE_LOCAL`
+* 对于每个 executor，`computeValidLocalityLevels` 调用 [TaskSchedulerImpl](#sched) 的 [isExecutorAlive](TaskSchedulerImpl.md)，并添加 `PROCESS_LOCAL`
+* 对于每个主机，`computeValidLocalityLevels` 调用 [TaskSchedulerImpl](#sched) 的 [hasExecutorsAliveOnHost](TaskSchedulerImpl.md)，并添加 `NODE_LOCAL`
 * 对于没有本地性偏好的待执行任务，`computeValidLocalityLevels` 添加 `NO_PREF`
-* 对于每个机架，`computeValidLocalityLevels` 调用 [TaskSchedulerImpl](#sched) 的 [hasHostAliveOnRack](TaskSchedulerImpl.md#hasHostAliveOnRack)，并添加 `RACK_LOCAL`
+* 对于每个机架，`computeValidLocalityLevels` 调用 [TaskSchedulerImpl](#sched) 的 [hasHostAliveOnRack](TaskSchedulerImpl.md)，并添加 `RACK_LOCAL`
 
 `computeValidLocalityLevels` 总会注册 `ANY` 任务本地性级别。
 
@@ -180,7 +180,7 @@ Valid locality levels for [taskSet]: [comma-separated levels]
 
 以下情况会使用 `computeValidLocalityLevels`：
 
-* [创建](#myLocalityLevels) `TaskSetManager` 以及调用它的 [recomputeLocality](#recomputeLocality) 时
+* 创建 `TaskSetManager` 以及调用它的 [recomputeLocality](#recomputeLocality) 时
 
 ## executorAdded { #executorAdded }
 
@@ -220,7 +220,7 @@ prepareLaunchingTask(
 以下情况会使用 `prepareLaunchingTask`：
 
 * 调用 `TaskSchedulerImpl` 的 [resourceOffers](TaskSchedulerImpl.md#resourceOffers) 时
-* 调用 `TaskSetManager` 的 [resourceOffers](#resourceOffers) 时
+* 调用 `TaskSetManager` 的 resourceOffers 时
 
 ## 序列化任务大小阈值 { #TASK_SIZE_TO_WARN_KIB }
 

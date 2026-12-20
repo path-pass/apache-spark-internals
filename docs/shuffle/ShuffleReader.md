@@ -12,7 +12,7 @@ read(): Iterator[Product2[K, C]]
 
 以下情况会使用：
 
-* 请求 [CoGroupedRDD](../rdd/CoGroupedRDD.md#compute) 或 [ShuffledRDD](../rdd/ShuffledRDD.md#compute) 计算与 `ShuffleDependency` 依赖对应的分区时
+* 请求 [CoGroupedRDD](../rdd/CoGroupedRDD.md) 或 [ShuffledRDD](../rdd/ShuffledRDD.md#compute) 计算与 `ShuffleDependency` 依赖对应的分区时
 * 调用 `ShuffledRowRDD`（[Spark SQL]({{ book.spark_sql }}/ShuffledRowRDD)）的 `compute` 计算分区时
 
 ## 实现 { #implementations }

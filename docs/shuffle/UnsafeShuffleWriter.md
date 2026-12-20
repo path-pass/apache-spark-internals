@@ -66,7 +66,7 @@ UnsafeShuffleWriter can only be used for shuffles with at most 16777215 reduce p
 
 ## <span id="outputBufferSizeInBytes"> outputBufferSizeInBytes { #outputbuffersizeinbytes }
 
-`UnsafeShuffleWriter` 使用配置属性 [spark.shuffle.unsafe.file.output.buffer](../configuration-properties.md#spark.shuffle.unsafe.file.output.buffer) 来……FIXME
+`UnsafeShuffleWriter` 使用配置属性 [spark.shuffle.unsafe.file.output.buffer](../configuration-properties.md) 来……FIXME
 
 ## <span id="transferToEnabled"> transferToEnabled { #transfertoenabled }
 
@@ -77,7 +77,7 @@ UnsafeShuffleWriter can only be used for shuffles with at most 16777215 reduce p
 `UnsafeShuffleWriter` 在创建 [ShuffleExternalSorter](#sorter) 时（即调用 [open](#open) 时）使用排序缓冲区的初始大小（默认：`4096`）。
 
 !!! tip
-    使用配置属性 [spark.shuffle.sort.initialBufferSize](../configuration-properties.md#spark.shuffle.sort.initialBufferSize) 修改该缓冲区大小。
+    使用配置属性 [spark.shuffle.sort.initialBufferSize](../configuration-properties.md) 修改该缓冲区大小。
 
 ## <span id="mergeSpills"> 合并溢写文件 { #merging-spills }
 
@@ -89,9 +89,9 @@ long[] mergeSpills(
 
 ### <span id="mergeSpills-many-spills"> 多个溢写文件 { #many-spills }
 
-有多个 `SpillInfos` 需要合并时，`mergeSpills` 在快速合并策略和[慢速合并策略](#mergeSpillsWithFileStream)之间选择。快速合并策略可以基于 [transferTo](#mergeSpillsWithTransferTo)，也可以基于 [fileStream](#mergeSpillsWithFileStream)。
+有多个 `SpillInfos` 需要合并时，`mergeSpills` 在快速合并策略和慢速合并策略之间选择。快速合并策略可以基于 [transferTo](#mergeSpillsWithTransferTo)，也可以基于 fileStream。
 
-mergeSpills 根据配置属性 [spark.shuffle.unsafe.fastMergeEnabled](../configuration-properties.md#spark.shuffle.unsafe.fastMergeEnabled) 决定是否考虑快速合并策略。
+mergeSpills 根据配置属性 [spark.shuffle.unsafe.fastMergeEnabled](../configuration-properties.md) 决定是否考虑快速合并策略。
 
 当配置属性 [spark.shuffle.compress](../configuration-properties.md#spark.shuffle.compress) 被禁用，或者 IO 压缩编解码器支持对拼接起来的压缩流进行解压时，才支持快速合并策略。
 
@@ -103,19 +103,19 @@ mergeSpills 根据配置属性 [spark.shuffle.unsafe.fastMergeEnabled](../config
 Using transferTo-based fast merge
 ```
 
-如果启用并支持快速合并策略，但没有启用 [transferToEnabled](#transferToEnabled) 或者启用了加密，`mergeSpills` 会记录如下 DEBUG 日志，并调用 [mergeSpillsWithFileStream](#mergeSpillsWithFileStream)（不使用压缩编解码器）。
+如果启用并支持快速合并策略，但没有启用 [transferToEnabled](#transferToEnabled) 或者启用了加密，`mergeSpills` 会记录如下 DEBUG 日志，并调用 mergeSpillsWithFileStream（不使用压缩编解码器）。
 
 ```text
 Using fileStream-based fast merge
 ```
 
-对于慢速合并，`mergeSpills` 会记录如下 DEBUG 日志，并调用 [mergeSpillsWithFileStream](#mergeSpillsWithFileStream)（使用压缩编解码器）。
+对于慢速合并，`mergeSpills` 会记录如下 DEBUG 日志，并调用 mergeSpillsWithFileStream（使用压缩编解码器）。
 
 ```text
 Using slow merge
 ```
 
-最后，`mergeSpills` 调用 [ShuffleWriteMetrics](#writeMetrics) 的 [decBytesWritten](../executor/ShuffleWriteMetrics.md#decBytesWritten) 和 [incBytesWritten](../executor/ShuffleWriteMetrics.md#incBytesWritten)，并返回分区长度数组。
+最后，`mergeSpills` 调用 [ShuffleWriteMetrics](#writeMetrics) 的 [decBytesWritten](../executor/ShuffleWriteMetrics.md) 和 [incBytesWritten](../executor/ShuffleWriteMetrics.md)，并返回分区长度数组。
 
 ### <span id="mergeSpills-one-spill"> 单个溢写文件 { #one-spill }
 
@@ -303,7 +303,7 @@ UnsafeShuffleWriter 执行以下操作时会使用它：
 
 * [insertRecordIntoSorter](#insertRecordIntoSorter)（并获取[键所属的分区](../rdd/Partitioner.md#getPartition)）
 
-* [mergeSpills](#mergeSpills)、[mergeSpillsWithFileStream](#mergeSpillsWithFileStream) 和 [mergeSpillsWithTransferTo](#mergeSpillsWithTransferTo)（根据[分区数](../rdd/Partitioner.md#numPartitions)创建分区长度数组）
+* [mergeSpills](#mergeSpills)、mergeSpillsWithFileStream 和 [mergeSpillsWithTransferTo](#mergeSpillsWithTransferTo)（根据[分区数](../rdd/Partitioner.md#numPartitions)创建分区长度数组）
 
 ### <span id="peakMemoryUsedBytes"> 内存使用峰值 { #peak-memory-used }
 
@@ -353,6 +353,6 @@ UnsafeShuffleWriter 执行以下操作时会使用它：
 
 * [mergeSpills](#mergeSpills)
 
-* [mergeSpillsWithFileStream](#mergeSpillsWithFileStream)
+* mergeSpillsWithFileStream
 
 * [mergeSpillsWithTransferTo](#mergeSpillsWithTransferTo)

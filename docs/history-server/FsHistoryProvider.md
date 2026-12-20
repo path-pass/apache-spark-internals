@@ -19,7 +19,7 @@ storePath: Option[File]
 
 `FsHistoryProvider` 用配置属性 [spark.history.store.path](configuration-properties.md#spark.history.store.path) 指定缓存应用程序历史的目录。
 
-定义了 `storePath` 时，`FsHistoryProvider` 使用 [LevelDB](../core/LevelDB.md) 作为 [KVStore](#listing)；否则使用 [InMemoryStore](../core/InMemoryStore.md)。
+定义了 `storePath` 时，`FsHistoryProvider` 使用 [LevelDB](../core/LevelDB.md) 作为 KVStore；否则使用 [InMemoryStore](../core/InMemoryStore.md)。
 
 定义了 `storePath` 时，`FsHistoryProvider` 使用 [HistoryServerDiskManager](HistoryServerDiskManager.md) 作为[磁盘管理器](#diskManager)。
 
@@ -108,7 +108,7 @@ cleanAppData(
 
 `cleanAppData`……FIXME
 
-[checkForLogs](#checkForLogs) 和 [deleteAttemptLogs](#deleteAttemptLogs) 中会使用 `cleanAppData`。
+[checkForLogs](#checkForLogs) 和 deleteAttemptLogs 中会使用 `cleanAppData`。
 
 ## <span id="startPolling"> 轮询日志 { #polling-for-logs }
 
@@ -118,7 +118,7 @@ startPolling(): Unit
 
 `startPolling`……FIXME
 
-[initialize](#initialize) 和 [startSafeModeCheckThread](#startSafeModeCheckThread) 中会使用 `startPolling`。
+initialize 和 startSafeModeCheckThread 中会使用 `startPolling`。
 
 ### <span id="checkForLogs"> 检查可用的事件日志 { #checking-available-event-logs }
 

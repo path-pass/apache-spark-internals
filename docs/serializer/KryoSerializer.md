@@ -11,7 +11,7 @@
 以下情况会创建 `KryoSerializer`：
 
 * [创建](SerializerManager.md#kryoSerializer) `SerializerManager` 时
-* 调用 `SparkConf` 的 [registerKryoClasses](../SparkConf.md#registerKryoClasses) 时
+* 调用 `SparkConf` 的 [registerKryoClasses](../SparkConf.md) 时
 * 从 `SerializerSupport`（Spark SQL）获取 [SerializerInstance](SerializerInstance.md) 时
 
 ## <span id="useUnsafe"> useUnsafe 标志 { #useunsafe-flag }
@@ -31,7 +31,7 @@ newInstance(): SerializerInstance
 
 `newInstance` 是 [Serializer](Serializer.md#newInstance) 抽象的一部分。
 
-`newInstance` 用该 `KryoSerializer` 以及 [useUnsafe](#useUnsafe) 和 [usePool](#usePool) 标志创建一个 [KryoSerializerInstance](KryoSerializerInstance.md)。
+`newInstance` 用该 `KryoSerializer` 以及 [useUnsafe](#useUnsafe) 和 usePool 标志创建一个 [KryoSerializerInstance](KryoSerializerInstance.md)。
 
 ## <span id="newKryoOutput"> newKryoOutput { #newkryooutput }
 
@@ -56,7 +56,7 @@ newKryo(): Kryo
 以下情况会使用 `newKryo`：
 
 * 从 `KryoSerializer` 获取 [KryoFactory](#factory) 时
-* 调用 `KryoSerializerInstance` 的 [borrowKryo](KryoSerializerInstance.md#borrowKryo) 时
+* 调用 `KryoSerializerInstance` 的 [borrowKryo](KryoSerializerInstance.md) 时
 
 ## <span id="factory"> KryoFactory { #kryofactory }
 
@@ -72,8 +72,8 @@ factory: KryoFactory
 
 以下情况会使用 `KryoPool`：
 
-* [pool](#pool)
-* [setDefaultClassLoader](#setDefaultClassLoader)
+* pool
+* setDefaultClassLoader
 
 ## <span id="supportsRelocationOfSerializedObjects"> supportsRelocationOfSerializedObjects { #supportsrelocationofserializedobjects }
 

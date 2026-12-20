@@ -27,7 +27,7 @@ Starting executor ID [executorId] on host [executorHostname]
 
 （仅限[非本地](#isLocal)模式）`Executor` 把 `SparkUncaughtExceptionHandler` 设为默认处理器，线程因未捕获的异常而意外终止时会调用它。
 
-（仅限[非本地](#isLocal)模式）`Executor` 请求 [BlockManager](../SparkEnv.md#blockManager) 使用 [SparkConf](../SparkEnv.md#conf) 中的 [Spark 应用程序 ID](../SparkConf.md#getAppId) 进行[初始化](../storage/BlockManager.md#initialize)。
+（仅限[非本地](#isLocal)模式）`Executor` 请求 [BlockManager](../SparkEnv.md#blockManager) 使用 [SparkConf](../SparkEnv.md#conf) 中的 [Spark 应用程序 ID](../SparkConf.md) 进行[初始化](../storage/BlockManager.md#initialize)。
 
 <span id="creating-instance-BlockManager-shuffleMetricsSource">
 
@@ -40,7 +40,7 @@ Starting executor ID [executorId] on host [executorHostname]
 
 `Executor` 通过 `SparkEnv` 访问 [MetricsSystem](../SparkEnv.md#metricsSystem) 和 [BlockManager](../SparkEnv.md#blockManager)。
 
-`Executor` [创建任务类加载器](#createClassLoader)（可选择启用 [REPL 支持](#addReplClassLoaderIfNeeded)），并请求系统 `Serializer` [把它用作默认类加载器](../serializer/Serializer.md#setDefaultClassLoader)（用于反序列化任务）。
+`Executor` 创建任务类加载器（可选择启用 REPL 支持），并请求系统 `Serializer` [把它用作默认类加载器](../serializer/Serializer.md)（用于反序列化任务）。
 
 `Executor` [开始发送带有活动任务指标的心跳](#startDriverHeartbeater)。
 
@@ -50,11 +50,11 @@ Starting executor ID [executorId] on host [executorHostname]
 
 [启动任务](#launchTask)时，会用该 `PluginContainer` 创建 [TaskRunner](TaskRunner.md#plugins)。
 
-在 [stop](#stop) 中会调用该 `PluginContainer` 的 [shutdown](../plugins/PluginContainer.md#shutdown)。
+在 stop 中会调用该 `PluginContainer` 的 [shutdown](../plugins/PluginContainer.md#shutdown)。
 
 ## <span id="executorSource"> ExecutorSource { #executorsource }
 
-[创建](#creating-instance)时，`Executor` 使用 [threadPool](#threadPool)、[executorId](#executorId) 和 [schemes](#schemes) 创建一个 [ExecutorSource](ExecutorSource.md)。
+[创建](#creating-instance)时，`Executor` 使用 [threadPool](#threadPool)、[executorId](#executorId) 和 schemes 创建一个 [ExecutorSource](ExecutorSource.md)。
 
 随后（在本地和非本地模式下）该 `ExecutorSource` 会[注册](../metrics/MetricsSystem.md#registerSource)到应用程序的 [MetricsSystem](../SparkEnv.md#metricsSystem)，用于[报告指标](../metrics/MetricsSystem.md#report)。
 
@@ -76,11 +76,11 @@ Starting executor ID [executorId] on host [executorHostname]
 * [spark.executor.metrics.pollingInterval](../configuration-properties.md#spark.executor.metrics.pollingInterval)
 * [ExecutorMetricsSource](#executorMetricsSource)
 
-`Executor` [创建](#creating-instance)时会立即调用 `ExecutorMetricsPoller` 的 [start](ExecutorMetricsPoller.md#start)，执行自身的 [stop](#stop) 时则会调用 `ExecutorMetricsPoller` 的 [stop](ExecutorMetricsPoller.md#stop)。
+`Executor` [创建](#creating-instance)时会立即调用 `ExecutorMetricsPoller` 的 [start](ExecutorMetricsPoller.md)，执行自身的 stop 时则会调用 `ExecutorMetricsPoller` 的 [stop](ExecutorMetricsPoller.md)。
 
-`TaskRunner` 分别在 [run](TaskRunner.md#run) 开始和结束时调用 `ExecutorMetricsPoller` 的 [onTaskStart](ExecutorMetricsPoller.md#onTaskStart) 和 [onTaskCompletion](ExecutorMetricsPoller.md#onTaskCompletion)。
+`TaskRunner` 分别在 [run](TaskRunner.md#run) 开始和结束时调用 `ExecutorMetricsPoller` 的 [onTaskStart](ExecutorMetricsPoller.md) 和 [onTaskCompletion](ExecutorMetricsPoller.md)。
 
-如果启用了 [pollOnHeartbeat](#pollOnHeartbeat)，调用 `Executor` 的 [reportHeartBeat](#reportHeartBeat) 时，它会调用 `ExecutorMetricsPoller` 的 [poll](ExecutorMetricsPoller.md#poll)。
+如果启用了 pollOnHeartbeat，调用 `Executor` 的 [reportHeartBeat](#reportHeartBeat) 时，它会调用 `ExecutorMetricsPoller` 的 [poll](ExecutorMetricsPoller.md#poll)。
 
 ## <span id="updateDependencies"> 拉取文件和 Jar 依赖 { #fetching-file-and-jar-dependencies }
 
@@ -130,13 +130,13 @@ Fetching [name] with timestamp [timestamp]
 
 [创建](#creating-instance)时，`Executor` 会读取配置属性 [spark.executor.userClassPathFirst](../configuration-properties.md#spark.executor.userClassPathFirst) 的值。
 
-启用该属性后，调用 `Executor` 的 [createClassLoader](#createClassLoader)（以及 [addReplClassLoaderIfNeeded](#addReplClassLoaderIfNeeded)）时会使用 `ChildFirstURLClassLoader`（而不是 `MutableURLClassLoader`）。
+启用该属性后，调用 `Executor` 的 createClassLoader（以及 addReplClassLoaderIfNeeded）时会使用 `ChildFirstURLClassLoader`（而不是 `MutableURLClassLoader`）。
 
 ## <span id="userClassPath"> 用户定义的 Jar { #user-defined-jars }
 
 [创建](#creating-instance) `Executor` 时会传入用户定义的 jar。默认不传入任何用户定义的 jar。
 
-这些 jar 通过配置属性 [spark.executor.extraClassPath](../configuration-properties.md#spark.executor.extraClassPath) 指定（经由 `CoarseGrainedExecutorBackend` 的命令行选项 [--user-class-path](CoarseGrainedExecutorBackend.md#main)）。
+这些 jar 通过配置属性 [spark.executor.extraClassPath](../configuration-properties.md) 指定（经由 `CoarseGrainedExecutorBackend` 的命令行选项 [--user-class-path](CoarseGrainedExecutorBackend.md)）。
 
 ## <span id="runningTasks"> 运行中任务注册表 { #running-tasks-registry }
 
@@ -164,7 +164,7 @@ launchTask(
 
 `launchTask` 请求名为 [Executor task launch worker](#threadPool) 的线程池在稍后的某个时刻执行该 `TaskRunner`。
 
-如果 [decommissioned](#decommissioned) 标志为 `true`，`launchTask` 会记录如下 ERROR 日志：
+如果 decommissioned 标志为 `true`，`launchTask` 会记录如下 ERROR 日志：
 
 ```text
 Launching a task while in decommissioned state.
@@ -174,12 +174,12 @@ Launching a task while in decommissioned state.
 
 以下情况会使用 `launchTask`：
 
-* 请求 `CoarseGrainedExecutorBackend` [处理 LaunchTask 消息](CoarseGrainedExecutorBackend.md#LaunchTask)时
+* 请求 `CoarseGrainedExecutorBackend` [处理 LaunchTask 消息](CoarseGrainedExecutorBackend.md)时
 * 调用 [LocalSchedulerBackend](../local/LocalSchedulerBackend.md) 的 RPC 端点 `LocalEndpoint` 的 [reviveOffers](../local/LocalEndpoint.md#reviveOffers) 时
 
 ## <span id="startDriverHeartbeater"><span id="heartbeats-and-active-task-metrics"> 发送心跳和活动任务指标 { #sending-heartbeats-and-active-tasks-metrics }
 
-executor 每隔 [spark.executor.heartbeatInterval](../configuration-properties.md#spark.executor.heartbeatInterval)（默认 `10s`，并带有随机的初始延迟，以免不同 executor 的心跳在 driver 上堆积）向 driver 发送[活动任务的指标](#metrics)。
+executor 每隔 [spark.executor.heartbeatInterval](../configuration-properties.md#spark.executor.heartbeatInterval)（默认 `10s`，并带有随机的初始延迟，以免不同 executor 的心跳在 driver 上堆积）向 driver 发送活动任务的指标。
 
 ![executor 使用 HeartbeatReceiver 端点报告任务指标](../images/executor/executor-heartbeatReceiver-endpoint.png)
 
@@ -199,7 +199,7 @@ Told to re-register on heartbeat
 
 然后调用 `BlockManager` 的 [reregister](../storage/BlockManager.md#reregister)。
 
-内部计数器 [heartbeatFailures](#heartbeatFailures) 被重置。
+内部计数器 heartbeatFailures 被重置。
 
 如果与 driver 通信出现任何问题，`Executor` 会记录如下 WARN 日志：
 
@@ -207,7 +207,7 @@ Told to re-register on heartbeat
 Issue communicating with driver in heartbeater
 ```
 
-`Executor` 将内部计数器 [heartbeatFailures](#heartbeatFailures) 加一，然后检查其值是否小于 [spark.executor.heartbeat.maxFailures](../configuration-properties.md#spark.executor.heartbeat.maxFailures)。如果超过该值，会记录如下 ERROR 日志：
+`Executor` 将内部计数器 heartbeatFailures 加一，然后检查其值是否小于 [spark.executor.heartbeat.maxFailures](../configuration-properties.md#spark.executor.heartbeat.maxFailures)。如果超过该值，会记录如下 ERROR 日志：
 
 ```text
 Exit as unable to send heartbeats to driver more than [HEARTBEAT_MAX_FAILURES] times
@@ -245,12 +245,12 @@ reportHeartBeat(): Unit
 
 [TaskRunner](TaskRunner.md) 在[运行任务](TaskRunner.md#run)时会反序列化其[任务](TaskRunner.md#task)。
 
-对于每个正在运行的任务，`reportHeartBeat` 会取出其 [TaskMetrics](../scheduler/Task.md#metrics)，并执行以下操作：
+对于每个正在运行的任务，`reportHeartBeat` 会取出其 [TaskMetrics](../scheduler/Task.md)，并执行以下操作：
 
-* 请求[合并 ShuffleRead 指标](TaskMetrics.md#mergeShuffleReadMetrics)
-* [设置 jvmGCTime 指标](TaskMetrics.md#setJvmGCTime)
+* 请求[合并 ShuffleRead 指标](TaskMetrics.md)
+* [设置 jvmGCTime 指标](TaskMetrics.md)
 
-接着，`reportHeartBeat` 为每个任务记录[内部和外部累加器](TaskMetrics.md#accumulators)的最新值。
+接着，`reportHeartBeat` 为每个任务记录[内部和外部累加器](TaskMetrics.md)的最新值。
 
 !!! note
     内部累加器是任务的指标，外部累加器则是用户在 Spark 应用程序中创建的累加器。
@@ -268,7 +268,7 @@ Told to re-register on heartbeat
 
 当 [TaskScheduler](../scheduler/TaskScheduler.md#executorHeartbeatReceived) 或 [HeartbeatReceiver](../HeartbeatReceiver.md#Heartbeat) 中的任一方没有该 executor 的相关信息时，`HeartbeatResponse` 会要求 `BlockManager` 重新注册。
 
-成功发送 `Heartbeat` 后，`reportHeartBeat` 会重置内部计数器 [heartbeatFailures](#heartbeatFailures)。
+成功发送 `Heartbeat` 后，`reportHeartBeat` 会重置内部计数器 heartbeatFailures。
 
 如果出现非致命异常，日志中会出现以下 WARN 消息（后面跟着堆栈跟踪）。
 
@@ -276,7 +276,7 @@ Told to re-register on heartbeat
 Issue communicating with driver in heartbeater
 ```
 
-每次失败，`reportHeartBeat` 都会把[心跳失败次数](#heartbeatFailures)加一，上限为配置属性 [spark.executor.heartbeat.maxFailures](../configuration-properties.md#spark.executor.heartbeat.maxFailures)。心跳失败次数达到上限时，`reportHeartBeat` 会记录如下 ERROR 日志，executor 随即以错误码 `56` 终止。
+每次失败，`reportHeartBeat` 都会把心跳失败次数加一，上限为配置属性 [spark.executor.heartbeat.maxFailures](../configuration-properties.md#spark.executor.heartbeat.maxFailures)。心跳失败次数达到上限时，`reportHeartBeat` 会记录如下 ERROR 日志，executor 随即以错误码 `56` 终止。
 
 ```text
 Exit as unable to send heartbeats to driver more than [HEARTBEAT_MAX_FAILURES] times

@@ -16,7 +16,7 @@
 * <span id="message"> 错误消息
 * [错误原因](#cause)
 
-创建时，`FetchFailedException` 会调用当前 [TaskContext](../scheduler/TaskContext.md#get) 的 [setFetchFailed](../scheduler/TaskContext.md#setFetchFailed)。
+创建时，`FetchFailedException` 会调用当前 [TaskContext](../scheduler/TaskContext.md#get) 的 [setFetchFailed](../scheduler/TaskContext.md)。
 
 以下情况会创建 `FetchFailedException`：
 
@@ -35,4 +35,4 @@
 
 ## <span id="TaskContext"> TaskContext { #taskcontext }
 
-[TaskContext](../scheduler/TaskContext.md) 提供 [setFetchFailed](../scheduler/TaskContext.md#setFetchFailed) 和 [fetchFailed](../scheduler/TaskContext.md#fetchFailed)，用来原样保存 `FetchFailedException`（不论用户代码中发生了什么）。
+[TaskContext](../scheduler/TaskContext.md) 提供 [setFetchFailed](../scheduler/TaskContext.md) 和 [fetchFailed](../scheduler/TaskContext.md#fetchFailed)，用来原样保存 `FetchFailedException`（不论用户代码中发生了什么）。

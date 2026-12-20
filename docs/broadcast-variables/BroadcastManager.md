@@ -54,7 +54,7 @@ newBroadcast(
 
 以下情况会使用 `newBroadcast`：
 
-* 向 `SparkContext` 请求[新的广播变量](../SparkContext.md#broadcast)时
+* 向 `SparkContext` 请求[新的广播变量](../SparkContext.md)时
 * 使用 `MapOutputTracker` 工具执行 [serializeMapStatuses](../scheduler/MapOutputTracker.md#serializeMapStatuses) 时
 
 ## <span id="nextBroadcastId"> 广播变量的唯一标识符 { #unique-identifiers-of-broadcast-variables }
@@ -78,4 +78,4 @@ unbroadcast(
 
 以下情况会使用 `unbroadcast`：
 
-* 请求 `ContextCleaner` [清理广播变量](../core/ContextCleaner.md#doCleanupBroadcast)时
+* 请求 `ContextCleaner` [清理广播变量](../core/ContextCleaner.md)时

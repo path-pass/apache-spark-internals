@@ -10,7 +10,7 @@
 
 以下情况会使用特殊值 `spark-internal`：
 
-* 调用 `SparkSubmit` 的 [prepareSubmitEnvironment](spark-submit/SparkSubmit.md#prepareSubmitEnvironment)，检查是否要把 [primaryResource](spark-submit/SparkSubmitArguments.md#primaryResource) 加入以下参数时：
+* 调用 `SparkSubmit` 的 [prepareSubmitEnvironment](spark-submit/SparkSubmit.md#prepareSubmitEnvironment)，检查是否要把 [primaryResource](spark-submit/SparkSubmitArguments.md) 加入以下参数时：
   * `--jar`（用于 `cluster` 部署模式下的 Spark on YARN）
   * `--primary-*` 参数，并定义参数 `--main-class`（用于 `cluster` 部署模式下、主类为 `KubernetesClientApplication` 的 [Spark on Kubernetes]({{ book.spark_k8s }})）
 * 请求 `SparkSubmit` [检查资源是否为内部资源](spark-submit/SparkSubmit.md#isInternal)时

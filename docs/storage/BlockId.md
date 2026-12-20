@@ -16,7 +16,7 @@ name: String
 
 * 调用 `BlockManager` 的 [putBlockDataAsStream](BlockManager.md#putBlockDataAsStream) 和 [readDiskBlockFromSameHostExecutor](BlockManager.md#readDiskBlockFromSameHostExecutor) 时
 * 调用 `UpdateBlockInfo` 的 [writeExternal](BlockManagerMasterEndpoint.md#UpdateBlockInfo) 时
-* 调用 `DiskBlockManager` 的 [getFile](DiskBlockManager.md#getFile) 和 [containsBlock](DiskBlockManager.md#containsBlock) 时
+* 调用 `DiskBlockManager` 的 [getFile](DiskBlockManager.md#getFile) 和 [containsBlock](DiskBlockManager.md) 时
 * 调用 `DiskStore` 的 [getBytes](DiskStore.md#getBytes)、[remove](DiskStore.md#remove)、[moveFileToBlock](DiskStore.md#moveFileToBlock)、[contains](DiskStore.md#contains) 时
 
 ## 实现 { #implementations }
@@ -39,8 +39,8 @@ name: String
 
 * [创建](../broadcast-variables/TorrentBroadcast.md#broadcastId) `TorrentBroadcast`、请求它[把广播变量及其数据块存入本地 BlockManager](../broadcast-variables/TorrentBroadcast.md#writeBlocks)以及[读取数据块](../broadcast-variables/TorrentBroadcast.md#readBlocks)时
 * 请求 `BlockManager` [移除某个广播变量的所有数据块](BlockManager.md#removeBroadcast)时
-* 调用 `SerializerManager` 的 [shouldCompress](../serializer/SerializerManager.md#shouldCompress) 时
-* 调用 `AppStatusListener` 的 [onBlockUpdated](../status/AppStatusListener.md#onBlockUpdated) 时
+* 调用 `SerializerManager` 的 [shouldCompress](../serializer/SerializerManager.md) 时
+* 调用 `AppStatusListener` 的 [onBlockUpdated](../status/AppStatusListener.md) 时
 
 ### CacheId { #CacheId }
 
@@ -65,10 +65,10 @@ name: String
 * 调用 `LocalRDDCheckpointData` 的 [doCheckpoint](../rdd/LocalRDDCheckpointData.md#doCheckpoint) 时
 * 调用 `RDD` 的 [getOrCompute](../rdd/RDD.md#getOrCompute) 时
 * 从 `DAGScheduler` 获取[已缓存 RDD 分区所在的 BlockManager（executor）](../scheduler/DAGScheduler.md#getCacheLocs)时
-* 调用 `BlockManagerMasterEndpoint` 的 [removeRdd](BlockManagerMasterEndpoint.md#removeRdd) 时
-* 针对 `RDDBlockId` 执行 [onBlockUpdated](../status/AppStatusListener.md#onBlockUpdated)，进而调用 `AppStatusListener` 的 [updateRDDBlock](../status/AppStatusListener.md#updateRDDBlock) 时
+* 调用 `BlockManagerMasterEndpoint` 的 [removeRdd](BlockManagerMasterEndpoint.md) 时
+* 针对 `RDDBlockId` 执行 [onBlockUpdated](../status/AppStatusListener.md)，进而调用 `AppStatusListener` 的 [updateRDDBlock](../status/AppStatusListener.md) 时
 
-启用配置属性 [spark.rdd.compress](../configuration-properties.md#spark.rdd.compress) 时，Spark 会[压缩](../serializer/SerializerManager.md#shouldCompress) RDD 数据块
+启用配置属性 [spark.rdd.compress](../configuration-properties.md#spark.rdd.compress) 时，Spark 会[压缩](../serializer/SerializerManager.md) RDD 数据块
 
 ### ShuffleBlockBatchId { #ShuffleBlockBatchId }
 
@@ -101,10 +101,10 @@ name: String
 * 调用 `MapOutputTracker` 工具的 [convertMapStatuses](../scheduler/MapOutputTracker.md#convertMapStatuses) 时
 * 请求 `NettyBlockRpcServer` [处理 FetchShuffleBlocks 消息](NettyBlockRpcServer.md#FetchShuffleBlocks)时
 * 调用 `ExternalSorter` 的 [writePartitionedMapOutput](../shuffle/ExternalSorter.md#writePartitionedMapOutput) 时
-* 调用 `ShuffleBlockFetcherIterator` 的 [mergeContinuousShuffleBlockIdsIfNeeded](ShuffleBlockFetcherIterator.md#mergeContinuousShuffleBlockIdsIfNeeded) 时
+* 调用 `ShuffleBlockFetcherIterator` 的 [mergeContinuousShuffleBlockIdsIfNeeded](ShuffleBlockFetcherIterator.md) 时
 * 调用 `IndexShuffleBlockResolver` 的 [getBlockData](../shuffle/IndexShuffleBlockResolver.md#getBlockData) 时
 
-启用配置属性 [spark.shuffle.compress](../configuration-properties.md#spark.shuffle.compress) 时，Spark 会[压缩](../serializer/SerializerManager.md#shouldCompress) shuffle 数据块
+启用配置属性 [spark.shuffle.compress](../configuration-properties.md#spark.shuffle.compress) 时，Spark 会[压缩](../serializer/SerializerManager.md) shuffle 数据块
 
 ### ShuffleChecksumBlockId { #ShuffleChecksumBlockId }
 
@@ -180,8 +180,8 @@ apply(
 
 以下情况会使用 `apply`：
 
-* 请求 `NettyBlockRpcServer` 处理 [OpenBlocks](NettyBlockRpcServer.md#OpenBlocks)、[UploadBlock](NettyBlockRpcServer.md#UploadBlock) 消息，或调用其 [receiveStream](NettyBlockRpcServer.md#receiveStream) 时
+* 请求 `NettyBlockRpcServer` 处理 [OpenBlocks](NettyBlockRpcServer.md#OpenBlocks)、[UploadBlock](NettyBlockRpcServer.md#UploadBlock) 消息，或调用其 [receiveStream](NettyBlockRpcServer.md) 时
 * 请求 `UpdateBlockInfo` 反序列化（`readExternal`）时
 * 从 `DiskBlockManager` 获取[所有数据块（来自存储在磁盘上的文件）](DiskBlockManager.md#getAllBlocks)时
 * 调用 `ShuffleBlockFetcherIterator` 的 [sendRequest](ShuffleBlockFetcherIterator.md#sendRequest) 时
-* 使用 `JsonProtocol` 工具执行 [accumValueFromJson](../history-server/JsonProtocol.md#accumValueFromJson)、[taskMetricsFromJson](../history-server/JsonProtocol.md#taskMetricsFromJson) 和 [blockUpdatedInfoFromJson](../history-server/JsonProtocol.md#blockUpdatedInfoFromJson) 时
+* 使用 `JsonProtocol` 工具执行 [accumValueFromJson](../history-server/JsonProtocol.md)、[taskMetricsFromJson](../history-server/JsonProtocol.md) 和 [blockUpdatedInfoFromJson](../history-server/JsonProtocol.md) 时

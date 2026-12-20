@@ -25,7 +25,7 @@ asyncSetupEndpointRefByURI(
 
 * 创建 `WorkerWatcher` 时
 * 调用 `CoarseGrainedExecutorBackend` 的 [onStart](../executor/CoarseGrainedExecutorBackend.md#onStart) 时
-* 调用 `RpcEnv` 的 [setupEndpointRefByURI](#setupEndpointRefByURI) 时
+* 调用 `RpcEnv` 的 setupEndpointRefByURI 时
 
 ### <span id="awaitTermination"> awaitTermination { #awaittermination }
 
@@ -37,11 +37,11 @@ awaitTermination(): Unit
 
 以下情况会使用：
 
-* 调用 `SparkEnv` 的 [stop](../SparkEnv.md#stop) 时
+* 调用 `SparkEnv` 的 [stop](../SparkEnv.md) 时
 * 调用 `ClientApp`（Spark Standalone）的 `start` 时
 * 调用 `LocalSparkCluster`（Spark Standalone）的 `stop` 时
 * 启动 `Master`（Spark Standalone）和 `Worker`（Spark Standalone）时
-* 调用 `CoarseGrainedExecutorBackend` 的 [run](../executor/CoarseGrainedExecutorBackend.md#run) 时
+* 调用 `CoarseGrainedExecutorBackend` 的 [run](../executor/CoarseGrainedExecutorBackend.md) 时
 
 ### <span id="deserialize"> deserialize { #deserialize }
 
@@ -53,7 +53,7 @@ deserialize[T](
 以下情况会使用：
 
 * 调用 `PersistenceEngine` 的 `readPersistedData` 时
-* 调用 `NettyRpcEnv` 的 [deserialize](NettyRpcEnv.md#deserialize) 时
+* 调用 `NettyRpcEnv` 的 [deserialize](NettyRpcEnv.md) 时
 
 ### <span id="endpointRef"> endpointRef { #endpointref }
 
@@ -76,7 +76,7 @@ fileServer: RpcEnvFileServer
 
 以下情况会使用：
 
-* 调用 `SparkContext` 的 [addFile](../SparkContext.md#addFile) 和 [addJar](../SparkContext.md#addJar) 时，以及[创建](../SparkContext-creating-instance-internals.md#spark.repl.class.outputDir) `SparkContext` 并注册 REPL 输出目录时
+* 调用 `SparkContext` 的 [addFile](../SparkContext.md#addFile) 和 [addJar](../SparkContext.md) 时，以及[创建](../SparkContext-creating-instance-internals.md#spark.repl.class.outputDir) `SparkContext` 并注册 REPL 输出目录时
 
 ### <span id="openChannel"> openChannel { #openchannel }
 
@@ -89,7 +89,7 @@ openChannel(
 
 以下情况会使用：
 
-* 使用 `Utils` 工具执行 [doFetchFile](../Utils.md#doFetchFile) 时
+* 使用 `Utils` 工具执行 [doFetchFile](../Utils.md) 时
 * 调用 `ExecutorClassLoader` 的 `getClassFileInputStreamFromSparkRPC` 时
 
 ### <span id="setupEndpoint"> setupEndpoint { #setupendpoint }
@@ -110,10 +110,10 @@ shutdown(): Unit
 
 以下情况会使用：
 
-* 调用 `SparkEnv` 的 [stop](../SparkEnv.md#stop) 时
+* 调用 `SparkEnv` 的 [stop](../SparkEnv.md) 时
 * 调用 `LocalSparkCluster`（Spark Standalone）的 `stop` 时
 * 启动 `DriverWrapper` 时
-* [启动](../executor/CoarseGrainedExecutorBackend.md#run) `CoarseGrainedExecutorBackend` 时
+* [启动](../executor/CoarseGrainedExecutorBackend.md) `CoarseGrainedExecutorBackend` 时
 * 在服务器模式下请求 `NettyRpcEnvFactory` [创建 RpcEnv](NettyRpcEnvFactory.md#create)，但未能分配端口时
 
 ### <span id="stop"> 停止 RpcEndpointRef { #stopping-rpcendpointref }
@@ -125,7 +125,7 @@ stop(
 
 以下情况会使用：
 
-* 调用 `SparkContext` 的 [stop](../SparkContext.md#stop) 时
+* 调用 `SparkContext` 的 [stop](../SparkContext.md) 时
 * 调用 `RpcEndpoint` 的 [stop](RpcEndpoint.md#stop) 时
 * 调用 `BlockManager` 的 [stop](../storage/BlockManager.md#stop) 时
 * _在 Spark SQL 中_
@@ -175,7 +175,7 @@ create(
 * 请求 `SparkEnv` 工具[创建 SparkEnv](../SparkEnv.md#create) 时；对 executor 开启 `clientMode` 标志，对 driver 则关闭
 * `clientMode` 标志为 `true` 时：
 
-    * 调用 `CoarseGrainedExecutorBackend` 的 [run](../executor/CoarseGrainedExecutorBackend.md#run) 时
+    * 调用 `CoarseGrainedExecutorBackend` 的 [run](../executor/CoarseGrainedExecutorBackend.md) 时
     * 调用 `ClientApp`（Spark Standalone）的 `start` 时
     * 调用 `Master`（Spark Standalone）的 `startRpcEnvAndEndpoint` 时
     * 调用 `Worker`（Spark Standalone）的 `startRpcEnvAndEndpoint` 时
@@ -191,4 +191,4 @@ create(
 下面是按优先级排列的 **查找超时** 属性列表，越靠前优先级越高：
 
 * [spark.rpc.lookupTimeout](../configuration-properties.md#spark.rpc.lookupTimeout)
-* [spark.network.timeout](#spark.network.timeout)
+* spark.network.timeout

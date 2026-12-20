@@ -22,7 +22,7 @@
 validateSettings(): Unit
 ```
 
-`validateSettings` 确保[动态分配的设置](index.md#settings)正确无误。
+`validateSettings` 确保[动态分配的设置](index.md)正确无误。
 
 不满足以下条件时，`validateSettings` 会抛出 `SparkException`：
 
@@ -36,7 +36,7 @@ validateSettings(): Unit
 
 * 必须启用 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled)。
 
-* 每个核的任务数，即 [spark.executor.cores](../executor/Executor.md#spark.executor.cores) 除以 [spark.task.cpus](../configuration-properties.md#spark.task.cpus)，不为零。
+* 每个核的任务数，即 [spark.executor.cores](../executor/Executor.md) 除以 [spark.task.cpus](../configuration-properties.md#spark.task.cpus)，不为零。
 
 ## 性能指标 { #performance-metrics }
 
@@ -50,7 +50,7 @@ validateSettings(): Unit
 
 `ExecutorAllocationManager` [启动](#start)时，会把 `ExecutorMonitor` [挂接](../core/ContextCleaner.md#attachListener)到 [ContextCleaner](#cleaner) 上。
 
-调用 `ExecutorAllocationManager` 的 [reset](#reset) 时，会调用 `ExecutorMonitor` 的 [reset](ExecutorMonitor.md#reset)。
+调用 `ExecutorAllocationManager` 的 reset 时，会调用 `ExecutorMonitor` 的 [reset](ExecutorMonitor.md#reset)。
 
 `ExecutorMonitor` 用于以下性能指标：
 
@@ -60,7 +60,7 @@ validateSettings(): Unit
 `ExecutorMonitor` 还用于以下场合：
 
 * 调用 `ExecutorAllocationManager` 的 [schedule](#schedule) 时，使用 [timedOutExecutors](ExecutorMonitor.md#timedOutExecutors)
-* 调用 `ExecutorAllocationManager` 的 [addExecutors](#addExecutors) 时，使用 [executorCount](ExecutorMonitor.md#executorCount)
+* 调用 `ExecutorAllocationManager` 的 addExecutors 时，使用 [executorCount](ExecutorMonitor.md#executorCount)
 * 调用 `ExecutorAllocationManager` 的 [removeExecutors](#removeExecutors) 时，使用 [executorCount](ExecutorMonitor.md#executorCount)、[pendingRemovalCount](ExecutorMonitor.md#pendingRemovalCount) 和 [executorsKilled](ExecutorMonitor.md#executorsKilled)
 
 ## <span id="listener"> ExecutorAllocationListener { #executorallocationlistener }
@@ -89,7 +89,7 @@ validateSettings(): Unit
 maxNumExecutorsNeeded(): Int
 ```
 
-`maxNumExecutorsNeeded` 从 [ExecutorAllocationListener](#listener) 获取[待处理](ExecutorAllocationListener.md#totalPendingTasks)和[正在运行](ExecutorAllocationListener.md#totalRunningTasks)的任务数。
+`maxNumExecutorsNeeded` 从 [ExecutorAllocationListener](#listener) 获取[待处理](ExecutorAllocationListener.md)和[正在运行](ExecutorAllocationListener.md)的任务数。
 
 将待处理和正在运行的任务总数乘以 [executorAllocationRatio](#executorAllocationRatio)，再除以 [tasksPerExecutorForFullParallelism](#tasksPerExecutorForFullParallelism)，最后向上取整，即得到 `maxNumExecutorsNeeded` 的值。
 
@@ -124,9 +124,9 @@ start(): Unit
 
 `start` 通过 [ExecutorAllocationClient](#client)，使用以下参数[申请所需的 executor 总数](ExecutorAllocationClient.md#requestTotalExecutors)：
 
-* [numExecutorsTarget](#numExecutorsTarget)
-* [localityAwareTasks](#localityAwareTasks)
-* [hostToLocalTaskCount](#hostToLocalTaskCount)
+* numExecutorsTarget
+* localityAwareTasks
+* hostToLocalTaskCount
 
 [创建](../SparkContext-creating-instance-internals.md#ExecutorAllocationManager) `SparkContext` 时会使用 `start`。
 
@@ -138,7 +138,7 @@ schedule(): Unit
 
 `schedule` 从 [ExecutorMonitor](#executorMonitor) 获取 [timedOutExecutors](ExecutorMonitor.md#timedOutExecutors)。
 
-如果有要移除的 executor，`schedule` 会关闭内部标志 [initializing](#initializing)。
+如果有要移除的 executor，`schedule` 会关闭内部标志 initializing。
 
 `schedule` 以当前时间执行 [updateAndSyncNumExecutorsTarget](#updateAndSyncNumExecutorsTarget)。
 
@@ -166,7 +166,7 @@ stop(): Unit
 !!! note
     `stop` 会等待 10 秒，让终止过程完成。
 
-调用 `SparkContext` 的 [stop](../SparkContext.md#stop) 时会使用 `stop`
+调用 `SparkContext` 的 [stop](../SparkContext.md) 时会使用 `stop`
 
 ## <span id="spark-dynamic-executor-allocation"><span id="executor"> spark-dynamic-executor-allocation 分配线程池 { #spark-dynamic-executor-allocation-allocation-executor }
 

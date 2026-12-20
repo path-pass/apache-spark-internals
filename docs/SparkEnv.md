@@ -108,7 +108,7 @@ createDriverEnv(
 
 然后它把调用直接转交给 [create 辅助方法](#create)（传入 executor id `driver`、启用 `isDriver`，以及各输入参数）。
 
-[创建](SparkContext.md#createSparkEnv) `SparkContext` 时会调用 `createDriverEnv`。
+[创建](SparkContext.md) `SparkContext` 时会调用 `createDriverEnv`。
 
 ## <span id="createExecutorEnv"> 为 Executor 创建 SparkEnv { #creating-sparkenv-for-executor }
 

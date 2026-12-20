@@ -20,7 +20,7 @@
 
 * 调用 Aggregator 的 [combineValuesByKey](../rdd/Aggregator.md#combineValuesByKey) 和 [combineCombinersByKey](../rdd/Aggregator.md#combineCombinersByKey) 时
 
-* 请求 `CoGroupedRDD` [计算分区](../rdd/CoGroupedRDD.md#compute)时
+* 请求 `CoGroupedRDD` [计算分区](../rdd/CoGroupedRDD.md)时
 
 ## SizeTrackingAppendOnlyMap { #currentMap }
 
@@ -58,7 +58,7 @@ insertAll 创建一个更新函数：对已有的值使用 [mergeValue](#mergeVa
 
 * 调用 Aggregator 的 [combineValuesByKey](../rdd/Aggregator.md#combineValuesByKey) 和 [combineCombinersByKey](../rdd/Aggregator.md#combineCombinersByKey) 时
 
-* 请求 `CoGroupedRDD` [计算分区](../rdd/CoGroupedRDD.md#compute)时
+* 请求 `CoGroupedRDD` [计算分区](../rdd/CoGroupedRDD.md)时
 
 * 请求 ExternalAppendOnlyMap 插入一个键值对时
 

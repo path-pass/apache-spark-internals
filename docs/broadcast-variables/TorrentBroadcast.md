@@ -62,7 +62,7 @@ readBroadcastBlock(): T
 
 否则，`readBroadcastBlock` 执行 [setConf](#setConf)，并从 [BlockManager](../storage/BlockManager.md) 获取[本地存储的广播数据](../storage/BlockManager.md#getLocalValues)。
 
-如果在本地找到了广播数据块，`readBroadcastBlock` 请求 `BroadcastManager` [缓存它](BroadcastManager.md#cachedValues)，并返回该值。
+如果在本地找到了广播数据块，`readBroadcastBlock` 请求 `BroadcastManager` [缓存它](BroadcastManager.md)，并返回该值。
 
 如果本地没有找到，`readBroadcastBlock` 用 [numBlocks](#numBlocks) 乘以 [blockSize](#blockSize) 估算广播数据块的大小，并记录如下 INFO 日志：
 
@@ -81,7 +81,7 @@ Reading broadcast variable [id] took [time] ms
 
 `readBroadcastBlock` 请求 [BlockManager](../storage/BlockManager.md) [存储合并后的副本](../storage/BlockManager.md#putSingle)（这样该 executor 上的其他任务就无需再次拉取）。`readBroadcastBlock` 使用存储级别 `MEMORY_AND_DISK`，并关闭 `tellMaster` 标志。
 
-`readBroadcastBlock` 请求 `BroadcastManager` [缓存它](BroadcastManager.md#cachedValues)，并返回该值。
+`readBroadcastBlock` 请求 `BroadcastManager` [缓存它](BroadcastManager.md)，并返回该值。
 
 ### <span id="unBlockifyObject"> 合并还原广播值 { #unblockifying-broadcast-value }
 
@@ -114,11 +114,11 @@ Reading piece [pieceId] of [broadcastId]
 
 如果本地 `BlockManager` 中没有找到，`readBlocks` 调用 `BlockManager` 的 [getRemoteBytes](../storage/BlockManager.md#getRemoteBytes)。
 
-启用 [checksumEnabled](#checksumEnabled) 时，`readBlocks`……FIXME
+启用 checksumEnabled 时，`readBlocks`……FIXME
 
 `readBlocks` 请求 `BlockManager` 以存储级别 `MEMORY_AND_DISK_SER` [存储该分块](../storage/BlockManager.md#putBytes)（这样该 executor 上的其他任务就无需再次拉取），并上报给 driver（这样其他 executor 也可以从该 executor 拉取这些分块）。
 
-`readBlocks` 为该分块创建一个 [ByteBufferBlockData](../storage/BlockData.md#ByteBufferBlockData)，并存入数组 `blocks`。
+`readBlocks` 为该分块创建一个 [ByteBufferBlockData](../storage/BlockData.md)，并存入数组 `blocks`。
 
 ---
 
@@ -163,7 +163,7 @@ writeBlocks(
 
 `writeBlocks` 使用 [Serializer](../serializer/Serializer.md) 和可选的 [compressionCodec](#compressionCodec)，按指定的[分块大小](#blockSize)[切分对象](#blockifyObject)。
 
-启用 [checksumEnabled](#checksumEnabled) 时，`writeBlocks`……FIXME
+启用 checksumEnabled 时，`writeBlocks`……FIXME
 
 对于每个数据块，`writeBlocks` 用 [id](#id) 和标识符 `piece[index]` 创建一个 [BroadcastBlockId](../storage/BlockId.md#BroadcastBlockId)，并请求 `BlockManager` 以存储级别 `MEMORY_AND_DISK_SER` [存储分块字节](../storage/BlockManager.md#putBytes)，同时上报给 driver。
 
@@ -240,7 +240,7 @@ unpersist(
 Unpersisting TorrentBroadcast [id]
 ```
 
-最后，`unpersist` 请求 [BlockManagerMaster](../storage/BlockManagerMaster.md) [移除给定广播的数据块](../storage/BlockManagerMaster.md#removeBroadcast)。
+最后，`unpersist` 请求 [BlockManagerMaster](../storage/BlockManagerMaster.md) [移除给定广播的数据块](../storage/BlockManagerMaster.md)。
 
 以下情况会使用 `unpersist`：
 
@@ -254,7 +254,7 @@ setConf(
   conf: SparkConf): Unit
 ```
 
-`setConf` 用给定的 [SparkConf](../SparkConf.md) 初始化 [compressionCodec](#compressionCodec)、[blockSize](#blockSize) 和 [checksumEnabled](#checksumEnabled)。
+`setConf` 用给定的 [SparkConf](../SparkConf.md) 初始化 [compressionCodec](#compressionCodec)、[blockSize](#blockSize) 和 checksumEnabled。
 
 以下情况会使用 `setConf`：
 

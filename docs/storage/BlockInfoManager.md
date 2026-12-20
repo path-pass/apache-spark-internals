@@ -73,7 +73,7 @@ Task [currentTaskAttemptId] downgrading write lock for [blockId]
 
 以下情况会使用 `downgradeLock`：
 
-* 调用 `BlockManager` 的 [doPut](BlockManager.md#doPut) 和 [downgradeLock](BlockManager.md#downgradeLock) 时
+* 调用 `BlockManager` 的 [doPut](BlockManager.md#doPut) 和 [downgradeLock](BlockManager.md) 时
 
 ## <span id="lockForReading"> 获取数据块的读锁 { #obtaining-read-lock-for-block }
 
@@ -199,7 +199,7 @@ Task [currentTaskAttemptId] releasing lock for [blockId]
 
 `unlock` 获取 `blockId` 的元数据；如果找不到该数据块，会抛出 `IllegalStateException`。
 
-如果该数据块的[写者任务](BlockInfo.md#writerTask)不是 [NO_WRITER](BlockInfo.md#NO_WRITER)，就把它设为 NO_WRITER，并从内部注册表 [writeLocksByTask](#writeLocksByTask) 中移除[当前任务尝试](#currentTaskAttemptId)的数据块 `blockId`。
+如果该数据块的[写者任务](BlockInfo.md#writerTask)不是 [NO_WRITER](BlockInfo.md#NO_WRITER)，就把它设为 NO_WRITER，并从内部注册表 [writeLocksByTask](#writeLocksByTask) 中移除当前任务尝试的数据块 `blockId`。
 
 否则，如果写者任务确实是 `NO_WRITER`，就认为该数据块[加了读锁](BlockInfo.md#readerCount)。数据块 `blockId` 的计数器 `readerCount` 减一，并从内部注册表 [readLocksByTask](#readLocksByTask) 中移除该任务尝试对该数据块持有的读锁。
 

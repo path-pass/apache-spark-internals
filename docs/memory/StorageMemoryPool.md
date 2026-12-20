@@ -26,7 +26,7 @@
 
 `StorageMemoryPool` 跟踪已[获取](#acquireMemory)的内存大小。
 
-调用 `StorageMemoryPool` 的 [releaseMemory](#releaseMemory) 或 [releaseAllMemory](#releaseAllMemory) 时，已用内存量会减少。
+调用 `StorageMemoryPool` 的 releaseMemory 或 releaseAllMemory 时，已用内存量会减少。
 
 `memoryUsed` 是 [MemoryPool](MemoryPool.md#memoryUsed) 抽象的一部分。
 
@@ -46,7 +46,7 @@ acquireMemory(
 
 以下情况会使用 `acquireMemory`：
 
-* 请求 `UnifiedMemoryManager` [获取存储内存](UnifiedMemoryManager.md#acquireStorageMemory)时
+* 请求 `UnifiedMemoryManager` [获取存储内存](UnifiedMemoryManager.md)时
 
 ## <span id="freeSpaceToShrinkPool"> 释放空间以缩小内存池 { #freeing-space-to-shrink-pool }
 

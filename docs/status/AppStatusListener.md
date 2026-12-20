@@ -30,9 +30,9 @@
 
 `AppStatusListener` [注册触发器](ElementTrackingStore.md#addTrigger)，用于清理存储中的状态：
 
-* [cleanupExecutors](#cleanupExecutors)
-* [cleanupJobs](#cleanupJobs)
-* [cleanupStages](#cleanupStages)
+* cleanupExecutors
+* cleanupJobs
+* cleanupStages
 
 调用 `ElementTrackingStore` 的 [write](ElementTrackingStore.md#write) 方法以及……FIXME
 
@@ -78,7 +78,7 @@ getOrCreateExecutor(
 
 以下情况会使用 `getOrCreateExecutor`：
 
-* 调用 `AppStatusListener` 的 [onExecutorAdded](#onExecutorAdded) 和 [onBlockManagerAdded](#onBlockManagerAdded) 时
+* 调用 `AppStatusListener` 的 onExecutorAdded 和 onBlockManagerAdded 时
 
 ## <span id="getOrCreateStage"> getOrCreateStage { #getorcreatestage }
 
@@ -91,4 +91,4 @@ getOrCreateStage(
 
 以下情况会使用 `getOrCreateStage`：
 
-* 调用 `AppStatusListener` 的 [onJobStart](#onJobStart) 和 [onStageSubmitted](#onStageSubmitted) 时
+* 调用 `AppStatusListener` 的 onJobStart 和 onStageSubmitted 时

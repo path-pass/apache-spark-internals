@@ -71,4 +71,4 @@ scala> println(MEMORY_ONLY.toInt.toBinaryString)
 
 以下情况会使用 `toInt`：
 
-* 调用 `StorageLevel` 的 [writeExternal](#writeExternal) 和 [hashCode](#hashCode) 时
+* 调用 `StorageLevel` 的 [writeExternal](#writeExternal) 和 hashCode 时

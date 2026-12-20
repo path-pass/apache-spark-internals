@@ -42,7 +42,7 @@ ignoring its setting, please update your configs.
 
 以下情况会使用 `getDynamicAllocationInitialExecutors`：
 
-* [创建](dynamic-allocation/ExecutorAllocationManager.md#initialNumExecutors) `ExecutorAllocationManager` 时
+* [创建](dynamic-allocation/ExecutorAllocationManager.md) `ExecutorAllocationManager` 时
 * 使用 `SchedulerBackendUtils` 工具执行 [getInitialTargetExecutorNumber](scheduler/SchedulerBackendUtils.md#getInitialTargetExecutorNumber) 时
 
 ## <span id="getConfiguredLocalDirs"> 临时工作空间的本地目录 { #local-directories-for-scratch-space }
@@ -96,7 +96,7 @@ Failed to get a temp directory under [[configuredLocalDirs]].
 
 * 使用 `SparkEnv` 工具[为 driver 创建基础 SparkEnv](SparkEnv.md#create) 时
 * 使用 `Utils` 工具执行 [fetchFile](#fetchFile) 时
-* [创建](DriverLogger.md#localLogFile) `DriverLogger` 时
+* [创建](DriverLogger.md) `DriverLogger` 时
 * 从 `RocksDBStateStoreProvider`（Spark Structured Streaming）获取 `RocksDB` 时
 * 调用 `PythonBroadcast`（PySpark）的 `readObject` 时
 * 调用 `AggregateInPandasExec`（PySpark）的 `doExecute` 时
@@ -250,7 +250,7 @@ isDynamicAllocationEnabled(
 * 创建 `SparkContext`（以[启动 ExecutorAllocationManager](SparkContext-creating-instance-internals.md#ExecutorAllocationManager)）时
 * 从 `TaskResourceProfile` 获取[自定义 executor 资源](stage-level-scheduling/TaskResourceProfile.md#getCustomExecutorResources)时
 * [创建](stage-level-scheduling/ResourceProfileManager.md#dynamicEnabled) `ResourceProfileManager` 时
-* 调用 `DAGScheduler` 的 [checkBarrierStageWithDynamicAllocation](scheduler/DAGScheduler.md#checkBarrierStageWithDynamicAllocation) 时
+* 调用 `DAGScheduler` 的 [checkBarrierStageWithDynamicAllocation](scheduler/DAGScheduler.md) 时
 * 调用 `TaskSchedulerImpl` 的 [resourceOffers](scheduler/TaskSchedulerImpl.md#resourceOffers) 时
 * 调用 `SchedulerBackendUtils` 的 [getInitialTargetExecutorNumber](scheduler/SchedulerBackendUtils.md#getInitialTargetExecutorNumber) 时
 * 调用 `StandaloneSchedulerBackend`（[Spark Standalone]({{ book.spark_standalone }}/StandaloneSchedulerBackend#start)）的 `start` 时（用于报告）
@@ -325,13 +325,13 @@ and relocation of serialized objects supported.
 
 以下情况会使用 `isPushBasedShuffleEnabled`：
 
-* 调用 `ShuffleDependency` 的 [canShuffleMergeBeEnabled](rdd/ShuffleDependency.md#canShuffleMergeBeEnabled) 时
-* [创建](scheduler/MapOutputTrackerMaster.md#pushBasedShuffleEnabled) `MapOutputTrackerMaster` 时
-* [创建](scheduler/MapOutputTrackerWorker.md#fetchMergeResult) `MapOutputTrackerWorker` 时
-* [创建](scheduler/DAGScheduler.md#pushBasedShuffleEnabled) `DAGScheduler` 时
+* 调用 `ShuffleDependency` 的 [canShuffleMergeBeEnabled](rdd/ShuffleDependency.md) 时
+* [创建](scheduler/MapOutputTrackerMaster.md) `MapOutputTrackerMaster` 时
+* [创建](scheduler/MapOutputTrackerWorker.md) `MapOutputTrackerWorker` 时
+* [创建](scheduler/DAGScheduler.md) `DAGScheduler` 时
 * 使用 `ShuffleBlockPusher` 工具创建线程池 `BLOCK_PUSHER_POOL` 时
 * 调用 `BlockManager` 的 [initialize](storage/BlockManager.md#initialize) 和 [registerWithExternalShuffleServer](storage/BlockManager.md#registerWithExternalShuffleServer) 时
-* [创建](storage/BlockManagerMasterEndpoint.md#pushBasedShuffleEnabled) `BlockManagerMasterEndpoint` 时
+* [创建](storage/BlockManagerMasterEndpoint.md) `BlockManagerMasterEndpoint` 时
 * 调用 `DiskBlockManager` 的 [createLocalDirsForMergedShuffleBlocks](storage/DiskBlockManager.md#createLocalDirsForMergedShuffleBlocks) 时
 
 ## 日志 { #logging }

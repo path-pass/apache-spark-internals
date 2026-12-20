@@ -13,5 +13,5 @@
 
 以下情况会创建 `UnsafeInMemorySorter`：
 
-* [创建](UnsafeExternalSorter.md#inMemSorter) `UnsafeExternalSorter` 时
+* [创建](UnsafeExternalSorter.md) `UnsafeExternalSorter` 时
 * 创建 `UnsafeKVExternalSorter` 时

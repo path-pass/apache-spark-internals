@@ -11,7 +11,7 @@
 `CoarseGrainedSchedulerBackend` 会注册 [CoarseGrainedScheduler RPC 端点](#CoarseGrainedScheduler)，executor 通过它进行 RPC 通信。
 
 !!! note
-    **活跃 executor** 是指既没有[等待移除](#executorsPendingToRemove)、也没有[丢失](DriverEndpoint.md#executorsPendingLossReason)的 executor。
+    **活跃 executor** 是指既没有等待移除、也没有[丢失](DriverEndpoint.md)的 executor。
 
 ## 实现 { #implementations }
 
@@ -66,7 +66,7 @@ createDriverEndpoint(): DriverEndpoint
 
 `maxNumConcurrentTasks` 通过[可用 executor](#executorDataMap) 注册表，获取每个活跃 [executor](ExecutorData.md) 的可用 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md)、CPU 核总数和 [ExecutorResourceInfo](../stage-level-scheduling/ExecutorResourceInfo.md)。
 
-最后，`maxNumConcurrentTasks` 根据可用的 executor 资源，为给定的 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md#id) [计算可用的并行槽位](TaskSchedulerImpl.md#calculateAvailableSlots)。
+最后，`maxNumConcurrentTasks` 根据可用的 executor 资源，为给定的 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md) [计算可用的并行槽位](TaskSchedulerImpl.md#calculateAvailableSlots)。
 
 ## <span id="totalRegisteredExecutors"> totalRegisteredExecutors 内部字段 { #totalregisteredexecutors-registry }
 
@@ -237,9 +237,9 @@ defaultParallelism(): Int
 
 `defaultParallelism` 是 [SchedulerBackend](SchedulerBackend.md#defaultParallelism) 抽象的一部分。
 
-如果定义了配置属性 [spark.default.parallelism](../configuration-properties.md#spark.default.parallelism)，`defaultParallelism` 就取它的值。
+如果定义了配置属性 [spark.default.parallelism](../configuration-properties.md)，`defaultParallelism` 就取它的值。
 
-否则，`defaultParallelism` 取 [totalCoreCount](#totalCoreCount) 和 `2` 中的较大值。
+否则，`defaultParallelism` 取 totalCoreCount 和 `2` 中的较大值。
 
 ## <span id="killTask"> 杀死任务 { #killing-task }
 
@@ -426,7 +426,7 @@ doRequestTotalExecutors(
 
 以下情况会使用 `doRequestTotalExecutors`：
 
-* 调用 `CoarseGrainedSchedulerBackend` 的 [requestExecutors](#requestExecutors)、[requestTotalExecutors](#requestTotalExecutors) 和 [killExecutors](#killExecutors) 时
+* 调用 `CoarseGrainedSchedulerBackend` 的 [requestExecutors](#requestExecutors)、[requestTotalExecutors](#requestTotalExecutors) 和 killExecutors 时
 
 ## 日志 { #logging }
 

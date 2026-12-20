@@ -15,7 +15,7 @@
 以下情况会创建 `OneForOneBlockFetcher`：
 
 * 请求 `NettyBlockTransferService` [拉取数据块](NettyBlockTransferService.md#fetchBlocks)时
-* 请求 `ExternalBlockStoreClient` [拉取数据块](ExternalBlockStoreClient.md#fetchBlocks)时
+* 请求 `ExternalBlockStoreClient` [拉取数据块](ExternalBlockStoreClient.md)时
 
 ## <span id="createFetchShuffleBlocksMsg"> createFetchShuffleBlocksMsg { #createfetchshuffleblocksmsg }
 
@@ -34,13 +34,13 @@ FetchShuffleBlocks createFetchShuffleBlocksMsg(
 void start()
 ```
 
-`start` 请求 [TransportClient](#client) 通过 `sendRpc` 发送 [BlockTransferMessage](#message)
+`start` 请求 [TransportClient](#client) 通过 `sendRpc` 发送 BlockTransferMessage
 
 `start`……FIXME
 
 以下情况会使用 `start`：
 
-* 调用 `ExternalBlockStoreClient` 的 [fetchBlocks](ExternalBlockStoreClient.md#fetchBlocks) 时
+* 调用 `ExternalBlockStoreClient` 的 [fetchBlocks](ExternalBlockStoreClient.md) 时
 * 调用 `NettyBlockTransferService` 的 [fetchBlocks](NettyBlockTransferService.md#fetchBlocks) 时
 
 ## 日志 { #logging }

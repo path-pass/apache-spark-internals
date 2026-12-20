@@ -42,7 +42,7 @@ logUrlHandler: ExecutorLogUrlHandler
 
 ## 启动任务 { #makeOffers }
 
-有两个用于启动任务的 `makeOffers` 方法，区别在于它们处理的[活跃 executor](CoarseGrainedSchedulerBackend.md#isExecutorActive) 的数量，这些 executor 来自注册表 [executorDataMap](#executorDataMap)：
+有两个用于启动任务的 `makeOffers` 方法，区别在于它们处理的[活跃 executor](CoarseGrainedSchedulerBackend.md#isExecutorActive) 的数量，这些 executor 来自注册表 executorDataMap：
 
 * [所有活跃 executor](#on-all-active-executors)
 * [单个 executor](#on-single-executor)
@@ -53,7 +53,7 @@ logUrlHandler: ExecutorLogUrlHandler
 makeOffers(): Unit
 ```
 
-`makeOffers` 为注册表 [executorDataMap](#executorDataMap) 中的每个[活跃 executor](CoarseGrainedSchedulerBackend.md#isExecutorActive) [构建 WorkerOffer](#buildWorkerOffer)，并请求 [TaskSchedulerImpl](CoarseGrainedSchedulerBackend.md#scheduler) [根据可用的资源 offer 生成任务](TaskSchedulerImpl.md#resourceOffers)，即创建 [TaskDescription](TaskDescription.md)。
+`makeOffers` 为注册表 executorDataMap 中的每个[活跃 executor](CoarseGrainedSchedulerBackend.md#isExecutorActive) 构建 WorkerOffer，并请求 [TaskSchedulerImpl](CoarseGrainedSchedulerBackend.md#scheduler) [根据可用的资源 offer 生成任务](TaskSchedulerImpl.md#resourceOffers)，即创建 [TaskDescription](TaskDescription.md)。
 
 如果有要启动的任务，即 `TaskDescription`，`makeOffers` 就[启动它们](#launchTasks)。
 
@@ -102,14 +102,14 @@ launchTasks(
 Launching task [taskId] on executor id: [executorId] hostname: [executorHost].
 ```
 
-最后，`launchTasks` 把序列化后的任务发送给 executor，即向该 executor 的 RPC 端点发送一条 [LaunchTask](../executor/CoarseGrainedExecutorBackend.md#LaunchTask) 消息，序列化后的任务包装在 `SerializableBuffer` 中。
+最后，`launchTasks` 把序列化后的任务发送给 executor，即向该 executor 的 RPC 端点发送一条 [LaunchTask](../executor/CoarseGrainedExecutorBackend.md) 消息，序列化后的任务包装在 `SerializableBuffer` 中。
 
 !!! note
     在任务的生命周期中，driver 正是在这一步将序列化后的任务发送给负责执行该任务的 executor。
 
 ### <span id="launchTasks-exceeds-max-allowed"> 任务超出允许的大小 { #task-exceeds-allowed-size }
 
-如果序列化后的 `TaskDescription` 的大小达到或超过 [RPC 消息大小上限](CoarseGrainedSchedulerBackend.md#maxRpcMessageSize)，`launchTasks` 会在注册表 [taskIdToTaskSetManager](TaskSchedulerImpl.md#taskIdToTaskSetManager) 中查找该 `TaskDescription` 对应的 [TaskSetManager](TaskSetManager.md)，并[中止该 TaskSetManager](TaskSetManager.md#abort)，同时给出以下消息：
+如果序列化后的 `TaskDescription` 的大小达到或超过 [RPC 消息大小上限](CoarseGrainedSchedulerBackend.md#maxRpcMessageSize)，`launchTasks` 会在注册表 [taskIdToTaskSetManager](TaskSchedulerImpl.md) 中查找该 `TaskDescription` 对应的 [TaskSetManager](TaskSetManager.md)，并[中止该 TaskSetManager](TaskSetManager.md)，同时给出以下消息：
 
 ```text
 Serialized task [id]:[index] was [limit] bytes, which exceeds max allowed: spark.rpc.message.maxSize ([maxRpcMessageSize] bytes). Consider increasing spark.rpc.message.maxSize or using broadcast variables for large values.
@@ -119,7 +119,7 @@ Serialized task [id]:[index] was [limit] bytes, which exceeds max allowed: spark
 
 ### <span id="KillExecutorsOnHost"> KillExecutorsOnHost { #killexecutorsonhost }
 
-请求 `CoarseGrainedSchedulerBackend` [杀死某个节点上的所有 executor](CoarseGrainedSchedulerBackend.md#killExecutorsOnHost) 时发送
+请求 `CoarseGrainedSchedulerBackend` [杀死某个节点上的所有 executor](CoarseGrainedSchedulerBackend.md) 时发送
 
 ### <span id="KillTask"> KillTask { #killtask }
 
@@ -136,7 +136,7 @@ KillTask(
 
 收到 `KillTask` 时，`DriverEndpoint` 在注册表 [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap) 中查找 `executor`。
 
-如果找到，`DriverEndpoint` 会通过该 executor 为 `CoarseGrainedExecutorBackend` 注册的 RPC 端点，[把消息转发给它](../executor/CoarseGrainedExecutorBackend.md#KillTask)。
+如果找到，`DriverEndpoint` 会通过该 executor 为 `CoarseGrainedExecutorBackend` 注册的 RPC 端点，[把消息转发给它](../executor/CoarseGrainedExecutorBackend.md)。
 
 否则，日志中会出现以下 WARN 消息：
 
@@ -163,7 +163,7 @@ RegisterExecutor(
 
 ![Executor 注册（RegisterExecutor RPC 消息流程）](../images/CoarseGrainedSchedulerBackend-RegisterExecutor-event.png)
 
-收到该消息时，`DriverEndpoint` 会确认没有[其他 executor](CoarseGrainedSchedulerBackend.md#executorDataMap) 使用传入的 `executorId` 注册，并且输入的 `hostname` 没有被[列入黑名单](TaskSchedulerImpl.md#nodeBlacklist)。
+收到该消息时，`DriverEndpoint` 会确认没有[其他 executor](CoarseGrainedSchedulerBackend.md#executorDataMap) 使用传入的 `executorId` 注册，并且输入的 `hostname` 没有被[列入黑名单](TaskSchedulerImpl.md)。
 
 如果这些条件都满足，日志中会出现以下 INFO 消息：
 
@@ -174,12 +174,12 @@ Registered executor [executorRef] ([address]) with ID [executorId]
 `DriverEndpoint` 会更新以下状态：
 
 * 在 [addressToExecutorId](#addressToExecutorId) 中注册 `executorId`
-* 把 `cores` 加到 [totalCoreCount](CoarseGrainedSchedulerBackend.md#totalCoreCount) 上
+* 把 `cores` 加到 [totalCoreCount](CoarseGrainedSchedulerBackend.md) 上
 * 递增 [totalRegisteredExecutors](CoarseGrainedSchedulerBackend.md#totalRegisteredExecutors)
 * 为 `executorId` 创建 `ExecutorData`，并注册到 [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap) 中
-* 如果输入的 `executorId` 大于当前值，就更新 [currentExecutorIdCounter](CoarseGrainedSchedulerBackend.md#currentExecutorIdCounter)。
+* 如果输入的 `executorId` 大于当前值，就更新 [currentExecutorIdCounter](CoarseGrainedSchedulerBackend.md)。
 
-如果 [numPendingExecutors](CoarseGrainedSchedulerBackend.md#numPendingExecutors) 大于 `0`，日志中会出现以下 DEBUG 消息，并且 DriverEndpoint 会递减 `numPendingExecutors`。
+如果 [numPendingExecutors](CoarseGrainedSchedulerBackend.md) 大于 `0`，日志中会出现以下 DEBUG 消息，并且 DriverEndpoint 会递减 `numPendingExecutors`。
 
 ```text
 Decremented number of pending executors ([numPendingExecutors] left)
@@ -189,23 +189,23 @@ Decremented number of pending executors ([numPendingExecutors] left)
 
 `DriverEndpoint` 回复 `true`，以确认收到该消息。
 
-然后，`DriverEndpoint` 向 [LiveListenerBus](LiveListenerBus.md) 发布 [SparkListenerExecutorAdded](../SparkListener.md#SparkListenerExecutorAdded) 事件，通知监听器有新的 executor 加入。
+然后，`DriverEndpoint` 向 [LiveListenerBus](LiveListenerBus.md) 发布 [SparkListenerExecutorAdded](../SparkListener.md) 事件，通知监听器有新的 executor 加入。
 
 最后，`DriverEndpoint` [生成 executor 资源 offer，以便启动任务](#makeOffers)。
 
-但如果已有其他 executor 使用传入的 `executorId` 注册，`DriverEndpoint` 会回发一条 [RegisterExecutorFailed](../executor/CoarseGrainedExecutorBackend.md#RegisterExecutorFailed) 消息，原因如下：
+但如果已有其他 executor 使用传入的 `executorId` 注册，`DriverEndpoint` 会回发一条 [RegisterExecutorFailed](../executor/CoarseGrainedExecutorBackend.md) 消息，原因如下：
 
 ```text
 Duplicate executor ID: [executorId]
 ```
 
-但如果输入的 `hostname` 被[列入黑名单](TaskSchedulerImpl.md#nodeBlacklist)，日志中会出现以下 INFO 消息：
+但如果输入的 `hostname` 被[列入黑名单](TaskSchedulerImpl.md)，日志中会出现以下 INFO 消息：
 
 ```text
 Rejecting [executorId] as it has been blacklisted.
 ```
 
-`DriverEndpoint` 会回发一条 [RegisterExecutorFailed](../executor/CoarseGrainedExecutorBackend.md#RegisterExecutorFailed) 消息，原因如下：
+`DriverEndpoint` 会回发一条 [RegisterExecutorFailed](../executor/CoarseGrainedExecutorBackend.md) 消息，原因如下：
 
 ```text
 Executor is blacklisted: [executorId]
@@ -224,7 +224,7 @@ RetrieveSparkAppConfig(
 
 以下情况会发布：
 
-* [启动](../executor/CoarseGrainedExecutorBackend.md#run) `CoarseGrainedExecutorBackend` 独立应用程序时
+* [启动](../executor/CoarseGrainedExecutorBackend.md) `CoarseGrainedExecutorBackend` 独立应用程序时
 
 [收到](#receiveAndReply)该消息时，`DriverEndpoint` 回复一条 `SparkAppConfig` 消息，其中包含：
 
@@ -278,7 +278,7 @@ Ignored task status update ([taskId] state [state]) from unknown executor with I
 Asking each executor to shut down
 ```
 
-然后，DriverEndpoint 向 `executorDataMap` 中每个已注册的 executor 发送一条 [StopExecutor](../executor/CoarseGrainedExecutorBackend.md#StopExecutor) 消息。
+然后，DriverEndpoint 向 `executorDataMap` 中每个已注册的 executor 发送一条 [StopExecutor](../executor/CoarseGrainedExecutorBackend.md) 消息。
 
 ### <span id="UpdateDelegationTokens"> UpdateDelegationTokens { #updatedelegationtokens }
 
@@ -303,18 +303,18 @@ Asked to remove executor [executorId] with reason [reason]
 * [addressToExecutorId](#addressToExecutorId)
 * [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap)
 * executorsPendingLossReason
-* [executorsPendingToRemove](CoarseGrainedSchedulerBackend.md#executorsPendingToRemove)
+* [executorsPendingToRemove](CoarseGrainedSchedulerBackend.md)
 
 `removeExecutor` 会递减：
 
-* [totalCoreCount](CoarseGrainedSchedulerBackend.md#totalCoreCount)，减去该 executor 的 `totalCores`
+* [totalCoreCount](CoarseGrainedSchedulerBackend.md)，减去该 executor 的 `totalCores`
 * [totalRegisteredExecutors](CoarseGrainedSchedulerBackend.md#totalRegisteredExecutors)
 
-最后，`removeExecutor` 通知 `TaskSchedulerImpl` [executor 已丢失](TaskSchedulerImpl.md#executorLost)。
+最后，`removeExecutor` 通知 `TaskSchedulerImpl` [executor 已丢失](TaskSchedulerImpl.md)。
 
-`removeExecutor` 向 [LiveListenerBus](LiveListenerBus.md) 发布 `executorId` 对应 executor 的 [SparkListenerExecutorRemoved](../SparkListener.md#SparkListenerExecutorRemoved)。
+`removeExecutor` 向 [LiveListenerBus](LiveListenerBus.md) 发布 `executorId` 对应 executor 的 [SparkListenerExecutorRemoved](../SparkListener.md)。
 
-但如果找不到 `executorId` 对应的 executor，`removeExecutor` 会[请求 `BlockManagerMaster` 异步移除该 executor](../storage/BlockManagerMaster.md#removeExecutorAsync)。
+但如果找不到 `executorId` 对应的 executor，`removeExecutor` 会[请求 `BlockManagerMaster` 异步移除该 executor](../storage/BlockManagerMaster.md)。
 
 !!! note
     `removeExecutor` 通过 `SparkEnv` [访问当前的 `BlockManager`](../SparkEnv.md#blockManager)，再访问 [BlockManagerMaster](../storage/BlockManager.md#master)。
@@ -394,14 +394,14 @@ disableExecutor(
   executorId: String): Boolean
 ```
 
-`disableExecutor` [检查该 executor 是否活跃](#isExecutorActive)：
+`disableExecutor` 检查该 executor 是否活跃：
 
-* 如果活跃，`disableExecutor` 会把该 executor 添加到注册表 [executorsPendingLossReason](CoarseGrainedSchedulerBackend.md#executorsPendingLossReason) 中
-* 否则，`disableExecutor` 检查它是否已添加到注册表 [executorsPendingToRemove](CoarseGrainedSchedulerBackend.md#executorsPendingToRemove) 中
+* 如果活跃，`disableExecutor` 会把该 executor 添加到注册表 [executorsPendingLossReason](CoarseGrainedSchedulerBackend.md) 中
+* 否则，`disableExecutor` 检查它是否已添加到注册表 [executorsPendingToRemove](CoarseGrainedSchedulerBackend.md) 中
 
-`disableExecutor` 判断是否确实需要禁用该 executor，条件是它处于活跃状态，或者已列入注册表 [executorsPendingToRemove](CoarseGrainedSchedulerBackend.md#executorsPendingToRemove) 中。
+`disableExecutor` 判断是否确实需要禁用该 executor，条件是它处于活跃状态，或者已列入注册表 [executorsPendingToRemove](CoarseGrainedSchedulerBackend.md) 中。
 
-如果需要禁用该 executor，`disableExecutor` 会记录如下 INFO 日志，并通知 [TaskSchedulerImpl](CoarseGrainedSchedulerBackend.md#scheduler) [executor 已丢失](TaskSchedulerImpl.md#executorLost)。
+如果需要禁用该 executor，`disableExecutor` 会记录如下 INFO 日志，并通知 [TaskSchedulerImpl](CoarseGrainedSchedulerBackend.md#scheduler) [executor 已丢失](TaskSchedulerImpl.md)。
 
 ```text
 Disabling executor [executorId].

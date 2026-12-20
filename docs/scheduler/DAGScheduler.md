@@ -177,7 +177,7 @@ Attempting to access a non-existent partition: [p]. Total number of partitions: 
 
 以下情况会使用 `submitJob`：
 
-* 请求 `SparkContext` [提交作业](../SparkContext.md#submitJob)时
+* 请求 `SparkContext` [提交作业](../SparkContext.md)时
 * 请求 `DAGScheduler` [运行作业](#runJob)时
 
 ## <span id="clearCacheLocs"> 分区放置偏好 { #cacheLocs }
@@ -206,7 +206,7 @@ Attempting to access a non-existent partition: [p]. Total number of partitions: 
 
 请求 `DAGScheduler` 处理 [JobGroupCancelled](#handleJobGroupCancelled) 或 [TaskCompletion](#handleTaskCompletion) 事件、执行 [cleanUpAfterSchedulerStop](#cleanUpAfterSchedulerStop) 以及[中止阶段](#abortStage)时，会使用 `ActiveJobs` 注册表。
 
-ActiveJob 的数量可以通过性能指标 [job.activeJobs](DAGSchedulerSource.md#job.activeJobs) 获取。
+ActiveJob 的数量可以通过性能指标 [job.activeJobs](DAGSchedulerSource.md) 获取。
 
 ## 为 RDD 创建 ResultStage { #createResultStage }
 
@@ -225,13 +225,13 @@ createResultStage(
 
 `createResultStage` [查找](#getShuffleDependenciesAndResourceProfiles)给定 [RDD](../rdd/RDD.md) 的 ShuffleDependency 和 ResourceProfile。
 
-`createResultStage` [合并该阶段的 ResourceProfile](#mergeResourceProfilesForStage)，前提是已启用合并，否则报告异常。
+`createResultStage` 合并该阶段的 ResourceProfile，前提是已启用合并，否则报告异常。
 
 `createResultStage` 执行以下检查，如果发现不符合要求的情况，可能会报告错误并中断执行：
 
-* [checkBarrierStageWithDynamicAllocation](#checkBarrierStageWithDynamicAllocation)
+* checkBarrierStageWithDynamicAllocation
 * [checkBarrierStageWithNumSlots](#checkBarrierStageWithNumSlots)
-* [checkBarrierStageWithRDDChainPattern](#checkBarrierStageWithRDDChainPattern)
+* checkBarrierStageWithRDDChainPattern
 
 `createResultStage` 调用 [getOrCreateParentStages](#getOrCreateParentStages)，传入这些 `ShuffleDependency` 和给定的 `jobId`。
 
@@ -344,7 +344,7 @@ After removal of stage [stageId], remaining stages = [stageIdToStage.size]
 
 同时移除 `job` 的最终阶段，即 [ResultStage](ResultStage.md#removeActiveJob) 或 [ShuffleMapStage](ShuffleMapStage.md#removeActiveJob)。
 
-[`ResultTask` 成功完成时的 handleTaskCompletion](DAGSchedulerEventProcessLoop.md#handleTaskCompletion-Success-ResultTask)、[failJobAndIndependentStages](#failJobAndIndependentStages) 和 [markMapStageJobAsFinished](#markMapStageJobAsFinished) 中会使用 `cleanupStateForJobAndIndependentStages`。
+[`ResultTask` 成功完成时的 handleTaskCompletion](DAGSchedulerEventProcessLoop.md)、[failJobAndIndependentStages](#failJobAndIndependentStages) 和 [markMapStageJobAsFinished](#markMapStageJobAsFinished) 中会使用 `cleanupStateForJobAndIndependentStages`。
 
 ## 把 ShuffleMapStage 作业标记为已完成 { #markMapStageJobAsFinished }
 
@@ -358,7 +358,7 @@ markMapStageJobAsFinished(
 
 ---
 
-`markMapStageJobAsFinished` 请求给定的 [ActiveJob](ActiveJob.md) 把[已完成分区](ActiveJob.md#finished)注册表中的第 0 位设为 `true`，并[增加已完成任务的数量](ActiveJob.md#numFinished)。
+`markMapStageJobAsFinished` 请求给定的 [ActiveJob](ActiveJob.md) 把[已完成分区](ActiveJob.md#finished)注册表中的第 0 位设为 `true`，并[增加已完成任务的数量](ActiveJob.md)。
 
 `markMapStageJobAsFinished` 从给定的 `ActiveJob` 获取 [JobListener](ActiveJob.md#listener)，并调用其 [taskSucceeded](JobListener.md#taskSucceeded)，传入下标 0 和给定的 [MapOutputStatistics](MapOutputStatistics.md)。
 
@@ -613,7 +613,7 @@ Submitting [stage] ([stage.rdd]), which has no missing parents
 
 在故障恢复过程中，同一个阶段可能需要多次 *尝试* 执行。尝试次数可以配置（FIXME）。
 
-如果 `TaskScheduler` 报告某个任务因之前某个阶段的 map 输出文件丢失而失败，DAGScheduler 会重新提交丢失的阶段。这种情况通过[带 `FetchFailed` 的 `CompletionEvent`](DAGSchedulerEventProcessLoop.md) 或 [ExecutorLost](#ExecutorLost) 事件检测到。DAGScheduler 会稍等片刻，看看是否还有其他节点或任务失败，然后为所有丢失的阶段重新提交 `TaskSets`，以执行缺失的任务。
+如果 `TaskScheduler` 报告某个任务因之前某个阶段的 map 输出文件丢失而失败，DAGScheduler 会重新提交丢失的阶段。这种情况通过[带 `FetchFailed` 的 `CompletionEvent`](DAGSchedulerEventProcessLoop.md) 或 ExecutorLost 事件检测到。DAGScheduler 会稍等片刻，看看是否还有其他节点或任务失败，然后为所有丢失的阶段重新提交 `TaskSets`，以执行缺失的任务。
 
 请注意，该阶段先前几次尝试中的任务可能仍在运行。
 
@@ -706,18 +706,18 @@ submitMissingTasks([stage])
 
 `submitMissingTasks` 把该阶段加入内部注册表 [runningStages](#runningStages)。
 
-`submitMissingTasks` 通知 [OutputCommitCoordinator](#outputCommitCoordinator) [阶段已开始执行](../OutputCommitCoordinator.md#stageStart)。
+`submitMissingTasks` 通知 OutputCommitCoordinator [阶段已开始执行](../OutputCommitCoordinator.md)。
 
 <span id="submitMissingTasks-taskIdToLocations">
 `submitMissingTasks` [确定缺失分区的首选位置](#getPreferredLocs)，即 *任务本地性偏好*。
 
 `submitMissingTasks` 请求该阶段创建[新的阶段尝试](Stage.md#makeNewStageAttempt)。
 
-`submitMissingTasks` 请求 [LiveListenerBus](#listenerBus) [发布](LiveListenerBus.md#post)一个 [SparkListenerStageSubmitted](../SparkListener.md#SparkListenerStageSubmitted) 事件。
+`submitMissingTasks` 请求 [LiveListenerBus](#listenerBus) [发布](LiveListenerBus.md#post)一个 [SparkListenerStageSubmitted](../SparkListener.md) 事件。
 
-`submitMissingTasks` 使用[闭包序列化器](#closureSerializer) [序列化](../serializer/Serializer.md)该阶段，生成所谓的任务二进制数据（task binary）。`submitMissingTasks` 序列化该阶段的 RDD，并根据阶段类型序列化 `ShuffleDependency` 或计算函数：`ShuffleMapStage` 对应前者，`ResultStage` 对应后者。
+`submitMissingTasks` 使用闭包序列化器 [序列化](../serializer/Serializer.md)该阶段，生成所谓的任务二进制数据（task binary）。`submitMissingTasks` 序列化该阶段的 RDD，并根据阶段类型序列化 `ShuffleDependency` 或计算函数：`ShuffleMapStage` 对应前者，`ResultStage` 对应后者。
 
-`submitMissingTasks` 为任务二进制数据创建一个[广播变量](../SparkContext.md#broadcast)。
+`submitMissingTasks` 为任务二进制数据创建一个[广播变量](../SparkContext.md)。
 
 !!! note
     由此可见，[广播变量](../broadcast-variables/index.md)对于 Spark 自身在应用程序的各个 executor 之间高效地分发数据至关重要。
@@ -841,7 +841,7 @@ stop(): Unit
 
 `stop` 停止内部的 `dag-scheduler-message` 线程池、[dag-scheduler-event-loop](#event-loop) 和 [TaskScheduler](TaskScheduler.md#stop)。
 
-调用 `SparkContext` 的 [stop](../SparkContext.md#stop) 时会使用 `stop`。
+调用 `SparkContext` 的 [stop](../SparkContext.md) 时会使用 `stop`。
 
 ## 杀死任务 { #killTaskAttempt }
 
@@ -854,7 +854,7 @@ killTaskAttempt(
 
 `killTaskAttempt` 请求 [TaskScheduler](#taskScheduler) [杀死任务](TaskScheduler.md#killTaskAttempt)。
 
-请求 `SparkContext` [杀死任务](../SparkContext.md#killTaskAttempt)时会使用 `killTaskAttempt`。
+请求 `SparkContext` [杀死任务](../SparkContext.md)时会使用 `killTaskAttempt`。
 
 ## cleanUpAfterSchedulerStop { #cleanUpAfterSchedulerStop }
 
@@ -864,7 +864,7 @@ cleanUpAfterSchedulerStop(): Unit
 
 `cleanUpAfterSchedulerStop`……FIXME
 
-调用 `DAGSchedulerEventProcessLoop` 的 [onStop](DAGSchedulerEventProcessLoop.md#onStop) 时会使用 `cleanUpAfterSchedulerStop`。
+调用 `DAGSchedulerEventProcessLoop` 的 [onStop](DAGSchedulerEventProcessLoop.md) 时会使用 `cleanUpAfterSchedulerStop`。
 
 ## removeExecutorAndUnregisterOutputs { #removeExecutorAndUnregisterOutputs }
 
@@ -969,9 +969,9 @@ executorHeartbeatReceived(
   executorUpdates: mutable.Map[(Int, Int), ExecutorMetrics]): Boolean
 ```
 
-`executorHeartbeatReceived` 向 [listenerBus](#listenerBus) 发布一个 [SparkListenerExecutorMetricsUpdate](../SparkListener.md#SparkListenerExecutorMetricsUpdate)，并通过发布 [BlockManagerHeartbeat](../storage/BlockManagerMaster.md#BlockManagerHeartbeat) 通知 [BlockManagerMaster](../storage/BlockManagerMaster.md)：`blockManagerId` 对应的 block manager 仍然存活。
+`executorHeartbeatReceived` 向 [listenerBus](#listenerBus) 发布一个 [SparkListenerExecutorMetricsUpdate](../SparkListener.md)，并通过发布 [BlockManagerHeartbeat](../storage/BlockManagerMaster.md) 通知 [BlockManagerMaster](../storage/BlockManagerMaster.md)：`blockManagerId` 对应的 block manager 仍然存活。
 
-请求 `TaskSchedulerImpl` [处理 executor 心跳](TaskSchedulerImpl.md#executorHeartbeatReceived)时会使用 `executorHeartbeatReceived`。
+请求 `TaskSchedulerImpl` [处理 executor 心跳](TaskSchedulerImpl.md)时会使用 `executorHeartbeatReceived`。
 
 ## 事件处理器 { #event-handlers }
 
@@ -983,7 +983,7 @@ doCancelAllJobs(): Unit
 
 `doCancelAllJobs`……FIXME
 
-请求 `DAGSchedulerEventProcessLoop` 处理 [AllJobsCancelled](DAGSchedulerEventProcessLoop.md#AllJobsCancelled) 事件以及调用其 [onError](DAGSchedulerEventProcessLoop.md#onError) 时，会使用 `doCancelAllJobs`。
+请求 `DAGSchedulerEventProcessLoop` 处理 [AllJobsCancelled](DAGSchedulerEventProcessLoop.md) 事件以及调用其 [onError](DAGSchedulerEventProcessLoop.md) 时，会使用 `doCancelAllJobs`。
 
 ### BeginEvent 事件处理器 { #handleBeginEvent }
 
@@ -1008,7 +1008,7 @@ handleTaskCompletion(
 
 `handleTaskCompletion` 处理 [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent)。
 
-`handleTaskCompletion` 通知 [OutputCommitCoordinator](../OutputCommitCoordinator.md) [任务已完成](../OutputCommitCoordinator.md#taskCompleted)。
+`handleTaskCompletion` 通知 [OutputCommitCoordinator](../OutputCommitCoordinator.md) [任务已完成](../OutputCommitCoordinator.md)。
 
 `handleTaskCompletion` 在注册表 [stageIdToStage](#stageIdToStage) 中查找阶段。如果找不到，`handleTaskCompletion` 执行 [postTaskEnd](#postTaskEnd) 后退出。
 
@@ -1397,7 +1397,7 @@ handleJobSubmitted(
 
 ![DAGScheduler.handleJobSubmitted 方法](../images/scheduler/dagscheduler-handleJobSubmitted.png)
 
-`handleJobSubmitted` 从 [barrierJobIdToNumTasksCheckFailures](#barrierJobIdToNumTasksCheckFailures) 中移除给定的 `jobId`。
+`handleJobSubmitted` 从 barrierJobIdToNumTasksCheckFailures 中移除给定的 `jobId`。
 
 `handleJobSubmitted` 以给定的 `jobId`、`callSite`、[JobListener](JobListener.md) 和 `properties`，为该 [ResultStage](ResultStage.md) 创建一个 [ActiveJob](ActiveJob.md)。
 
@@ -1418,9 +1418,9 @@ Missing parents: [missingParentStages]
 
 `handleJobSubmitted` 请求该 `ResultStage` [与 ActiveJob 建立关联](ResultStage.md#setActiveJob)。
 
-`handleJobSubmitted` 通过内部注册表 [jobIdToStageIds](#jobIdToStageIds) 找出给定 `jobId` 的所有已注册阶段，再通过内部注册表 [stageIdToStage](#stageIdToStage) 获取这些 `Stages` 的 [latestInfo](Stage.md#latestInfo)。
+`handleJobSubmitted` 通过内部注册表 [jobIdToStageIds](#jobIdToStageIds) 找出给定 `jobId` 的所有已注册阶段，再通过内部注册表 [stageIdToStage](#stageIdToStage) 获取这些 `Stages` 的 [latestInfo](Stage.md)。
 
-最后，`handleJobSubmitted` 向 [LiveListenerBus](#listenerBus) 发布一条 [SparkListenerJobStart](../SparkListener.md#SparkListenerJobStart) 消息，并[提交该 ResultStage](#submitStage)。
+最后，`handleJobSubmitted` 向 [LiveListenerBus](#listenerBus) 发布一条 [SparkListenerJobStart](../SparkListener.md) 消息，并[提交该 ResultStage](#submitStage)。
 
 ---
 
@@ -1430,7 +1430,7 @@ Missing parents: [missingParentStages]
 
 #### BarrierJobSlotsNumberCheckFailed { #handleJobSubmitted-BarrierJobSlotsNumberCheckFailed }
 
-如果[创建 ResultStage](#createResultStage) 时出现 [BarrierJobSlotsNumberCheckFailed](../barrier-execution-mode/BarrierJobSlotsNumberCheckFailed.md) 异常，`handleJobSubmitted` 会在 [barrierJobIdToNumTasksCheckFailures](#barrierJobIdToNumTasksCheckFailures) 中递增给定 `jobId` 的失败次数。
+如果[创建 ResultStage](#createResultStage) 时出现 [BarrierJobSlotsNumberCheckFailed](../barrier-execution-mode/BarrierJobSlotsNumberCheckFailed.md) 异常，`handleJobSubmitted` 会在 barrierJobIdToNumTasksCheckFailures 中递增给定 `jobId` 的失败次数。
 
 `handleJobSubmitted` 会记录如下 WARN 日志，其中包含 [spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures)：
 
@@ -1438,12 +1438,12 @@ Missing parents: [missingParentStages]
 Barrier stage in job [jobId] requires [requiredConcurrentTasks] slots, but only [maxConcurrentTasks] are available. Will retry up to [maxFailures] more times
 ```
 
-如果失败次数低于阈值 [spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures)，`handleJobSubmitted` 会请求 [messageScheduler](#messageScheduler) 调度一个一次性任务，在 [spark.scheduler.barrier.maxConcurrentTasksCheck.interval](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.interval) 秒后请求 [DAGSchedulerEventProcessLoop](#eventProcessLoop) 发布一个 `JobSubmitted` 事件。
+如果失败次数低于阈值 [spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures)，`handleJobSubmitted` 会请求 messageScheduler 调度一个一次性任务，在 [spark.scheduler.barrier.maxConcurrentTasksCheck.interval](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.interval) 秒后请求 [DAGSchedulerEventProcessLoop](#eventProcessLoop) 发布一个 `JobSubmitted` 事件。
 
 !!! note
     发布 `JobSubmitted` 事件是为了让 `DAGScheduler` 重新评估该请求，希望届时的可用资源能够满足屏障作业的需求。
 
-否则，如果失败次数超过了阈值 [spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures)，`handleJobSubmitted` 会从 [barrierJobIdToNumTasksCheckFailures](#barrierJobIdToNumTasksCheckFailures) 中移除该 `jobId`，并调用给定的 [JobListener](JobListener.md) 的 [jobFailed](JobListener.md#jobFailed) 方法，通知其作业已失败。
+否则，如果失败次数超过了阈值 [spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures)，`handleJobSubmitted` 会从 barrierJobIdToNumTasksCheckFailures 中移除该 `jobId`，并调用给定的 [JobListener](JobListener.md) 的 [jobFailed](JobListener.md#jobFailed) 方法，通知其作业已失败。
 
 ### MapStageSubmitted { #handleMapStageSubmitted }
 
@@ -1459,7 +1459,7 @@ handleMapStageSubmitted(
 ![MapStageSubmitted 事件处理](../images/scheduler/scheduler-handlemapstagesubmitted.png)
 
 !!! note
-    `MapStageSubmitted` 事件与 [JobSubmitted](#JobSubmitted) 事件的处理方式非常相似。
+    `MapStageSubmitted` 事件与 JobSubmitted 事件的处理方式非常相似。
 
 `handleMapStageSubmitted` 为给定的 [ShuffleDependency](../rdd/ShuffleDependency.md) 和 `jobId` [查找或创建新的 ShuffleMapStage](#getOrCreateShuffleMapStage)。
 
@@ -1481,9 +1481,9 @@ Missing parents: [missingParentStages]
 !!! note
     `ShuffleMapStage` 可以注册多个 `ActiveJob`。
 
-`handleMapStageSubmitted` [找出输入 `jobId` 的所有已注册阶段](#jobIdToStageIds)，并收集[它们最新的 `StageInfo`](Stage.md#latestInfo)。
+`handleMapStageSubmitted` [找出输入 `jobId` 的所有已注册阶段](#jobIdToStageIds)，并收集[它们最新的 `StageInfo`](Stage.md)。
 
-最后，`handleMapStageSubmitted` 向 [LiveListenerBus](#listenerBus) 发布一个 [SparkListenerJobStart](../SparkListener.md#SparkListenerJobStart) 事件，并[提交该 ShuffleMapStage](#submitStage)。
+最后，`handleMapStageSubmitted` 向 [LiveListenerBus](#listenerBus) 发布一个 [SparkListenerJobStart](../SparkListener.md) 事件，并[提交该 ShuffleMapStage](#submitStage)。
 
 如果 [ShuffleMapStage 已经可用](ShuffleMapStage.md#isAvailable)，`handleMapStageSubmitted` 会[把该作业标记为已完成](#markMapStageJobAsFinished)。
 
@@ -1600,7 +1600,7 @@ nextJobId: AtomicInteger
 
 `nextJobId` 从 `0` 开始。
 
-从 `DAGScheduler` 获取 [numTotalJobs](#numTotalJobs)，以及调用其 [submitJob](#submitJob)、[runApproximateJob](#runApproximateJob) 和 [submitMapStage](#submitMapStage) 时使用。
+从 `DAGScheduler` 获取 numTotalJobs，以及调用其 [submitJob](#submitJob)、[runApproximateJob](#runApproximateJob) 和 [submitMapStage](#submitMapStage) 时使用。
 
 ### nextStageId { #nextStageId }
 
@@ -1622,7 +1622,7 @@ DAGScheduler 创建 [shuffle map 阶段](#createShuffleMapStage)或[结果阶段
 
 阶段 ID 到阶段的映射表。
 
-以下情况会使用：DAGScheduler [创建 shuffle map 阶段](#createShuffleMapStage)、[创建结果阶段](#createResultStage)、[清理作业状态及独立阶段](#cleanupStateForJobAndIndependentStages)；收到通知，得知[任务已启动](DAGSchedulerEventProcessLoop.md#handleBeginEvent)、[任务集已失败](DAGSchedulerEventProcessLoop.md#handleTaskSetFailed)、[提交了用于计算 `ResultStage` 的作业](DAGSchedulerEventProcessLoop.md#handleJobSubmitted)、[提交了 map 阶段](DAGSchedulerEventProcessLoop.md#handleMapStageSubmitted)、[任务已完成](DAGSchedulerEventProcessLoop.md#handleTaskCompletion)或[阶段已取消](DAGSchedulerEventProcessLoop.md#handleStageCancellation)；[更新累加器](#updateAccumulators)、[中止阶段](#abortStage)以及[让作业及独立阶段失败](#failJobAndIndependentStages)。
+以下情况会使用：DAGScheduler [创建 shuffle map 阶段](#createShuffleMapStage)、[创建结果阶段](#createResultStage)、[清理作业状态及独立阶段](#cleanupStateForJobAndIndependentStages)；收到通知，得知[任务已启动](DAGSchedulerEventProcessLoop.md)、[任务集已失败](DAGSchedulerEventProcessLoop.md)、[提交了用于计算 `ResultStage` 的作业](DAGSchedulerEventProcessLoop.md)、[提交了 map 阶段](DAGSchedulerEventProcessLoop.md)、[任务已完成](DAGSchedulerEventProcessLoop.md)或[阶段已取消](DAGSchedulerEventProcessLoop.md)；[更新累加器](#updateAccumulators)、[中止阶段](#abortStage)以及[让作业及独立阶段失败](#failJobAndIndependentStages)。
 
 ### waitingStages { #waitingStages }
 
@@ -1634,25 +1634,25 @@ DAGScheduler 创建 [shuffle map 阶段](#createShuffleMapStage)或[结果阶段
 
 发布一个 [AllJobsCancelled](DAGSchedulerEvent.md#AllJobsCancelled)。
 
-请求 `SparkContext` [取消所有正在运行或已调度的 Spark 作业](../SparkContext.md#cancelAllJobs)时使用。
+请求 `SparkContext` [取消所有正在运行或已调度的 Spark 作业](../SparkContext.md)时使用。
 
 ### 发布 JobCancelled { #cancelJob }
 
 发布一个 [JobCancelled](DAGSchedulerEvent.md#JobCancelled)。
 
-请求 [SparkContext](../SparkContext.md#cancelJob) 或 [JobWaiter](JobWaiter.md) 取消 Spark 作业时使用。
+请求 [SparkContext](../SparkContext.md) 或 [JobWaiter](JobWaiter.md) 取消 Spark 作业时使用。
 
 ### 发布 JobGroupCancelled { #cancelJobGroup }
 
 发布一个 [JobGroupCancelled](DAGSchedulerEvent.md#JobGroupCancelled)。
 
-请求 `SparkContext` [取消作业组](../SparkContext.md#cancelJobGroup)时使用。
+请求 `SparkContext` [取消作业组](../SparkContext.md)时使用。
 
 ### 发布 StageCancelled { #cancelStage }
 
 发布一个 [StageCancelled](DAGSchedulerEvent.md#StageCancelled)。
 
-请求 `SparkContext` [取消阶段](../SparkContext.md#cancelStage)时使用。
+请求 `SparkContext` [取消阶段](../SparkContext.md)时使用。
 
 ### 发布 ExecutorAdded { #executorAdded }
 
@@ -1664,37 +1664,37 @@ DAGScheduler 创建 [shuffle map 阶段](#createShuffleMapStage)或[结果阶段
 
 发布一个 [ExecutorLost](DAGSchedulerEvent.md#ExecutorLost)。
 
-请求 `TaskSchedulerImpl` [处理任务状态更新](TaskSchedulerImpl.md#statusUpdate)且有任务丢失时使用，此时以任务丢失作为 executor 发生故障的判断依据，因此将该 executor 视为丢失；调用 `TaskSchedulerImpl` 的 [executorLost](TaskSchedulerImpl.md#executorLost) 时也会使用。
+请求 `TaskSchedulerImpl` [处理任务状态更新](TaskSchedulerImpl.md#statusUpdate)且有任务丢失时使用，此时以任务丢失作为 executor 发生故障的判断依据，因此将该 executor 视为丢失；调用 `TaskSchedulerImpl` 的 [executorLost](TaskSchedulerImpl.md) 时也会使用。
 
 ### 发布 JobSubmitted { #runApproximateJob }
 
 发布一个 [JobSubmitted](DAGSchedulerEvent.md#JobSubmitted)。
 
-请求 `SparkContext` [运行近似作业](../SparkContext.md#runApproximateJob)时使用。
+请求 `SparkContext` [运行近似作业](../SparkContext.md)时使用。
 
 ### 发布 SpeculativeTaskSubmitted { #speculativeTaskSubmitted }
 
 发布一个 [SpeculativeTaskSubmitted](DAGSchedulerEvent.md#SpeculativeTaskSubmitted)。
 
-调用 `TaskSetManager` 的 [checkAndSubmitSpeculatableTask](TaskSetManager.md#checkAndSubmitSpeculatableTask) 时使用。
+调用 `TaskSetManager` 的 [checkAndSubmitSpeculatableTask](TaskSetManager.md) 时使用。
 
 ### 发布 CompletionEvent { #taskEnded }
 
 发布一个 [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent)。
 
-调用 `TaskSetManager` 的 [handleSuccessfulTask](TaskSetManager.md#handleSuccessfulTask)、[handleFailedTask](TaskSetManager.md#handleFailedTask) 和 [executorLost](TaskSetManager.md#executorLost) 时使用。
+调用 `TaskSetManager` 的 [handleSuccessfulTask](TaskSetManager.md)、[handleFailedTask](TaskSetManager.md) 和 [executorLost](TaskSetManager.md) 时使用。
 
 ### 发布 GettingResultEvent { #taskGettingResult }
 
 发布一个 [GettingResultEvent](DAGSchedulerEvent.md#GettingResultEvent)。
 
-请求 `TaskSetManager` [处理正在拉取结果的任务](TaskSetManager.md#handleTaskGettingResult)时使用。
+请求 `TaskSetManager` [处理正在拉取结果的任务](TaskSetManager.md)时使用。
 
 ### 发布 TaskSetFailed { #taskSetFailed }
 
 发布一个 [TaskSetFailed](DAGSchedulerEvent.md#TaskSetFailed)。
 
-调用 `TaskSetManager` 的 [abort](TaskSetManager.md#abort) 时使用。
+调用 `TaskSetManager` 的 [abort](TaskSetManager.md) 时使用。
 
 ### 发布 BeginEvent { #taskStarted }
 
@@ -1717,7 +1717,7 @@ updateAccumulators(
 
 `updateAccumulators` 根据给定的 [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent)，将已完成任务中各累加器的局部值合并到 driver 上对应的“源”累加器中。
 
-对给定 [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent) 中的每个 [AccumulatorV2](DAGSchedulerEvent.md#CompletionEvent-accumUpdates) 更新，`updateAccumulators` 都会[找到 driver 上对应的累加器](../accumulators/AccumulatorContext.md#get)，并请求该 `AccumulatorV2` [合并这些更新](../accumulators/AccumulatorV2.md#merge)。
+对给定 [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent) 中的每个 [AccumulatorV2](DAGSchedulerEvent.md#CompletionEvent-accumUpdates) 更新，`updateAccumulators` 都会[找到 driver 上对应的累加器](../accumulators/AccumulatorContext.md)，并请求该 `AccumulatorV2` [合并这些更新](../accumulators/AccumulatorV2.md#merge)。
 
 `updateAccumulators`……FIXME
 
@@ -1739,7 +1739,7 @@ postTaskEnd(
   event: CompletionEvent): Unit
 ```
 
-`postTaskEnd` 根据 `CompletionEvent` 中的累加器更新[重建任务指标](../executor/TaskMetrics.md#fromAccumulators)。
+`postTaskEnd` 根据 `CompletionEvent` 中的累加器更新[重建任务指标](../executor/TaskMetrics.md)。
 
 最后，`postTaskEnd` 创建一个 [SparkListenerTaskEnd](../SparkListenerTaskEnd.md)，并请求 [LiveListenerBus](#listenerBus) [发布它](LiveListenerBus.md#post)。
 
@@ -1758,11 +1758,11 @@ checkBarrierStageWithNumSlots(
 ??? note "对非屏障 RDD 不执行任何操作"
     如果给定 `RDD` 的 [isBarrier](../rdd/RDD.md#isBarrier) 返回 `false`，`checkBarrierStageWithNumSlots` 就不执行任何操作，即 *空操作*。
 
-`checkBarrierStageWithNumSlots` 从给定的 `RDD` 获取[分区数](../rdd/RDD.md#getNumPartitions)。
+`checkBarrierStageWithNumSlots` 从给定的 `RDD` 获取[分区数](../rdd/RDD.md)。
 
 `checkBarrierStageWithNumSlots` 从 [SparkContext](#sc) 获取给定 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md) 的[最大并发任务数](../SparkContext.md#maxNumConcurrentTasks)。
 
-如果分区数（基于 [RDD](../rdd/RDD.md#getNumPartitions)）大于最大并发任务数（基于 [ResourceProfile](../SparkContext.md#maxNumConcurrentTasks)），`checkBarrierStageWithNumSlots` 会报告 [BarrierJobSlotsNumberCheckFailed](../SparkCoreErrors.md#numPartitionsGreaterThanMaxNumConcurrentTasksError) 异常。
+如果分区数（基于 [RDD](../rdd/RDD.md)）大于最大并发任务数（基于 [ResourceProfile](../SparkContext.md#maxNumConcurrentTasks)），`checkBarrierStageWithNumSlots` 会报告 [BarrierJobSlotsNumberCheckFailed](../SparkCoreErrors.md#numPartitionsGreaterThanMaxNumConcurrentTasksError) 异常。
 
 ---
 

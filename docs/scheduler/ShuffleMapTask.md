@@ -71,18 +71,18 @@ taskBinary: Broadcast[Array[Byte]]
 
 `runTask` 在 [RDD 分区](#partition)的记录上执行[序列化的任务代码](#taskBinary)，把执行结果（即 *记录*）写入 [shuffle 系统](../shuffle/ShuffleManager.md)，并返回一个 [MapStatus](MapStatus.md)，其中包含 [BlockManager](../storage/BlockManager.md) 以及生成的 shuffle 数据块的估计大小。
 
-在内部，`runTask` 从 [SparkEnv](../SparkEnv.md) 获取一个新的[闭包序列化器](../SparkEnv.md#closureSerializer)实例，并请求它把[序列化的任务代码](#taskBinary)[反序列化](../serializer/Serializer.md#deserialize)为由 [RDD](../rdd/RDD.md) 和 [ShuffleDependency](../rdd/ShuffleDependency.md) 组成的元组。
+在内部，`runTask` 从 [SparkEnv](../SparkEnv.md) 获取一个新的[闭包序列化器](../SparkEnv.md#closureSerializer)实例，并请求它把[序列化的任务代码](#taskBinary)[反序列化](../serializer/Serializer.md)为由 [RDD](../rdd/RDD.md) 和 [ShuffleDependency](../rdd/ShuffleDependency.md) 组成的元组。
 
-`runTask` 统计反序列化的[线程](Task.md#_executorDeserializeTime)耗时和 [CPU](Task.md#_executorDeserializeCpuTime) 耗时。
+`runTask` 统计反序列化的[线程](Task.md)耗时和 [CPU](Task.md) 耗时。
 
 `runTask` 从 [SparkEnv](../SparkEnv.md) 获取 [ShuffleManager](../SparkEnv.md#shuffleManager)，再从中获取与该 [ShuffleHandle](../rdd/ShuffleDependency.md#shuffleHandle) 和[分区](Task.md#partitionId)对应的 [ShuffleWriter](../shuffle/ShuffleManager.md#getWriter)。
 
-然后，`runTask` 从 [RDD](#rdd) 获取该[分区](#partition)的[记录](../rdd/RDD.md#iterator)，并请求 `ShuffleWriter` 把它们[写出](../shuffle/ShuffleWriter.md#write)到 shuffle 系统。
+然后，`runTask` 从 RDD 获取该[分区](#partition)的[记录](../rdd/RDD.md#iterator)，并请求 `ShuffleWriter` 把它们[写出](../shuffle/ShuffleWriter.md#write)到 shuffle 系统。
 
 最后，`runTask` 调用 `ShuffleWriter` 的 [stop](../shuffle/ShuffleWriter.md#stop)，并将 `success` 标志设为 `true`，然后返回 [shuffle map 输出状态](MapStatus.md)。
 
 !!! note
-    在 ``Task`` 及其对应 RDD 的生命周期中，正是在这一刻[计算 RDD 分区](../rdd/index.md#iterator)，分区随之在 executor 上变成一串记录，即真正的数据。
+    在 ``Task`` 及其对应 RDD 的生命周期中，正是在这一刻[计算 RDD 分区](../rdd/index.md)，分区随之在 executor 上变成一串记录，即真正的数据。
 
 如果出现任何异常，`runTask` 会调用 `ShuffleWriter` 的 [stop](../shuffle/ShuffleWriter.md#stop)，并将 `success` 标志设为 `false`，然后重新抛出该异常。
 

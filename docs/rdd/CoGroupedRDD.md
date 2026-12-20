@@ -17,4 +17,4 @@ RDD[(K, Array[Iterable[_]])]
 
 以下情况会创建 `CoGroupedRDD`：
 
-* 使用算子 [RDD.cogroup](PairRDDFunctions.md#cogroup) 时
+* 使用算子 [RDD.cogroup](PairRDDFunctions.md) 时

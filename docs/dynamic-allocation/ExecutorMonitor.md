@@ -157,7 +157,7 @@ onJobStart(
 !!! note
     [shuffleTrackingEnabled](#shuffleTrackingEnabled) 标志关闭（`false`）时，`onJobStart` 什么也不做，直接返回。
 
-`onJobStart` 从输入的 `SparkListenerJobStart` 获取 [StageInfo](../SparkListenerEvent.md#SparkListenerJobStart-stageInfos)，并转换……FIXME
+`onJobStart` 从输入的 `SparkListenerJobStart` 获取 [StageInfo](../SparkListenerEvent.md)，并转换……FIXME
 
 ## <span id="onOtherEvent"> onOtherEvent { #onotherevent }
 
@@ -261,7 +261,7 @@ executorCount: Int
 
 以下情况会使用 `executorCount`：
 
-* 调用 `ExecutorAllocationManager` 的 [addExecutors](ExecutorAllocationManager.md#addExecutors) 和 [removeExecutors](ExecutorAllocationManager.md#removeExecutors) 时
+* 调用 `ExecutorAllocationManager` 的 [addExecutors](ExecutorAllocationManager.md) 和 [removeExecutors](ExecutorAllocationManager.md#removeExecutors) 时
 * 从 `ExecutorAllocationManagerSource` 获取性能指标 [numberAllExecutors](ExecutorAllocationManagerSource.md#numberAllExecutors) 时
 
 ## <span id="pendingRemovalCount"> pendingRemovalCount { #pendingremovalcount }

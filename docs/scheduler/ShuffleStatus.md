@@ -22,15 +22,15 @@
 
 初始时，`mapStatuses` 中所有分区对应的元素均为 `null`，因此所有分区都处于缺失（尚未计算）状态。
 
-在 [addMapOutput](#addMapOutput) 和 [updateMapOutput](#updateMapOutput) 中会添加新的 `MapStatus`。
+在 [addMapOutput](#addMapOutput) 和 updateMapOutput 中会添加新的 `MapStatus`。
 
-在 [removeMapOutput](#removeMapOutput) 和 [removeOutputsByFilter](#removeOutputsByFilter) 中会移除 `MapStatus`（设为 `null`）。
+在 [removeMapOutput](#removeMapOutput) 和 removeOutputsByFilter 中会移除 `MapStatus`（设为 `null`）。
 
-可用 `MapStatus` 的数量由内部计数器 [_numAvailableMapOutputs](#_numAvailableMapOutputs) 跟踪。
+可用 `MapStatus` 的数量由内部计数器 _numAvailableMapOutputs 跟踪。
 
 以下情况会使用：
 
-* [serializedMapStatus](#serializedMapStatus) 和 [withMapStatuses](#withMapStatuses)
+* [serializedMapStatus](#serializedMapStatus) 和 withMapStatuses
 
 ## <span id="addMapOutput"> 注册 Shuffle Map 输出 { #registering-shuffle-map-output }
 
@@ -42,7 +42,7 @@ addMapOutput(
 
 `addMapOutput` 把 [MapStatus](MapStatus.md) 添加到内部注册表 [mapStatuses](#mapStatuses) 中。
 
-如果内部注册表 [mapStatuses](#mapStatuses) 中还没有 `mapIndex` 对应的 `MapStatus`，`addMapOutput` 会递增内部计数器 [_numAvailableMapOutputs](#_numAvailableMapOutputs)，并执行 [invalidateSerializedMapOutputStatusCache](#invalidateSerializedMapOutputStatusCache)。
+如果内部注册表 [mapStatuses](#mapStatuses) 中还没有 `mapIndex` 对应的 `MapStatus`，`addMapOutput` 会递增内部计数器 _numAvailableMapOutputs，并执行 invalidateSerializedMapOutputStatusCache。
 
 以下情况会使用 `addMapOutput`：
 

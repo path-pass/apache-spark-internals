@@ -15,9 +15,9 @@ void parse(
 
 以下情况会使用 `parse`：
 
-* 调用 `AbstractLauncher` 的 [addSparkArg](../AbstractLauncher.md#addSparkArg) 时
+* 调用 `AbstractLauncher` 的 [addSparkArg](../AbstractLauncher.md) 时
 * [启动](../Main.md#main) `Main` 时
-* [创建](SparkSubmitCommandBuilder.md#creating-instance) `SparkSubmitCommandBuilder` 以及调用它的 [buildSparkSubmitArgs](SparkSubmitCommandBuilder.md#buildSparkSubmitArgs) 时
+* [创建](SparkSubmitCommandBuilder.md) `SparkSubmitCommandBuilder` 以及调用它的 [buildSparkSubmitArgs](SparkSubmitCommandBuilder.md#buildSparkSubmitArgs) 时
 
 ### 处理选项 { #handle }
 

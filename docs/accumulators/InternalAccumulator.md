@@ -9,4 +9,4 @@
 以下情况会使用 `internal.metrics.`：
 
 * 请求 `AccumulatorV2` [把自身转换为 AccumulableInfo](AccumulatorV2.md#toInfo) 以及调用其 [writeReplace](AccumulatorV2.md#writeReplace) 时
-* 调用 `JsonProtocol` 的 [accumValueToJson](../history-server/JsonProtocol.md#accumValueToJson) 和 [accumValueFromJson](../history-server/JsonProtocol.md#accumValueFromJson) 时
+* 调用 `JsonProtocol` 的 [accumValueToJson](../history-server/JsonProtocol.md) 和 [accumValueFromJson](../history-server/JsonProtocol.md) 时

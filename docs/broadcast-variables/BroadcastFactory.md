@@ -56,7 +56,7 @@ stop(): Unit
 
 以下情况会使用：
 
-* 调用 `BroadcastManager` 的 [stop](BroadcastManager.md#stop) 时
+* 调用 `BroadcastManager` 的 [stop](BroadcastManager.md) 时
 
 ### 删除广播变量 { #unbroadcast }
 

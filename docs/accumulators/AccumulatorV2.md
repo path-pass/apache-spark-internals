@@ -51,11 +51,11 @@ value: OUT
 以下情况会使用：
 
 * 调用 `TaskRunner` 的 [collectAccumulatorsAndResetStatusOnFailure](../executor/TaskRunner.md#collectAccumulatorsAndResetStatusOnFailure) 时
-* 调用 `AccumulatorSource` 的 [register](AccumulatorSource.md#register) 时
+* 调用 `AccumulatorSource` 的 [register](AccumulatorSource.md) 时
 * 请求 `DAGScheduler` [更新累加器](../scheduler/DAGScheduler.md#updateAccumulators)时
-* 调用 `TaskSchedulerImpl` 的 [executorHeartbeatReceived](../scheduler/TaskSchedulerImpl.md#executorHeartbeatReceived) 时
-* 调用 `TaskSetManager` 的 [handleSuccessfulTask](../scheduler/TaskSetManager.md#handleSuccessfulTask) 时
-* 调用 `JsonProtocol` 的 [taskEndReasonFromJson](../history-server/JsonProtocol.md#taskEndReasonFromJson) 时
+* 调用 `TaskSchedulerImpl` 的 [executorHeartbeatReceived](../scheduler/TaskSchedulerImpl.md) 时
+* 调用 `TaskSetManager` 的 [handleSuccessfulTask](../scheduler/TaskSetManager.md) 时
+* 调用 `JsonProtocol` 的 [taskEndReasonFromJson](../history-server/JsonProtocol.md) 时
 * _其他_
 
 ## 实现 { #implementations }
@@ -76,14 +76,14 @@ toInfo(
   value: Option[Any]): AccumulableInfo
 ```
 
-`toInfo` 根据[名称](#name)（是否使用前缀 [internal.metrics](InternalAccumulator.md#METRICS_PREFIX)）判断该累加器是否为内部累加器，并据此创建 [AccumulableInfo](AccumulableInfo.md)。
+`toInfo` 根据名称（是否使用前缀 [internal.metrics](InternalAccumulator.md#METRICS_PREFIX)）判断该累加器是否为内部累加器，并据此创建 [AccumulableInfo](AccumulableInfo.md)。
 
 以下情况会使用 `toInfo`：
 
 * 调用 `TaskRunner` 的 [collectAccumulatorsAndResetStatusOnFailure](../executor/TaskRunner.md#collectAccumulatorsAndResetStatusOnFailure) 时
 * 调用 `DAGScheduler` 的 [updateAccumulators](../scheduler/DAGScheduler.md#updateAccumulators) 时
-* 调用 `TaskSchedulerImpl` 的 [executorHeartbeatReceived](../scheduler/TaskSchedulerImpl.md#executorHeartbeatReceived) 时
-* 调用 `JsonProtocol` 的 [taskEndReasonFromJson](../history-server/JsonProtocol.md#taskEndReasonFromJson) 时
+* 调用 `TaskSchedulerImpl` 的 [executorHeartbeatReceived](../scheduler/TaskSchedulerImpl.md) 时
+* 调用 `JsonProtocol` 的 [taskEndReasonFromJson](../history-server/JsonProtocol.md) 时
 * 请求 `SQLAppStatusListener`（[Spark SQL]({{ book.spark_sql }}/SQLAppStatusListener/)）处理 `SparkListenerTaskEnd` 事件（`onTaskEnd`）时
 
 ## <span id="register"> 注册累加器 { #registering-accumulator }
@@ -99,8 +99,8 @@ register(
 
 以下情况会使用 `register`：
 
-* 请求 `SparkContext` [注册累加器](../SparkContext.md#register)时
-* 请求 `TaskMetrics` [注册任务累加器](../executor/TaskMetrics.md#register)时
+* 请求 `SparkContext` [注册累加器](../SparkContext.md)时
+* 请求 `TaskMetrics` [注册任务累加器](../executor/TaskMetrics.md)时
 * 从 `CollectMetricsExec`（[Spark SQL]({{ book.spark_sql }}/physical-operators/CollectMetricsExec/)）获取 `AggregatingAccumulator` 时
 * 使用 `SQLMetrics`（[Spark SQL]({{ book.spark_sql }}/physical-operators/SQLMetric)）创建性能指标时
 

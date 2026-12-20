@@ -20,7 +20,7 @@ rdd: RDD[T]
 以下情况会使用：
 
 * 从 `DAGScheduler` 获取（某个 `RDD` 的）[shuffle 依赖和 ResourceProfile](../scheduler/DAGScheduler.md#getShuffleDependenciesAndResourceProfiles) 时
-* 调用 `RDD` 的 [getNarrowAncestors](RDD.md#getNarrowAncestors)、[cleanShuffleDependencies](RDD.md#cleanShuffleDependencies)、[firstParent](RDD.md#firstParent)、[parent](RDD.md#parent)、[toDebugString](RDD.md#toDebugString)、[getOutputDeterministicLevel](RDD.md#getOutputDeterministicLevel) 时
+* 调用 `RDD` 的 [getNarrowAncestors](RDD.md)、[cleanShuffleDependencies](RDD.md)、[firstParent](RDD.md)、[parent](RDD.md)、[toDebugString](RDD.md#toDebugString)、[getOutputDeterministicLevel](RDD.md) 时
 
 ## 实现 { #implementations }
 

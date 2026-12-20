@@ -20,7 +20,7 @@
 以下情况会创建 `StageInfo`：
 
 * 使用 `StageInfo` 工具执行 [fromStage](#fromStage) 时
-* 使用 Spark 历史服务器的 `JsonProtocol` 执行 [stageInfoFromJson](../history-server/JsonProtocol.md#stageInfoFromJson) 时
+* 使用 Spark 历史服务器的 `JsonProtocol` 执行 [stageInfoFromJson](../history-server/JsonProtocol.md) 时
 
 ## <span id="fromStage"> fromStage 工具方法 { #fromstage-utility }
 
@@ -37,4 +37,4 @@ fromStage(
 
 以下情况会使用 `fromStage`：
 
-* [创建](Stage.md#_latestInfo) `Stage` 以及[创建新的阶段尝试](Stage.md#makeNewStageAttempt)时
+* [创建](Stage.md) `Stage` 以及[创建新的阶段尝试](Stage.md#makeNewStageAttempt)时

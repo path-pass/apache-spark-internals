@@ -17,7 +17,7 @@ build: ResourceProfile
 
 `build` 创建一个 [ResourceProfile](ResourceProfile.md)：
 
-* 如果 [_executorResources](#_executorResources) 未定义，创建 [TaskResourceProfile](TaskResourceProfile.md)
+* 如果 _executorResources 未定义，创建 [TaskResourceProfile](TaskResourceProfile.md)
 * 否则，使用 [executorResources](#executorResources) 和 [taskResources](#taskResources) 创建 [ResourceProfile](ResourceProfile.md)
 
 ### executor 资源 { #executorResources }
@@ -36,11 +36,11 @@ taskResources: Map[String, TaskResourceRequest]
 
 `taskResources` 是用户指定的 [TaskResourceRequest](TaskResourceRequest.md) 集合，按资源名称索引。
 
-`taskResources` 通过 [require](#require) 方法指定。
+`taskResources` 通过 require 方法指定。
 
-可以使用 [clearTaskResourceRequests](#clearTaskResourceRequests) 方法移除 `taskResources`。
+可以使用 clearTaskResourceRequests 方法移除 `taskResources`。
 
-可以使用 [toString](#toString) 方法打印 `taskResources`。
+可以使用 toString 方法打印 `taskResources`。
 
 以下情况会使用 `taskResources`：
 

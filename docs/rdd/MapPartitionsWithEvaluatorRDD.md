@@ -12,7 +12,7 @@
 以下情况会创建 `MapPartitionsWithEvaluatorRDD`：
 
 * 使用算子 [RDD.mapPartitionsWithEvaluator](RDD.md#mapPartitionsWithEvaluator) 时
-* 使用算子 [RDDBarrier.mapPartitionsWithEvaluator](../barrier-execution-mode/RDDBarrier.md#mapPartitionsWithEvaluator) 时
+* 使用算子 [RDDBarrier.mapPartitionsWithEvaluator](../barrier-execution-mode/RDDBarrier.md) 时
 
 ## 计算分区 { #compute }
 
@@ -28,6 +28,6 @@
 
 `compute` 请求 [PartitionEvaluatorFactory](#evaluatorFactory) [创建一个 PartitionEvaluator](../PartitionEvaluatorFactory.md#createEvaluator)。
 
-`compute` 调用[第一个父 RDD](RDD.md#firstParent) 的 [iterator](RDD.md#iterator)。
+`compute` 调用[第一个父 RDD](RDD.md) 的 [iterator](RDD.md#iterator)。
 
 最后，`compute` 请求 [PartitionEvaluator](../PartitionEvaluator.md) [对该分区求值](../PartitionEvaluator.md#eval)。

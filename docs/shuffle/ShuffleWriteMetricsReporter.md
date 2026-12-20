@@ -32,7 +32,7 @@ incRecordsWritten(
   v: Long): Unit
 ```
 
-参见 [ShuffleWriteMetrics](../executor/ShuffleWriteMetrics.md#incRecordsWritten)
+参见 [ShuffleWriteMetrics](../executor/ShuffleWriteMetrics.md)
 
 以下情况会使用：
 

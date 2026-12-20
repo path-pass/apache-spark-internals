@@ -10,7 +10,7 @@
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 
-在 Spark 应用程序生命周期之初，driver 和 executor 上[创建](../SparkEnv.md#ShuffleManager) `SparkEnv` 时都会创建 `SortShuffleManager`。
+在 Spark 应用程序生命周期之初，driver 和 executor 上[创建](../SparkEnv.md) `SparkEnv` 时都会创建 `SortShuffleManager`。
 
 ## <span id="taskIdMapsForShuffle"> taskIdMapsForShuffle 注册表 { #taskidmapsforshuffle-registry }
 
@@ -33,7 +33,7 @@ getWriter[K, V](
   context: TaskContext): ShuffleWriter[K, V]
 ```
 
-如果尚未注册，`getWriter` 会按 [shuffleId](ShuffleHandle.md#shuffleId) 和 [numMaps](BaseShuffleHandle.md#numMaps) 把给定的 [ShuffleHandle](ShuffleHandle.md) 注册到内部注册表 [taskIdMapsForShuffle](#taskIdMapsForShuffle) 中。
+如果尚未注册，`getWriter` 会按 [shuffleId](ShuffleHandle.md#shuffleId) 和 [numMaps](BaseShuffleHandle.md) 把给定的 [ShuffleHandle](ShuffleHandle.md) 注册到内部注册表 [taskIdMapsForShuffle](#taskIdMapsForShuffle) 中。
 
 !!! note
     `getWriter` 要求输入的 `ShuffleHandle` 是 [BaseShuffleHandle](BaseShuffleHandle.md)。此外，在三种情况中的两种里，`getWriter` 要求它是更专用的 [IndexShuffleBlockResolver](IndexShuffleBlockResolver.md)。
@@ -190,7 +190,7 @@ stop(): Unit
 
 `stop` 是 [ShuffleManager](ShuffleManager.md#stop) 抽象的一部分。
 
-`stop` 调用 [IndexShuffleBlockResolver](#shuffleBlockResolver) 的 [stop](IndexShuffleBlockResolver.md#stop)。
+`stop` 调用 [IndexShuffleBlockResolver](#shuffleBlockResolver) 的 [stop](IndexShuffleBlockResolver.md)。
 
 ## 日志 { #logging }
 

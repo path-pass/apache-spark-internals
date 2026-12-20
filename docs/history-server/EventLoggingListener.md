@@ -1,8 +1,8 @@
 # EventLoggingListener { #eventlogginglistener }
 
-`EventLoggingListener` 是一种 [SparkListener](../SparkListener.md)，为启用了事件日志（由配置属性 [spark.eventLog.enabled](../configuration-properties.md#spark.eventLog.enabled) 控制）的 Spark 应用程序[写出 JSON 编码的事件](#logEvent)。
+`EventLoggingListener` 是一种 [SparkListener](../SparkListener.md)，为启用了事件日志（由配置属性 [spark.eventLog.enabled](../configuration-properties.md) 控制）的 Spark 应用程序[写出 JSON 编码的事件](#logEvent)。
 
-`EventLoggingListener` 支持自定义[配置属性](configuration-properties.md#EventLoggingListener)。
+`EventLoggingListener` 支持自定义[配置属性](configuration-properties.md)。
 
 `EventLoggingListener` 把日志文件写到配置属性 [spark.eventLog.dir](configuration-properties.md#spark.eventLog.dir) 指定的目录中。
 
@@ -29,11 +29,11 @@ logWriter: EventLogFileWriter
 !!! note
     [创建 EventLoggingListener](#creating-instance) 时的所有参数都会传给 `EventLogFileWriter`。
 
-[启动](#start) `EventLoggingListener` 时，会[启动](EventLogFileWriter.md#start) `EventLogFileWriter`。
+[启动](#start) `EventLoggingListener` 时，会[启动](EventLogFileWriter.md) `EventLogFileWriter`。
 
-[停止](#stop) `EventLoggingListener` 时，会[停止](EventLogFileWriter.md#stop) `EventLogFileWriter`。
+[停止](#stop) `EventLoggingListener` 时，会[停止](EventLogFileWriter.md) `EventLogFileWriter`。
 
-调用 `EventLoggingListener` 的 [start](#start) 以及请求它[记录事件](#logEvent)时，会调用 `EventLogFileWriter` 的 [writeEvent](EventLogFileWriter.md#writeEvent)。
+调用 `EventLoggingListener` 的 [start](#start) 以及请求它[记录事件](#logEvent)时，会调用 `EventLogFileWriter` 的 [writeEvent](EventLogFileWriter.md)。
 
 ## <span id="start"> 启动 EventLoggingListener { #starting-eventlogginglistener }
 
@@ -41,7 +41,7 @@ logWriter: EventLogFileWriter
 start(): Unit
 ```
 
-`start` 调用 [EventLogFileWriter](#logWriter) 的 [start](EventLogFileWriter.md#start)，然后执行 [initEventLog](#initEventLog)。
+`start` 调用 [EventLogFileWriter](#logWriter) 的 [start](EventLogFileWriter.md)，然后执行 [initEventLog](#initEventLog)。
 
 ### <span id="initEventLog"> initEventLog { #initeventlog }
 
@@ -61,7 +61,7 @@ logEvent(
 
 `logEvent` 以 JSON 格式持久化给定的 [SparkListenerEvent](../SparkListenerEvent.md)。
 
-`logEvent` [把事件转换为 JSON 格式](JsonProtocol.md#sparkEventToJson)，并请求 [EventLogFileWriter](#logWriter) [写出](#writeEvent)。
+`logEvent` [把事件转换为 JSON 格式](JsonProtocol.md#sparkEventToJson)，并请求 [EventLogFileWriter](#logWriter) 写出。
 
 ## <span id="stop"> 停止 EventLoggingListener { #stopping-eventlogginglistener }
 
@@ -69,9 +69,9 @@ logEvent(
 stop(): Unit
 ```
 
-`stop` 调用 [EventLogFileWriter](#logWriter) 的 [stop](EventLogFileWriter.md#stop)。
+`stop` 调用 [EventLogFileWriter](#logWriter) 的 [stop](EventLogFileWriter.md)。
 
-调用 `SparkContext` 的 [stop](../SparkContext.md#stop) 时，会使用 `stop`。
+调用 `SparkContext` 的 [stop](../SparkContext.md) 时，会使用 `stop`。
 
 ## <span id="inprogress-extension"><span id="IN_PROGRESS"> inprogress 文件扩展名 { #inprogress-file-extension }
 

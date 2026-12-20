@@ -48,7 +48,7 @@ Registering BlockManager [id]
 
 ![向 driver 注册 BlockManager](../images/storage/BlockManagerMaster-RegisterBlockManager.png)
 
-`registerBlockManager` 借助 [BlockManagerMaster RPC 端点](#driverEndpoint)，以阻塞方式[发送](../rpc/RpcEndpointRef.md#askSync) [RegisterBlockManager](BlockManagerMasterEndpoint.md#RegisterBlockManager) 消息，通知 driver 该 [BlockManagerId](BlockManagerId.md) 请求注册。
+`registerBlockManager` 借助 [BlockManagerMaster RPC 端点](#driverEndpoint)，以阻塞方式[发送](../rpc/RpcEndpointRef.md) [RegisterBlockManager](BlockManagerMasterEndpoint.md#RegisterBlockManager) 消息，通知 driver 该 [BlockManagerId](BlockManagerId.md) 请求注册。
 
 !!! note
     输入参数 `maxMemSize` 是 `BlockManager` 上[可用于存储的堆内和堆外内存总量](BlockManager.md#maxMemory)。
@@ -64,7 +64,7 @@ Registered BlockManager [updatedId]
 以下情况会使用 `registerBlockManager`：
 
 * 调用 `BlockManager` 的 [initialize](BlockManager.md#initialize) 和 [reregister](BlockManager.md#reregister) 时
-* 使用 `FallbackStorage` 工具执行 [registerBlockManagerIfNeeded](FallbackStorage.md#registerBlockManagerIfNeeded) 时
+* 使用 `FallbackStorage` 工具执行 [registerBlockManagerIfNeeded](FallbackStorage.md) 时
 
 ## <span id="getLocations-blockid"> 查找单个数据块的位置 { #finding-block-locations-for-single-block }
 
@@ -73,7 +73,7 @@ getLocations(
   blockId: BlockId): Seq[BlockManagerId]
 ```
 
-`getLocations` 借助 [BlockManagerMaster RPC 端点](#driverEndpoint)向 driver 请求给定 [BlockId](BlockId.md) 的 [BlockManagerId](BlockManagerId.md)，即以阻塞方式[发送](../rpc/RpcEndpointRef.md#askSync) [GetLocations](BlockManagerMasterEndpoint.md#GetLocations) 消息。
+`getLocations` 借助 [BlockManagerMaster RPC 端点](#driverEndpoint)向 driver 请求给定 [BlockId](BlockId.md) 的 [BlockManagerId](BlockManagerId.md)，即以阻塞方式[发送](../rpc/RpcEndpointRef.md) [GetLocations](BlockManagerMasterEndpoint.md#GetLocations) 消息。
 
 以下情况会使用 `getLocations`：
 
@@ -87,13 +87,13 @@ getLocations(
   blockIds: Array[BlockId]): IndexedSeq[Seq[BlockManagerId]]
 ```
 
-`getLocations` 借助 [BlockManagerMaster RPC 端点](#driverEndpoint)向 driver 请求与各个给定的 [BlockId](BlockId.md) 对应的 [BlockManagerId](BlockManagerId.md) 列表，即以阻塞方式[发送](../rpc/RpcEndpointRef.md#askSync) [GetLocationsMultipleBlockIds](BlockManagerMasterEndpoint.md#GetLocationsMultipleBlockIds) 消息。
+`getLocations` 借助 [BlockManagerMaster RPC 端点](#driverEndpoint)向 driver 请求与各个给定的 [BlockId](BlockId.md) 对应的 [BlockManagerId](BlockManagerId.md) 列表，即以阻塞方式[发送](../rpc/RpcEndpointRef.md) [GetLocationsMultipleBlockIds](BlockManagerMasterEndpoint.md#GetLocationsMultipleBlockIds) 消息。
 
 以下情况会使用 `getLocations`：
 
 * 从 `DAGScheduler` 获取[已缓存 RDD 分区所在的 BlockManager（executor）](../scheduler/DAGScheduler.md#getCacheLocs)时
-* 调用 `BlockManager` 的 [getLocationBlockIds](BlockManager.md#getLocationBlockIds) 时
-* 使用 `BlockManager` 工具执行 [blockIdsToLocations](BlockManager.md#blockIdsToLocations) 时
+* 调用 `BlockManager` 的 [getLocationBlockIds](BlockManager.md) 时
+* 使用 `BlockManager` 工具执行 [blockIdsToLocations](BlockManager.md) 时
 
 ## <span id="contains"> contains { #contains }
 
@@ -102,7 +102,7 @@ contains(
   blockId: BlockId): Boolean
 ```
 
-如果至少有一个 [executor](#getLocations) 存有给定 [BlockId](BlockId.md) 对应的数据块，`contains` 返回 `true`。
+如果至少有一个 executor 存有给定 [BlockId](BlockId.md) 对应的数据块，`contains` 返回 `true`。
 
 以下情况会使用 `contains`：
 

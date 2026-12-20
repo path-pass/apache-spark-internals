@@ -23,7 +23,7 @@ names: Seq[String]
 
 以下情况会使用：
 
-* 使用 `ExecutorMetricType` 工具获取 [metricToOffset](#metricToOffset) 和[指标数](#numMetrics)时
+* 使用 `ExecutorMetricType` 工具获取 metricToOffset 和指标数时
 
 ## 实现 { #implementations }
 
@@ -70,4 +70,4 @@ names: Seq[String]
 以下情况会使用 `metricGetters`：
 
 * 使用 `ExecutorMetrics` 工具获取[当前指标值](ExecutorMetrics.md#getCurrentMetrics)时
-* 使用 `ExecutorMetricType` 工具获取 [metricToOffset](#metricToOffset) 和 [numMetrics](#numMetrics) 时
+* 使用 `ExecutorMetricType` 工具获取 metricToOffset 和 numMetrics 时

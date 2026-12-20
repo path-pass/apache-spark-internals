@@ -36,7 +36,7 @@ Started daemon with process name: [name]
 
 `main` 为 `TERM`、`HUP`、`INT` 信号注册信号处理器。
 
-`main` [加载默认的 Spark 属性](../Utils.md#loadDefaultSparkProperties)。
+`main` [加载默认的 Spark 属性](../Utils.md)。
 
 `main` 创建一个 `SecurityManager`。
 
@@ -50,7 +50,7 @@ Started daemon with process name: [name]
 Adding shutdown hook
 ```
 
-`main` 注册一个关闭钩子。触发时，关闭钩子会记录如下 INFO 日志，并调用 `ExternalShuffleService` 的 [stop](#stop)。
+`main` 注册一个关闭钩子。触发时，关闭钩子会记录如下 INFO 日志，并调用 `ExternalShuffleService` 的 stop。
 
 ```text
 Shutting down shuffle service.
@@ -78,7 +78,7 @@ server: TransportServer
 
 `ExternalShuffleService` 使用 [ExternalBlockHandler](#blockHandler) 处理 RPC 消息（并提供 RDD 数据块和 shuffle 数据块）。
 
-调用 `ExternalShuffleService` 的 [stop](#stop) 时，会调用 `TransportServer` 的 `close`。
+调用 `ExternalShuffleService` 的 stop 时，会调用 `TransportServer` 的 `close`。
 
 `TransportServer` 用于指标统计。
 

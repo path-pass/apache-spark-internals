@@ -18,7 +18,7 @@
 
 该 `ScheduledExecutorService` 管理 1 个守护线程，线程名前缀为 `executor-metrics-poller`。
 
-从调用 `ExecutorMetricsPoller` 的 [start](#start) 开始，到调用 [stop](#stop) 为止，`ScheduledExecutorService` 每隔 [pollingInterval](#pollingInterval) 执行一次 [poll](#poll)。
+从调用 `ExecutorMetricsPoller` 的 start 开始，到调用 stop 为止，`ScheduledExecutorService` 每隔 [pollingInterval](#pollingInterval) 执行一次 [poll](#poll)。
 
 ## <span id="poll"> poll { #poll }
 
@@ -31,4 +31,4 @@ poll(): Unit
 以下情况会使用 `poll`：
 
 * 调用 `Executor` 的 [reportHeartBeat](Executor.md#reportHeartBeat) 时
-* 调用 `ExecutorMetricsPoller` 的 [start](#start) 时
+* 调用 `ExecutorMetricsPoller` 的 start 时

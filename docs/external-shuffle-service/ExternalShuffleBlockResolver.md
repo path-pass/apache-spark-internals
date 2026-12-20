@@ -45,7 +45,7 @@ void registerExecutor(
 
 以下情况会使用 `registerExecutor`：
 
-* 请求 `ExternalBlockHandler` [处理 RegisterExecutor 消息](ExternalBlockHandler.md#RegisterExecutor)以及调用其 [reregisterExecutor](ExternalBlockHandler.md#reregisterExecutor) 时
+* 请求 `ExternalBlockHandler` [处理 RegisterExecutor 消息](ExternalBlockHandler.md#RegisterExecutor)以及调用其 [reregisterExecutor](ExternalBlockHandler.md) 时
 
 ## <span id="executorRemoved"> 清理已移除 Executor 的本地目录 { #cleaning-up-local-directories-for-removed-executor }
 

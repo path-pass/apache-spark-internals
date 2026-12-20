@@ -30,7 +30,7 @@ getMapSizesByRange(
 
 以下情况会使用：
 
-* 从 `SortShuffleManager` 获取 [ShuffleReader](../shuffle/SortShuffleManager.md#getReaderForRange) 时
+* 从 `SortShuffleManager` 获取 [ShuffleReader](../shuffle/SortShuffleManager.md) 时
 
 ### <span id="unregisterShuffle"> unregisterShuffle { #unregistershuffle }
 
@@ -101,7 +101,7 @@ stop(): Unit
 
 `stop` 什么也不做。
 
-调用 `SparkEnv` 的 [stop](../SparkEnv.md#stop)（停止包括 `MapOutputTracker` 在内的所有服务）时会使用 `stop`。
+调用 `SparkEnv` 的 [stop](../SparkEnv.md)（停止包括 `MapOutputTracker` 在内的所有服务）时会使用 `stop`。
 
 ## <span id="convertMapStatuses"> 将 MapStatus 转换为 BlockManagerId 及其关联的 ShuffleBlockId 和数据块大小 { #converting-mapstatuses-to-blockmanagerids-with-shuffleblockids-and-their-sizes }
 
@@ -126,7 +126,7 @@ Missing an output location for shuffle [id]
 以下情况会使用 `convertMapStatuses`：
 
 * 按 [executor](MapOutputTrackerMaster.md#getMapSizesByExecutorId) 或[范围](#getMapSizesByRange)从 `MapOutputTrackerMaster` 获取 shuffle map 输出的大小时
-* 按 [executor](MapOutputTrackerWorker.md#getMapSizesByExecutorId) 或[范围](MapOutputTrackerWorker.md#getMapSizesByRange)从 `MapOutputTrackerWorker` 获取 shuffle map 输出的大小时
+* 按 [executor](MapOutputTrackerWorker.md) 或[范围](MapOutputTrackerWorker.md)从 `MapOutputTrackerWorker` 获取 shuffle map 输出的大小时
 
 ## <span id="askTracker"> 向 trackerEndpoint RpcEndpointRef 发送阻塞消息 { #sending-blocking-messages-to-trackerendpoint-rpcendpointref }
 
@@ -142,13 +142,13 @@ askTracker[T](message: Any): T
 Error communicating with MapOutputTracker
 ```
 
-请求 `MapOutputTracker` [远程拉取 `ShuffleDependency` 的 map 输出](#getStatuses)以及[发送单向消息](#sendTracker)时，会使用 `askTracker`。
+请求 `MapOutputTracker` 远程拉取 `ShuffleDependency` 的 map 输出以及[发送单向消息](#sendTracker)时，会使用 `askTracker`。
 
 ## <span id="epoch"><span id="epochLock"> Epoch { #epoch }
 
 [创建](#creating-instance) `MapOutputTracker` 时从 `0` 开始。
 
-可以在 `MapOutputTrackerWorkers` 上[更新](#updateEpoch)，也可以在 driver 的 `MapOutputTrackerMaster` 上[递增](MapOutputTrackerMaster.md#incrementEpoch)。
+可以在 `MapOutputTrackerWorkers` 上更新，也可以在 driver 的 `MapOutputTrackerMaster` 上[递增](MapOutputTrackerMaster.md#incrementEpoch)。
 
 ## <span id="sendTracker"> sendTracker { #sendtracker }
 

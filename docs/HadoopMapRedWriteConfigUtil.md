@@ -1,6 +1,6 @@
 # HadoopMapRedWriteConfigUtil { #hadoopmapredwriteconfigutil }
 
-`HadoopMapRedWriteConfigUtil` 是用于算子 [RDD.saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset) 的 [HadoopWriteConfigUtil](HadoopWriteConfigUtil.md)。
+`HadoopMapRedWriteConfigUtil` 是用于算子 [RDD.saveAsHadoopDataset](rdd/PairRDDFunctions.md) 的 [HadoopWriteConfigUtil](HadoopWriteConfigUtil.md)。
 
 ## 创建实例 { #creating-instance }
 
@@ -10,7 +10,7 @@
 
 以下情况会创建 `HadoopMapRedWriteConfigUtil`：
 
-* 调用 `PairRDDFunctions` 的 [saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset) 时
+* 调用 `PairRDDFunctions` 的 [saveAsHadoopDataset](rdd/PairRDDFunctions.md) 时
 
 ## 日志 { #logging }
 

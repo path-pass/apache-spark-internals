@@ -12,7 +12,7 @@
 
 * 请求 `RDD` [获取或计算 RDD 分区](rdd/RDD.md#getOrCompute)时
 
-* 调用 [CoGroupedRDD](rdd/CoGroupedRDD.md#compute)、[HadoopRDD](rdd/HadoopRDD.md)、[NewHadoopRDD](rdd/NewHadoopRDD.md)、[ParallelCollectionRDD](rdd/ParallelCollectionRDD.md) 的 `compute` 计算分区时
+* 调用 [CoGroupedRDD](rdd/CoGroupedRDD.md)、[HadoopRDD](rdd/HadoopRDD.md)、[NewHadoopRDD](rdd/NewHadoopRDD.md)、[ParallelCollectionRDD](rdd/ParallelCollectionRDD.md) 的 `compute` 计算分区时
 
 * 请求 `BlockStoreShuffleReader` [为 reduce 任务读取合并后的键值记录](shuffle/BlockStoreShuffleReader.md#read)时
 
@@ -44,7 +44,7 @@ hasNext: Boolean
 
     `hasNext` 是 [Iterator 契约](https://www.scala-lang.org/api/2.11.x/index.html#scala.collection.Iterator@hasNext:Boolean)的一部分，用于测试该迭代器能否再提供一个元素。
 
-`hasNext` 请求 [TaskContext](#context) [在任务被中断时杀死任务](scheduler/TaskContext.md#killTaskIfInterrupted)，即直接抛出 `TaskKilledException`，从而中断任务执行。
+`hasNext` 请求 [TaskContext](#context) [在任务被中断时杀死任务](scheduler/TaskContext.md)，即直接抛出 `TaskKilledException`，从而中断任务执行。
 
 最后，`hasNext` 调用[被委托迭代器](#delegate)的 `hasNext`。
 

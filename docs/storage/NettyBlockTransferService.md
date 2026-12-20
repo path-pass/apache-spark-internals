@@ -18,7 +18,7 @@
 
 以下情况会创建 `NettyBlockTransferService`：
 
-* 使用 `SparkEnv` 工具为 driver 和 executor [创建 SparkEnv](../SparkEnv.md#create-NettyBlockTransferService)，并[创建 BlockManager](../SparkEnv.md#create-BlockManager) 时
+* 使用 `SparkEnv` 工具为 driver 和 executor [创建 SparkEnv](../SparkEnv.md)，并[创建 BlockManager](../SparkEnv.md) 时
 
 ## <span id="init"> 初始化 { #initializing }
 
@@ -29,11 +29,11 @@ init(
 
 `init` 是 [BlockTransferService](BlockTransferService.md#init) 抽象的一部分。
 
-`init` 用[应用程序 ID](../SparkConf.md#getAppId)、一个 `JavaSerializer` 和给定的 [BlockDataManager](BlockDataManager.md) 创建一个 [NettyBlockRpcServer](NettyBlockRpcServer.md)。
+`init` 用[应用程序 ID](../SparkConf.md)、一个 `JavaSerializer` 和给定的 [BlockDataManager](BlockDataManager.md) 创建一个 [NettyBlockRpcServer](NettyBlockRpcServer.md)。
 
 `init` 用刚创建的 `NettyBlockRpcServer` 创建一个 [TransportContext](../network/TransportContext.md)，并从中获取一个 [TransportClientFactory](../network/TransportContext.md#createClientFactory)。
 
-`init` 执行 [createServer](#createServer)。
+`init` 执行 createServer。
 
 最后，`init` 会记录如下 INFO 日志：
 
@@ -59,7 +59,7 @@ fetchBlocks(
 Fetch blocks from [host]:[port] (executor id [execId])
 ```
 
-`fetchBlocks` 从 [TransportConf](#transportConf) 获取 [maxIORetries](../network/TransportConf.md#maxIORetries)。
+`fetchBlocks` 从 TransportConf 获取 [maxIORetries](../network/TransportConf.md)。
 
 `fetchBlocks` 创建一个 [BlockTransferStarter](#fetchBlocks-BlockTransferStarter)。
 
@@ -77,7 +77,7 @@ Exception while beginning fetchBlocks
 
 ### <span id="fetchBlocks-BlockTransferStarter"> BlockTransferStarter { #blocktransferstarter }
 
-`fetchBlocks` 创建一个 `BlockTransferStarter`。调用其 `createAndStart` 时，`BlockTransferStarter` 会请求 [TransportClientFactory](BlockStoreClient.md#clientFactory) [创建 TransportClient](../network/TransportClientFactory.md#createClient)。
+`fetchBlocks` 创建一个 `BlockTransferStarter`。调用其 `createAndStart` 时，`BlockTransferStarter` 会请求 [TransportClientFactory](BlockStoreClient.md) [创建 TransportClient](../network/TransportClientFactory.md#createClient)。
 
 `createAndStart` 创建一个 [OneForOneBlockFetcher](OneForOneBlockFetcher.md)，并调用它的 [start](OneForOneBlockFetcher.md#start)。
 

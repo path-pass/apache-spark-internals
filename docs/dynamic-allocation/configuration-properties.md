@@ -15,7 +15,7 @@
 以下情况会使用：
 
 * [创建](ExecutorMonitor.md#storageTimeoutNs) `ExecutorMonitor` 时
-* 调用 `RDD` 的 [localCheckpoint](../rdd/RDD.md#localCheckpoint) 时（仅用于打印一条 WARN 消息）
+* 调用 `RDD` 的 [localCheckpoint](../rdd/RDD.md) 时（仅用于打印一条 WARN 消息）
 
 ### <span id="spark.dynamicAllocation.enabled"><span id="DYN_ALLOCATION_ENABLED"> enabled { #enabled }
 
@@ -27,9 +27,9 @@
 
 以下情况会使用：
 
-* 从 `BarrierJobAllocationFailed` 获取 [ERROR_MESSAGE_RUN_BARRIER_WITH_DYN_ALLOCATION](../barrier-execution-mode/BarrierJobAllocationFailed.md#ERROR_MESSAGE_RUN_BARRIER_WITH_DYN_ALLOCATION) 时（用于报告）
-* 调用 `RDD` 的 [localCheckpoint](../rdd/RDD.md#localCheckpoint) 时（用于报告）
-* 调用 `SparkSubmitArguments` 的 [loadEnvironmentArguments](../tools/spark-submit/SparkSubmitArguments.md#loadEnvironmentArguments) 时（用于[校验](../tools/spark-submit/SparkSubmitArguments.md#validateSubmitArguments)）
+* 从 `BarrierJobAllocationFailed` 获取 [ERROR_MESSAGE_RUN_BARRIER_WITH_DYN_ALLOCATION](../barrier-execution-mode/BarrierJobAllocationFailed.md) 时（用于报告）
+* 调用 `RDD` 的 [localCheckpoint](../rdd/RDD.md) 时（用于报告）
+* 调用 `SparkSubmitArguments` 的 [loadEnvironmentArguments](../tools/spark-submit/SparkSubmitArguments.md#loadEnvironmentArguments) 时（用于[校验](../tools/spark-submit/SparkSubmitArguments.md)）
 * 调用 `Utils` 的 [isDynamicAllocationEnabled](../Utils.md#isDynamicAllocationEnabled) 时
 
 ### <span id="spark.dynamicAllocation.executorAllocationRatio"><span id="DYN_ALLOCATION_EXECUTOR_ALLOCATION_RATIO"> executorAllocationRatio { #executorallocationratio }

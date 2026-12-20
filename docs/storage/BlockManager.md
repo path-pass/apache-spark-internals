@@ -6,7 +6,7 @@
 
 `BlockManager` 作为 [driver](../driver.md) 和 [executor](../executor/Executor.md) 进程的一部分运行。
 
-`BlockManager` 提供接口，借助各种[存储](#stores)（即内存、磁盘和堆外内存），在本地和远程上传和拉取数据块。
+`BlockManager` 提供接口，借助各种存储（即内存、磁盘和堆外内存），在本地和远程上传和拉取数据块。
 
 **缓存数据块** 是内存大小与磁盘大小之和不为零的数据块。
 
@@ -14,7 +14,7 @@
     使用 [Web UI](../webui/index.md)（尤其是 [Storage](../webui/StorageTab.md) 和 [Executors](../webui/ExecutorsTab.md) 标签页）监控已用内存。
 
 !!! tip
-    使用 [spark-submit](../tools/spark-submit/index.md) 的命令行选项（即用于 driver 的 [--driver-memory](../tools/spark-submit/index.md#driver-memory) 和用于 executor 的 [--executor-memory](../tools/spark-submit/index.md#executor-memory)），或与之等价的 Spark 属性（即 [spark.executor.memory](../tools/spark-submit/index.md#spark.executor.memory) 和 [spark.driver.memory](../tools/spark-submit/index.md#spark_driver_memory)）控制存储内存的大小。
+    使用 [spark-submit](../tools/spark-submit/index.md) 的命令行选项（即用于 driver 的 [--driver-memory](../tools/spark-submit/index.md) 和用于 executor 的 [--executor-memory](../tools/spark-submit/index.md)），或与之等价的 Spark 属性（即 [spark.executor.memory](../tools/spark-submit/index.md) 和 [spark.driver.memory](../tools/spark-submit/index.md)）控制存储内存的大小。
 
 [启用外部 Shuffle 服务](#externalShuffleServiceEnabled) 时，BlockManager 使用 [ExternalShuffleClient](#externalBlockStoreClient) 读取（其他 executor 的）shuffle 文件。
 
@@ -46,11 +46,11 @@
 
 `BlockManager` 创建一个读取其他 executor 的 shuffle 文件的客户端，即 `shuffleClient`。如果使用外部 shuffle 服务……FIXME
 
-`BlockManager` 设置该 BlockManager 从 driver 刷新数据块位置之前允许的[最大失败次数](../configuration-properties.md#spark.block.failures.beforeLocationRefresh)，即 `maxFailuresBeforeLocationRefresh`。
+`BlockManager` 设置该 BlockManager 从 driver 刷新数据块位置之前允许的[最大失败次数](../configuration-properties.md)，即 `maxFailuresBeforeLocationRefresh`。
 
 `BlockManager` 用输入的 [RpcEnv](../rpc/RpcEnv.md)、自身和 [MapOutputTracker](../scheduler/MapOutputTracker.md) 注册一个 [BlockManagerSlaveEndpoint](BlockManagerSlaveEndpoint.md)，即 `slaveEndpoint`。
 
-Spark 应用程序启动时，为 driver 和 executor [创建](../SparkEnv.md#create-BlockManager) `SparkEnv` 时，会创建 `BlockManager`。
+Spark 应用程序启动时，为 driver 和 executor [创建](../SparkEnv.md) `SparkEnv` 时，会创建 `BlockManager`。
 
 ![BlockManager 与 SparkEnv](../images/storage/BlockManager-SparkEnv.png)
 
@@ -99,9 +99,9 @@ migratableResolver: MigratableResolver
 以下情况会使用 `migratableResolver`：
 
 * 调用 `BlockManager` 的 [putBlockDataAsStream](#putBlockDataAsStream) 时
-* 调用 `ShuffleMigrationRunnable` 的 [run](ShuffleMigrationRunnable.md#run) 时
-* 调用 `BlockManagerDecommissioner` 的 [refreshOffloadingShuffleBlocks](BlockManagerDecommissioner.md#refreshOffloadingShuffleBlocks) 时
-* 调用 `FallbackStorage` 的 [copy](FallbackStorage.md#copy) 时
+* 调用 `ShuffleMigrationRunnable` 的 [run](ShuffleMigrationRunnable.md) 时
+* 调用 `BlockManagerDecommissioner` 的 [refreshOffloadingShuffleBlocks](BlockManagerDecommissioner.md) 时
+* 调用 `FallbackStorage` 的 [copy](FallbackStorage.md) 时
 
 ## <span id="getLocalDiskDirs"> 数据块存储的本地目录 { #local-directories-for-block-storage }
 
@@ -128,7 +128,7 @@ initialize(
 
 `initialize` 请求 [BlockTransferService](#blockTransferService) [初始化](BlockTransferService.md#init)。
 
-如果给定了 [ExternalBlockStoreClient](#externalBlockStoreClient)，`initialize` 会请求它[初始化](ExternalBlockStoreClient.md#init)。
+如果给定了 [ExternalBlockStoreClient](#externalBlockStoreClient)，`initialize` 会请求它[初始化](ExternalBlockStoreClient.md)。
 
 `initialize` 根据配置属性 [spark.storage.replication.policy](../configuration-properties.md#spark.storage.replication.policy) 确定 [BlockReplicationPolicy](#blockReplicationPolicy)，并记录如下 INFO 日志：
 
@@ -158,7 +158,7 @@ Initialized BlockManager: [blockManagerId]
 
 以下情况会使用 `initialize`：
 
-* 在 driver 上[创建](../SparkContext-creating-instance-internals.md#BlockManager-initialization) `SparkContext` 时
+* 在 driver 上[创建](../SparkContext-creating-instance-internals.md) `SparkContext` 时
 * 在禁用 `isLocal` 标志的情况下[创建](../executor/Executor.md) `Executor` 时
 
 ### <span id="registerWithExternalShuffleServer"> 向外部 Shuffle 服务器注册 executor 的 BlockManager { #registering-executors-blockmanager-with-external-shuffle-server }
@@ -177,7 +177,7 @@ Registering executor with local external shuffle service.
 
 `registerWithExternalShuffleServer` 用 [DiskBlockManager](#diskBlockManager) 的 [localDirs](DiskBlockManager.md#localDirs) 和 [subDirsPerLocalDir](DiskBlockManager.md#subDirsPerLocalDir)，以及 [ShuffleManager](#shuffleManager) 的类名，创建一个 [ExecutorShuffleInfo](../external-shuffle-service/ExecutorShuffleInfo.md)。
 
-`registerWithExternalShuffleServer` 以 [BlockManagerId](#shuffleServerId) 和该 `ExecutorShuffleInfo` 为参数，调用 [ExternalBlockStoreClient](#blockStoreClient) 的 [registerWithShuffleServer](ExternalBlockStoreClient.md#registerWithShuffleServer)，其间使用配置属性 [spark.shuffle.registration.maxAttempts](../configuration-properties.md#spark.shuffle.registration.maxAttempts) 和 `5` 秒的休眠时间。
+`registerWithExternalShuffleServer` 以 [BlockManagerId](#shuffleServerId) 和该 `ExecutorShuffleInfo` 为参数，调用 [ExternalBlockStoreClient](#blockStoreClient) 的 [registerWithShuffleServer](ExternalBlockStoreClient.md)，其间使用配置属性 [spark.shuffle.registration.maxAttempts](../configuration-properties.md#spark.shuffle.registration.maxAttempts) 和 `5` 秒的休眠时间。
 
 如果在未达到最大尝试次数时发生任何异常，`registerWithExternalShuffleServer` 会记录如下 ERROR 日志，并休眠 5 秒：
 
@@ -258,7 +258,7 @@ getOrElseUpdate[T](
 
 以下情况会使用 `getOrElseUpdate`：
 
-* 请求 `RDD` [获取或计算 RDD 分区](../rdd/RDD.md#getOrCompute)时，使用由 RDD 的 [id](../rdd/RDD.md#id) 和分区索引组成的 `RDDBlockId`。
+* 请求 `RDD` [获取或计算 RDD 分区](../rdd/RDD.md#getOrCompute)时，使用由 RDD 的 [id](../rdd/RDD.md) 和分区索引组成的 `RDDBlockId`。
 
 ### <span id="get"> 拉取数据块 { #fetching-block }
 
@@ -325,7 +325,7 @@ getRemoteBlock[T](
 Getting remote block [blockId]
 ```
 
-`getRemoteBlock` 以 [BlockManagerId](#blockManagerId) 的主机为参数，从 [BlockManagerMaster](#master) 获取输入的 [BlockId](BlockId.md) 的[位置和状态](BlockManagerMaster.md#getLocationsAndStatus)。
+`getRemoteBlock` 以 [BlockManagerId](#blockManagerId) 的主机为参数，从 [BlockManagerMaster](#master) 获取输入的 [BlockId](BlockId.md) 的[位置和状态](BlockManagerMaster.md)。
 
 如果有位置，`getRemoteBlock` 会确定数据块的大小，即 `diskSize` 和 `memSize` 中的较大者。`getRemoteBlock` 尝试[从同一主机上另一个 executor 的本地目录读取该数据块](#readDiskBlockFromSameHostExecutor)，并记录如下 INFO 日志：
 
@@ -425,7 +425,7 @@ readDiskBlockFromSameHostExecutor(
 
 [创建](#creating-instance) `BlockManager` 时，它会创建一个 [BlockInfoManager](BlockInfoManager.md)。
 
-调用 `BlockManager` 的 [stop](#stop) 时，它会调用 `BlockInfoManager` 的 [clear](BlockInfoManager.md#clear)。
+调用 `BlockManager` 的 [stop](#stop) 时，它会调用 `BlockInfoManager` 的 [clear](BlockInfoManager.md)。
 
 `BlockManager` 使用该 `BlockInfoManager` 创建 [MemoryStore](#memoryStore)。
 
@@ -447,7 +447,7 @@ readDiskBlockFromSameHostExecutor(
 
 * [removeRdd](#removeRdd), [removeBroadcast](#removeBroadcast), [removeBlock](#removeBlock), [removeBlockInternal](#removeBlockInternal)
 
-* [downgradeLock](#downgradeLock), [releaseLock](#releaseLock), [registerTask](#registerTask), [releaseAllLocksForTask](#releaseAllLocksForTask)
+* downgradeLock, [releaseLock](#releaseLock), [registerTask](#registerTask), [releaseAllLocksForTask](#releaseAllLocksForTask)
 
 ## <span id="master"> BlockManager 与 BlockManagerMaster { #blockmanager-and-blockmanagermaster }
 
@@ -469,7 +469,7 @@ Executor ID 是以下之一：
 
 * 对于 driver，是 **driver**（`SparkContext.DRIVER_IDENTIFIER`）
 
-* 对于 [CoarseGrainedExecutorBackend](../executor/CoarseGrainedExecutorBackend.md) executor，是命令行参数 [--executor-id](../executor/CoarseGrainedExecutorBackend.md#executor-id) 的值
+* 对于 [CoarseGrainedExecutorBackend](../executor/CoarseGrainedExecutorBackend.md) executor，是命令行参数 [--executor-id](../executor/CoarseGrainedExecutorBackend.md) 的值
 
 ## <span id="slaveEndpoint"> RPC 端点 BlockManagerEndpoint { #blockmanagerendpoint-rpc-endpoint }
 
@@ -515,7 +515,7 @@ org.apache.spark.storage.BlockManager
 
 `BlockTransferService` 会用该 [BlockManager](#initialize) [初始化](BlockTransferService.md#init)。
 
-调用 `BlockManager` 的 [stop](#stop) 时，会[关闭](BlockTransferService.md#close) `BlockTransferService`。
+调用 `BlockManager` 的 [stop](#stop) 时，会[关闭](BlockTransferService.md) `BlockTransferService`。
 
 ## <span id="shuffleManager"> ShuffleManager { #shufflemanager }
 
@@ -553,7 +553,7 @@ org.apache.spark.storage.BlockManager
 
 * [removeBlockInternal](#removeBlockInternal)
 
-调用 `BlockManager` 的 [stop](#stop) 时，会调用 `MemoryStore` 的 [clear](MemoryStore.md#clear)。
+调用 `BlockManager` 的 [stop](#stop) 时，会调用 `MemoryStore` 的 [clear](MemoryStore.md)。
 
 其他 Spark 服务可以通过私有引用 `memoryStore` 获取该 `MemoryStore`。
 
@@ -619,7 +619,7 @@ stop(): Unit
 
 `stop`……FIXME
 
-调用 `SparkEnv` 的 [stop](../SparkEnv.md#stop) 时，会使用 `stop`。
+调用 `SparkEnv` 的 [stop](../SparkEnv.md) 时，会使用 `stop`。
 
 ## <span id="getMatchingBlockIds"> 获取（满足给定过滤条件的）已有数据块的 ID { #getting-ids-of-existing-blocks-for-a-given-filter }
 
@@ -689,7 +689,7 @@ getBlockData(
   blockId: BlockId): ManagedBuffer
 ```
 
-`getBlockData` 是 [BlockDataManager](BlockDataManager.md#getBlockData) 抽象的一部分。
+`getBlockData` 是 [BlockDataManager](BlockDataManager.md) 抽象的一部分。
 
 对于 shuffle 的 [BlockId](BlockId.md)（即 ShuffleBlockId），getBlockData 从 [ShuffleManager](#shuffleManager) 获取 [ShuffleBlockResolver](../shuffle/ShuffleManager.md#shuffleBlockResolver)，再调用它的 [getBlockData](../shuffle/ShuffleBlockResolver.md#getBlockData)。
 
@@ -746,7 +746,7 @@ putBytes(
 以下情况会使用 `putBytes`：
 
 * 请求 `BlockManager` [在本地存储数据块内容](#putBlockData)时
-* 调用 `TaskRunner` 的 [run](../executor/TaskRunner.md#run-result-sent-via-blockmanager)，且结果大小超过 [maxDirectResultSize](../executor/Executor.md#maxDirectResultSize) 时
+* 调用 `TaskRunner` 的 [run](../executor/TaskRunner.md)，且结果大小超过 [maxDirectResultSize](../executor/Executor.md#maxDirectResultSize) 时
 * 调用 `TorrentBroadcast` 的 [writeBlocks](../broadcast-variables/TorrentBroadcast.md#writeBlocks) 和 [readBlocks](../broadcast-variables/TorrentBroadcast.md#readBlocks) 时
 
 ### <span id="doPutBytes"> doPutBytes { #doputbytes }
@@ -867,9 +867,9 @@ Asked to remove block [blockId], which does not exist
 
 以下情况会使用 `removeBlock`：
 
-* 调用 `BlockManager` 的 [handleLocalReadFailure](#handleLocalReadFailure)、[removeRdd](#removeRdd)、[removeBroadcast](#removeBroadcast) 时
-* 请求 `BlockManagerDecommissioner` [迁移数据块](BlockManagerDecommissioner.md#migrateBlock)时
-* 请求 `BlockManagerStorageEndpoint` [处理 RemoveBlock 消息](BlockManagerStorageEndpoint.md#RemoveBlock)时
+* 调用 `BlockManager` 的 handleLocalReadFailure、[removeRdd](#removeRdd)、[removeBroadcast](#removeBroadcast) 时
+* 请求 `BlockManagerDecommissioner` [迁移数据块](BlockManagerDecommissioner.md)时
+* 请求 `BlockManagerStorageEndpoint` [处理 RemoveBlock 消息](BlockManagerStorageEndpoint.md)时
 
 ## <span id="removeRdd"> 移除 RDD 数据块 { #removing-rdd-blocks }
 
@@ -962,7 +962,7 @@ BlockManager [blockManagerId] re-registering with master
 以下情况会使用 `reregister`：
 
 * 调用 `Executor` 的 [reportHeartBeat](../executor/Executor.md#reportHeartBeat)，且被告知需要重新注册时
-* 调用 `BlockManager` 的 [asyncReregister](#asyncReregister) 时
+* 调用 `BlockManager` 的 asyncReregister 时
 
 ### <span id="reportAllBlocks"> 上报所有数据块 { #reporting-all-blocks }
 
@@ -976,7 +976,7 @@ reportAllBlocks(): Unit
 Reporting [n] blocks to the master.
 ```
 
-对于 [BlockInfoManager](#blockInfoManager) 中的[所有数据块](BlockInfoManager.md#entries)，`reportAllBlocks` 执行 [getCurrentBlockStatus](#getCurrentBlockStatus)，并针对[由 master 跟踪的数据块](BlockInfo.md#tellMaster)执行 [tryToReportBlockStatus](#tryToReportBlockStatus)。
+对于 [BlockInfoManager](#blockInfoManager) 中的[所有数据块](BlockInfoManager.md)，`reportAllBlocks` 执行 [getCurrentBlockStatus](#getCurrentBlockStatus)，并针对[由 master 跟踪的数据块](BlockInfo.md#tellMaster)执行 [tryToReportBlockStatus](#tryToReportBlockStatus)。
 
 如果任一数据块的状态上报失败，`reportAllBlocks` 会记录如下 ERROR 日志并退出：
 
@@ -1019,7 +1019,7 @@ reportBlockStatus(
 
 `reportBlockStatus` 执行 [tryToReportBlockStatus](#tryToReportBlockStatus)。
 
- 如果被告知需要重新注册，`reportBlockStatus` 会记录如下 INFO 日志，然后[异步重新注册](#asyncReregister)：
+ 如果被告知需要重新注册，`reportBlockStatus` 会记录如下 INFO 日志，然后异步重新注册：
 
 ```text
 Got told to re-register updating block [blockId]
@@ -1035,7 +1035,7 @@ Told master about block [blockId]
 
 * 调用 `IndexShuffleBlockResolver` 的 [](../shuffle/IndexShuffleBlockResolver.md#putShuffleBlockAsStream) 时
 * 调用 `BlockStoreUpdater` 的 [save](BlockStoreUpdater.md#save) 时
-* 调用 `BlockManager` 的 [getLocalBlockData](#getLocalBlockData)、[doPutIterator](#doPutIterator)、[dropFromMemory](#dropFromMemory)、[removeBlockInternal](#removeBlockInternal) 时
+* 调用 `BlockManager` 的 getLocalBlockData、[doPutIterator](#doPutIterator)、[dropFromMemory](#dropFromMemory)、[removeBlockInternal](#removeBlockInternal) 时
 
 ## <span id="tryToReportBlockStatus"> 向 driver 上报数据块状态更新 { #reporting-block-status-update-to-driver }
 
@@ -1046,7 +1046,7 @@ tryToReportBlockStatus(
   droppedMemorySize: Long = 0L): Boolean
 ```
 
-`tryToReportBlockStatus` 向 [BlockManagerMaster](#master) [上报数据块状态更新](BlockManagerMaster.md#updateBlockInfo)，并返回其响应。
+`tryToReportBlockStatus` 向 [BlockManagerMaster](#master) [上报数据块状态更新](BlockManagerMaster.md)，并返回其响应。
 
 以下情况会使用 `tryToReportBlockStatus`：
 
@@ -1120,7 +1120,7 @@ getDiskWriter 创建一个 [DiskBlockObjectWriter](DiskBlockObjectWriter.md)，�
 
 * 调用 `ExternalAppendOnlyMap` 的 [spillMemoryIteratorToDisk](../shuffle/ExternalAppendOnlyMap.md#spillMemoryIteratorToDisk) 时
 
-* 调用 `ExternalSorter` 的 [spillMemoryIteratorToDisk](../shuffle/ExternalSorter.md#spillMemoryIteratorToDisk) 和 [writePartitionedFile](../shuffle/ExternalSorter.md#writePartitionedFile) 时
+* 调用 `ExternalSorter` 的 [spillMemoryIteratorToDisk](../shuffle/ExternalSorter.md#spillMemoryIteratorToDisk) 和 [writePartitionedFile](../shuffle/ExternalSorter.md) 时
 
 * 创建 [UnsafeSorterSpillWriter](../memory/UnsafeSorterSpillWriter.md) 时
 
@@ -1132,7 +1132,7 @@ addUpdatedBlockStatusToTaskMetrics(
   status: BlockStatus): Unit
 ```
 
-`addUpdatedBlockStatusToTaskMetrics` [获取活动的 `TaskContext`](../scheduler/TaskContext.md#get)（如果有），并在[该任务的 `TaskMetrics`](../scheduler/TaskContext.md#taskMetrics) 中[记录 `Block` 更新后的 `BlockStatus`](../executor/TaskMetrics.md#incUpdatedBlockStatuses)。
+`addUpdatedBlockStatusToTaskMetrics` [获取活动的 `TaskContext`](../scheduler/TaskContext.md#get)（如果有），并在[该任务的 `TaskMetrics`](../scheduler/TaskContext.md#taskMetrics) 中[记录 `Block` 更新后的 `BlockStatus`](../executor/TaskMetrics.md)。
 
 BlockManager 执行 [doPutBytes](#doPutBytes)（针对已成功存储的数据块）、[doPut](#doPut)、[doPutIterator](#doPutIterator)，[从内存中移除数据块](#dropFromMemory)（可能会将其溢写到磁盘），以及[从内存和磁盘中移除数据块](#removeBlock)时，会使用 `addUpdatedBlockStatusToTaskMetrics`。
 
@@ -1293,7 +1293,7 @@ dropFromMemory(
 Dropping block [blockId] from memory
 ```
 
-`dropFromMemory` 请求 [BlockInfoManager](#blockInfoManager) 断言该数据块已[加了写锁](BlockInfoManager.md#assertBlockIsLockedForWriting)，结果是返回一个 [BlockInfo](BlockInfo.md)，或者抛出 `SparkException`。
+`dropFromMemory` 请求 [BlockInfoManager](#blockInfoManager) 断言该数据块已[加了写锁](BlockInfoManager.md)，结果是返回一个 [BlockInfo](BlockInfo.md)，或者抛出 `SparkException`。
 
 ---
 
@@ -1380,7 +1380,7 @@ decommissionBlockManager(): Unit
 
 以下情况会使用 `decommissionBlockManager`：
 
-* 调用 `CoarseGrainedExecutorBackend` 的 [decommissionSelf](../executor/CoarseGrainedExecutorBackend.md#decommissionSelf) 时
+* 调用 `CoarseGrainedExecutorBackend` 的 [decommissionSelf](../executor/CoarseGrainedExecutorBackend.md) 时
 
 ## <span id="storageEndpoint"> BlockManagerStorageEndpoint { #blockmanagerstorageendpoint }
 
@@ -1400,11 +1400,11 @@ decommissioner: Option[BlockManagerDecommissioner]
 
 默认情况下，`decommissioner` 未定义（`None`）。
 
-调用 `BlockManager` 的 [decommissionSelf](#decommissionSelf) 时，它会创建并[启动](BlockManagerDecommissioner.md#start) `BlockManagerDecommissioner`。
+调用 `BlockManager` 的 [decommissionSelf](#decommissionSelf) 时，它会创建并[启动](BlockManagerDecommissioner.md) `BlockManagerDecommissioner`。
 
-[isDecommissioning](#isDecommissioning) 和 [lastMigrationInfo](#lastMigrationInfo) 会使用 `decommissioner`。
+isDecommissioning 和 lastMigrationInfo 会使用 `decommissioner`。
 
-[停止](#stop)时，`BlockManager` 会调用 `BlockManagerDecommissioner` 的 [stop](BlockManagerDecommissioner.md#stop)。
+[停止](#stop)时，`BlockManager` 会调用 `BlockManagerDecommissioner` 的 [stop](BlockManagerDecommissioner.md)。
 
 ## <span id="removeBlockInternal"> 从内存和磁盘中移除数据块 { #removing-block-from-memory-and-disk }
 
@@ -1414,13 +1414,13 @@ removeBlockInternal(
   tellMaster: Boolean): Unit
 ```
 
-如果开启了 `tellMaster`，`removeBlockInternal` 会请求 [BlockInfoManager](#blockInfoManager) [断言该数据块已加了写锁](BlockInfoManager.md#assertBlockIsLockedForWriting)，并记下[数据块的当前状态](#getCurrentBlockStatus)。否则，`removeBlockInternal` 不获取数据块的当前状态。
+如果开启了 `tellMaster`，`removeBlockInternal` 会请求 [BlockInfoManager](#blockInfoManager) [断言该数据块已加了写锁](BlockInfoManager.md)，并记下[数据块的当前状态](#getCurrentBlockStatus)。否则，`removeBlockInternal` 不获取数据块的当前状态。
 
 `removeBlockInternal` 请求 [MemoryStore](#memoryStore) [移除该数据块](MemoryStore.md#remove)。
 
 `removeBlockInternal` 请求 [DiskStore](#diskStore) [移除该数据块](DiskStore.md#remove)。
 
-`removeBlockInternal` 请求 [BlockInfoManager](#blockInfoManager) [移除该数据块的元数据](BlockInfoManager.md#removeBlock)。
+`removeBlockInternal` 请求 [BlockInfoManager](#blockInfoManager) [移除该数据块的元数据](BlockInfoManager.md)。
 
 最后，`removeBlockInternal` 把存储级别改为 `NONE`，并（向 master）[上报数据块状态](#reportBlockStatus)。
 

@@ -20,9 +20,9 @@ tags:
 * [创建](TaskMetrics.md#shuffleWriteMetrics) `TaskMetrics` 时
 * 调用 `ShuffleExternalSorter` 的 [writeSortedFile](../shuffle/ShuffleExternalSorter.md#writeSortedFile) 时
 * 调用 [BytesToBytesMap](../BytesToBytesMap.md) 中 `MapIterator` 的 `spill` 时
-* [创建](../shuffle/ExternalAppendOnlyMap.md#writeMetrics) `ExternalAppendOnlyMap` 时
+* [创建](../shuffle/ExternalAppendOnlyMap.md) `ExternalAppendOnlyMap` 时
 * 调用 `ExternalSorter` 的 [spillMemoryIteratorToDisk](../shuffle/ExternalSorter.md#spillMemoryIteratorToDisk) 时
-* 调用 `UnsafeExternalSorter` 的 [spill](../memory/UnsafeExternalSorter.md#spill) 时
+* 调用 `UnsafeExternalSorter` 的 [spill](../memory/UnsafeExternalSorter.md) 时
 * 调用 [UnsafeExternalSorter](../memory/UnsafeExternalSorter.md) 中 `SpillableIterator` 的 `spill` 时
 
 ## <span id="TaskMetrics"> TaskMetrics { #taskmetrics }

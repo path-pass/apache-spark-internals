@@ -81,14 +81,14 @@ has been waiting for [duration] seconds,
 current barrier epoch is [barrierEpoch].
 ```
 
-`runBarrier` 请求[屏障协调器 RPC 端点](#barrierCoordinator)[发送](../rpc/RpcEndpointRef.md#askAbortable)一次 [RequestToSync](RequestToSync.md) 消息，并等待响应长达 365 天（!）（响应是所有屏障任务的应答集合）。
+`runBarrier` 请求[屏障协调器 RPC 端点](#barrierCoordinator)[发送](../rpc/RpcEndpointRef.md)一次 [RequestToSync](RequestToSync.md) 消息，并等待响应长达 365 天（!）（响应是所有屏障任务的应答集合）。
 
 !!! note "等待屏障协调器响应长达 1 年"
     `runBarrier` 等待响应的时限为 1 年。
 
 `runBarrier` 每秒检查一次响应集合是否已经到达。
 
-`runBarrier` 将 [barrierEpoch](#barrierEpoch) 加一。
+`runBarrier` 将 barrierEpoch 加一。
 
 `runBarrier` 会记录如下 INFO 日志：
 

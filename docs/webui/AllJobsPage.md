@@ -18,7 +18,7 @@ render(
 
 `render` 是 [WebUIPage](WebUIPage.md#render) 抽象的一部分。
 
-`render` 从 [AppStatusStore](#store) 获取[作业](../status/AppStatusStore.md#jobsList)、[executor](../status/AppStatusStore.md#executorList)、[applicationInfo](../status/AppStatusStore.md#applicationInfo) 和 [appSummary](../status/AppStatusStore.md#appSummary)，用这些数据渲染 `Spark Jobs` 页面。
+`render` 从 [AppStatusStore](#store) 获取[作业](../status/AppStatusStore.md#jobsList)、[executor](../status/AppStatusStore.md#executorList)、[applicationInfo](../status/AppStatusStore.md) 和 [appSummary](../status/AppStatusStore.md#appSummary)，用这些数据渲染 `Spark Jobs` 页面。
 
 ## 简介 { #introduction }
 

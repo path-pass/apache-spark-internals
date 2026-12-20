@@ -2,7 +2,7 @@
 
 `MapOutputTrackerWorker` 是 executor 上的 [MapOutputTracker](MapOutputTracker.md)。
 
-`MapOutputTrackerWorker` 使用 Java 提供的线程安全的 [java.util.concurrent.ConcurrentHashMap]({{ java.api }}/java/util/concurrent/ConcurrentHashMap.html) 作为内部缓存 [mapStatuses](MapOutputTracker.md#mapStatuses)。每当缓存查找未命中时，就会从 driver 上的 [MapOutputTrackerMaster](MapOutputTrackerMaster.md) 拉取 map 输出。
+`MapOutputTrackerWorker` 使用 Java 提供的线程安全的 [java.util.concurrent.ConcurrentHashMap]({{ java.api }}/java/util/concurrent/ConcurrentHashMap.html) 作为内部缓存 [mapStatuses](MapOutputTracker.md)。每当缓存查找未命中时，就会从 driver 上的 [MapOutputTrackerMaster](MapOutputTrackerMaster.md) 拉取 map 输出。
 
 ## 查找 Shuffle Map 输出 { #getStatuses }
 

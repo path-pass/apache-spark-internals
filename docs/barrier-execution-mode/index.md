@@ -52,13 +52,13 @@ subtitle: 屏障调度
 
 ## RDD.barrier 算子 { #barrier }
 
-屏障执行模式基于 [RDD.barrier](../rdd/RDD.md#barrier) 算子，用来表明 Spark 调度器必须同时启动当前阶段的所有任务（并把当前阶段标记为[屏障阶段](#barrier-stage)）。
+屏障执行模式基于 [RDD.barrier](../rdd/RDD.md) 算子，用来表明 Spark 调度器必须同时启动当前阶段的所有任务（并把当前阶段标记为[屏障阶段](#barrier-stage)）。
 
 ```scala
 barrier(): RDDBarrier[T]
 ```
 
-`RDD.barrier` 会创建一个 [RDDBarrier](RDDBarrier.md)，它带有支持屏障的 [mapPartitions](RDDBarrier.md#mapPartitions) 转换操作。
+`RDD.barrier` 会创建一个 [RDDBarrier](RDDBarrier.md)，它带有支持屏障的 [mapPartitions](RDDBarrier.md) 转换操作。
 
 ```scala
 mapPartitions[S](
@@ -78,7 +78,7 @@ mapPartitions[S](
 
 [MapPartitionsRDD](../rdd/MapPartitionsRDD.md) 是唯一可以启用 [isBarrier](../rdd/RDD.md#isBarrier_) 标志的 RDD。
 
-在所有转换操作中，只有 [RDDBarrier.mapPartitions](RDDBarrier.md#mapPartitions) 会创建启用了 [isFromBarrier](../rdd/MapPartitionsRDD.md#isFromBarrier) 标志的 [MapPartitionsRDD](../rdd/MapPartitionsRDD.md)。
+在所有转换操作中，只有 [RDDBarrier.mapPartitions](RDDBarrier.md) 会创建启用了 [isFromBarrier](../rdd/MapPartitionsRDD.md#isFromBarrier) 标志的 [MapPartitionsRDD](../rdd/MapPartitionsRDD.md)。
 
 ## 不支持的 Spark 特性 { #unsupported-spark-features }
 
@@ -121,14 +121,14 @@ assert(nums.getNumPartitions == tasksNum)
 
 ### 分布式训练 { #distributed-training }
 
-[RDD.barrier](../rdd/RDD.md#barrier) 会创建一个[屏障阶段](#barrier-stage)（一个 [RDDBarrier](RDDBarrier.md)）。
+[RDD.barrier](../rdd/RDD.md) 会创建一个[屏障阶段](#barrier-stage)（一个 [RDDBarrier](RDDBarrier.md)）。
 
 ```scala
 import org.apache.spark.rdd.RDDBarrier
 assert(nums.barrier.isInstanceOf[RDDBarrier[_]])
 ```
 
-使用 [RDD.mapPartitions](../rdd/RDD.md#mapPartitions) 转换来访问 [BarrierTaskContext](BarrierTaskContext.md)。
+使用 [RDD.mapPartitions](../rdd/RDD.md) 转换来访问 [BarrierTaskContext](BarrierTaskContext.md)。
 
 ```scala
 val barrierRdd = nums
@@ -163,7 +163,7 @@ val barrierRdd = nums
   }
 ```
 
-运行一次分布式计算（使用 [RDD.count](../rdd/RDD.md#count) 行动操作）。
+运行一次分布式计算（使用 [RDD.count](../rdd/RDD.md) 行动操作）。
 
 ```scala
 barrierRdd.count()

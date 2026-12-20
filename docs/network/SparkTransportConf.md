@@ -11,9 +11,9 @@ fromSparkConf(
 ```
 
 1. 给定的 `module` 大多数时候是 `shuffle`，但以下情况除外：
-    * 对于 [NettyRpcEnv](../rpc/NettyRpcEnv.md#transportConf)，为 `rpc`
-    * 对于 [NettyRpcEnv](../rpc/NettyRpcEnv.md#downloadClient)，为 `files`
-2. 只在 [NettyRpcEnv](../rpc/NettyRpcEnv.md#role) 中定义，取值为 `driver` 或 `executor`
+    * 对于 [NettyRpcEnv](../rpc/NettyRpcEnv.md)，为 `rpc`
+    * 对于 [NettyRpcEnv](../rpc/NettyRpcEnv.md)，为 `files`
+2. 只在 [NettyRpcEnv](../rpc/NettyRpcEnv.md) 中定义，取值为 `driver` 或 `executor`
 
 `fromSparkConf` 复制（_克隆_）给定的 [SparkConf](../SparkConf.md)。
 
@@ -34,9 +34,9 @@ fromSparkConf(
 以下情况会使用 `fromSparkConf`：
 
 * 在启用配置属性 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) 的情况下，使用 `SparkEnv` 工具[创建 SparkEnv](../SparkEnv.md#create) 时
-* [创建](../external-shuffle-service/ExternalShuffleService.md#transportConf) `ExternalShuffleService` 时
-* 调用 `NettyBlockTransferService` 的 [init](../storage/NettyBlockTransferService.md#transportConf) 时
-* [创建](../rpc/NettyRpcEnv.md#transportConf) `NettyRpcEnv` 以及从中获取 [downloadClient](../rpc/NettyRpcEnv.md#downloadClient) 时
+* [创建](../external-shuffle-service/ExternalShuffleService.md) `ExternalShuffleService` 时
+* 调用 `NettyBlockTransferService` 的 [init](../storage/NettyBlockTransferService.md) 时
+* [创建](../rpc/NettyRpcEnv.md) `NettyRpcEnv` 以及从中获取 [downloadClient](../rpc/NettyRpcEnv.md) 时
 * [创建](../shuffle/IndexShuffleBlockResolver.md#transportConf) `IndexShuffleBlockResolver` 时
-* 调用 `ShuffleBlockPusher` 的 [initiateBlockPush](../shuffle/ShuffleBlockPusher.md#initiateBlockPush) 时
+* 调用 `ShuffleBlockPusher` 的 [initiateBlockPush](../shuffle/ShuffleBlockPusher.md) 时
 * 调用 `BlockManager` 的 [readDiskBlockFromSameHostExecutor](../storage/BlockManager.md#readDiskBlockFromSameHostExecutor) 时

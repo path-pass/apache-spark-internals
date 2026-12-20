@@ -10,7 +10,7 @@
 
 ### <span id="numberExecutorsToAdd"> numberExecutorsToAdd { #numberexecutorstoadd }
 
-`executors/numberExecutorsToAdd`，对应 [numExecutorsToAdd](ExecutorAllocationManager.md#numExecutorsToAdd)
+`executors/numberExecutorsToAdd`，对应 [numExecutorsToAdd](ExecutorAllocationManager.md)
 
 ### <span id="numberExecutorsPendingToRemove"> numberExecutorsPendingToRemove { #numberexecutorspendingtoremove }
 
@@ -22,7 +22,7 @@
 
 ### <span id="numberTargetExecutors"> numberTargetExecutors { #numbertargetexecutors }
 
-`executors/numberTargetExecutors`，对应 [numExecutorsTarget](ExecutorAllocationManager.md#numExecutorsTarget)
+`executors/numberTargetExecutors`，对应 [numExecutorsTarget](ExecutorAllocationManager.md)
 
 ### <span id="numberMaxNeededExecutors"> numberMaxNeededExecutors { #numbermaxneededexecutors }
 

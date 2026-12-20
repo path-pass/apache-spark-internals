@@ -22,7 +22,7 @@ onTaskEnd(
 
 `onTaskEnd`……FIXME
 
-`onTaskEnd` 是 [SparkListener](SparkListener.md#onTaskEnd) 抽象的一部分。
+`onTaskEnd` 是 [SparkListener](SparkListener.md) 抽象的一部分。
 
 ## <span id="onStageCompleted"> onStageCompleted 回调 { #onstagecompleted-callback }
 
@@ -33,4 +33,4 @@ onStageCompleted(
 
 `onStageCompleted`……FIXME
 
-`onStageCompleted` 是 [SparkListener](SparkListener.md#onStageCompleted) 抽象的一部分。
+`onStageCompleted` 是 [SparkListener](SparkListener.md) 抽象的一部分。

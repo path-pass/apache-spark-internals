@@ -123,7 +123,7 @@ getFile(
 
 以下情况会使用 `getFile`：
 
-* 调用 `DiskBlockManager` 的 [containsBlock](#containsBlock)、[createTempLocalBlock](#createTempLocalBlock)、[createTempShuffleBlock](#createTempShuffleBlock) 时
+* 调用 `DiskBlockManager` 的 containsBlock、createTempLocalBlock、[createTempShuffleBlock](#createTempShuffleBlock) 时
 
 * 调用 `DiskStore` 的 [getBytes](DiskStore.md#getBytes)、[remove](DiskStore.md#remove)、[contains](DiskStore.md#contains) 和 [put](DiskStore.md#put) 时
 

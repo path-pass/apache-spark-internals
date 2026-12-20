@@ -53,7 +53,7 @@ runTask(
 
 * 针对 `FetchFailed` 任务调用 `DAGScheduler` 的 [handleTaskCompletion](DAGScheduler.md#handleTaskCompletion)以使父阶段失败，并在某个屏障任务失败时重试屏障阶段时
 * 调用 `Task` 的 [run](#run)，创建 [BarrierTaskContext](../barrier-execution-mode/BarrierTaskContext.md) 时
-* 调用 `TaskSetManager` 的 [isBarrier](TaskSetManager.md#isBarrier) 和 [handleFailedTask](TaskSetManager.md#handleFailedTask) 时
+* 调用 `TaskSetManager` 的 [isBarrier](TaskSetManager.md#isBarrier) 和 [handleFailedTask](TaskSetManager.md) 时
 
 ## <span id="taskMemoryManager"><span id="setTaskMemoryManager"> TaskMemoryManager { #taskmemorymanager }
 
@@ -76,9 +76,9 @@ preferredLocations: Seq[TaskLocation]
 默认为空，即没有定义任务位置偏好，表示任务可以在任意 executor 上启动。
 
 !!! note
-    由 Task 的[具体实现](#implementations)定义，即 [ShuffleMapTask](ShuffleMapTask.md#preferredLocations) 和 [ResultTask](ResultTask.md#preferredLocations)。
+    由 Task 的[具体实现](#implementations)定义，即 [ShuffleMapTask](ShuffleMapTask.md#preferredLocations) 和 [ResultTask](ResultTask.md)。
 
-请求 `TaskSetManager` [将任务登记为待执行任务](TaskSetManager.md#addPendingTask)以及调用它的 [dequeueSpeculativeTask](TaskSetManager.md#dequeueSpeculativeTask) 时，会使用 `preferredLocations`。
+请求 `TaskSetManager` [将任务登记为待执行任务](TaskSetManager.md)以及调用它的 [dequeueSpeculativeTask](TaskSetManager.md) 时，会使用 `preferredLocations`。
 
 ## 运行任务 { #run }
 
@@ -93,9 +93,9 @@ run(
 
 `run` 向 [BlockManager](../SparkEnv.md#blockManager) [注册该任务尝试](../storage/BlockManager.md#registerTask)。
 
-`run` 创建一个 [TaskContextImpl](TaskContextImpl.md)；如果给定的 `isBarrier` 标志已启用，还可能创建一个 [BarrierTaskContext](../barrier-execution-mode/BarrierTaskContext.md)。随后，`run` 将相应的上下文设为该任务的 [TaskContext](TaskContext.md#setTaskContext)。
+`run` 创建一个 [TaskContextImpl](TaskContextImpl.md)；如果给定的 `isBarrier` 标志已启用，还可能创建一个 [BarrierTaskContext](../barrier-execution-mode/BarrierTaskContext.md)。随后，`run` 将相应的上下文设为该任务的 [TaskContext](TaskContext.md)。
 
-`run` 检查 [_killed](#_killed) 标志；如果已启用，就在禁用 `interruptThread` 标志的情况下[杀死该任务](#kill)。
+`run` 检查 _killed 标志；如果已启用，就在禁用 `interruptThread` 标志的情况下[杀死该任务](#kill)。
 
 `run` 创建并设置一个 Hadoop `CallerContext`。
 
@@ -106,16 +106,16 @@ run(
 !!! note
     此时就会执行自定义 `Task` 的 [runTask](#runTask)。
 
-最后，无论最终结果是成功还是失败，`run` 都会[通知 `TaskContextImpl` 任务已完成](TaskContextImpl.md#markTaskCompleted)。
+最后，无论最终结果是成功还是失败，`run` 都会[通知 `TaskContextImpl` 任务已完成](TaskContextImpl.md)。
 
-如果出现任何异常，`run` 会[通知 `TaskContextImpl` 任务已失败](TaskContextImpl.md#markTaskFailed)。`run` 会针对 `ON_HEAP` 和 `OFF_HEAP` 两种内存模式，[请求 `MemoryStore` 释放该任务的展开内存](../storage/MemoryStore.md#releaseUnrollMemoryForThisTask)。
+如果出现任何异常，`run` 会[通知 `TaskContextImpl` 任务已失败](TaskContextImpl.md)。`run` 会针对 `ON_HEAP` 和 `OFF_HEAP` 两种内存模式，[请求 `MemoryStore` 释放该任务的展开内存](../storage/MemoryStore.md#releaseUnrollMemoryForThisTask)。
 
 !!! note
     `run` 通过 `SparkEnv` 获取当前的 [BlockManager](../SparkEnv.md#blockManager)，再借助它访问 [MemoryStore](../storage/BlockManager.md#memoryStore)。
 
 `run` [请求 `MemoryManager` 唤醒所有正在等待释放执行内存的任务，让它们重新尝试获取内存](../memory/MemoryManager.md)。
 
-`run` [清除该任务的 `TaskContext`](TaskContext.md#unset)。
+`run` [清除该任务的 `TaskContext`](TaskContext.md)。
 
 !!! note
     `run` 通过 `SparkEnv` 获取当前的 [MemoryManager](../SparkEnv.md#memoryManager)。
@@ -158,15 +158,15 @@ collectAccumulatorUpdates(
 在内部，`collectAccumulatorUpdates` [获取 `TaskMetrics`](TaskContextImpl.md#taskMetrics)。
 
 !!! note
-    `collectAccumulatorUpdates` 通过 [TaskContextImpl](#context) 访问任务的 `TaskMetrics`。
+    `collectAccumulatorUpdates` 通过 TaskContextImpl 访问任务的 `TaskMetrics`。
 
 `collectAccumulatorUpdates` 收集以下累加器的最新值：
 
-* 当前值不是零值的[内部累加器](../executor/TaskMetrics.md#internalAccums)，以及 `RESULT_SIZE` 累加器，无论其值是否为零值。
+* 当前值不是零值的[内部累加器](../executor/TaskMetrics.md)，以及 `RESULT_SIZE` 累加器，无论其值是否为零值。
 
-* [外部累加器](../executor/TaskMetrics.md#externalAccums)：当 `taskFailed` 为 `false` 时收集全部外部累加器；否则只收集[任务失败时也应计入](../accumulators/index.md#countFailedValues)的外部累加器。
+* [外部累加器](../executor/TaskMetrics.md)：当 `taskFailed` 为 `false` 时收集全部外部累加器；否则只收集[任务失败时也应计入](../accumulators/index.md)的外部累加器。
 
-如果 [TaskContextImpl](#context) 尚未初始化，`collectAccumulatorUpdates` 返回空集合。
+如果 TaskContextImpl 尚未初始化，`collectAccumulatorUpdates` 返回空集合。
 
 [`TaskRunner` 运行任务](../executor/TaskRunner.md#run)并把任务的最终结果发回 driver 时，会使用 `collectAccumulatorUpdates`。
 
@@ -179,7 +179,7 @@ kill(
 
 `kill` 把任务标记为待杀死，即把内部标志 `_killed` 设为 `true`。
 
-如果设置了 `context`，`kill` 会调用 [TaskContextImpl.markInterrupted](TaskContextImpl.md#markInterrupted)。
+如果设置了 `context`，`kill` 会调用 [TaskContextImpl.markInterrupted](TaskContextImpl.md)。
 
 如果启用了 `interruptThread` 并且内部的 `taskThread` 可用，`kill` 会中断该线程。
 

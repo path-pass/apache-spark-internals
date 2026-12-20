@@ -1,6 +1,6 @@
 # TaskContext { #taskcontext }
 
-`TaskContext` 是[任务上下文](#implementations)的[抽象](#contract)。
+`TaskContext` 是[任务上下文](#implementations)的抽象。
 
 ## 契约（部分） { #contract-subset }
 

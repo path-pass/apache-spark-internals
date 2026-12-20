@@ -21,7 +21,7 @@
 
 `SparkContext` 定义了内部字段 `checkpointDir`，用于保存检查点目录的路径。
 
-[创建](#creating-instance) `SparkContext` 时，`checkpointDir` 未定义（`None`），之后通过 [setCheckpointDir](#setCheckpointDir) 设置。
+[创建](#creating-instance) `SparkContext` 时，`checkpointDir` 未定义（`None`），之后通过 setCheckpointDir 设置。
 
 [可靠检查点](rdd/RDD.md#checkpoint)需要 `checkpointDir`。
 
@@ -46,7 +46,7 @@ submitMapStage[K, V, C](
   dependency: ShuffleDependency[K, V, C]): SimpleFutureAction[MapOutputStatistics]
 ```
 
-`submitMapStage` 请求 [DAGScheduler](#dagScheduler) [提交](scheduler/DAGScheduler.md#submitMapStage)给定的 [ShuffleDependency](rdd/ShuffleDependency.md) 以供执行（最终产生一个 [MapOutputStatistics](scheduler/MapOutputStatistics.md)）。
+`submitMapStage` 请求 DAGScheduler [提交](scheduler/DAGScheduler.md#submitMapStage)给定的 [ShuffleDependency](rdd/ShuffleDependency.md) 以供执行（最终产生一个 [MapOutputStatistics](scheduler/MapOutputStatistics.md)）。
 
 以下情况会使用 `submitMapStage`：
 
@@ -58,7 +58,7 @@ submitMapStage[K, V, C](
 
 `SparkContext` 调用 `ExecutorMetricsSource` 的 [register](executor/ExecutorMetricsSource.md#register) 方法，向 [MetricsSystem](SparkEnv.md#metricsSystem) 注册。
 
-`SparkContext` 使用 `ExecutorMetricsSource` 创建 [Heartbeater](#_heartbeater)。
+`SparkContext` 使用 `ExecutorMetricsSource` 创建 Heartbeater。
 
 ## 服务 { #services }
 
@@ -87,11 +87,11 @@ resourceProfileManager: ResourceProfileManager
 
 [初始化](#creating-instance)过程中，`SparkContext` 可能会[创建一个 DriverLogger](DriverLogger.md#apply)。
 
-在 [postApplicationStart](#postApplicationStart) 中，`SparkContext` 调用 `DriverLogger` 的 [startSync](DriverLogger.md#startSync)。
+在 postApplicationStart 中，`SparkContext` 调用 `DriverLogger` 的 [startSync](DriverLogger.md#startSync)。
 
 ## <span id="appStatusSource"> AppStatusSource { #appstatussource }
 
-[初始化](#creating-instance)过程中，`SparkContext` 会根据配置属性 [spark.metrics.appStatusSource.enabled](metrics/configuration-properties.md#spark.metrics.appStatusSource.enabled) 决定是否[创建 AppStatusSource](status/AppStatusSource.md#createSource)。
+[初始化](#creating-instance)过程中，`SparkContext` 会根据配置属性 [spark.metrics.appStatusSource.enabled](metrics/configuration-properties.md#spark.metrics.appStatusSource.enabled) 决定是否[创建 AppStatusSource](status/AppStatusSource.md)。
 
 `SparkContext` 使用 `AppStatusSource` 创建 [AppStatusStore](#_statusStore)。
 
@@ -101,14 +101,14 @@ resourceProfileManager: ResourceProfileManager
 
 [初始化](#creating-instance)过程中，`SparkContext` 会使用自身和 [AppStatusSource](#appStatusSource) [创建一个 AppStatusStore](status/AppStatusStore.md#createLiveStore)。
 
-`SparkContext` 从 `AppStatusStore` 获取 [AppStatusListener](status/AppStatusStore.md#listener)，并请求 [LiveListenerBus](#listenerBus) [把它添加到应用程序状态队列](scheduler/LiveListenerBus.md#addToStatusQueue)。
+`SparkContext` 从 `AppStatusStore` 获取 [AppStatusListener](status/AppStatusStore.md#listener)，并请求 LiveListenerBus [把它添加到应用程序状态队列](scheduler/LiveListenerBus.md#addToStatusQueue)。
 
 `SparkContext` 使用 `AppStatusStore` 创建以下对象：
 
 * [SparkStatusTracker](#_statusTracker)
-* [SparkUI](#_ui)
+* SparkUI
 
-在 [stop](#stop) 中会调用 `AppStatusStore` 的 [status/AppStatusStore.md#close](#close)。
+在 stop 中会调用 `AppStatusStore` 的 status/AppStatusStore.md#close。
 
 ### <span id="statusStore"> statusStore { #statusstore }
 
@@ -120,7 +120,7 @@ statusStore: AppStatusStore
 
 以下情况会使用 `statusStore`：
 
-* 调用 `SparkContext` 的 [getRDDStorageInfo](#getRDDStorageInfo) 时
+* 调用 `SparkContext` 的 getRDDStorageInfo 时
 * 调用 `ConsoleProgressBar` 的 [refresh](ConsoleProgressBar.md#refresh) 时
 * 调用 `HiveThriftServer2` 的 `createListenerAndUI` 时
 * 从 `SharedState`（[Spark SQL]({{ book.spark_sql }}/SharedState)）获取 `SQLAppStatusStore` 和 `StreamingQueryStatusListener` 时
@@ -145,7 +145,7 @@ localProperties: InheritableThreadLocal[Properties]
 
 `SparkContext` 使用一个保存线程本地属性键值对的 `InheritableThreadLocal`（[Java]({{ java.api }}/java/lang/InheritableThreadLocal.html)），把额外信息从 driver 上的父线程传递给子线程。
 
-开发者可以通过 [SparkContext.setLocalProperty](#setLocalProperty) 和 [SparkContext.getLocalProperty](#getLocalProperty) 使用 `localProperties`。
+开发者可以通过 [SparkContext.setLocalProperty](#setLocalProperty) 和 SparkContext.getLocalProperty 使用 `localProperties`。
 
 本地属性可以通过 [TaskContext.getLocalProperty](scheduler/TaskContext.md#getLocalProperty) 访问。
 
@@ -156,9 +156,9 @@ localProperties: InheritableThreadLocal[Properties]
 
 `SparkContext` 执行以下操作时会向下传递 `localProperties`：
 
-* [运行作业](#runJob)（进而让 [DAGScheduler](#dagScheduler) 在[运行作业](scheduler/DAGScheduler.md#runJob)时可以使用这些本地属性）
-* [运行近似作业](#runApproximateJob)
-* [提交作业](#submitJob)
+* [运行作业](#runJob)（进而让 DAGScheduler 在[运行作业](scheduler/DAGScheduler.md#runJob)时可以使用这些本地属性）
+* 运行近似作业
+* 提交作业
 * [提交 MapStage](#submitMapStage)
 
 `DAGScheduler` 在调度以下对象时会向下传递本地属性：
@@ -182,14 +182,14 @@ Spark（Core）定义了以下本地属性。
 
 [初始化](#creating-instance)过程中，`SparkContext` 会创建一个 [ShuffleDriverComponents](shuffle/ShuffleDriverComponents.md)。
 
-`SparkContext` [加载 ShuffleDataIO](shuffle/ShuffleDataIOUtils.md#loadShuffleDataIO)，再从中获取 [ShuffleDriverComponents](shuffle/ShuffleDataIO.md#driver)。`SparkContext` 请求 `ShuffleDriverComponents` 执行[初始化](shuffle/ShuffleDriverComponents.md#initializeApplication)操作。
+`SparkContext` [加载 ShuffleDataIO](shuffle/ShuffleDataIOUtils.md#loadShuffleDataIO)，再从中获取 [ShuffleDriverComponents](shuffle/ShuffleDataIO.md#driver)。`SparkContext` 请求 `ShuffleDriverComponents` 执行[初始化](shuffle/ShuffleDriverComponents.md)操作。
 
 以下情况会使用 `ShuffleDriverComponents`：
 
 * [创建](rdd/ShuffleDependency.md) `ShuffleDependency` 时
-* `SparkContext` 创建 [ContextCleaner](#cleaner)（如果已启用）时
+* `SparkContext` 创建 ContextCleaner（如果已启用）时
 
-`SparkContext` [停止](#stop)时会请求 `ShuffleDriverComponents` 执行[清理](shuffle/ShuffleDriverComponents.md#cleanupApplication)操作。
+`SparkContext` 停止时会请求 `ShuffleDriverComponents` 执行[清理](shuffle/ShuffleDriverComponents.md)操作。
 
 ## 静态文件 { #static-files }
 
@@ -262,7 +262,7 @@ addedFiles: Map[String, Long]
 以下情况会使用 `addedFiles`：
 
 * 调用 `SparkContext` 的 [postEnvironmentUpdate](#postEnvironmentUpdate) 和 [listFiles](#listFiles) 时
-* [创建](scheduler/TaskSetManager.md#addedFiles) `TaskSetManager` 或调用其 [resourceOffer](scheduler/TaskSetManager.md#resourceOffer) 方法时
+* [创建](scheduler/TaskSetManager.md) `TaskSetManager` 或调用其 [resourceOffer](scheduler/TaskSetManager.md#resourceOffer) 方法时
 
 ### <span id="files"><span id="_files"> files { #files }
 
@@ -282,7 +282,7 @@ postEnvironmentUpdate(): Unit
 
 以下情况会使用 `postEnvironmentUpdate`：
 
-* 调用 `SparkContext` 的 [addFile](#addFile) 和 [addJar](#addJar) 时
+* 调用 `SparkContext` 的 [addFile](#addFile) 和 addJar 时
 
 ## <span id="getOrCreate"> getOrCreate 工具方法 { #getorcreate-utility }
 
@@ -300,9 +300,9 @@ getOrCreate(
 
 使用 [PluginContainer.apply](plugins/PluginContainer.md#apply) 工具方法为 `SparkContext` 所在的 driver 创建 `PluginContainer`。
 
-随后会用 [applicationId](#applicationId) 调用 `PluginContainer` 的 [registerMetrics](plugins/PluginContainer.md#registerMetrics)。
+随后会用 applicationId 调用 `PluginContainer` 的 [registerMetrics](plugins/PluginContainer.md#registerMetrics)。
 
-调用 `SparkContext` 的 [stop](#stop) 时，会调用 `PluginContainer` 的 [shutdown](plugins/PluginContainer.md#shutdown)。
+调用 `SparkContext` 的 stop 时，会调用 `PluginContainer` 的 [shutdown](plugins/PluginContainer.md#shutdown)。
 
 ## <span id="createTaskScheduler"> 创建 SchedulerBackend 和 TaskScheduler { #creating-schedulerbackend-and-taskscheduler }
 
@@ -386,7 +386,7 @@ runJob[T, U: ClassTag](
   partitions: Seq[Int]): Array[U]
 ```
 
-1. 请求 [DAGScheduler](#dagScheduler) [运行作业](scheduler/DAGScheduler.md#runJob)
+1. 请求 DAGScheduler [运行作业](scheduler/DAGScheduler.md#runJob)
 
 ![执行行动操作](images/spark-runjob.png)
 
@@ -405,7 +405,7 @@ RDD's recursive dependencies:
 [toDebugString]
 ```
 
-`runJob` 使用以下参数请求 [DAGScheduler](#dagScheduler) [运行作业](scheduler/DAGScheduler.md#runJob)：
+`runJob` 使用以下参数请求 DAGScheduler [运行作业](scheduler/DAGScheduler.md#runJob)：
 
 * 给定的 `rdd`
 * 给定的 `func`（已经过[清理](#clean)）
@@ -417,7 +417,7 @@ RDD's recursive dependencies:
 !!! note
     `runJob` 会一直阻塞，直到作业结束（无论成功与否）。
 
-如果有 [ConsoleProgressBar](#progressBar)，`runJob` 会调用它的 [finishAll](ConsoleProgressBar.md#finishAll)。
+如果有 ConsoleProgressBar，`runJob` 会调用它的 [finishAll](ConsoleProgressBar.md#finishAll)。
 
 最后，`runJob` 调用给定 `RDD` 的 [doCheckpoint](rdd/RDD.md#doCheckpoint)。
 
@@ -451,9 +451,9 @@ getCallSite(): CallSite
 
 以下情况会使用 `getCallSite`：
 
-* 调用 `SparkContext` 的 [broadcast](#broadcast)、[runJob](#runJob)、[runApproximateJob](#runApproximateJob)、[submitJob](#submitJob) 和 [submitMapStage](#submitMapStage) 时
-* 调用 `AsyncRDDActions` 的 [takeAsync](rdd/AsyncRDDActions.md#takeAsync) 时
-* [创建](rdd/RDD.md#creationSite) `RDD` 时
+* 调用 `SparkContext` 的 broadcast、[runJob](#runJob)、runApproximateJob、submitJob 和 [submitMapStage](#submitMapStage) 时
+* 调用 `AsyncRDDActions` 的 [takeAsync](rdd/AsyncRDDActions.md) 时
+* [创建](rdd/RDD.md) `RDD` 时
 
 ## <span id="clean"> 闭包清理 { #closure-cleaning }
 
@@ -521,7 +521,7 @@ getPreferredLocs(
   partition: Int): Seq[TaskLocation]
 ```
 
-`getPreferredLocs` 从 [DAGScheduler](#dagScheduler) 获取指定 [RDD](rdd/RDD.md) 中分区 `partition` 的[首选位置](scheduler/DAGScheduler.md#getPreferredLocs)。
+`getPreferredLocs` 从 DAGScheduler 获取指定 [RDD](rdd/RDD.md) 中分区 `partition` 的[首选位置](scheduler/DAGScheduler.md#getPreferredLocs)。
 
 !!! note
     RDD 分区的 **首选位置** 也称为 *放置偏好* 或 *本地性偏好*。

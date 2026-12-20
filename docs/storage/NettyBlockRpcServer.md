@@ -1,6 +1,6 @@
 # NettyBlockRpcServer { #nettyblockrpcserver }
 
-`NettyBlockRpcServer` 是一种 `RpcHandler`，为 [NettyBlockTransferService](NettyBlockTransferService.md) 处理[消息](#messages)。
+`NettyBlockRpcServer` 是一种 `RpcHandler`，为 [NettyBlockTransferService](NettyBlockTransferService.md) 处理消息。
 
 ![NettyBlockRpcServer 与 NettyBlockTransferService](../images/storage/NettyBlockRpcServer.png)
 
@@ -62,7 +62,7 @@ Registered streamId [streamId] with [numBlockIds] buffers
 
 以下情况会发送 `FetchShuffleBlocks`：
 
-* 调用 `OneForOneBlockFetcher` 的 [createFetchShuffleBlocksMsgAndBuildBlockIds](../storage/OneForOneBlockFetcher.md#createFetchShuffleBlocksMsgAndBuildBlockIds) 时
+* 调用 `OneForOneBlockFetcher` 的 [createFetchShuffleBlocksMsgAndBuildBlockIds](../storage/OneForOneBlockFetcher.md) 时
 
 ### <span id="GetLocalDirsForExecutors"> GetLocalDirsForExecutors { #getlocaldirsforexecutors }
 

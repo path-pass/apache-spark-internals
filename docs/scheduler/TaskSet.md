@@ -53,4 +53,4 @@ TaskSet [stageId].[stageAttemptId]
 
 优先级是在所有需要该阶段的活跃作业中，创建时间最早的那个作业的 ID，在请求 `DAGScheduler` [提交阶段中缺失的任务](DAGScheduler.md#submitMissingTasks)时传入。
 
-提交执行后，该优先级就成为 `TaskSetManager`（一种 [Schedulable](Schedulable.md)）的[优先级](TaskSetManager.md#priority)，在 [FIFO](Pool.md#FIFOSchedulingAlgorithm) 调度模式下用于 **任务优先级排序**，即 *确定任务调度的先后*。
+提交执行后，该优先级就成为 `TaskSetManager`（一种 [Schedulable](Schedulable.md)）的[优先级](TaskSetManager.md)，在 [FIFO](Pool.md#FIFOSchedulingAlgorithm) 调度模式下用于 **任务优先级排序**，即 *确定任务调度的先后*。

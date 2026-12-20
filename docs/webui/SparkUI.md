@@ -285,6 +285,6 @@ initialize(): Unit
 
 1. 为 [Status REST API](../rest/index.md) [创建上下文处理器 /api/*](../rest/ApiRootResource.md#getServletHandler)
 
-1. [创建一个重定向处理器](JettyUtils.md#createRedirectHandler)，把 `/jobs/job/kill` 重定向到 `/jobs/`，并在重定向之前调用 `JobsTab` 的 [handleKillRequest](JobsTab.md#handleKillRequest)
+1. [创建一个重定向处理器](JettyUtils.md#createRedirectHandler)，把 `/jobs/job/kill` 重定向到 `/jobs/`，并在重定向之前调用 `JobsTab` 的 [handleKillRequest](JobsTab.md)
 
 1. [创建一个重定向处理器](JettyUtils.md#createRedirectHandler)，把 `/stages/stage/kill` 重定向到 `/stages/`，并在重定向之前调用 `StagesTab` 的 [handleKillRequest](StagesTab.md)

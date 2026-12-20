@@ -22,8 +22,8 @@ compute(
 参见：
 
 * [LocalCheckpointRDD](LocalCheckpointRDD.md#compute)
-* [MapPartitionsRDD](MapPartitionsRDD.md#compute)
-* [ReliableCheckpointRDD](ReliableCheckpointRDD.md#compute)
+* [MapPartitionsRDD](MapPartitionsRDD.md)
+* [ReliableCheckpointRDD](ReliableCheckpointRDD.md)
 * [ShuffledRDD](ShuffledRDD.md#compute)
 
 以下情况会使用：
@@ -41,9 +41,9 @@ getPartitions: Array[Partition]
 参见：
 
 * [LocalCheckpointRDD](LocalCheckpointRDD.md#getPartitions)
-* [MapPartitionsRDD](MapPartitionsRDD.md#getPartitions)
-* [ReliableCheckpointRDD](ReliableCheckpointRDD.md#getPartitions)
-* [ShuffledRDD](ShuffledRDD.md#getPartitions)
+* [MapPartitionsRDD](MapPartitionsRDD.md)
+* [ReliableCheckpointRDD](ReliableCheckpointRDD.md)
+* [ShuffledRDD](ShuffledRDD.md)
 
 以下情况会使用：
 
@@ -91,9 +91,9 @@ isBarrier(): Boolean
 以下情况会使用 `isBarrier`：
 
 * 调用 `DAGScheduler` 的 [submitMissingTasks](../scheduler/DAGScheduler.md#submitMissingTasks) 时（为 [ShuffleMapStage](../scheduler/ShuffleMapStage.md) 创建 [ShuffleMapTask](../scheduler/ShuffleMapTask.md#isBarrier)，或为 [ResultStage](../scheduler/ResultStage.md) 创建 [ResultTask](../scheduler/ResultTask.md#isBarrier)）
-* [创建](../storage/RDDInfo.md#isBarrier) `RDDInfo` 时
-* 调用 `ShuffleDependency` 的 [canShuffleMergeBeEnabled](ShuffleDependency.md#canShuffleMergeBeEnabled) 时
-* 调用 `DAGScheduler` 的 [checkBarrierStageWithRDDChainPattern](../scheduler/DAGScheduler.md#checkBarrierStageWithRDDChainPattern)、[checkBarrierStageWithDynamicAllocation](../scheduler/DAGScheduler.md#checkBarrierStageWithDynamicAllocation)、[checkBarrierStageWithNumSlots](../scheduler/DAGScheduler.md#checkBarrierStageWithNumSlots)、[handleTaskCompletion](../scheduler/DAGScheduler.md#handleTaskCompletion) 时（在 `FetchFailed` 情况下把 map 阶段标记为损坏）
+* [创建](../storage/RDDInfo.md) `RDDInfo` 时
+* 调用 `ShuffleDependency` 的 [canShuffleMergeBeEnabled](ShuffleDependency.md) 时
+* 调用 `DAGScheduler` 的 [checkBarrierStageWithRDDChainPattern](../scheduler/DAGScheduler.md)、[checkBarrierStageWithDynamicAllocation](../scheduler/DAGScheduler.md)、[checkBarrierStageWithNumSlots](../scheduler/DAGScheduler.md#checkBarrierStageWithNumSlots)、[handleTaskCompletion](../scheduler/DAGScheduler.md#handleTaskCompletion) 时（在 `FetchFailed` 情况下把 map 阶段标记为损坏）
 
 ### isBarrier\_ { #isBarrier_ }
 
@@ -158,11 +158,11 @@ preferredLocations(
 
     详见 [Scala 语言规范]({{ scala.spec }}/05-classes-and-objects.html#final)。
 
-如果这个 `RDD` 已生成检查点，`preferredLocations` 会从 [CheckpointRDD](#checkpointRDD) 获取给定 [Partition](Partition.md) 的[首选位置](#getPreferredLocations)，否则调用 [getPreferredLocations](#getPreferredLocations)。
+如果这个 `RDD` 已生成检查点，`preferredLocations` 会从 [CheckpointRDD](#checkpointRDD) 获取给定 [Partition](Partition.md) 的首选位置，否则调用 getPreferredLocations。
 
 ---
 
-`preferredLocations` 是一个模板方法，它使用 [getPreferredLocations](#getPreferredLocations)，自定义 `RDD` 可以覆盖后者，自行指定放置偏好。
+`preferredLocations` 是一个模板方法，它使用 getPreferredLocations，自定义 `RDD` 可以覆盖后者，自行指定放置偏好。
 
 ---
 
@@ -183,7 +183,7 @@ partitions: Array[Partition]
 
 如果这个 `RDD` 已生成检查点，`partitions` 会从 [CheckpointRDD](#checkpointRDD) 获取分区。
 
-否则（这个 `RDD` 尚未生成检查点），`partitions` 调用 [getPartitions](#getPartitions)（并把结果缓存在 [partitions_](#partitions_) 中）。
+否则（这个 `RDD` 尚未生成检查点），`partitions` 调用 [getPartitions](#getPartitions)（并把结果缓存在 partitions_ 中）。
 
 !!! note
     `getPartitions` 是一个抽象方法，自定义 `RDD` 必须提供它。
@@ -213,9 +213,9 @@ dependencies: Seq[Dependency[_]]
 
 `dependencies` 根据 [checkpointRDD](#checkpointRDD)（以及 [CheckpointRDD](#CheckpointRDD) 是否可用）分支处理。
 
-[CheckpointRDD](#CheckpointRDD) 可用时（这个 `RDD` 已生成检查点），`dependencies` 返回一个指向该 `CheckpointRDD` 的 [OneToOneDependency](Dependency.md#OneToOneDependency)。
+[CheckpointRDD](#CheckpointRDD) 可用时（这个 `RDD` 已生成检查点），`dependencies` 返回一个指向该 `CheckpointRDD` 的 [OneToOneDependency](Dependency.md)。
 
-否则（这个 `RDD` 尚未生成检查点），`dependencies` 调用 [getDependencies](#getDependencies)（并把结果缓存在 [dependencies_](#dependencies_) 中）。
+否则（这个 `RDD` 尚未生成检查点），`dependencies` 调用 getDependencies（并把结果缓存在 dependencies_ 中）。
 
 !!! note
     `getDependencies` 是一个抽象方法，自定义 `RDD` 必须提供它。
@@ -255,14 +255,14 @@ checkpointData: Option[RDDCheckpointData[T]]
 RDD 算子 | RDDCheckpointData
 -------------|------------------
  [RDD.checkpoint](#checkpoint) | [ReliableRDDCheckpointData](ReliableRDDCheckpointData.md)
- [RDD.localCheckpoint](#localCheckpoint) | [LocalRDDCheckpointData](LocalRDDCheckpointData.md)
+ RDD.localCheckpoint | [LocalRDDCheckpointData](LocalRDDCheckpointData.md)
 
 以下情况会使用 `checkpointData`：
 
-* [isCheckpointedAndMaterialized](#isCheckpointedAndMaterialized)
-* [isLocallyCheckpointed](#isLocallyCheckpointed)
-* [isReliablyCheckpointed](#isReliablyCheckpointed)
-* [getCheckpointFile](#getCheckpointFile)
+* isCheckpointedAndMaterialized
+* isLocallyCheckpointed
+* isReliablyCheckpointed
+* getCheckpointFile
 * [doCheckpoint](#doCheckpoint)
 
 ### <span id="CheckpointRDD"> CheckpointRDD { #checkpointRDD }
@@ -271,7 +271,7 @@ RDD 算子 | RDDCheckpointData
 checkpointRDD: Option[CheckpointRDD[T]]
 ```
 
-`checkpointRDD` 返回 [RDDCheckpointData](#checkpointData) 的 [CheckpointRDD](RDDCheckpointData.md#checkpointRDD)（如已定义，即这个 `RDD` 已生成检查点）。
+`checkpointRDD` 返回 [RDDCheckpointData](#checkpointData) 的 [CheckpointRDD](RDDCheckpointData.md)（如已定义，即这个 `RDD` 已生成检查点）。
 
 ---
 
@@ -300,18 +300,18 @@ doCheckpoint(): Unit
 
 `doCheckpoint` 在 [checkpoint](RDDOperationScope.md#withScope) 作用域中执行以下所有步骤。
 
-`doCheckpoint` 打开标志 [doCheckpointCalled](#doCheckpointCalled)（防止重复执行）。
+`doCheckpoint` 打开标志 doCheckpointCalled（防止重复执行）。
 
 `doCheckpoint` 根据 [RDDCheckpointData](#checkpointData) 是否已定义分支处理：
 
-1. 定义了 `RDDCheckpointData` 时，`doCheckpoint` 检查标志 [checkpointAllMarkedAncestors](#checkpointAllMarkedAncestors)：如果已打开，就从各[依赖](#dependencies)获取 [RDD](Dependency.md#rdd)，再调用这些 RDD 自己的 [doCheckpoint](#doCheckpoint)；否则调用 [RDDCheckpointData](#checkpointData) 的 [checkpoint](RDDCheckpointData.md#checkpoint)。
+1. 定义了 `RDDCheckpointData` 时，`doCheckpoint` 检查标志 checkpointAllMarkedAncestors：如果已打开，就从各[依赖](#dependencies)获取 [RDD](Dependency.md#rdd)，再调用这些 RDD 自己的 [doCheckpoint](#doCheckpoint)；否则调用 [RDDCheckpointData](#checkpointData) 的 [checkpoint](RDDCheckpointData.md#checkpoint)。
 
 1. 没有定义 [RDDCheckpointData](#checkpointData) 时，`doCheckpoint` 从（这个 RDD 的）各[依赖](#dependencies)获取 [RDD](Dependency.md#rdd)，再（递归地）调用这些 RDD 自己的 [doCheckpoint](#doCheckpoint)。
 
 !!! note
-    定义了 `RDDCheckpointData` 时，是否对各[依赖](#dependencies)调用 [doCheckpoint](#doCheckpoint) 由标志 [checkpointAllMarkedAncestors](#checkpointAllMarkedAncestors) 控制。
+    定义了 `RDDCheckpointData` 时，是否对各[依赖](#dependencies)调用 [doCheckpoint](#doCheckpoint) 由标志 checkpointAllMarkedAncestors 控制。
 
-如果[之前已调用过](#doCheckpointCalled)，`doCheckpoint` 会跳过执行。
+如果之前已调用过，`doCheckpoint` 会跳过执行。
 
 !!! note "CheckpointRDD"
     [CheckpointRDD](CheckpointRDD.md) 不会再次设置检查点，即使请求它这样做，它也不会执行任何操作。
@@ -415,7 +415,7 @@ coalesce(
 
 以下情况会使用 `coalesce`：
 
-* 使用高层算子 [RDD.repartition](#repartition) 时
+* 使用高层算子 RDD.repartition 时
 
 ## 隐式方法 { #implicit-methods }
 
@@ -430,7 +430,7 @@ rddToOrderedRDDFunctions[K : Ordering : ClassTag, V: ClassTag](
 
 以下情况会（隐式地）使用 `rddToOrderedRDDFunctions`：
 
-* [RDD.sortBy](spark-rdd-transformations.md#sortBy)
+* [RDD.sortBy](spark-rdd-transformations.md)
 * [PairRDDFunctions.combineByKey](PairRDDFunctions.md#combineByKey)
 
 ## withScope { #withScope }
@@ -440,7 +440,7 @@ withScope[U](
   body: => U): U
 ```
 
-`withScope` 用这个 [SparkContext](#sc) 执行 [withScope](RDDOperationScope.md#withScope)。
+`withScope` 用这个 SparkContext 执行 [withScope](RDDOperationScope.md#withScope)。
 
 !!! note
     大多数（甚至全部）`RDD` API 算子都会使用 `withScope`。

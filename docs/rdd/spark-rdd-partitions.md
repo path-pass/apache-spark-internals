@@ -181,7 +181,7 @@ coalesce(numPartitions: Int, shuffle: Boolean = false)(implicit ord: Ordering[T]
 在下面的示例中，先用 `parallelize` 将一个包含 10 个数字的本地序列转换为 RDD，然后对该 RDD 执行 `coalesce`，第一次不 shuffle，第二次 shuffle（注意参数 `shuffle` 分别为 `false` 和 `true`）。
 
 !!! tip
-    用 [toDebugString](lineage.md#toDebugString) 查看 [RDD 血缘图](lineage.md)。
+    用 [toDebugString](lineage.md) 查看 [RDD 血缘图](lineage.md)。
 
 ```
 scala> val rdd = sc.parallelize(0 to 10, 8)

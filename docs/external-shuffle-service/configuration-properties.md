@@ -24,7 +24,7 @@
 
 以下情况会使用：
 
-* 调用 `BlacklistTracker` 的 [updateBlacklistForFetchFailure](../scheduler/BlacklistTracker.md#updateBlacklistForFetchFailure) 时
+* 调用 `BlacklistTracker` 的 [updateBlacklistForFetchFailure](../scheduler/BlacklistTracker.md) 时
 * 创建 `ExecutorMonitor` 时
 * 调用 `ExecutorAllocationManager` 的 [validateSettings](../dynamic-allocation/ExecutorAllocationManager.md#validateSettings) 时
 * 使用 `SparkEnv` 工具[创建“基础” SparkEnv](../SparkEnv.md#create) 时

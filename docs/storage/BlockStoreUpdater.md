@@ -17,7 +17,7 @@ blockData(): BlockData
 以下情况会使用：
 
 * 调用 `BlockStoreUpdater` 的 [save](#save) 时
-* 调用 `TempFileBasedBlockStoreUpdater` 的 [readToByteBuffer](TempFileBasedBlockStoreUpdater.md#readToByteBuffer) 时
+* 调用 `TempFileBasedBlockStoreUpdater` 的 [readToByteBuffer](TempFileBasedBlockStoreUpdater.md) 时
 
 ### <span id="readToByteBuffer"> readToByteBuffer { #readtobytebuffer }
 

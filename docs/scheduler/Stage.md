@@ -64,14 +64,14 @@ makeNewStageAttempt(
   taskLocalityPreferences: Seq[Seq[TaskLocation]] = Seq.empty): Unit
 ```
 
-`makeNewStageAttempt` 创建一个新的 [TaskMetrics](../executor/TaskMetrics.md)，并请求它向 [RDD](#rdd) 的 [SparkContext](../rdd/RDD.md#sparkContext) [注册自己](../executor/TaskMetrics.md#register)。
+`makeNewStageAttempt` 创建一个新的 [TaskMetrics](../executor/TaskMetrics.md)，并请求它向 [RDD](#rdd) 的 [SparkContext](../rdd/RDD.md) [注册自己](../executor/TaskMetrics.md)。
 
-`makeNewStageAttempt` 根据当前 `Stage` 和 [nextAttemptId](#nextAttemptId) [创建一个 StageInfo](StageInfo.md#fromStage)，并把这个 `StageInfo` 保存到内部字段 [_latestInfo](#_latestInfo) 中。
+`makeNewStageAttempt` 根据当前 `Stage` 和 nextAttemptId [创建一个 StageInfo](StageInfo.md#fromStage)，并把这个 `StageInfo` 保存到内部字段 _latestInfo 中。
 
-最后，`makeNewStageAttempt` 递增内部计数器 [nextAttemptId](#nextAttemptId)。
+最后，`makeNewStageAttempt` 递增内部计数器 nextAttemptId。
 
 !!! note
-    `makeNewStageAttempt` 返回 `Unit`（即不返回任何结果），其作用是更新保存[最新 StageInfo](#_latestInfo) 的内部字段。
+    `makeNewStageAttempt` 返回 `Unit`（即不返回任何结果），其作用是更新保存最新 StageInfo 的内部字段。
 
 以下情况会使用 `makeNewStageAttempt`：
 

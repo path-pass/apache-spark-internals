@@ -16,17 +16,17 @@ newInstance(): SerializerInstance
 
 * [创建](../scheduler/Task.md#serializedTaskMetrics) `Task` 时（仅用于测试）
 * 使用 `SerializerSupport`（Spark SQL）工具执行 `newSerializer` 时
-* 调用 `RangePartitioner` 的 [writeObject](../rdd/RangePartitioner.md#writeObject) 和 [readObject](../rdd/RangePartitioner.md#readObject) 时
+* 调用 `RangePartitioner` 的 [writeObject](../rdd/RangePartitioner.md) 和 [readObject](../rdd/RangePartitioner.md) 时
 * 使用 `TorrentBroadcast` 工具执行 [blockifyObject](../broadcast-variables/TorrentBroadcast.md#blockifyObject) 和 [unBlockifyObject](../broadcast-variables/TorrentBroadcast.md#unBlockifyObject) 时
 * 调用 `TaskRunner` 的 [run](../executor/TaskRunner.md#run) 时
-* 调用 `NettyBlockRpcServer` 的 [deserializeMetadata](../storage/NettyBlockRpcServer.md#deserializeMetadata) 时
+* 调用 `NettyBlockRpcServer` 的 [deserializeMetadata](../storage/NettyBlockRpcServer.md) 时
 * 调用 `NettyBlockTransferService` 的 [uploadBlock](../storage/NettyBlockTransferService.md#uploadBlock) 时
 * 请求 `PairRDDFunctions`……FIXME
 * 请求 `ParallelCollectionPartition`……FIXME
 * 请求 `RDD`……FIXME
 * 使用 `ReliableCheckpointRDD` 工具……FIXME
 * 请求 `NettyRpcEnvFactory` [创建 RpcEnv](../rpc/NettyRpcEnvFactory.md#create)时
-* [创建](../scheduler/DAGScheduler.md#closureSerializer) `DAGScheduler` 时
+* [创建](../scheduler/DAGScheduler.md) `DAGScheduler` 时
 * _其他_
 
 ## 实现 { #implementations }

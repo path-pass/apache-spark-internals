@@ -57,4 +57,4 @@ sortByKey(
 
 以下情况会使用 `sortByKey`：
 
-* 使用高层算子 [RDD.sortBy](RDD.md#sortBy) 时
+* 使用高层算子 [RDD.sortBy](RDD.md) 时

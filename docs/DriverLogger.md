@@ -44,4 +44,4 @@ startSync(
 
 以下情况会使用 `startSync`：
 
-* 调用 `SparkContext` 的 [postApplicationStart](SparkContext.md#postApplicationStart) 时
+* 调用 `SparkContext` 的 [postApplicationStart](SparkContext.md) 时

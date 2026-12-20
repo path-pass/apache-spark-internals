@@ -33,7 +33,7 @@ Spark 应用程序启动后（即创建 [SparkContext](SparkContext.md) 时）�
 
 `HeartbeatReceiver` 收到 [executor 不再可用](#removeExecutor)的通知时，会发送该消息
 
-收到该消息时，`HeartbeatReceiver` 从内部注册表 [executorLastSeen](#executorLastSeen) 中移除该 executor。
+收到该消息时，`HeartbeatReceiver` 从内部注册表 executorLastSeen 中移除该 executor。
 
 ### <span id="ExecutorRegistered"> ExecutorRegistered { #executorregistered }
 
@@ -43,7 +43,7 @@ Spark 应用程序启动后（即创建 [SparkContext](SparkContext.md) 时）�
 
 `HeartbeatReceiver` 收到[新 executor 已注册](#addExecutor)的通知时，会发送该消息
 
-收到该消息时，`HeartbeatReceiver` 在内部注册表 [executorLastSeen](#executorLastSeen) 中登记该 executor 及当前时间。
+收到该消息时，`HeartbeatReceiver` 在内部注册表 executorLastSeen 中登记该 executor 及当前时间。
 
 ### <span id="ExpireDeadHosts"> ExpireDeadHosts { #expiredeadhosts }
 
@@ -55,7 +55,7 @@ Spark 应用程序启动后（即创建 [SparkContext](SparkContext.md) 时）�
 Checking for hosts with no recent heartbeats in HeartbeatReceiver.
 ```
 
-对于内部注册表 [executorLastSeen](#executorLastSeen) 中的每个 executor，检查距上次记录该 executor 的活动时间是否仍在 [spark.network.timeout](#spark.network.timeout) 规定的时限内。
+对于内部注册表 executorLastSeen 中的每个 executor，检查距上次记录该 executor 的活动时间是否仍在 spark.network.timeout 规定的时限内。
 
 对于每个超时的 executor，`HeartbeatReceiver` 会记录如下 WARN 日志：
 
@@ -67,7 +67,7 @@ Removing executor [executorId] with no recent heartbeats: [time] ms exceeds time
 
 针对该 executor，在 [killExecutorThread](#killExecutorThread) 上异步调用 `SparkContext.killAndReplaceExecutor`。
 
-该 executor 会从内部注册表 [executorLastSeen](#executorLastSeen) 中移除。
+该 executor 会从内部注册表 executorLastSeen 中移除。
 
 ### <span id="Heartbeat"> Heartbeat { #heartbeat }
 
@@ -80,15 +80,15 @@ Removing executor [executorId] with no recent heartbeats: [time] ms exceeds time
 
 `Executor` [告知自己仍然存活并上报任务指标](executor/Executor.md#reportHeartBeat)时，会发送该消息。
 
-收到该消息时，`HeartbeatReceiver` 在内部注册表 [executorLastSeen](#executorLastSeen) 中查找 executor `executorId`。
+收到该消息时，`HeartbeatReceiver` 在内部注册表 executorLastSeen 中查找 executor `executorId`。
 
-如果找到该 executor，`HeartbeatReceiver` 会在内部注册表 [executorLastSeen](#executorLastSeen) 中更新收到心跳的时间。
+如果找到该 executor，`HeartbeatReceiver` 会在内部注册表 executorLastSeen 中更新收到心跳的时间。
 
 `HeartbeatReceiver` 通过 [Clock](#clock) 获取当前时间。
 
 然后，`HeartbeatReceiver` 提交一个异步任务，通过内部引用 [TaskScheduler](#scheduler) 通知 `TaskScheduler` [已收到该 executor 的心跳](scheduler/TaskScheduler.md#executorHeartbeatReceived)。`HeartbeatReceiver` 向该 executor 回发一个 `HeartbeatResponse`，其中包含 `TaskScheduler` 的响应，说明该 executor 是否已注册，以便它在需要时重新注册。
 
-但如果在内部注册表 [executorLastSeen](#executorLastSeen) 中没有找到该 executor，即该 executor 之前未注册，会记录如下 DEBUG 日志，并通过响应通知该 executor 重新注册。
+但如果在内部注册表 executorLastSeen 中没有找到该 executor，即该 executor 之前未注册，会记录如下 DEBUG 日志，并通过响应通知该 executor 重新注册。
 
 ```text
 Received heartbeat from unknown executor [executorId]
@@ -117,7 +117,7 @@ onExecutorAdded(
 
 `onExecutorAdded` [向自身发送 ExecutorRegistered 消息](#addExecutor)。
 
-`onExecutorAdded` 是 [SparkListener](SparkListener.md#onExecutorAdded) 抽象的一部分。
+`onExecutorAdded` 是 [SparkListener](SparkListener.md) 抽象的一部分。
 
 ### <span id="addExecutor"> addExecutor { #addexecutor }
 
@@ -137,7 +137,7 @@ onExecutorRemoved(
 
 `onExecutorRemoved` [移除该 executor](#removeExecutor)。
 
-`onExecutorRemoved` 是 [SparkListener](SparkListener.md#onExecutorRemoved) 抽象的一部分。
+`onExecutorRemoved` 是 [SparkListener](SparkListener.md) 抽象的一部分。
 
 ### <span id="removeExecutor"> removeExecutor { #removeexecutor }
 

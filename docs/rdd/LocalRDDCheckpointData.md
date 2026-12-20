@@ -10,7 +10,7 @@
 
 以下情况会创建 `LocalRDDCheckpointData`：
 
-* 调用 `RDD` 的 [localCheckpoint](RDD.md#localCheckpoint) 时
+* 调用 `RDD` 的 [localCheckpoint](RDD.md) 时
 
 ## <span id="doCheckpoint"> doCheckpoint { #docheckpoint }
 
@@ -25,7 +25,7 @@ doCheckpoint(): CheckpointRDD[T]
 !!! important "额外的 Spark 作业"
     如果有缺失的分区（`RDDBlockId`），`doCheckpoint` 会请求 `SparkContext` 用该 `RDD` 和缺失的分区[运行一个 Spark 作业](../SparkContext.md#runJob)。
 
-`doCheckpoint` 确保该 `RDD` 的 [StorageLevel](RDD.md#getStorageLevel) [启用了磁盘存储](../storage/StorageLevel.md#useDisk)（也可以同时使用其他存储介质）。否则，`doCheckpoint` 会抛出 `AssertionError`：
+`doCheckpoint` 确保该 `RDD` 的 [StorageLevel](RDD.md) [启用了磁盘存储](../storage/StorageLevel.md#useDisk)（也可以同时使用其他存储介质）。否则，`doCheckpoint` 会抛出 `AssertionError`：
 
 ```text
 Storage level [level] is not appropriate for local checkpointing

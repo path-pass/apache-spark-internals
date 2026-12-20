@@ -20,7 +20,7 @@ eval(
 以下情况会使用：
 
 * 请求 `MapPartitionsWithEvaluatorRDD` [计算分区](rdd/MapPartitionsWithEvaluatorRDD.md#compute)时
-* 请求 `ZippedPartitionsWithEvaluatorRDD` [计算分区](rdd/ZippedPartitionsWithEvaluatorRDD.md#compute)时
+* 请求 `ZippedPartitionsWithEvaluatorRDD` [计算分区](rdd/ZippedPartitionsWithEvaluatorRDD.md)时
 
 ## 实现 { #implementations }
 

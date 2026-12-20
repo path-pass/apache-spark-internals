@@ -12,7 +12,7 @@
 以下情况会创建 `IndexShuffleBlockResolver`：
 
 * [创建](SortShuffleManager.md#shuffleBlockResolver) `SortShuffleManager` 时
-* 调用 `LocalDiskShuffleExecutorComponents` 的 [initializeExecutor](LocalDiskShuffleExecutorComponents.md#initializeExecutor) 时
+* 调用 `LocalDiskShuffleExecutorComponents` 的 [initializeExecutor](LocalDiskShuffleExecutorComponents.md) 时
 
 ![IndexShuffleBlockResolver 与 SortShuffleManager](../images/shuffle/IndexShuffleBlockResolver-SortShuffleManager.png)
 
@@ -92,8 +92,8 @@ fail to rename file [dataTmp] to [dataFile]
 
 以下情况会使用 `writeIndexFileAndCommit`：
 
-* 调用 `LocalDiskShuffleMapOutputWriter` 的 [commitAllPartitions](LocalDiskShuffleMapOutputWriter.md#commitAllPartitions) 时
-* 调用 `LocalDiskSingleSpillMapOutputWriter` 的 [transferMapSpillFile](LocalDiskSingleSpillMapOutputWriter.md#transferMapSpillFile) 时
+* 调用 `LocalDiskShuffleMapOutputWriter` 的 [commitAllPartitions](LocalDiskShuffleMapOutputWriter.md) 时
+* 调用 `LocalDiskSingleSpillMapOutputWriter` 的 [transferMapSpillFile](LocalDiskSingleSpillMapOutputWriter.md) 时
 
 ## <span id="removeDataByMap"> 删除 Shuffle 索引文件和数据文件 { #removing-shuffle-index-and-data-files }
 
@@ -120,14 +120,14 @@ getIndexFile(
 
 `getIndexFile` 创建一个 [ShuffleIndexBlockId](../storage/BlockId.md#ShuffleIndexBlockId)。
 
-定义了本地目录 `dirs` 时，`getIndexFile` 根据文件名和 [spark.diskStore.subDirectories](../configuration-properties.md#DISKSTORE_SUB_DIRECTORIES) 的设置，把 `ShuffleIndexBlockId` 的[索引文件放到](ExecutorDiskUtils.md#getFile)这些本地目录中。
+定义了本地目录 `dirs` 时，`getIndexFile` 根据文件名和 [spark.diskStore.subDirectories](../configuration-properties.md#DISKSTORE_SUB_DIRECTORIES) 的设置，把 `ShuffleIndexBlockId` 的[索引文件放到](ExecutorDiskUtils.md)这些本地目录中。
 
 否则（没有本地目录时），`getIndexFile` 请求 [BlockManager](#blockManager) 中的 [DiskBlockManager](../storage/BlockManager.md#diskBlockManager) [获取数据文件](../storage/DiskBlockManager.md#getFile)。
 
 以下情况会使用 `getIndexFile`：
 
 * 调用 `IndexShuffleBlockResolver` 的 [getBlockData](#getBlockData)、[removeDataByMap](#removeDataByMap)、[putShuffleBlockAsStream](#putShuffleBlockAsStream)、[getMigrationBlocks](#getMigrationBlocks)、[writeIndexFileAndCommit](#writeIndexFileAndCommit) 时
-* 调用 `FallbackStorage` 的 [copy](../storage/FallbackStorage.md#copy) 时
+* 调用 `FallbackStorage` 的 [copy](../storage/FallbackStorage.md) 时
 
 ## <span id="getDataFile"> 创建 Shuffle 数据块的数据文件 { #creating-shuffle-block-data-file }
 
@@ -145,16 +145,16 @@ getDataFile(
 
 `getDataFile` 创建一个 [ShuffleDataBlockId](../storage/BlockId.md#ShuffleDataBlockId)。
 
-定义了本地目录 `dirs` 时，`getDataFile` 根据文件名和 [spark.diskStore.subDirectories](../configuration-properties.md#DISKSTORE_SUB_DIRECTORIES) 的设置，把 `ShuffleDataBlockId` 的[数据文件放到](ExecutorDiskUtils.md#getFile)这些本地目录中。
+定义了本地目录 `dirs` 时，`getDataFile` 根据文件名和 [spark.diskStore.subDirectories](../configuration-properties.md#DISKSTORE_SUB_DIRECTORIES) 的设置，把 `ShuffleDataBlockId` 的[数据文件放到](ExecutorDiskUtils.md)这些本地目录中。
 
 否则（没有本地目录时），`getDataFile` 请求 [BlockManager](#blockManager) 中的 [DiskBlockManager](../storage/BlockManager.md#diskBlockManager) [获取数据文件](../storage/DiskBlockManager.md#getFile)。
 
 以下情况会使用 `getDataFile`：
 
 * 调用 `IndexShuffleBlockResolver` 的 [getBlockData](#getBlockData)、[removeDataByMap](#removeDataByMap)、[putShuffleBlockAsStream](#putShuffleBlockAsStream)、[getMigrationBlocks](#getMigrationBlocks)、[writeIndexFileAndCommit](#writeIndexFileAndCommit) 时
-* [创建](LocalDiskShuffleMapOutputWriter.md#outputFile) `LocalDiskShuffleMapOutputWriter` 时
-* 调用 `LocalDiskSingleSpillMapOutputWriter` 的 [transferMapSpillFile](LocalDiskSingleSpillMapOutputWriter.md#transferMapSpillFile) 时
-* 调用 `FallbackStorage` 的 [copy](../storage/FallbackStorage.md#copy) 时
+* [创建](LocalDiskShuffleMapOutputWriter.md) `LocalDiskShuffleMapOutputWriter` 时
+* 调用 `LocalDiskSingleSpillMapOutputWriter` 的 [transferMapSpillFile](LocalDiskSingleSpillMapOutputWriter.md) 时
+* 调用 `FallbackStorage` 的 [copy](../storage/FallbackStorage.md) 时
 
 ## <span id="getBlockData"> 创建用于读取 Shuffle 数据块的数据文件的 ManagedBuffer { #creating-managedbuffer-to-read-shuffle-block-data-file }
 

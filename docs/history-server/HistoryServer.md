@@ -15,11 +15,11 @@ main(
 
 `main` 根据配置属性 [spark.history.provider](configuration-properties.md#spark.history.provider) 创建一个 [ApplicationHistoryProvider](ApplicationHistoryProvider.md)。
 
-`main` 用该 `ApplicationHistoryProvider` 和配置属性 [spark.history.ui.port](configuration-properties.md#spark.history.ui.port) 创建一个 [HistoryServer](HistoryServer.md)，并调用它的 [bind](HistoryServer.md#bind)。
+`main` 用该 `ApplicationHistoryProvider` 和配置属性 [spark.history.ui.port](configuration-properties.md#spark.history.ui.port) 创建一个 [HistoryServer](HistoryServer.md)，并调用它的 bind。
 
-`main` 调用该 `ApplicationHistoryProvider` 的 [start](ApplicationHistoryProvider.md#start)。
+`main` 调用该 `ApplicationHistoryProvider` 的 [start](ApplicationHistoryProvider.md)。
 
-`main` 注册一个关闭钩子，用于调用 `HistoryServer` 的 [stop](HistoryServer.md#stop)。随后，`main` 一直休眠……*直到世界末日*（让守护线程继续运行）。
+`main` 注册一个关闭钩子，用于调用 `HistoryServer` 的 stop。随后，`main` 一直休眠……*直到世界末日*（让守护线程继续运行）。
 
 ## 创建实例 { #creating-instance }
 

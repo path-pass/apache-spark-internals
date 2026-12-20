@@ -59,8 +59,8 @@ states: ConcurrentHashMap[ContextBarrierId, ContextBarrierState]
 
 以下情况会使用 `states`：
 
-* [onStop](#onStop) 时用于清理
-* [cleanupBarrierStage](#cleanupBarrierStage) 时用于移除某个特定的阶段尝试
+* onStop 时用于清理
+* cleanupBarrierStage 时用于移除某个特定的阶段尝试
 * [receiveAndReply](#receiveAndReply) 时用于处理 [RequestToSync](RequestToSync.md) 消息
 
 ## SparkListener { #listener }
@@ -69,7 +69,7 @@ states: ConcurrentHashMap[ContextBarrierId, ContextBarrierState]
 
 这个 `SparkListener` 用来[拦截 SparkListenerStageCompleted 事件](#onStageCompleted)。
 
-这个 `SparkListener` 在[启动](#onStart)时通过 [addToStatusQueue](../scheduler/LiveListenerBus.md#addToStatusQueue) 注册，在[停止](#onStop)时被[移除](../scheduler/LiveListenerBus.md#removeListener)。
+这个 `SparkListener` 在启动时通过 [addToStatusQueue](../scheduler/LiveListenerBus.md#addToStatusQueue) 注册，在停止时被[移除](../scheduler/LiveListenerBus.md)。
 
 ### onStageCompleted { #onStageCompleted }
 
@@ -82,7 +82,7 @@ states: ConcurrentHashMap[ContextBarrierId, ContextBarrierState]
 
     `onStageCompleted` 是 [SparkListenerInterface](../SparkListenerInterface.md#onStageCompleted) 抽象的一部分。
 
-`onStageCompleted` 从给定的 `SparkListenerStageCompleted` 中取出阶段及其尝试编号，然后对它们执行 [cleanupBarrierStage](#cleanupBarrierStage)。
+`onStageCompleted` 从给定的 `SparkListenerStageCompleted` 中取出阶段及其尝试编号，然后对它们执行 cleanupBarrierStage。
 
 ## 日志 { #logging }
 

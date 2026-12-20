@@ -15,8 +15,8 @@
 以下情况会创建 `HadoopMapReduceCommitProtocol`：
 
 * 请求 `HadoopWriteConfigUtil` [创建提交器](HadoopWriteConfigUtil.md#createCommitter)时
-* 请求 `HadoopMapReduceWriteConfigUtil` [创建提交器](HadoopMapReduceWriteConfigUtil.md#createCommitter)时
-* 请求 `HadoopMapRedWriteConfigUtil` [创建提交器](HadoopMapRedWriteConfigUtil.md#createCommitter)时
+* 请求 `HadoopMapReduceWriteConfigUtil` [创建提交器](HadoopMapReduceWriteConfigUtil.md)时
+* 请求 `HadoopMapRedWriteConfigUtil` [创建提交器](HadoopMapRedWriteConfigUtil.md)时
 
 ## 日志 { #logging }
 

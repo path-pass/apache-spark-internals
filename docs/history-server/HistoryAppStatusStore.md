@@ -19,7 +19,7 @@
 logUrlHandler: ExecutorLogUrlHandler
 ```
 
-[创建](#creating-instance)时，`HistoryAppStatusStore` 会根据 [logUrlPattern](#logUrlPattern) 创建一个 [ExecutorLogUrlHandler](../executor/ExecutorLogUrlHandler.md)。
+[创建](#creating-instance)时，`HistoryAppStatusStore` 会根据 logUrlPattern 创建一个 [ExecutorLogUrlHandler](../executor/ExecutorLogUrlHandler.md)。
 
 调用 `HistoryAppStatusStore` 的 [replaceLogUrls](#replaceLogUrls) 时会使用它。
 
@@ -44,7 +44,7 @@ executorSummary(
 
 `executorSummary`……FIXME
 
-`executorSummary` 是 [AppStatusStore](../status/AppStatusStore.md#executorSummary) 抽象的一部分。
+`executorSummary` 是 [AppStatusStore](../status/AppStatusStore.md) 抽象的一部分。
 
 ## <span id="replaceLogUrls"> replaceLogUrls { #replacelogurls }
 

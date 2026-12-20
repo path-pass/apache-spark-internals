@@ -23,7 +23,7 @@ registerMetrics(
 
 `registerMetrics` 是 [PluginContainer](PluginContainer.md#registerMetrics) 抽象的一部分。
 
-对于每个 [driver 插件](#driverPlugins)，`registerMetrics` 都会请求该插件[注册指标](DriverPlugin.md#registerMetrics)，并请求与之关联的 [PluginContextImpl](PluginContextImpl.md) 也[注册指标](PluginContextImpl.md#registerMetrics)。
+对于每个 driver 插件，`registerMetrics` 都会请求该插件[注册指标](DriverPlugin.md)，并请求与之关联的 [PluginContextImpl](PluginContextImpl.md) 也[注册指标](PluginContextImpl.md)。
 
 ## 日志 { #logging }
 

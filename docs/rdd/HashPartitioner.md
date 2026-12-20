@@ -5,7 +5,7 @@
 !!! important
     `HashPartitioner` [把 null 键放在第 0 个分区](#getPartition)。
 
-`HashPartitioner` 用作[默认 Partitioner](Partitioner.md#defaultPartitioner)。
+`HashPartitioner` 用作[默认 Partitioner](Partitioner.md)。
 
 ## 创建实例 { #creating-instance }
 

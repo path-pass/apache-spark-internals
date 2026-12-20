@@ -18,7 +18,7 @@ ShuffleMapOutputWriter createMapOutputWriter(
 以下情况会使用：
 
 * 请求 `BypassMergeSortShuffleWriter` [写入记录](BypassMergeSortShuffleWriter.md#write)时
-* 调用 `UnsafeShuffleWriter` 的 [mergeSpills](UnsafeShuffleWriter.md#mergeSpills) 和 [mergeSpillsUsingStandardWriter](UnsafeShuffleWriter.md#mergeSpillsUsingStandardWriter) 时
+* 调用 `UnsafeShuffleWriter` 的 [mergeSpills](UnsafeShuffleWriter.md#mergeSpills) 和 [mergeSpillsUsingStandardWriter](UnsafeShuffleWriter.md) 时
 * 请求 `SortShuffleWriter` [写入记录](SortShuffleWriter.md#write)时
 
 ### <span id="createSingleFileMapOutputWriter"> createSingleFileMapOutputWriter { #createsinglefilemapoutputwriter }

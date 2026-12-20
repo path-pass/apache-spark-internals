@@ -11,8 +11,8 @@
 
 以下情况会创建 `ExecutorResourceRequest`：
 
-* 调用 `ExecutorResourceRequests` 的 [memory](ExecutorResourceRequests.md#memory)、[offHeapMemory](ExecutorResourceRequests.md#offHeapMemory)、[memoryOverhead](ExecutorResourceRequests.md#memoryOverhead)、[pysparkMemory](ExecutorResourceRequests.md#pysparkMemory)、[cores](ExecutorResourceRequests.md#cores) 和 [resource](ExecutorResourceRequests.md#resource) 时
-* 使用 `JsonProtocol` 工具执行 [executorResourceRequestFromJson](../history-server/JsonProtocol.md#executorResourceRequestFromJson) 时
+* 调用 `ExecutorResourceRequests` 的 [memory](ExecutorResourceRequests.md)、[offHeapMemory](ExecutorResourceRequests.md)、[memoryOverhead](ExecutorResourceRequests.md)、[pysparkMemory](ExecutorResourceRequests.md)、[cores](ExecutorResourceRequests.md) 和 [resource](ExecutorResourceRequests.md#resource) 时
+* 使用 `JsonProtocol` 工具执行 [executorResourceRequestFromJson](../history-server/JsonProtocol.md) 时
 
 ## Serializable { #serializable }
 

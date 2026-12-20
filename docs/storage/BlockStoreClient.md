@@ -25,7 +25,7 @@ void fetchBlocks(
 
 以下情况会使用：
 
-* 调用 `BlockTransferService` 的 [fetchBlockSync](BlockTransferService.md#fetchBlockSync) 时
+* 调用 `BlockTransferService` 的 [fetchBlockSync](BlockTransferService.md) 时
 * 调用 `ShuffleBlockFetcherIterator` 的 [sendRequest](ShuffleBlockFetcherIterator.md#sendRequest) 时
 
 ### <span id="shuffleMetrics"> Shuffle 指标 { #shuffle-metrics }

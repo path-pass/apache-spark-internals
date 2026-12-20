@@ -30,9 +30,9 @@ register(
 
 `register` 为每个 [executor 指标](ExecutorMetricType.md#metricGetters)创建一个 `ExecutorMetricGauge`。
 
-`register` 请求 [MetricRegistry](#metricRegistry) 注册每个[指标类型](ExecutorMetricType.md#metricGetters)。
+`register` 请求 MetricRegistry 注册每个[指标类型](ExecutorMetricType.md#metricGetters)。
 
-最后，`register` 请求 [MetricRegistry](#metricRegistry) [注册](../metrics/MetricsSystem.md#registerSource)这个 `ExecutorMetricsSource`。
+最后，`register` 请求 MetricRegistry [注册](../metrics/MetricsSystem.md#registerSource)这个 `ExecutorMetricsSource`。
 
 以下情况会使用 `register`：
 
@@ -56,5 +56,5 @@ updateMetricsSnapshot(
 
 以下情况会使用 `updateMetricsSnapshot`：
 
-* 调用 `SparkContext` 的 [reportHeartBeat](../SparkContext.md#reportHeartBeat) 时
+* 调用 `SparkContext` 的 [reportHeartBeat](../SparkContext.md) 时
 * 调用 `ExecutorMetricsPoller` 的 [poll](../executor/ExecutorMetricsPoller.md#poll) 时

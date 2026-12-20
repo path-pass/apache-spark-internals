@@ -6,7 +6,7 @@
 
 `ExternalSorter` 用于以下场景：
 
-* [SortShuffleWriter](SortShuffleWriter.md#sorter) 写入记录
+* [SortShuffleWriter](SortShuffleWriter.md) 写入记录
 * [BlockStoreShuffleReader](BlockStoreShuffleReader.md) 读取记录（指定了键的排序规则时）
 
 ## 创建实例 { #creating-instance }
@@ -39,9 +39,9 @@ insertAll(
 
 给定了 [Aggregator](#aggregator) 时，`insertAll` 根据 `Aggregator` 的 [mergeValue](../rdd/Aggregator.md#mergeValue) 和 [createCombiner](../rdd/Aggregator.md#createCombiner) 函数创建一个更新函数。
 
-对每条记录，`insertAll` 都会[增加内部的已读计数器](Spillable.md#addElementsRead)。
+对每条记录，`insertAll` 都会[增加内部的已读计数器](Spillable.md)。
 
-`insertAll` 请求 [PartitionedAppendOnlyMap](#map) 使用更新函数，对键执行 `changeValue`。这里的键由当前记录的键所属的[分区](#getPartition)和键本身组成，即 `(partition, key)`。
+`insertAll` 请求 [PartitionedAppendOnlyMap](#map) 使用更新函数，对键执行 `changeValue`。这里的键由当前记录的键所属的分区和键本身组成，即 `(partition, key)`。
 
 最后，`insertAll` 将 `usingMap` 标志设为 `true`，并[在必要时把内存集合溢写到磁盘](#maybeSpillCollection)，该标志表示更新的是 [PartitionedAppendOnlyMap](#map)。
 
@@ -49,9 +49,9 @@ insertAll(
 
 没有给定 [Aggregator](#aggregator) 时，`insertAll` 遍历所有记录，改用 [PartitionedPairBuffer](#buffer)。
 
-对每条记录，`insertAll` 都会[增加内部的已读计数器](Spillable.md#addElementsRead)。
+对每条记录，`insertAll` 都会[增加内部的已读计数器](Spillable.md)。
 
-`insertAll` 请求 [PartitionedPairBuffer](#buffer) 插入当前记录的键所属的[分区](#getPartition)、键本身以及当前记录的值。
+`insertAll` 请求 [PartitionedPairBuffer](#buffer) 插入当前记录的键所属的分区、键本身以及当前记录的值。
 
 最后，`insertAll` 将 `usingMap` 标志设为 `false`，并[在必要时把内存集合溢写到磁盘](#maybeSpillCollection)，因为这次更新的是 [PartitionedPairBuffer](#buffer)，而不是 [PartitionedAppendOnlyMap](#map)。
 
@@ -85,7 +85,7 @@ maybeSpillCollection(
 
 `ExternalSorter` [在必要时把内存集合溢写到磁盘](#maybeSpillCollection)，[如果确实溢写了](Spillable.md#maybeSpill)，就创建一个新的集合。
 
-调用 `ExternalSorter` 的 [forceSpill](#forceSpill) 和 [stop](#stop) 时，它会释放这些集合（设为 `null`）。之后由 JVM 垃圾回收器负责把它们从内存中彻底清除。
+调用 `ExternalSorter` 的 forceSpill 和 [stop](#stop) 时，它会释放这些集合（设为 `null`）。之后由 JVM 垃圾回收器负责把它们从内存中彻底清除。
 
 ## <span id="peakMemoryUsedBytes"><span id="_peakMemoryUsedBytes"> 内存集合的峰值大小 { #peak-size-of-in-memory-collection }
 
@@ -192,7 +192,7 @@ writePartitionedMapOutput(
 iterator: Iterator[Product2[K, C]]
 ```
 
-`iterator` 关闭 [isShuffleSort](#isShuffleSort) 标志（`false`）。
+`iterator` 关闭 isShuffleSort 标志（`false`）。
 
 `iterator` 执行 [partitionedIterator](#partitionedIterator)，并只取每个二元组的第二个元素，即合并后的值。
 

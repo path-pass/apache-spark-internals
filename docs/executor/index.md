@@ -16,10 +16,10 @@ executor 启动后，首先会向 driver 注册自己，从而与 driver 直接�
 
 ![在 executor 上使用 TaskRunner 启动任务](../images/executor/executor-taskrunner-executorbackend.png)
 
-executor 的[资源 offer](Executor.md#resource-offers)由 executor ID 和其所在的主机描述。
+executor 的[资源 offer](Executor.md)由 executor ID 和其所在的主机描述。
 
 executor 在其生命周期内可以并行或串行地运行多个任务，并跟踪[正在运行的任务](Executor.md#runningTasks)。
 
 executor 使用名为 [Executor task launch worker](Executor.md#threadPool) 的线程池[启动任务](Executor.md#launchTask)。
 
-executor 使用[心跳发送线程](Executor.md#heartbeater)发送[指标](Executor.md#metrics)（以及心跳）。
+executor 使用[心跳发送线程](Executor.md#heartbeater)发送[指标](Executor.md)（以及心跳）。

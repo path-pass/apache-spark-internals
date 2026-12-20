@@ -4,7 +4,7 @@ title: pyspark
 
 # Shell 脚本 pyspark { #pyspark-shell-script }
 
-shell 脚本 `pyspark` 运行 [spark-submit](spark-submit/index.md)，第一个参数是应用程序资源 [pyspark-shell-main](#pyspark-shell-main)，后面跟着选项 `--name "PySparkShell"`（以及指定的其他命令行参数）。
+shell 脚本 `pyspark` 运行 [spark-submit](spark-submit/index.md)，第一个参数是应用程序资源 pyspark-shell-main，后面跟着选项 `--name "PySparkShell"`（以及指定的其他命令行参数）。
 
 ## pyspark/shell.py { #pyspark-shell }
 
@@ -37,7 +37,7 @@ shell 脚本 `pyspark` 运行 [spark-submit](spark-submit/index.md)，第一个�
 ??? note "The Internals of PySpark"
     关于 PySpark 的更多内容，请参阅 [The Internals of PySpark]({{ book.pyspark }})。
 
-调用 `SparkSubmitCommandBuilder` 的 [buildPySparkShellCommand](spark-submit/SparkSubmitCommandBuilder.md#buildPySparkShellCommand) 时，`PYSPARK_PYTHON` 可能被 [PYSPARK_DRIVER_PYTHON](#PYSPARK_DRIVER_PYTHON) 和配置属性覆盖。
+调用 `SparkSubmitCommandBuilder` 的 [buildPySparkShellCommand](spark-submit/SparkSubmitCommandBuilder.md#buildPySparkShellCommand) 时，`PYSPARK_PYTHON` 可能被 PYSPARK_DRIVER_PYTHON 和配置属性覆盖。
 
 调用 `SparkSubmitCommandBuilder` 的 [buildPySparkShellCommand](spark-submit/SparkSubmitCommandBuilder.md#buildPySparkShellCommand) 时，如果定义了配置属性 `spark.pyspark.python`，它会覆盖 `PYSPARK_PYTHON`。
 

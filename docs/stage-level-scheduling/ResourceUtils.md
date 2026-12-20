@@ -16,9 +16,9 @@ addTaskResourceRequests(
 
 对每个发现的 [ResourceID](ResourceID.md)，`addTaskResourceRequests` 执行以下操作：
 
-1. [查找所有](../SparkConf.md#getAllWithPrefix)以 [confPrefix](ResourceID.md#confPrefix) 为前缀的设置
+1. [查找所有](../SparkConf.md#getAllWithPrefix)以 [confPrefix](ResourceID.md) 为前缀的设置
 1. 查找 `amount` 设置（找不到则抛出 `SparkException`）
-1. 在给定的 [TaskResourceRequests](TaskResourceRequests.md) 中[注册](TaskResourceRequests.md#resource)名为 [resourceName](ResourceID.md#resourceName)、数量为 `amount` 的资源请求
+1. 在给定的 [TaskResourceRequests](TaskResourceRequests.md) 中[注册](TaskResourceRequests.md)名为 [resourceName](ResourceID.md)、数量为 `amount` 的资源请求
 
 ---
 
@@ -123,14 +123,14 @@ getOrDiscoverAllResources(
 
 使用时机 | componentName | resourcesFileOpt
 -----|---------------|-----------------
- `SparkContext` | `spark.driver` | [spark.driver.resourcesFile](../configuration-properties.md#spark.driver.resourcesFile)
- `Worker` ([Spark Standalone]({{ book.spark_standalone }}/Worker)) | `spark.worker` | [spark.worker.resourcesFile](../configuration-properties.md#spark.worker.resourcesFile)
+ `SparkContext` | `spark.driver` | [spark.driver.resourcesFile](../configuration-properties.md)
+ `Worker` ([Spark Standalone]({{ book.spark_standalone }}/Worker)) | `spark.worker` | [spark.worker.resourcesFile](../configuration-properties.md)
 
 ---
 
 以下情况会使用 `getOrDiscoverAllResources`：
 
-* 创建 `SparkContext`（并初始化 [_resources](../SparkContext.md#_resources)）时
+* 创建 `SparkContext`（并初始化 [_resources](../SparkContext.md)）时
 * 调用 `Worker`（[Spark Standalone]({{ book.spark_standalone }}/Worker)）的 `setupWorkerResources` 时
 
 ### parseAllocatedOrDiscoverResources { #parseAllocatedOrDiscoverResources }

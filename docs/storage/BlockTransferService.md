@@ -1,6 +1,6 @@
 # BlockTransferService { #blocktransferservice }
 
-`BlockTransferService` 是 [BlockStoreClient](BlockStoreClient.md) 抽象的[扩展](#contract)，面向能够同步或异步地[拉取](#fetchBlocks)和[上传](#uploadBlock)数据块的 [shuffle 客户端](#implementations)。
+`BlockTransferService` 是 [BlockStoreClient](BlockStoreClient.md) 抽象的[扩展](#contract)，面向能够同步或异步地拉取和[上传](#uploadBlock)数据块的 [shuffle 客户端](#implementations)。
 
 `BlockTransferService` 是一种网络服务，通过[主机名](#hostName)和[端口](#port)访问。
 
@@ -80,4 +80,4 @@ uploadBlockSync(
 以下情况会使用 `uploadBlockSync`：
 
 * 调用 `BlockManager` 的 [replicate](BlockManager.md#replicate) 时
-* 调用 `ShuffleMigrationRunnable` 的 [run](ShuffleMigrationRunnable.md#run) 时
+* 调用 `ShuffleMigrationRunnable` 的 [run](ShuffleMigrationRunnable.md) 时

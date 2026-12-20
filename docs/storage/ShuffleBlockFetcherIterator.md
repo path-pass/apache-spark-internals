@@ -104,7 +104,7 @@ Sending request for [n] blocks ([size]) from [hostPort]
 
 `sendRequest` 把 `FetchRequest` 中所有数据块的总大小累加到内部计数器 [bytesInFlight](#bytesInFlight)，并让内部计数器 [reqsInFlight](#reqsInFlight) 加一。
 
-`sendRequest` 传入一个新的 [BlockFetchingListener](#BlockFetchingListener)，请求 [ShuffleClient](#shuffleClient) [拉取数据块](#fetchBlocks)；如果 `FetchRequest` 中所有数据块的总大小超过 [maxReqSizeShuffleToMem](#maxReqSizeShuffleToMem)，还会传入当前 `ShuffleBlockFetcherIterator`。
+`sendRequest` 传入一个新的 [BlockFetchingListener](#BlockFetchingListener)，请求 [ShuffleClient](#shuffleClient) 拉取数据块；如果 `FetchRequest` 中所有数据块的总大小超过 [maxReqSizeShuffleToMem](#maxReqSizeShuffleToMem)，还会传入当前 `ShuffleBlockFetcherIterator`。
 
 以下情况会使用 `sendRequest`：
 
@@ -151,17 +151,17 @@ results: LinkedBlockingQueue[FetchResult]
 * `BlockFetchingListener` 收到 [onBlockFetchSuccess](../core/BlockFetchingListener.md#onBlockFetchSuccess) 通知后，添加 `SuccessFetchResult`
 * `BlockFetchingListener` 收到 [onBlockFetchFailure](../core/BlockFetchingListener.md#onBlockFetchFailure) 通知后，添加 `FailureFetchResult`
 
-对于本地数据块，`FetchResult` 在 [fetchLocalBlocks](#fetchLocalBlocks) 中添加：
+对于本地数据块，`FetchResult` 在 fetchLocalBlocks 中添加：
 
-* [BlockManager](#blockManager) 成功执行 [getLocalBlockData](BlockManager.md#getLocalBlockData) 后，添加 `SuccessFetchResult`
+* [BlockManager](#blockManager) 成功执行 [getLocalBlockData](BlockManager.md) 后，添加 `SuccessFetchResult`
 * 否则添加 `FailureFetchResult`
 
-对于本地数据块，`FetchResult` 在 [fetchHostLocalBlock](#fetchHostLocalBlock) 中添加：
+对于本地数据块，`FetchResult` 在 fetchHostLocalBlock 中添加：
 
-* [BlockManager](#blockManager) 成功执行 [getHostLocalShuffleData](BlockManager.md#getHostLocalShuffleData) 后，添加 `SuccessFetchResult`
+* [BlockManager](#blockManager) 成功执行 [getHostLocalShuffleData](BlockManager.md) 后，添加 `SuccessFetchResult`
 * 否则添加 `FailureFetchResult`
 
-在 [fetchHostLocalBlocks](#fetchHostLocalBlocks) 中也可能添加 `FailureFetchResult`。
+在 fetchHostLocalBlocks 中也可能添加 `FailureFetchResult`。
 
 在 [cleanup](#cleanup) 中清理
 
@@ -185,7 +185,7 @@ next(): (BlockId, InputStream)
 
 `next` 取出并移除队列 [results](#results) 的队首元素。
 
-`next` 调用 [ShuffleReadMetricsReporter](#shuffleMetrics) 的 [incFetchWaitTime](../shuffle/ShuffleReadMetricsReporter.md#incFetchWaitTime)。
+`next` 调用 [ShuffleReadMetricsReporter](#shuffleMetrics) 的 [incFetchWaitTime](../shuffle/ShuffleReadMetricsReporter.md)。
 
 `next`……FIXME
 
@@ -226,7 +226,7 @@ releaseCurrentResultBuffer(): Unit
 
 [创建](#creating-instance) `ShuffleBlockFetcherIterator` 时，它会创建一个 [ShuffleFetchCompletionListener](ShuffleFetchCompletionListener.md)。
 
-执行 [initialize](#initialize) 和 [toCompletionIterator](#toCompletionIterator) 时，会使用 `ShuffleFetchCompletionListener`。
+执行 [initialize](#initialize) 和 toCompletionIterator 时，会使用 `ShuffleFetchCompletionListener`。
 
 ## 清理 { #cleanup }
 
@@ -268,7 +268,7 @@ cleanup(): Unit
 
 在 [cleanup](#cleanup) 中启用，即设为 `true`。
 
-启用后，[registerTempFileToClean](#registerTempFileToClean) 不做任何操作。
+启用后，registerTempFileToClean 不做任何操作。
 
 ## DownloadFileManager { #DownloadFileManager }
 

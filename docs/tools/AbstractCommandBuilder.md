@@ -15,7 +15,7 @@ List<String> buildCommand(
 
 参见：
 
-* [SparkClassCommandBuilder](SparkClassCommandBuilder.md#buildCommand)
+* [SparkClassCommandBuilder](SparkClassCommandBuilder.md)
 * [SparkSubmitCommandBuilder](spark-submit/SparkSubmitCommandBuilder.md#buildCommand)
 
 以下情况会使用：
@@ -132,17 +132,17 @@ String appResource
 -----------|------------
  `pyspark-shell-main` | `pyspark-shell-main`
  `sparkr-shell-main` | `sparkr-shell-main`
- `run-example` | [findExamplesAppJar](spark-submit/SparkSubmitCommandBuilder.md#findExamplesAppJar)
+ `run-example` | [findExamplesAppJar](spark-submit/SparkSubmitCommandBuilder.md)
  `pyspark-shell` | [buildPySparkShellCommand](spark-submit/SparkSubmitCommandBuilder.md#buildPySparkShellCommand)
- `sparkr-shell` | [buildSparkRCommand](spark-submit/SparkSubmitCommandBuilder.md#buildSparkRCommand)
+ `sparkr-shell` | [buildSparkRCommand](spark-submit/SparkSubmitCommandBuilder.md)
 
 以下情况可以指定 `appResource`：
 
-* 调用 `AbstractLauncher` 的 [setAppResource](AbstractLauncher.md#setAppResource) 时
-* [创建](spark-submit/SparkSubmitCommandBuilder.md#creating-instance) `SparkSubmitCommandBuilder` 时
-* 请求 `SparkSubmitCommandBuilder.OptionParser` 处理[已知](spark-submit/SparkSubmitCommandBuilder.OptionParser.md#handle)或[未知](spark-submit/SparkSubmitCommandBuilder.OptionParser.md#handleUnknown)选项时
+* 调用 `AbstractLauncher` 的 [setAppResource](AbstractLauncher.md) 时
+* [创建](spark-submit/SparkSubmitCommandBuilder.md) `SparkSubmitCommandBuilder` 时
+* 请求 `SparkSubmitCommandBuilder.OptionParser` 处理[已知](spark-submit/SparkSubmitCommandBuilder.OptionParser.md)或[未知](spark-submit/SparkSubmitCommandBuilder.OptionParser.md)选项时
 
 以下情况会使用 `appResource`：
 
-* 调用 `SparkLauncher` 的 [startApplication](SparkLauncher.md#startApplication) 时
+* 调用 `SparkLauncher` 的 [startApplication](SparkLauncher.md) 时
 * 请求 `SparkSubmitCommandBuilder` [构建命令](spark-submit/SparkSubmitCommandBuilder.md#buildCommand)以及调用它的 [buildSparkSubmitArgs](spark-submit/SparkSubmitCommandBuilder.md#buildSparkSubmitArgs) 时

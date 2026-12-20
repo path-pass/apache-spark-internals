@@ -29,13 +29,13 @@ write[K, V: ClassTag](
 
 `write` 请求给定的 `HadoopWriteConfigUtil` 针对 [commitJobId](#write-commitJobId) [创建 HadoopMapReduceCommitProtocol 提交器](HadoopWriteConfigUtil.md#createCommitter)。
 
-`write` 以 [jobContext](#write-jobContext) 为参数，调用 `HadoopMapReduceCommitProtocol` 的 [setupJob](HadoopMapReduceCommitProtocol.md#setupJob)。
+`write` 以 [jobContext](#write-jobContext) 为参数，调用 `HadoopMapReduceCommitProtocol` 的 [setupJob](HadoopMapReduceCommitProtocol.md)。
 
 <span id="write-runJob"><span id="write-executeTask">
 `write` 使用（给定 RDD 的）`SparkContext`，以 [executeTask](#executeTask) 作为分区函数，为给定的 RDD [异步运行一个 Spark 作业](SparkContext.md#runJob)。
 
 <span id="write-commitJob">
-最后，`write` 请求 [HadoopMapReduceCommitProtocol](#write-committer) [提交作业](HadoopMapReduceCommitProtocol.md#commitJob)，并记录如下 INFO 日志：
+最后，`write` 请求 HadoopMapReduceCommitProtocol [提交作业](HadoopMapReduceCommitProtocol.md)，并记录如下 INFO 日志：
 
 ```text
 Job [getJobID] committed.
@@ -50,7 +50,7 @@ Aborting job [getJobID].
 ```
 
 <span id="write-abortJob">
-`write` 请求 [HadoopMapReduceCommitProtocol](#write-committer) [中止作业](HadoopMapReduceCommitProtocol.md#abortJob)，并抛出 `SparkException`：
+`write` 请求 HadoopMapReduceCommitProtocol [中止作业](HadoopMapReduceCommitProtocol.md)，并抛出 `SparkException`：
 
 ```text
 Job aborted.
@@ -61,7 +61,7 @@ Job aborted.
 以下情况会使用 `write`：
 
 * [PairRDDFunctions.saveAsNewAPIHadoopDataset](rdd/PairRDDFunctions.md#saveAsNewAPIHadoopDataset)
-* [PairRDDFunctions.saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset)
+* [PairRDDFunctions.saveAsHadoopDataset](rdd/PairRDDFunctions.md)
 
 ### <span id="executeTask"> 写出 RDD 分区 { #writing-rdd-partition }
 
@@ -86,7 +86,7 @@ executeTask[K, V: ClassTag](
 
 `executeTask` 以该 `TaskAttemptContext` 和给定的 `sparkPartitionId` 为参数，调用给定 `HadoopWriteConfigUtil` 的 [initWriter](HadoopWriteConfigUtil.md#initWriter)。
 
-`executeTask` 执行 [initHadoopOutputMetrics](#initHadoopOutputMetrics)。
+`executeTask` 执行 initHadoopOutputMetrics。
 
 `executeTask` 写出 RDD 分区的所有行（来自给定的 `Iterator[(K, V)]`），即调用给定 `HadoopWriteConfigUtil` 的 [write](HadoopWriteConfigUtil.md#write)。最后，`executeTask` 调用给定 `HadoopWriteConfigUtil` 的 [closeWriter](HadoopWriteConfigUtil.md#closeWriter)，并请求给定的 `FileCommitProtocol` [提交任务](FileCommitProtocol.md#commitTask)。
 

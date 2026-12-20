@@ -4,7 +4,7 @@
 
 主要的抽象是 [AccumulatorV2](AccumulatorV2.md)。
 
-累加器通过 [SparkContext](../SparkContext.md#register) 注册（_创建_），可以带名称，也可以不带。只有带名称的累加器才会显示在 [web UI](../webui/StagePage.md#accumulators) 中。
+累加器通过 [SparkContext](../SparkContext.md) 注册（_创建_），可以带名称，也可以不带。只有带名称的累加器才会显示在 [web UI](../webui/StagePage.md#accumulators) 中。
 
 ![Spark UI 中的累加器](../images/webui/spark-webui-accumulators.png)
 

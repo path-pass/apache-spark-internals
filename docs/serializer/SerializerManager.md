@@ -109,7 +109,7 @@ dataSerializeWithExplicitClassTag(
 以下情况会使用 `dataSerializeWithExplicitClassTag`：
 
 * 调用 `BlockManager` 的 [doGetLocalBytes](../storage/BlockManager.md#doGetLocalBytes) 时
-* 调用 `SerializerManager` 的 [dataSerialize](#dataSerialize) 时
+* 调用 `SerializerManager` 的 dataSerialize 时
 
 ## <span id="dataDeserializeStream"> dataDeserializeStream { #datadeserializestream }
 

@@ -43,7 +43,7 @@ MapIterator destructiveIterator
 MapIterator destructiveIterator()
 ```
 
-`destructiveIterator` 执行 [updatePeakMemoryUsed](#updatePeakMemoryUsed)，然后用以下内容创建一个 `MapIterator`：
+`destructiveIterator` 执行 updatePeakMemoryUsed，然后用以下内容创建一个 `MapIterator`：
 
 * 记录数为 [numValues](#numValues)
 * 一个新的 `Location`
@@ -73,11 +73,11 @@ long spill(
 
 ## <span id="numValues"> numValues { #numvalues }
 
-调用 [reset](#reset) 后，计数器 `numValues` 为 `0`。
+调用 reset 后，计数器 `numValues` 为 `0`。
 
 调用 `Location` 的 `append` 时，`numValues` 会加一
 
-`numValues` 永远不会大于该 `BytesToBytesMap` 的最大容量或 [growthThreshold](#growthThreshold)。
+`numValues` 永远不会大于该 `BytesToBytesMap` 的最大容量或 growthThreshold。
 
 ## <span id="MAX_CAPACITY"> 最大容量 { #maximum-capacity }
 
@@ -98,7 +98,7 @@ void allocate(
 
 以下情况会使用 `allocate`：
 
-* [创建](#creating-instance) `BytesToBytesMap`，以及调用其 [reset](#reset)、[growAndRehash](#growAndRehash) 时
+* [创建](#creating-instance) `BytesToBytesMap`，以及调用其 reset、[growAndRehash](#growAndRehash) 时
 
 ## <span id="growAndRehash"> 扩容并重新哈希 { #growing-memory-and-rehashing }
 

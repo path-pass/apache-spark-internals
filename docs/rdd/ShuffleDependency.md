@@ -27,15 +27,15 @@ ShuffleDependency[K: ClassTag, V: ClassTag, C: ClassTag]
 
 以下情况会创建 `ShuffleDependency`：
 
-* 获取 `CoGroupedRDD` 的 [dependencies](CoGroupedRDD.md#getDependencies) 时（针对分区器不同的 RDD）
+* 获取 `CoGroupedRDD` 的 [dependencies](CoGroupedRDD.md) 时（针对分区器不同的 RDD）
 * 获取 `ShuffledRDD` 的 [dependencies](ShuffledRDD.md#getDependencies) 时
 * 请求物理算子 `ShuffleExchangeExec`（[Spark SQL]({{ book.spark_sql }}/physical-operators/ShuffleExchangeExec)）准备 `ShuffleDependency` 时
 
-创建时，`ShuffleDependency` 会获取 [shuffle ID](../SparkContext.md#nextShuffleId)。
+创建时，`ShuffleDependency` 会获取 [shuffle ID](../SparkContext.md)。
 
 `ShuffleDependency` [向 ShuffleManager 注册自身](../shuffle/ShuffleManager.md#registerShuffle)，并获得一个 `ShuffleHandle`（即 [shuffleHandle](#shuffleHandle)）。`ShuffleDependency` 通过 [SparkEnv](../SparkEnv.md#shuffleManager) 访问 [ShuffleManager](../shuffle/ShuffleManager.md)。
 
-最后，`ShuffleDependency` 向 [ContextCleaner](../core/ContextCleaner.md#registerShuffleForCleanup)（如已配置）和 [ShuffleDriverComponents](../shuffle/ShuffleDriverComponents.md#registerShuffle) 注册自身。
+最后，`ShuffleDependency` 向 [ContextCleaner](../core/ContextCleaner.md#registerShuffleForCleanup)（如已配置）和 [ShuffleDriverComponents](../shuffle/ShuffleDriverComponents.md) 注册自身。
 
 ### <span id="aggregator"> Aggregator { #aggregator }
 
@@ -91,7 +91,7 @@ aggregator: Option[Aggregator[K, V, C]]
 shuffleId: Int
 ```
 
-`ShuffleDependency` 由应用程序范围内唯一的 **shuffle ID** 标识（在[创建](#creating-instance)时从 [SparkContext](../SparkContext.md#newShuffleId) 获取）。
+`ShuffleDependency` 由应用程序范围内唯一的 **shuffle ID** 标识（在[创建](#creating-instance)时从 [SparkContext](../SparkContext.md) 获取）。
 
 ## <span id="shuffleHandle"> ShuffleHandle { #shufflehandle }
 
@@ -99,5 +99,5 @@ shuffleId: Int
 
 以下情况会使用该 `ShuffleHandle`：
 
-* 请求 [CoGroupedRDD](CoGroupedRDD.md#compute)、[ShuffledRDD](ShuffledRDD.md#compute) 和 `ShuffledRowRDD`（[Spark SQL]({{ book.spark_sql }}/ShuffledRowRDD)）计算分区（以获取 `ShuffleDependency` 的 [ShuffleReader](../shuffle/ShuffleReader.md)）时
+* 请求 [CoGroupedRDD](CoGroupedRDD.md)、[ShuffledRDD](ShuffledRDD.md#compute) 和 `ShuffledRowRDD`（[Spark SQL]({{ book.spark_sql }}/ShuffledRowRDD)）计算分区（以获取 `ShuffleDependency` 的 [ShuffleReader](../shuffle/ShuffleReader.md)）时
 * 调用 `ShuffleMapTask` 的 [run](../scheduler/ShuffleMapTask.md#runTask)（以获取 ShuffleDependency 的 `ShuffleWriter`）时。

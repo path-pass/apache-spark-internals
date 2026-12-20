@@ -24,7 +24,7 @@ aggregateByKey[U: ClassTag](
   combOp: (U, U) => U): RDD[(K, U)]
 ```
 
-1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+1. 使用[默认 Partitioner](Partitioner.md)
 2. 创建一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
 `aggregateByKey`……FIXME
@@ -50,7 +50,7 @@ combineByKey[C](
   serializer: Serializer = null): RDD[(K, C)]
 ```
 
-1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+1. 使用[默认 Partitioner](Partitioner.md)
 2. 创建一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
 `combineByKey`……FIXME
@@ -76,7 +76,7 @@ combineByKeyWithClassTag[C](
   serializer: Serializer = null)(implicit ct: ClassTag[C]): RDD[(K, C)]
 ```
 
-1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+1. 使用[默认 Partitioner](Partitioner.md)
 2. 使用一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
 `combineByKeyWithClassTag` 为给定的聚合函数创建一个 [Aggregator](Aggregator.md)。
@@ -168,7 +168,7 @@ countApproxDistinctByKey(
   partitioner: Partitioner): RDD[(K, Long)]
 ```
 
-1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+1. 使用[默认 Partitioner](Partitioner.md)
 2. 创建一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
 `countApproxDistinctByKey`……FIXME
@@ -189,7 +189,7 @@ foldByKey(
   func: (V, V) => V): RDD[(K, V)]
 ```
 
-1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+1. 使用[默认 Partitioner](Partitioner.md)
 2. 创建一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
 `foldByKey`……FIXME
@@ -198,7 +198,7 @@ foldByKey(
 
 以下情况会使用 `foldByKey`：
 
-* 使用高层算子 [RDD.treeAggregate](RDD.md#treeAggregate) 时
+* 使用高层算子 [RDD.treeAggregate](RDD.md) 时
 
 ## <span id="groupByKey"> groupByKey { #groupbykey }
 
@@ -210,7 +210,7 @@ groupByKey(
   partitioner: Partitioner): RDD[(K, Iterable[V])]
 ```
 
-1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+1. 使用[默认 Partitioner](Partitioner.md)
 2. 创建一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
 `groupByKey`……FIXME
@@ -219,7 +219,7 @@ groupByKey(
 
 以下情况会使用 `groupByKey`：
 
-* 使用高层算子 [RDD.groupBy](RDD.md#groupBy) 时
+* 使用高层算子 [RDD.groupBy](RDD.md) 时
 
 ## <span id="partitionBy"> partitionBy { #partitionby }
 
@@ -243,7 +243,7 @@ reduceByKey(
   func: (V, V) => V): RDD[(K, V)]
 ```
 
-1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+1. 使用[默认 Partitioner](Partitioner.md)
 2. 创建一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
 `reduceByKey` 在某种程度上是 [aggregateByKey](#aggregateByKey) 的特例。
@@ -252,7 +252,7 @@ reduceByKey(
 
 以下情况会使用 `reduceByKey`：
 
-* 使用高层算子 [RDD.distinct](RDD.md#distinct) 时
+* 使用高层算子 [RDD.distinct](RDD.md) 时
 
 ## <span id="saveAsNewAPIHadoopFile"> saveAsNewAPIHadoopFile { #saveasnewapihadoopfile }
 

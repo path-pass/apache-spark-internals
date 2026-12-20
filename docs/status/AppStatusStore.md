@@ -81,8 +81,8 @@ stageList(
 
 以下情况会使用 `stageList`：
 
-* 从 `SparkStatusTracker` 获取[活动阶段的 ID](../SparkStatusTracker.md#getActiveStageIds) 时
-* 从 `StagesResource` 获取[阶段](../rest/StagesResource.md#stages)时
+* 从 `SparkStatusTracker` 获取[活动阶段的 ID](../SparkStatusTracker.md) 时
+* 从 `StagesResource` 获取[阶段](../rest/StagesResource.md)时
 * 调用 `AllStagesPage` 的 [render](../webui/AllStagesPage.md#render) 时
 
 ## <span id="jobsList"> 作业 { #jobs }
@@ -96,7 +96,7 @@ jobsList(
 
 以下情况会使用 `jobsList`：
 
-* 调用 `SparkStatusTracker` 的 [getJobIdsForGroup](../SparkStatusTracker.md#getJobIdsForGroup) 和 [getActiveJobIds](../SparkStatusTracker.md#getActiveJobIds) 时
+* 调用 `SparkStatusTracker` 的 [getJobIdsForGroup](../SparkStatusTracker.md) 和 [getActiveJobIds](../SparkStatusTracker.md) 时
 * 从 `AbstractApplicationResource` 获取[作业](../rest/AbstractApplicationResource.md#jobsList)时
 * 调用 `AllJobsPage` 的 [render](../webui/AllJobsPage.md#render) 时
 

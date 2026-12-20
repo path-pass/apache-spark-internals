@@ -21,7 +21,7 @@ void main(
  `org.apache.spark.deploy.SparkSubmit` | [SparkSubmitCommandBuilder](spark-submit/SparkSubmitCommandBuilder.md)
  *其他任何类名* | [SparkClassCommandBuilder](SparkClassCommandBuilder.md)
 
-最后，`main` 根据所运行的操作系统，在 MS Windows 上调用 `prepareWindowsCommand`，在非 Windows 上调用 [prepareBashCommand](#prepareBashCommand)。
+最后，`main` 根据所运行的操作系统，在 MS Windows 上调用 `prepareWindowsCommand`，在非 Windows 上调用 prepareBashCommand。
 
 ### 构建命令 { #buildCommand }
 

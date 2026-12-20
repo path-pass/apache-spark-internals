@@ -29,7 +29,7 @@ Done checkpointing RDD 5 to [path], new parent is RDD [id]
 
 ## 本地检查点 { #local-checkpointing }
 
-[localCheckpoint](RDD.md#localCheckpoint) 可以截断 [RDD 血缘图](lineage.md)，同时跳过把物化数据复制到可靠分布式文件系统这一代价高昂的步骤。
+[localCheckpoint](RDD.md) 可以截断 [RDD 血缘图](lineage.md)，同时跳过把物化数据复制到可靠分布式文件系统这一代价高昂的步骤。
 
 这对于血缘关系很长、需要定期截断血缘关系的 RDD 很有用，例如 GraphX 中的 RDD。
 

@@ -4,7 +4,7 @@
 
 在 `ShuffleExternalSorter` 的排序数组中，每条记录仅占 8 个字节，因此缓存可以容纳更多的数组元素。
 
-`ShuffleExternalSorter` 只由 [UnsafeShuffleWriter](UnsafeShuffleWriter.md#ShuffleExternalSorter) [创建](#creating-instance)和使用。
+`ShuffleExternalSorter` 只由 [UnsafeShuffleWriter](UnsafeShuffleWriter.md) [创建](#creating-instance)和使用。
 
 ![ShuffleExternalSorter 与 UnsafeShuffleWriter](../images/shuffle/ShuffleExternalSorter.png)
 
@@ -46,7 +46,7 @@
 
 * `ShuffleInMemorySorter` 在 `ShuffleExternalSorter` 创建时随即创建
 
-* 调用 `ShuffleExternalSorter` 的 [cleanupResources](#cleanupResources) 和 [closeAndGetSpills](#closeAndGetSpills) 时，会请求 `ShuffleInMemorySorter` [释放内存](ShuffleInMemorySorter.md#free)，并解除对它的引用（设为 ``null``）
+* 调用 `ShuffleExternalSorter` 的 [cleanupResources](#cleanupResources) 和 [closeAndGetSpills](#closeAndGetSpills) 时，会请求 `ShuffleInMemorySorter` [释放内存](ShuffleInMemorySorter.md)，并解除对它的引用（设为 ``null``）
 
 `ShuffleExternalSorter` 在以下操作中使用 `ShuffleInMemorySorter`：
 

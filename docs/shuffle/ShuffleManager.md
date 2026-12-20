@@ -23,7 +23,7 @@ getReader[K, C](
 
 请求以下 `RDD` [计算分区](../rdd/RDD.md#compute)时使用：
 
-* 请求 `CoGroupedRDD` [计算分区](../rdd/CoGroupedRDD.md#compute)时
+* 请求 `CoGroupedRDD` [计算分区](../rdd/CoGroupedRDD.md)时
 * 请求 `ShuffledRDD` [计算分区](../rdd/ShuffledRDD.md#compute)时
 * 调用 `ShuffledRowRDD`（[Spark SQL]({{ book.spark_sql }}/ShuffledRowRDD)）的 `compute` 计算分区时
 
@@ -81,7 +81,7 @@ shuffle 系统的 [ShuffleBlockResolver](ShuffleBlockResolver.md)
 以下情况会使用：
 
 * 从 `SortShuffleManager` 获取 [ShuffleHandle 对应的 ShuffleWriter](SortShuffleManager.md#getWriter)、请求其[注销 shuffle](SortShuffleManager.md#unregisterShuffle) 或调用其 [stop](SortShuffleManager.md#stop) 时
-* 调用 `BlockManager` 的 [getLocalBlockData](../storage/BlockManager.md#getLocalBlockData) 和 [getHostLocalShuffleData](../storage/BlockManager.md#getHostLocalShuffleData) 时
+* 调用 `BlockManager` 的 [getLocalBlockData](../storage/BlockManager.md) 和 [getHostLocalShuffleData](../storage/BlockManager.md) 时
 
 ### <span id="stop"> 停止 ShuffleManager { #stopping-shufflemanager }
 
@@ -91,7 +91,7 @@ stop(): Unit
 
 停止 shuffle 系统
 
-调用 `SparkEnv` 的 [stop](../SparkEnv.md#stop) 时使用
+调用 `SparkEnv` 的 [stop](../SparkEnv.md) 时使用
 
 ### <span id="unregisterShuffle"> 注销 Shuffle { #unregistering-shuffle }
 

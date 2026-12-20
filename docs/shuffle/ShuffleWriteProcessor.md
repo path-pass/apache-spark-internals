@@ -24,7 +24,7 @@ write(
   partition: Partition): MapStatus
 ```
 
-`write` 从 [ShuffleManager](ShuffleManager.md) 获取与给定 [ShuffleDependency](../rdd/ShuffleDependency.md) 的 [ShuffleHandle](#shuffleHandle) 对应的 [ShuffleWriter](ShuffleManager.md#getWriter)。
+`write` 从 [ShuffleManager](ShuffleManager.md) 获取与给定 [ShuffleDependency](../rdd/ShuffleDependency.md) 的 ShuffleHandle 对应的 [ShuffleWriter](ShuffleManager.md#getWriter)。
 
 `write` 请求 `ShuffleWriter` [写出](ShuffleWriter.md#write)给定 [RDD](../rdd/RDD.md) 中指定 [Partition](../rdd/Partition.md) 的记录。
 
@@ -43,4 +43,4 @@ createMetricsReporter(
 
 `createMetricsReporter` 根据给定的 [TaskContext](../scheduler/TaskContext.md) 创建一个 [ShuffleWriteMetricsReporter](ShuffleWriteMetricsReporter.md)。
 
-`createMetricsReporter` 先从给定的 [TaskContext](../scheduler/TaskContext.md) 获取 [TaskMetrics](../executor/TaskMetrics.md#taskMetrics)，再从中获取 [ShuffleWriteMetrics](../executor/TaskMetrics.md#shuffleWriteMetrics)。
+`createMetricsReporter` 先从给定的 [TaskContext](../scheduler/TaskContext.md) 获取 [TaskMetrics](../executor/TaskMetrics.md)，再从中获取 [ShuffleWriteMetrics](../executor/TaskMetrics.md#shuffleWriteMetrics)。

@@ -60,7 +60,7 @@ render(
 
 如果阶段有 shuffle 读取，表中会再多出三行。第一行是 **Shuffle Read Blocked Time**，即任务阻塞等待从远程机器读取 shuffle 数据的时间（使用任务指标 `shuffleReadMetrics.fetchWaitTime`）。下一行是 **Shuffle Read Size / Records**，即读取的 shuffle 字节总数和记录总数（包括本地读取的数据和从远程 executor 读取的数据，使用任务指标 `shuffleReadMetrics.totalBytesRead` 和 `shuffleReadMetrics.recordsRead`）。最后一行是 **Shuffle Remote Reads**，即从远程 executor 读取的 shuffle 字节总数（这部分数据占 shuffle 读取总量的一部分，其余 shuffle 数据从本地读取），使用任务指标 `shuffleReadMetrics.remoteBytesRead`。
 
-如果阶段有 shuffle 写入，接下来的一行是 **Shuffle Write Size / Records**（使用任务指标 [shuffleWriteMetrics.bytesWritten](../executor/ShuffleWriteMetrics.md#bytesWritten) 和 [shuffleWriteMetrics.recordsWritten](../executor/ShuffleWriteMetrics.md#recordsWritten)）。
+如果阶段有 shuffle 写入，接下来的一行是 **Shuffle Write Size / Records**（使用任务指标 [shuffleWriteMetrics.bytesWritten](../executor/ShuffleWriteMetrics.md) 和 [shuffleWriteMetrics.recordsWritten](../executor/ShuffleWriteMetrics.md)）。
 
 如果该阶段发生了溢写，接下来的两行是 **Shuffle spill（memory）**（使用任务指标 `memoryBytesSpilled`）和 **Shuffle spill（disk）**（使用任务指标 `diskBytesSpilled`）。
 
@@ -100,6 +100,6 @@ render(
 
 ## Accumulators { #accumulators }
 
-阶段页面显示[命名累加器](../accumulators/index.md#named)表格（仅当存在命名累加器时），其中包含累加器的名称和值。
+阶段页面显示[命名累加器](../accumulators/index.md)表格（仅当存在命名累加器时），其中包含累加器的名称和值。
 
 ![Accumulators Section](../images/webui/spark-webui-stage-accumulators.png)

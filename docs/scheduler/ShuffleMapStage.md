@@ -32,7 +32,7 @@ findMissingPartitions(): Seq[Int]
 
 `findMissingPartitions` 从 [MapOutputTrackerMaster](#mapOutputTrackerMaster) 获取 [ShuffleDependency](#shuffleDep) [缺失的分区](MapOutputTrackerMaster.md#findMissingPartitions)并返回。
 
-如果获取不到，即 `MapOutputTrackerMaster` 没有跟踪该 `ShuffleDependency`，`findMissingPartitions` 就认为所有[分区](Stage.md#numPartitions)都缺失。
+如果获取不到，即 `MapOutputTrackerMaster` 没有跟踪该 `ShuffleDependency`，`findMissingPartitions` 就认为所有[分区](Stage.md)都缺失。
 
 `findMissingPartitions` 是 [Stage](Stage.md#findMissingPartitions) 抽象的一部分。
 
@@ -48,7 +48,7 @@ findMissingPartitions(): Seq[Int]
 isAvailable: Boolean
 ```
 
-当 `ShuffleMapStage` 已就绪且所有分区都有 shuffle 输出，即 [numAvailableOutputs](#numAvailableOutputs) 正好等于 [numPartitions](Stage.md#numPartitions) 时，`isAvailable` 为 `true`。
+当 `ShuffleMapStage` 已就绪且所有分区都有 shuffle 输出，即 [numAvailableOutputs](#numAvailableOutputs) 正好等于 [numPartitions](Stage.md) 时，`isAvailable` 为 `true`。
 
 以下情况会使用 `isAvailable`：
 

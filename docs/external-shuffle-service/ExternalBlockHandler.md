@@ -31,18 +31,18 @@
 `ExternalShuffleBlockResolver` 用于以下场合：
 
 * 请求 `ExternalBlockHandler` [处理 RegisterExecutor 消息](#RegisterExecutor)时，使用 [registerExecutor](ExternalShuffleBlockResolver.md#registerExecutor)
-* 请求 `ExternalBlockHandler` [处理 RemoveBlocks 消息](#RemoveBlocks)时，使用 [removeBlocks](ExternalShuffleBlockResolver.md#removeBlocks)
-* 请求 `ExternalBlockHandler` [处理 GetLocalDirsForExecutors 消息](#GetLocalDirsForExecutors)时，使用 [getLocalDirs](ExternalShuffleBlockResolver.md#getLocalDirs)
+* 请求 `ExternalBlockHandler` [处理 RemoveBlocks 消息](#RemoveBlocks)时，使用 [removeBlocks](ExternalShuffleBlockResolver.md)
+* 请求 `ExternalBlockHandler` [处理 GetLocalDirsForExecutors 消息](#GetLocalDirsForExecutors)时，使用 [getLocalDirs](ExternalShuffleBlockResolver.md)
 * 调用 `ExternalBlockHandler` 的 [applicationRemoved](#applicationRemoved) 时，使用 [applicationRemoved](ExternalShuffleBlockResolver.md#applicationRemoved)
 * 调用 `ExternalBlockHandler` 的 [executorRemoved](#executorRemoved) 时，使用 [executorRemoved](ExternalShuffleBlockResolver.md#executorRemoved)
-* 调用 `ExternalBlockHandler` 的 [reregisterExecutor](#reregisterExecutor) 时，使用 [registerExecutor](ExternalShuffleBlockResolver.md#registerExecutor)
+* 调用 `ExternalBlockHandler` 的 reregisterExecutor 时，使用 [registerExecutor](ExternalShuffleBlockResolver.md#registerExecutor)
 
 `ExternalShuffleBlockResolver` 还用于以下场合：
 
-* `ManagedBufferIterator` 使用 [getBlockData](ExternalShuffleBlockResolver.md#getBlockData) 和 [getRddBlockData](ExternalShuffleBlockResolver.md#getRddBlockData)
-* `ShuffleManagedBufferIterator` 使用 [getBlockData](ExternalShuffleBlockResolver.md#getBlockData) 和 [getContinuousBlocksData](ExternalShuffleBlockResolver.md#getContinuousBlocksData)
+* `ManagedBufferIterator` 使用 [getBlockData](ExternalShuffleBlockResolver.md#getBlockData) 和 [getRddBlockData](ExternalShuffleBlockResolver.md)
+* `ShuffleManagedBufferIterator` 使用 [getBlockData](ExternalShuffleBlockResolver.md#getBlockData) 和 [getContinuousBlocksData](ExternalShuffleBlockResolver.md)
 
-关闭 [ExternalBlockHandler](#close) 时，会[关闭](ExternalShuffleBlockResolver.md#registerExecutor) `ExternalShuffleBlockResolver`。
+关闭 ExternalBlockHandler 时，会[关闭](ExternalShuffleBlockResolver.md#registerExecutor) `ExternalShuffleBlockResolver`。
 
 ## <span id="registeredExecutorFile"> 已注册 Executor 信息文件 { #registered-executors-file }
 
