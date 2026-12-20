@@ -1,32 +1,32 @@
-# Source
+# Source { #source }
 
-`Source` is an [abstraction](#contract) of [metrics sources](#implementations).
+`Source` 是[指标源](#implementations)的[抽象](#contract)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="metricRegistry"> MetricRegistry
+### <span id="metricRegistry"> MetricRegistry { #metricregistry }
 
 ```scala
 metricRegistry: MetricRegistry
 ```
 
-`MetricRegistry` ([Codahale Metrics]({{ codahale.api }}/com/codahale/metrics/MetricRegistry.html))
+`MetricRegistry`（[Codahale Metrics]({{ codahale.api }}/com/codahale/metrics/MetricRegistry.html)）
 
-Used when:
+以下情况会使用：
 
-* `MetricsSystem` is requested to [register a metrics source](MetricsSystem.md#registerSource)
+* 请求 `MetricsSystem` [注册指标源](MetricsSystem.md#registerSource)时
 
-### <span id="sourceName"> Source Name
+### <span id="sourceName"> 源名称 { #source-name }
 
 ```scala
 sourceName: String
 ```
 
-Used when:
+以下情况会使用：
 
-* `MetricsSystem` is requested to [build a metrics source identifier](MetricsSystem.md#buildRegistryName) and [getSourcesByName](MetricsSystem.md#getSourcesByName)
+* 请求 `MetricsSystem` [构建指标源标识符](MetricsSystem.md#buildRegistryName)，以及调用它的 [getSourcesByName](MetricsSystem.md#getSourcesByName) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [AccumulatorSource](../accumulators/AccumulatorSource.md)
 * [AppStatusSource](../status/AppStatusSource.md)
@@ -37,4 +37,4 @@ Used when:
 * [ExecutorSource](../executor/ExecutorSource.md)
 * [JvmSource](JvmSource.md)
 * [ShuffleMetricsSource](../storage/ShuffleMetricsSource.md)
-* _others_
+* *其他*

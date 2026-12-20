@@ -1,13 +1,13 @@
-# MetricsServlet JSON Metrics Sink
+# MetricsServlet JSON 指标 sink { #metricsservlet-json-metrics-sink }
 
-`MetricsServlet` is a [metrics sink](Sink.md) that gives [metrics snapshots](#getMetricsSnapshot) in [JSON](#mapper) format.
+`MetricsServlet` 是一种[指标 sink](Sink.md)，以 [JSON](#mapper) 格式提供[指标快照](#getMetricsSnapshot)。
 
-`MetricsServlet` is a ["special" sink](MetricsSystem.md#metricsServlet) as it is only available to the metrics instances with a web UI:
+`MetricsServlet` 是一种[“特殊”的 sink](MetricsSystem.md#metricsServlet)，因为它只对带 web UI 的指标实例可用：
 
-* Driver of a Spark application
-* Spark Standalone's `Master` and `Worker`
+* Spark 应用程序的 driver
+* Spark Standalone 的 `Master` 和 `Worker`
 
-You can access the metrics from `MetricsServlet` at [/metrics/json](#path) URI by default. The entire URL depends on a metrics instance, e.g. http://localhost:4040/metrics/json/ for a running Spark application.
+默认可以通过 URI [/metrics/json](#path) 访问 `MetricsServlet` 提供的指标。完整的 URL 取决于指标实例，例如运行中的 Spark 应用程序是 http://localhost:4040/metrics/json/。
 
 ```text
 $ http http://localhost:4040/metrics/json/
@@ -51,82 +51,86 @@ X-XSS-Protection: 1; mode=block
     ...
 ```
 
-`MetricsServlet` is <<creating-instance, created>> exclusively when `MetricsSystem` is [started](MetricsSystem.md#start) (and requested to [register metrics sinks](MetricsSystem.md#registerSinks)).
+仅在[启动](MetricsSystem.md#start) `MetricsSystem` 并请求它[注册指标 sink](MetricsSystem.md#registerSinks)时，才会<<creating-instance, 创建>> `MetricsServlet`。
 
-`MetricsServlet` can be configured using configuration properties with *sink.servlet* prefix (in spark-metrics-MetricsConfig.md[metrics configuration]). That is not required since `MetricsConfig` spark-metrics-MetricsConfig.md#setDefaultProperties[makes sure] that `MetricsServlet` is always configured.
+可以用（spark-metrics-MetricsConfig.md[指标配置]中）以 *sink.servlet* 为前缀的配置属性配置 `MetricsServlet`。不过这不是必需的，因为 `MetricsConfig` 会 spark-metrics-MetricsConfig.md#setDefaultProperties[确保] `MetricsServlet` 始终有配置。
 
-`MetricsServlet` uses https://fasterxml.github.io/jackson-databind/[jackson-databind], the general data-binding package for Jackson (as <<mapper, ObjectMapper>>) with [Dropwizard Metrics]({{ codahale.home }}) library (i.e. registering a Coda Hale `MetricsModule`).
+`MetricsServlet` 使用 Jackson 的通用数据绑定包 [jackson-databind](https://fasterxml.github.io/jackson-databind/) 中的 <<mapper, ObjectMapper>>，并配合 [Dropwizard Metrics]({{ codahale.home }}) 库（即注册一个 Coda Hale `MetricsModule`）。
 
 [[properties]]
-.MetricsServlet's Configuration Properties
+.MetricsServlet 的配置属性
 [cols="1,1,2",options="header",width="100%"]
 |===
-| Name
-| Default
-| Description
+| 名称
+| 默认值
+| 说明
 
 | `path`
 | `/metrics/json/`
-| [[path]] Path URI prefix to bind to
+| [[path]] 要绑定的 URI 路径前缀
 
 | `sample`
 | `false`
-| [[sample]] Whether to show entire set of samples for histograms
+| [[sample]] 是否显示直方图的全部样本
 |===
 
 [[internal-registries]]
-.MetricsServlet's Internal Properties (e.g. Registries, Counters and Flags)
+.MetricsServlet 的内部属性（例如注册表、计数器和标志）
 [cols="1,2",options="header",width="100%"]
 |===
-| Name
-| Description
+| 名称
+| 说明
 
 | `mapper`
-| [[mapper]] Jaxson's https://fasterxml.github.io/jackson-databind/javadoc/2.6/com/fasterxml/jackson/databind/ObjectMapper.html[com.fasterxml.jackson.databind.ObjectMapper] that _"provides functionality for reading and writing JSON, either to and from basic POJOs (Plain Old Java Objects), or to and from a general-purpose JSON Tree Model (JsonNode), as well as related functionality for performing conversions."_
+| [[mapper]] Jackson 的 [com.fasterxml.jackson.databind.ObjectMapper](https://fasterxml.github.io/jackson-databind/javadoc/2.6/com/fasterxml/jackson/databind/ObjectMapper.html)。原文说明：
 
-When created, `mapper` is requested to register a Coda Hale [com.codahale.metrics.json.MetricsModule]({{ codahale.api }}/com/codahale/metrics/json/MetricsModule.html).
+_"provides functionality for reading and writing JSON, either to and from basic POJOs (Plain Old Java Objects), or to and from a general-purpose JSON Tree Model (JsonNode), as well as related functionality for performing conversions."_
 
-Used exclusively when `MetricsServlet` is requested to <<getMetricsSnapshot, getMetricsSnapshot>>.
+（“提供读写 JSON 的功能，既可以与基本 POJO（普通 Java 对象）互转，也可以与通用 JSON 树模型（JsonNode）互转，还提供执行转换的相关功能。”）
+
+创建时，会请求 `mapper` 注册一个 Coda Hale [com.codahale.metrics.json.MetricsModule]({{ codahale.api }}/com/codahale/metrics/json/MetricsModule.html)。
+
+仅在调用 `MetricsServlet` 的 <<getMetricsSnapshot, getMetricsSnapshot>> 时使用。
 
 | `servletPath`
-| [[servletPath]] Value of <<path, path>> configuration property
+| [[servletPath]] 配置属性 <<path, path>> 的值
 
 | `servletShowSample`
-| [[servletShowSample]] Flag to control whether to show samples (`true`) or not (`false`).
+| [[servletShowSample]] 控制是否显示样本的标志（`true` 显示，`false` 不显示）。
 
-`servletShowSample` is the value of <<sample, sample>> configuration property (if defined) or `false`.
+`servletShowSample` 取配置属性 <<sample, sample>> 的值（如已定义），否则为 `false`。
 
-Used when <<mapper, ObjectMapper>> is requested to register a Coda Hale [com.codahale.metrics.json.MetricsModule]({{ codahale.api }}/com/codahale/metrics/json/MetricsModule.html).
+请求 <<mapper, ObjectMapper>> 注册 Coda Hale [com.codahale.metrics.json.MetricsModule]({{ codahale.api }}/com/codahale/metrics/json/MetricsModule.html) 时使用。
 |===
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`MetricsServlet` takes the following when created:
+创建 `MetricsServlet` 需要以下参数：
 
-* [[property]] Configuration Properties (as Java `Properties`)
+* [[property]] 配置属性（Java `Properties`）
 * [[registry]] `MetricRegistry` ([Dropwizard Metrics]({{ codahale.api }}/com/codahale/metrics/MetricRegistry.html)
 * [[securityMgr]] `SecurityManager`
 
-`MetricsServlet` initializes the <<internal-registries, internal registries and counters>>.
+`MetricsServlet` 会初始化<<internal-registries, 内部注册表和计数器>>。
 
-=== [[getMetricsSnapshot]] Requesting Metrics Snapshot -- `getMetricsSnapshot` Method
+=== [[getMetricsSnapshot]] 获取指标快照：`getMetricsSnapshot` 方法
 
 [source, scala]
 ----
 getMetricsSnapshot(request: HttpServletRequest): String
 ----
 
-`getMetricsSnapshot` simply requests the <<mapper, Jackson ObjectMapper>> to serialize the <<registry, MetricRegistry>> to a JSON string (using ++https://fasterxml.github.io/jackson-databind/javadoc/2.6/com/fasterxml/jackson/databind/ObjectMapper.html#writeValueAsString-java.lang.Object-++[ObjectMapper.writeValueAsString]).
+`getMetricsSnapshot` 只是请求 <<mapper, Jackson ObjectMapper>>（使用 [ObjectMapper.writeValueAsString](https://fasterxml.github.io/jackson-databind/javadoc/2.6/com/fasterxml/jackson/databind/ObjectMapper.html#writeValueAsString-java.lang.Object-)）把 <<registry, MetricRegistry>> 序列化为 JSON 字符串。
 
-NOTE: `getMetricsSnapshot` is used exclusively when `MetricsServlet` is requested to <<getHandlers, getHandlers>>.
+NOTE: 仅在调用 `MetricsServlet` 的 <<getHandlers, getHandlers>> 时使用 `getMetricsSnapshot`。
 
-=== [[getHandlers]] Requesting JSON Servlet Handler -- `getHandlers` Method
+=== [[getHandlers]] 获取 JSON Servlet 处理器：`getHandlers` 方法
 
 [source, scala]
 ----
 getHandlers(conf: SparkConf): Array[ServletContextHandler]
 ----
 
-`getHandlers` returns just a single `ServletContextHandler` (in a collection) that gives <<getMetricsSnapshot, metrics snapshot>> in JSON format at every request at <<servletPath, servletPath>> URI path.
+`getHandlers` 只返回一个（放在集合中的）`ServletContextHandler`，它对 URI 路径 <<servletPath, servletPath>> 上的每个请求都以 JSON 格式返回<<getMetricsSnapshot, 指标快照>>。
 
-NOTE: `getHandlers` is used exclusively when `MetricsSystem` is requested for MetricsSystem.md#getServletHandlers[metrics ServletContextHandlers].
+NOTE: 仅在从 `MetricsSystem` 获取 MetricsSystem.md#getServletHandlers[指标 ServletContextHandler] 时使用 `getHandlers`。

@@ -1,14 +1,14 @@
-# JvmSource
+# JvmSource { #jvmsource }
 
-`JvmSource` is a [metrics source](Source.md).
+`JvmSource` 是一种[指标源](Source.md)。
 
 <span id="sourceName">
-The name of the source is **jvm**.
+该源的名称是 **jvm**。
 
-`JvmSource` registers the build-in Codahale metrics:
+`JvmSource` 注册以下 Codahale 内置指标：
 
 * `GarbageCollectorMetricSet`
 * `MemoryUsageGaugeSet`
 * `BufferPoolMetricSet`
 
-Among the metrics is **total.committed** (from `MemoryUsageGaugeSet`) that describes the current usage of the heap and non-heap memories.
+其中有一个指标 **total.committed**（来自 `MemoryUsageGaugeSet`），描述堆内存和非堆内存当前的使用情况。

@@ -1,6 +1,6 @@
-# Sink
+# Sink { #sink }
 
-`Sink` is a <<contract, contract>> of *metrics sinks*.
+`Sink` 是 *指标 sink* 的<<contract, 契约>>。
 
 [[contract]]
 [source, scala]
@@ -14,22 +14,22 @@ trait Sink {
 }
 ----
 
-NOTE: `Sink` is a `private[spark]` contract.
+NOTE: `Sink` 是一个 `private[spark]` 契约。
 
-.Sink Contract
+.Sink 契约
 [cols="1,2",options="header",width="100%"]
 |===
-| Method
-| Description
+| 方法
+| 说明
 
 | `start`
-| [[start]] Used when...FIXME
+| [[start]] 以下情况会使用：……FIXME
 
 | `stop`
-| [[stop]] Used when...FIXME
+| [[stop]] 以下情况会使用：……FIXME
 
 | `report`
-| [[report]] Used when...FIXME
+| [[report]] 以下情况会使用：……FIXME
 |===
 
 [[implementations]]
@@ -37,7 +37,7 @@ NOTE: `Sink` is a `private[spark]` contract.
 [cols="1,2",options="header",width="100%"]
 |===
 | Sink
-| Description
+| 说明
 
 | `ConsoleSink`
 | [[ConsoleSink]]
@@ -61,4 +61,4 @@ NOTE: `Sink` is a `private[spark]` contract.
 | [[StatsdSink]]
 |===
 
-NOTE: All known <<implementations, Sinks>> in Spark 2.3 are in `org.apache.spark.metrics.sink` Scala package.
+NOTE: Spark 2.3 中所有已知的 <<implementations, Sink>> 都在 Scala 包 `org.apache.spark.metrics.sink` 中。
