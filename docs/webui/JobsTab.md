@@ -1,41 +1,41 @@
-# JobsTab
+# JobsTab { #jobstab }
 
-`JobsTab` is a [SparkUITab](SparkUITab.md) with `jobs` [URL prefix](SparkUITab.md#prefix).
+`JobsTab` 是一种 [SparkUITab](SparkUITab.md)，其 [URL 前缀](SparkUITab.md#prefix)为 `jobs`。
 
-![Jobs Tab in Web UI](../images/webui/spark-webui-jobs.png)
+![Web UI 中的 Jobs 标签页](../images/webui/spark-webui-jobs.png)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`JobsTab` takes the following to be created:
+创建 `JobsTab` 需要以下参数：
 
-* <span id="parent"> Parent [SparkUI](SparkUI.md)
+* <span id="parent"> 父 [SparkUI](SparkUI.md)
 * <span id="store"> [AppStatusStore](../status/AppStatusStore.md)
 
-`JobsTab` is created when:
+以下情况会创建 `JobsTab`：
 
-* `SparkUI` is requested to [initialize](SparkUI.md#initialize)
+* 调用 `SparkUI` 的 [initialize](SparkUI.md#initialize) 时
 
-## Pages
+## 页面 { #pages }
 
-When [created](#creating-instance), `JobsTab` [attaches](WebUITab.md#attachPage) the following pages (with a reference to itself and the [AppStatusStore](#store)):
+[创建](#creating-instance)时，`JobsTab` 会[挂载](WebUITab.md#attachPage)以下页面，并在创建这些页面时传入对 `JobsTab` 自身和 [AppStatusStore](#store) 的引用：
 
 * [AllJobsPage](AllJobsPage.md)
 * [JobPage](JobPage.md)
 
-## Event Timeline
+## Event Timeline { #event-timeline }
 
-![Event Timeline in Jobs Tab](../images/webui/spark-webui-jobs-event-timeline.png)
+![Jobs 标签页中的 Event Timeline](../images/webui/spark-webui-jobs-event-timeline.png)
 
-## Details for Job
+## Details for Job { #details-for-job }
 
-Clicking a job in [AllJobsPage](AllJobsPage.md), leads to **Details for Job** page.
+在 [AllJobsPage](AllJobsPage.md) 中点击某个作业，会进入 **Details for Job** 页面。
 
-![Details for Job Page](../images/webui/spark-webui-jobs-details-for-job.png)
+![Details for Job 页面](../images/webui/spark-webui-jobs-details-for-job.png)
 
-When a job id is not found, you should see "No information to display for job ID" message.
+找不到作业 ID 时，会出现消息“No information to display for job ID”。
 
-!["No information to display for job" in Details for Job Page](../images/webui/spark-webui-jobs-details-for-job-no-job.png)
+![Details for Job 页面中的“No information to display for job”](../images/webui/spark-webui-jobs-details-for-job-no-job.png)
 
-![Details for Job Page with Active and Pending Stages](../images/webui/spark-webui-jobs-details-for-job-active-pending-stages.png)
+![包含活跃阶段和待处理阶段的 Details for Job 页面](../images/webui/spark-webui-jobs-details-for-job-active-pending-stages.png)
 
-![Details for Job Page with Four Stages](../images/webui/spark-webui-jobs-details-for-job-four-stages.png)
+![包含四个阶段的 Details for Job 页面](../images/webui/spark-webui-jobs-details-for-job-four-stages.png)

@@ -1,15 +1,15 @@
-# JobPage
+# JobPage { #jobpage }
 
-## Review Me
+## 待审校 { #review-me }
 
 [[prefix]]
-`JobPage` is a spark-webui-WebUIPage.md[WebUIPage] with *job* spark-webui-WebUIPage.md#prefix[prefix].
+`JobPage` 是一种 spark-webui-WebUIPage.md[WebUIPage]，其 spark-webui-WebUIPage.md#prefix[前缀]为 *job*。
 
-`JobPage` is <<creating-instance, created>> exclusively when `JobsTab` is [created](JobsTab.md#creating-instance).
+只有在[创建](JobsTab.md#creating-instance) `JobsTab` 时，才会<<creating-instance, 创建>> `JobPage`。
 
-=== [[creating-instance]] Creating JobPage Instance
+=== [[creating-instance]] 创建 JobPage 实例
 
-`JobPage` takes the following when created:
+创建 `JobPage` 需要以下参数：
 
-* [[parent]] Parent [JobsTab](JobsTab.md)
+* [[parent]] 父 [JobsTab](JobsTab.md)
 * [[store]] core:AppStatusStore.md[]

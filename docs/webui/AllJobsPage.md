@@ -1,47 +1,47 @@
-# AllJobsPage
+# AllJobsPage { #alljobspage }
 
-`AllJobsPage` is a [WebUIPage](WebUIPage.md) of [JobsTab](JobsTab.md).
+`AllJobsPage` 是 [JobsTab](JobsTab.md) 的一个 [WebUIPage](WebUIPage.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`AllJobsPage` takes the following to be created:
+创建 `AllJobsPage` 需要以下参数：
 
-* <span id="parent"> Parent [JobsTab](JobsTab.md)
+* <span id="parent"> 父 [JobsTab](JobsTab.md)
 * <span id="store"> [AppStatusStore](../status/AppStatusStore.md)
 
-## <span id="render"> Rendering Page
+## <span id="render"> 渲染页面 { #rendering-page }
 
 ```scala
 render(
   request: HttpServletRequest): Seq[Node]
 ```
 
-`render` is part of the [WebUIPage](WebUIPage.md#render) abstraction.
+`render` 是 [WebUIPage](WebUIPage.md#render) 抽象的一部分。
 
-`render` renders a `Spark Jobs` page with the [jobs](../status/AppStatusStore.md#jobsList) and [executors](../status/AppStatusStore.md#executorList) alongside [applicationInfo](../status/AppStatusStore.md#applicationInfo) and [appSummary](../status/AppStatusStore.md#appSummary) (from the [AppStatusStore](#store)).
+`render` 从 [AppStatusStore](#store) 获取[作业](../status/AppStatusStore.md#jobsList)、[executor](../status/AppStatusStore.md#executorList)、[applicationInfo](../status/AppStatusStore.md#applicationInfo) 和 [appSummary](../status/AppStatusStore.md#appSummary)，用这些数据渲染 `Spark Jobs` 页面。
 
-## Introduction
+## 简介 { #introduction }
 
-`AllJobsPage` renders a summary, an event timeline, and active, completed, and failed jobs of a Spark application.
+`AllJobsPage` 渲染 Spark 应用程序的摘要、事件时间线，以及活跃、已完成和失败的作业。
 
-`AllJobsPage` displays the **Summary** section with the current Spark user, total uptime, scheduling mode, and the number of jobs per status.
+`AllJobsPage` 显示 **Summary** 部分，包含当前 Spark 用户、总运行时间、调度模式以及各状态的作业数。
 
-![Summary Section in Jobs Tab](../images/webui/spark-webui-jobs-summary-section.png)
+![Jobs 标签页中的 Summary 部分](../images/webui/spark-webui-jobs-summary-section.png)
 
-Under the summary section is the **Event Timeline** section.
+Summary 部分下面是 **Event Timeline** 部分。
 
-![Event Timeline in Jobs Tab](../images/webui/spark-webui-jobs-event-timeline.png)
+![Jobs 标签页中的 Event Timeline](../images/webui/spark-webui-jobs-event-timeline.png)
 
-**Active Jobs**, **Completed Jobs**, and **Failed Jobs** sections follow.
+接下来是 **Active Jobs**、**Completed Jobs** 和 **Failed Jobs** 部分。
 
-![Job Status Section in Jobs Tab](../images/webui/spark-webui-jobs-status-section.png)
+![Jobs 标签页中的作业状态部分](../images/webui/spark-webui-jobs-status-section.png)
 
-Jobs are clickable (and give information about the stages of tasks inside it).
+点击某个作业，即可查看该作业中各个任务所属阶段的信息。
 
-When you hover over a job in Event Timeline not only you see the job legend but also the job is highlighted in the Summary section.
+把鼠标悬停在 Event Timeline 中的某个作业上时，不仅会看到作业图例，Summary 部分中的该作业也会高亮显示。
 
-![Hovering Over Job in Event Timeline Highlights The Job in Status Section](../images/webui/spark-webui-jobs-timeline-popup.png)
+![在 Event Timeline 中悬停在作业上，会在状态部分高亮显示该作业](../images/webui/spark-webui-jobs-timeline-popup.png)
 
-The Event Timeline section shows not only jobs but also executors.
+Event Timeline 部分不仅显示作业，还显示 executor。
 
-![Executors in Event Timeline](../images/webui/spark-webui-jobs-timeline-executors.png)
+![Event Timeline 中的 executor](../images/webui/spark-webui-jobs-timeline-executors.png)

@@ -1,49 +1,49 @@
-# StagesTab
+# StagesTab { #stagestab }
 
-`StagesTab` is a [SparkUITab](SparkUITab.md) with `stages` [URL prefix](SparkUITab.md#prefix).
+`StagesTab` 是一种 [SparkUITab](SparkUITab.md)，其 [URL 前缀](SparkUITab.md#prefix)为 `stages`。
 
-![Stages Tab in Web UI](../images/webui/spark-webui-stages.png)
+![Web UI 中的 Stages 标签页](../images/webui/spark-webui-stages.png)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`StagesTab` takes the following to be created:
+创建 `StagesTab` 需要以下参数：
 
-* <span id="parent"> Parent [SparkUI](SparkUI.md)
+* <span id="parent"> 父 [SparkUI](SparkUI.md)
 * <span id="store"> [AppStatusStore](../status/AppStatusStore.md)
 
-`StagesTab` is created when:
+以下情况会创建 `StagesTab`：
 
-* `SparkUI` is requested to [initialize](SparkUI.md#initialize)
+* 调用 `SparkUI` 的 [initialize](SparkUI.md#initialize) 时
 
-## Pages
+## 页面 { #pages }
 
-When [created](#creating-instance), `StagesTab` [attaches](WebUITab.md#attachPage) the following pages:
+[创建](#creating-instance)时，`StagesTab` 会[挂载](WebUITab.md#attachPage)以下页面：
 
 * [AllStagesPage](AllStagesPage.md)
-* [StagePage](StagePage.md) (with the [AppStatusStore](#store))
+* [StagePage](StagePage.md)（传入 [AppStatusStore](#store)）
 * [PoolPage](PoolPage.md)
 
-## Introduction
+## 简介 { #introduction }
 
-**Stages** tab shows [the current state of all stages of all jobs in a Spark application](AllStagesPage.md) with two optional pages for [the tasks and statistics for a stage](StagePage.md) (when a stage is selected) and [pool details](PoolPage.md) (when the application works in [FAIR scheduling mode](../scheduler/SchedulingMode.md#FAIR)).
+**Stages** 标签页显示 [Spark 应用程序中所有作业的所有阶段的当前状态](AllStagesPage.md)，还有两个可选页面：[阶段的任务和统计信息](StagePage.md)（选中某个阶段时），以及[调度池详情](PoolPage.md)（应用程序以 [FAIR 调度模式](../scheduler/SchedulingMode.md#FAIR)运行时）。
 
-The title of the tab is **Stages for All Jobs**.
+该标签页的标题是 **Stages for All Jobs**。
 
-With no jobs submitted yet (and hence no stages to display), the page shows nothing but the title.
+尚未提交任何作业（因而没有可显示的阶段）时，页面上只有标题。
 
-![Stages Page Empty](../images/webui/spark-webui-stages-empty.png)
+![空的 Stages 页面](../images/webui/spark-webui-stages-empty.png)
 
-The Stages page shows the stages in a Spark application per state in their respective sections:
+Stages 页面按状态分组显示 Spark 应用程序中的阶段，分为以下几个部分：
 
 * Active Stages
 * Pending Stages
 * Completed Stages
 * Failed Stages
 
-![Stages Page With One Stage Completed](../images/webui/spark-webui-stages-completed.png)
+![有一个阶段已完成的 Stages 页面](../images/webui/spark-webui-stages-completed.png)
 
-The state sections are only displayed when there are stages in a given state.
+只有存在处于某一状态的阶段时，才会显示该状态对应的部分。
 
-In [FAIR scheduling mode](../scheduler/SchedulingMode.md#FAIR) you have access to the table showing the scheduler pools.
+在 [FAIR 调度模式](../scheduler/SchedulingMode.md#FAIR)下，可以看到显示调度池的表格。
 
-![Fair Scheduler Pools Table](../images/webui/spark-webui-stages-fairschedulerpools.png)
+![Fair Scheduler Pools 表格](../images/webui/spark-webui-stages-fairschedulerpools.png)
