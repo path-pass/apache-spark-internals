@@ -1,16 +1,16 @@
-# EnvironmentPage
+# EnvironmentPage { #environmentpage }
 
-## Review Me
+## 待审校 { #review-me }
 
 [[prefix]]
-`EnvironmentPage` is a spark-webui-WebUIPage.md[WebUIPage] with an empty spark-webui-WebUIPage.md#prefix[prefix].
+`EnvironmentPage` 是一种 spark-webui-WebUIPage.md[WebUIPage]，其 spark-webui-WebUIPage.md#prefix[前缀]为空。
 
-`EnvironmentPage` is <<creating-instance, created>> exclusively when `EnvironmentTab` is spark-webui-EnvironmentTab.md#creating-instance[created].
+只有在 spark-webui-EnvironmentTab.md#creating-instance[创建] `EnvironmentTab` 时，才会<<creating-instance, 创建>> `EnvironmentPage`。
 
-== [[creating-instance]] Creating EnvironmentPage Instance
+== [[creating-instance]] 创建 EnvironmentPage 实例
 
-`EnvironmentPage` takes the following when created:
+创建 `EnvironmentPage` 需要以下参数：
 
-* [[parent]] Parent spark-webui-EnvironmentTab.md[EnvironmentTab]
+* [[parent]] 父 spark-webui-EnvironmentTab.md[EnvironmentTab]
 * [[conf]] SparkConf.md[SparkConf]
 * [[store]] core:AppStatusStore.md[]

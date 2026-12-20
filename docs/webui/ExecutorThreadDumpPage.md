@@ -1,17 +1,17 @@
-# ExecutorThreadDumpPage
+# ExecutorThreadDumpPage { #executorthreaddumppage }
 
-## Review Me
+## 待审校 { #review-me }
 
 [[prefix]]
-`ExecutorThreadDumpPage` is a spark-webui-WebUIPage.md[WebUIPage] with *threadDump* spark-webui-WebUIPage.md#prefix[prefix].
+`ExecutorThreadDumpPage` 是一种 spark-webui-WebUIPage.md[WebUIPage]，其 spark-webui-WebUIPage.md#prefix[前缀]为 *threadDump*。
 
-`ExecutorThreadDumpPage` is <<creating-instance, created>> exclusively when `ExecutorsTab` is spark-webui-ExecutorsTab.md#creating-instance[created] (with `spark.ui.threadDumpsEnabled` configuration property enabled).
+spark-webui-ExecutorsTab.md#creating-instance[创建] `ExecutorsTab` 时，只有启用了配置属性 `spark.ui.threadDumpsEnabled`，才会<<creating-instance, 创建>> `ExecutorThreadDumpPage`。
 
-NOTE: `spark.ui.threadDumpsEnabled` configuration property is enabled (i.e. `true`) by default.
+NOTE: 配置属性 `spark.ui.threadDumpsEnabled` 默认启用（即 `true`）。
 
-=== [[creating-instance]] Creating ExecutorThreadDumpPage Instance
+=== [[creating-instance]] 创建 ExecutorThreadDumpPage 实例
 
-`ExecutorThreadDumpPage` takes the following when created:
+创建 `ExecutorThreadDumpPage` 需要以下参数：
 
 * [[parent]] spark-webui-SparkUITab.md[SparkUITab]
-* [[sc]] Optional SparkContext.md[]
+* [[sc]] 可选的 SparkContext.md[]

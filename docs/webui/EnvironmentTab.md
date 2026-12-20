@@ -1,18 +1,18 @@
-# EnvironmentTab
+# EnvironmentTab { #environmenttab }
 
-![Environment Tab in Web UI](../images/webui/spark-webui-environment.png)
+![Web UI 中的 Environment 标签页](../images/webui/spark-webui-environment.png)
 
-## Review Me
+## 待审校 { #review-me }
 
 [[prefix]]
-`EnvironmentTab` is a spark-webui-SparkUITab.md[SparkUITab] with *environment* spark-webui-SparkUITab.md#prefix[prefix].
+`EnvironmentTab` 是一种 spark-webui-SparkUITab.md[SparkUITab]，其 spark-webui-SparkUITab.md#prefix[前缀]为 *environment*。
 
-`EnvironmentTab` is <<creating-instance, created>> exclusively when `SparkUI` is spark-webui-SparkUI.md#initialize[initialized].
+只有在 `SparkUI` spark-webui-SparkUI.md#initialize[初始化]时，才会<<creating-instance, 创建>> `EnvironmentTab`。
 
 [[creating-instance]]
-`EnvironmentTab` takes the following when created:
+创建 `EnvironmentTab` 需要以下参数：
 
-* [[parent]] Parent spark-webui-SparkUI.md[SparkUI]
+* [[parent]] 父 spark-webui-SparkUI.md[SparkUI]
 * [[store]] core:AppStatusStore.md[]
 
-When created, `EnvironmentTab` creates the spark-webui-EnvironmentPage.md#creating-instance[EnvironmentPage] page and spark-webui-WebUITab.md#attachPage[attaches] it immediately.
+创建时，`EnvironmentTab` 会创建页面 spark-webui-EnvironmentPage.md#creating-instance[EnvironmentPage]，并立即 spark-webui-WebUITab.md#attachPage[挂载]它。

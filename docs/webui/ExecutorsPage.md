@@ -1,15 +1,15 @@
-# ExecutorsPage
+# ExecutorsPage { #executorspage }
 
-## Review Me
+## 待审校 { #review-me }
 
 [[prefix]]
-`ExecutorsPage` is a spark-webui-WebUIPage.md[WebUIPage] with an empty spark-webui-WebUIPage.md#prefix[prefix].
+`ExecutorsPage` 是一种 spark-webui-WebUIPage.md[WebUIPage]，其 spark-webui-WebUIPage.md#prefix[前缀]为空。
 
-`ExecutorsPage` is <<creating-instance, created>> exclusively when `ExecutorsTab` is spark-webui-ExecutorsTab.md#creating-instance[created].
+只有在 spark-webui-ExecutorsTab.md#creating-instance[创建] `ExecutorsTab` 时，才会<<creating-instance, 创建>> `ExecutorsPage`。
 
-=== [[creating-instance]] Creating ExecutorsPage Instance
+=== [[creating-instance]] 创建 ExecutorsPage 实例
 
-`ExecutorsPage` takes the following when created:
+创建 `ExecutorsPage` 需要以下参数：
 
-* [[parent]] Parent spark-webui-SparkUITab.md[SparkUITab]
-* [[threadDumpEnabled]] `threadDumpEnabled` flag
+* [[parent]] 父 spark-webui-SparkUITab.md[SparkUITab]
+* [[threadDumpEnabled]] 标志 `threadDumpEnabled`

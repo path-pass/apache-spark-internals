@@ -1,8 +1,8 @@
-# SparkUITab
+# SparkUITab { #sparkuitab }
 
-`SparkUITab` is an extension of the [WebUITab](WebUITab.md) abstraction for [UI tabs](#implementations) with the [application name](#appName) and [Spark version](#appSparkVersion).
+`SparkUITab` 是 [WebUITab](WebUITab.md) 抽象的扩展，表示带有[应用程序名称](#appName)和 [Spark 版本](#appSparkVersion)的 [UI 标签页](#implementations)。
 
-## Implementations
+## 实现 { #implementations }
 
 * [EnvironmentTab](EnvironmentTab.md)
 * [ExecutorsTab](ExecutorsTab.md)
@@ -10,28 +10,28 @@
 * [StagesTab](StagesTab.md)
 * [StorageTab](StorageTab.md)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`SparkUITab` takes the following to be created:
+创建 `SparkUITab` 需要以下参数：
 
-* <span id="parent"> Parent [SparkUI](SparkUI.md)
-* <span id="prefix"> URL Prefix
+* <span id="parent"> 父 [SparkUI](SparkUI.md)
+* <span id="prefix"> URL 前缀
 
-??? note "Abstract Class"
-    `SparkUITab` is an abstract class and cannot be created directly. It is created indirectly for the [concrete SparkUITabs](#implementations).
+??? note "抽象类"
+    `SparkUITab` 是一个抽象类，不能直接创建。创建[具体的 SparkUITab 实现](#implementations)时，会间接创建它。
 
-## <span id="appName"> Application Name
+## <span id="appName"> 应用程序名称 { #application-name }
 
 ```scala
 appName: String
 ```
 
-`appName` requests the [parent SparkUI](#parent) for the [appName](SparkUI.md#appName).
+`appName` 从[父 SparkUI](#parent) 获取 [appName](SparkUI.md#appName)。
 
-## <span id="appSparkVersion"> Spark Version
+## <span id="appSparkVersion"> Spark 版本 { #spark-version }
 
 ```scala
 appSparkVersion: String
 ```
 
-`appSparkVersion` requests the [parent SparkUI](#parent) for the [appSparkVersion](SparkUI.md#appSparkVersion).
+`appSparkVersion` 从[父 SparkUI](#parent) 获取 [appSparkVersion](SparkUI.md#appSparkVersion)。
