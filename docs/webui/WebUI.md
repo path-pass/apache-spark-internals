@@ -1,24 +1,24 @@
-# WebUI
+# WebUI { #webui }
 
-`WebUI` is an [abstraction](#contract) of [UIs](#implementations).
+`WebUI` 是 [UI](#implementations) 的[抽象](#contract)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="initialize"> Initializing
+### <span id="initialize"> 初始化 { #initializing }
 
 ```scala
 initialize(): Unit
 ```
 
-Initializes components of the UI
+初始化 UI 的组件
 
-Used by the [implementations](#implementations) themselves.
+由各[实现](#implementations)自己使用。
 
 !!! NOTE
-    `initialize` does not add anything special to the Scala type hierarchy but a common name to use across [WebUI](#implementations)s.
-    In other words, `initialize` does not participate in any design pattern or a type hierarchy and serves no purpose of being part of the contract.
+    `initialize` 并没有给 Scala 类型层次结构带来什么特别的东西，只是提供一个在各 [WebUI](#implementations) 中通用的名称。
+    换句话说，`initialize` 不参与任何设计模式或类型层次结构，作为契约的一部分并没有实际作用。
 
-## Implementations
+## 实现 { #implementations }
 
 * [HistoryServer](../history-server/HistoryServer.md)
 * MasterWebUI (Spark Standalone)
@@ -26,77 +26,77 @@ Used by the [implementations](#implementations) themselves.
 * [SparkUI](SparkUI.md)
 * WorkerWebUI (Spark Standalone)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`WebUI` takes the following to be created:
+创建 `WebUI` 需要以下参数：
 
 * <span id="securityManager"> `SecurityManager`
 * <span id="sslOptions"> `SSLOptions`
-* <span id="port"> Port
+* <span id="port"> 端口
 * <span id="conf"> [SparkConf](../SparkConf.md)
-* <span id="basePath"> Base Path (default: empty)
-* <span id="name"> Name (default: empty)
+* <span id="basePath"> 基础路径（默认值：空）
+* <span id="name"> 名称（默认值：空）
 
-??? note "Abstract Class"
-    `WebUI` is an abstract class and cannot be created directly. It is created indirectly for the [concrete WebUIs](#implementations).
+??? note "抽象类"
+    `WebUI` 是一个抽象类，不能直接创建。创建[具体的 WebUI 实现](#implementations)时，会间接创建它。
 
-## <span id="tabs"><span id="getTabs"> Tabs
+## <span id="tabs"><span id="getTabs"> 标签页 { #tabs }
 
-`WebUI` uses `tabs` registry for [WebUITab](WebUITab.md)s (that have been [attached](#attachTab)).
+`WebUI` 用注册表 `tabs` 记录（已[挂载](#attachTab)的）[WebUITab](WebUITab.md)。
 
-Tabs can be [attached](#attachTab) and [detached](#detachTab).
+标签页可以[挂载](#attachTab)和[卸载](#detachTab)。
 
-### <span id="attachTab"> Attaching Tab
+### <span id="attachTab"> 挂载标签页 { #attaching-tab }
 
 ```scala
 attachTab(
   tab: WebUITab): Unit
 ```
 
-`attachTab` [attaches](#attachPage) the [pages](WebUITab.md#pages) of the given [WebUITab](WebUITab.md) (and adds it to the [tabs](#tabs)).
+`attachTab` [挂载](#attachPage)给定 [WebUITab](WebUITab.md) 的所有[页面](WebUITab.md#pages)，并将该标签页加入注册表 [tabs](#tabs)。
 
-### <span id="detachTab"> Detaching Tab
+### <span id="detachTab"> 卸载标签页 { #detaching-tab }
 
 ```scala
 detachTab(
   tab: WebUITab): Unit
 ```
 
-`detachTab` [detaches](#detachPage) the [pages](WebUITab.md#pages) of the given [WebUITab](WebUITab.md) (and removes it from the [tabs](#tabs)).
+`detachTab` [卸载](#detachPage)给定 [WebUITab](WebUITab.md) 的所有[页面](WebUITab.md#pages)，并将该标签页从注册表 [tabs](#tabs) 中移除。
 
-## <span id="pageToHandlers"> Pages
+## <span id="pageToHandlers"> 页面 { #pages }
 
-`WebUI` uses `pageToHandlers` registry for [WebUIPage](WebUIPage.md)s and their associated `ServletContextHandler`s.
+`WebUI` 用注册表 `pageToHandlers` 记录 [WebUIPage](WebUIPage.md) 及其关联的 `ServletContextHandler`。
 
-Pages can be [attached](#attachPage) and [detached](#detachPage).
+页面可以[挂载](#attachPage)和[卸载](#detachPage)。
 
-### <span id="attachPage"> Attaching Page
+### <span id="attachPage"> 挂载页面 { #attaching-page }
 
 ```scala
 attachPage(
   page: WebUIPage): Unit
 ```
 
-`attachPage`...FIXME
+`attachPage`……FIXME
 
-`attachPage` is used when:
+以下情况会使用 `attachPage`：
 
-* `WebUI` is requested to [attach a tab](#attachTab)
-* _others_
+* 请求 `WebUI` [挂载标签页](#attachTab)时
+* *其他*
 
-### <span id="detachPage"> Detaching Page
+### <span id="detachPage"> 卸载页面 { #detaching-page }
 
 ```scala
 detachPage(
   page: WebUIPage): Unit
 ```
 
-`detachPage` removes the given [WebUIPage](WebUIPage.md) from the UI (the [pageToHandlers](#pageToHandlers) registry) with all of the handlers.
+`detachPage` 把给定的 [WebUIPage](WebUIPage.md) 连同其所有处理器一起从 UI（注册表 [pageToHandlers](#pageToHandlers)）中移除。
 
-`detachPage` is used when:
+以下情况会使用 `detachPage`：
 
-* `WebUI` is requested to [detach a tab](#detachTab)
+* 请求 `WebUI` [卸载标签页](#detachTab)时
 
-## Logging
+## 日志 { #logging }
 
-Since `WebUI` is an abstract class, logging is configured using the logger of the [implementations](#implementations).
+`WebUI` 是抽象类，日志通过其[实现](#implementations)的 logger 配置。

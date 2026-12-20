@@ -1,21 +1,21 @@
-# WebUIPage
+# WebUIPage { #webuipage }
 
-`WebUIPage` is an [abstraction](#contract) of [pages](#implementations) (of a [WebUI](WebUI.md)) that can be rendered to [HTML](#render) and [JSON](#renderJson).
+`WebUIPage` 是对 [WebUI](WebUI.md) 中[页面](#implementations)的[抽象](#contract)，这些页面可以渲染为 [HTML](#render) 和 [JSON](#renderJson)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="render"> Rendering Page (to HTML)
+### <span id="render"> 把页面渲染为 HTML { #rendering-page-to-html }
 
 ```scala
 render(
   request: HttpServletRequest): Seq[Node]
 ```
 
-Used when:
+以下情况会使用：
 
-* `WebUI` is requested to [attach a page](WebUI.md#attachPage) (to handle the [URL](#prefix))
+* 请求 `WebUI` [挂载页面](WebUI.md#attachPage)（以处理该 [URL](#prefix)）时
 
-## Implementations
+## 实现 { #implementations }
 
 * AllExecutionsPage
 * [AllJobsPage](AllJobsPage.md)
@@ -43,24 +43,24 @@ Used when:
 * ThriftServerSessionPage
 * WorkerPage
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`WebUIPage` takes the following to be created:
+创建 `WebUIPage` 需要以下参数：
 
-* <span id="prefix"> URL Prefix
+* <span id="prefix"> URL 前缀
 
-??? note "Abstract Class"
-    `WebUIPage` is an abstract class and cannot be created directly. It is created indirectly for the [concrete WebUIPages](#implementations).
+??? note "抽象类"
+    `WebUIPage` 是一个抽象类，不能直接创建。创建[具体的 WebUIPage 实现](#implementations)时，会间接创建它。
 
-## <span id="renderJson"> Rendering Page to JSON
+## <span id="renderJson"> 把页面渲染为 JSON { #rendering-page-to-json }
 
 ```scala
 renderJson(
   request: HttpServletRequest): JValue
 ```
 
-`renderJson` returns a `JNothing` by default.
+`renderJson` 默认返回 `JNothing`。
 
-`renderJson` is used when:
+以下情况会使用 `renderJson`：
 
-* `WebUI` is requested to [attach a page](WebUI.md#attachPage) (and handle the `/json` URL)
+* 请求 `WebUI` [挂载页面](WebUI.md#attachPage)（并处理 URL `/json`）时
