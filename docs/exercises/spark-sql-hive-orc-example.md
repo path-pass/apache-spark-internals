@@ -1,29 +1,29 @@
-== Using Spark SQL to update data in Hive using ORC files
+== 用 Spark SQL 更新 Hive 中以 ORC 文件存储的数据
 
-The example has showed up on Spark's users mailing list.
+这个例子来自 Spark 用户邮件列表。
 
 [CAUTION]
 ====
-* FIXME Offer a complete working solution in Scala
-* FIXME Load ORC files into dataframe
+* FIXME 提供一个完整可用的 Scala 解决方案
+* FIXME 把 ORC 文件加载到 dataframe
 ** `val df = hiveContext.read.format("orc").load(to/path)`
 ====
 
-Solution was to use Hive in ORC format with partitions:
+解决方案是使用带分区的 ORC 格式 Hive 表：
 
-* A table in Hive stored as an ORC file (using partitioning)
-* Using `SQLContext.sql` to insert data into the table
-* Using `SQLContext.sql` to periodically run `ALTER TABLE...CONCATENATE` to merge your many small files into larger files optimized for your HDFS block size
-** Since the `CONCATENATE` command operates on files in place it is transparent to any downstream processing
-* Hive solution is just to concatenate the files
-** it does not alter or change records.
-** it's possible to update data in Hive using ORC format
-** With transactional tables in Hive together with insert, update, delete, it does the "concatenate " for you automatically in regularly intervals. Currently this works only with tables in orc.format (stored as orc)
-** Alternatively, use Hbase with Phoenix as the SQL layer on top
-** Hive was originally not designed for updates,  because it was.purely warehouse focused, the most recent one can do updates, deletes etc in a transactional way.
+* Hive 中以 ORC 文件存储的表（使用分区）
+* 用 `SQLContext.sql` 向表中插入数据
+* 用 `SQLContext.sql` 定期运行 `ALTER TABLE...CONCATENATE`，把大量小文件合并成针对 HDFS 数据块大小优化的大文件
+** 由于命令 `CONCATENATE` 就地处理文件，它对任何下游处理都是透明的
+* Hive 的方案只是把文件拼接起来
+** 它不会修改或改变记录。
+** 可以用 ORC 格式更新 Hive 中的数据
+** 对 Hive 事务表执行插入、更新、删除操作时，Hive 会定期自动合并文件。目前这只适用于以 ORC 格式存储的表（stored as orc）
+** 另一种做法是使用 Hbase，并在其上用 Phoenix 作为 SQL 层
+** Hive 最初并不是为更新而设计的，因为它纯粹面向数据仓库；最新版本可以以事务方式执行更新、删除等操作。
 
-Criteria:
+前提条件：
 
-* spark-streaming/spark-streaming.md[Spark Streaming] jobs are receiving a lot of small events (avg 10kb)
-* Events are stored to HDFS, e.g. for Pig jobs
-* There are a lot of small files in HDFS (several millions)
+* spark-streaming/spark-streaming.md[Spark Streaming] 作业接收大量小事件（平均 10kb）
+* 事件存储到 HDFS，例如供 Pig 作业使用
+* HDFS 中有大量小文件（数百万个）
