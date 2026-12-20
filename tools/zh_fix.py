@@ -136,8 +136,8 @@ def fix_parens(line: str) -> str:
     if not has_cjk:
         return out
     out = re.sub(r" ?\uff09 ?(?=[^\s*_`\[{])", "\uff09", out)
-    # 行首的列表 / 引用标记后面的空格不能删
-    return re.sub(r"(?:(^\s*(?:[*+>-]|\d+\.|#{1,6}) |\]\] )| ?)\uff08 ?", lambda m: (m.group(1) or "") + "\uff08", out)
+    # 行首缩进及列表 / 引用标记后面的空格不能删
+    return re.sub(r"(?:(^\s*(?:(?:[*+>-]|\d+\.|#{1,6}) )?|\]\] )| ?)\uff08 ?", lambda m: (m.group(1) or "") + "\uff08", out)
 
 
 def fix_url_brackets(line: str) -> str:
@@ -220,6 +220,8 @@ def selfcheck():
     assert process("== [[insertAll]] (从迭代器)插入\n") == "== [[insertAll]] \uff08从迭代器\uff09插入\n"
     assert process("会使用 `x`:……FIXME") == "会使用 `x`\uff1a\u2026\u2026FIXME"
     assert process("每个 RDD:如果是 a:b 和 http://x") == "每个 RDD\uff1a如果是 a:b 和 http://x"
+    assert process("    \uff08打开标志 `eager`\uff09执行算子 `X` 时") == "    \uff08打开标志 `eager`\uff09执行算子 `X` 时"  # 提示框内的缩进不能吃掉
+    assert process("    * \uff08仅限\uff09中文") == "    * \uff08仅限\uff09中文"
     print("selfcheck ok")
 
 
