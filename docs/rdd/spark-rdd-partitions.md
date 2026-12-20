@@ -1,18 +1,17 @@
-== 分区与分区方式
+# 分区与分区方式
 
-=== 简介
+## 简介
 
 从不同角色（程序员、运维人员、管理员）的角度看，关注 RDD 的重点也不同。开发者和数据科学家关注 RDD 的内容，而从性能角度看，关注的是 RDD 如何分布在集群中，即一个 RDD 包含多少个分区。
 
 *分区*（又称 *split*）是大型分布式数据集的一个逻辑块。
 
-[CAUTION]
-====
-FIXME
+!!! caution
 
-1. 分区数如何对应到任务数？如何验证？
-2. 分区与任务之间的映射与数据本地性（如果有）有什么关系？ { #how-does-the-mapping-between-partitions-and-tasks-correspond-to-data-locality-if-any }
-====
+    FIXME
+
+    1. 分区数如何对应到任务数？如何验证？
+    2. 分区与任务之间的映射与数据本地性（如果有）有什么关系？
 
 Spark 用分区管理数据，这有助于并行化分布式数据处理，同时把在 executor 之间发送数据产生的网络流量降到最低。
 
@@ -28,13 +27,12 @@ Spark 用分区管理数据，这有助于并行化分布式数据处理，同�
 * 节点分布
 * 重新分区
 
-[TIP]
-====
-阅读以下文档，了解专家对这一主题的看法：
+!!! tip
 
-* [How Many Partitions Does An RDD Have?](https://databricks.gitbooks.io/databricks-spark-knowledge-base/content/performance_optimization/how_many_partitions_does_an_rdd_have.html)
-* [Tuning Spark](https://spark.apache.org/docs/latest/tuning.html)（Spark 官方文档） { #httpssparkapacheorgdocslatesttuninghtmltuning-spark-the-official-documentation-of-spark }
-====
+    阅读以下文档，了解专家对这一主题的看法：
+
+    * [How Many Partitions Does An RDD Have?](https://databricks.gitbooks.io/databricks-spark-knowledge-base/content/performance_optimization/how_many_partitions_does_an_rdd_have.html)
+    * [Tuning Spark](https://spark.apache.org/docs/latest/tuning.html)（Spark 官方文档）
 
 默认情况下，Spark 会为每个 HDFS 分区创建一个 RDD 分区，HDFS 分区默认大小为 64MB（摘自 [Spark 编程指南](http://spark.apache.org/docs/latest/programming-guide.html#external-datasets)）。
 
@@ -57,8 +55,9 @@ res0: Long = 100
 
 执行 Spark 作业（即 `sc.parallelize(1 to 100).count`）时，会在 [Spark shell 应用程序 UI](http://localhost:4040/jobs) 中看到以下内容。
 
-.UI 中以 Total tasks 显示的分区数
-image::spark-partitions-ui-stages.png[align="center"]
+**UI 中以 Total tasks 显示的分区数**
+
+![](../images/spark-partitions-ui-stages.png)
 
 Total 中显示 `8` 个任务，是因为我用的是一台 8 核笔记本电脑，而默认情况下分区数等于 *所有* 可用核数。
 
@@ -74,8 +73,9 @@ scala> sc.parallelize(1 to 100, 2).count
 res1: Long = 100
 ```
 
-.UI 中的 Total tasks 显示 2 个分区
-image::spark-partitions-ui-stages-2-partitions.png[align="center"]
+**UI 中的 Total tasks 显示 2 个分区**
+
+![](../images/spark-partitions-ui-stages-2-partitions.png)
 
 随时可以用 RDD 的方法 `partitions` 查询分区数：
 
@@ -109,20 +109,19 @@ res2: Int = 4
 
 只有未压缩的文件才能按上述方式处理。
 
-对压缩文件（`file.txt.gz` 而不是 `file.txt` 之类）使用 `textFile` 时，Spark 会禁用切分，从而得到只有 1 个分区的 RDD（因为对 gzip 文件的读取无法并行）。这种情况下，要修改分区数，应当进行<<repartitioning, 重新分区>>。
+对压缩文件（`file.txt.gz` 而不是 `file.txt` 之类）使用 `textFile` 时，Spark 会禁用切分，从而得到只有 1 个分区的 RDD（因为对 gzip 文件的读取无法并行）。这种情况下，要修改分区数，应当进行[重新分区](#repartitioning)。
 
 有些操作（例如 `map`、`flatMap`、`filter`）不保留分区方式。
 
 操作 `map`、`flatMap`、`filter` 会对每个分区应用一个函数。
 
-=== [[repartitioning]][[repartition]] 重新分区 RDD：转换操作 `repartition`
+## <span id="repartition"></span>重新分区 RDD：转换操作 `repartition` { #repartitioning }
 
-[source, scala]
-----
+```scala
 repartition(numPartitions: Int)(implicit ord: Ordering[T] = null): RDD[T]
-----
+```
 
-`repartition` 就是传入 `numPartitions` 并打开 `shuffle` 的 <<coalesce, coalesce>>。
+`repartition` 就是传入 `numPartitions` 并打开 `shuffle` 的 [coalesce](#coalesce)。
 
 从下面的计算可以看出，`repartition(5)` 会以数据本地性 `NODE_LOCAL` 启动 5 个任务。
 
@@ -161,18 +160,21 @@ rdd = rdd.repartition(100)
 执行这两行后，`rdd` 最终恰好有 100 个大小大致相等的分区。
 
 * `rdd.repartition(N)` 执行一次 `shuffle`，把数据切分成 `N` 份
-** 分区以轮询方式进行
+    * 分区以轮询方式进行
 
-TIP: 如果现有分区方案不适用，可以编写自己的自定义分区器。
+!!! tip
 
-TIP: 熟悉一下 [Hadoop 的 TextInputFormat](https://hadoop.apache.org/docs/current/api/org/apache/hadoop/mapred/TextInputFormat.html) 会很有帮助。
+    如果现有分区方案不适用，可以编写自己的自定义分区器。
 
-=== [[coalesce]] 转换操作 `coalesce`
+!!! tip
 
-[source, scala]
-----
+    熟悉一下 [Hadoop 的 TextInputFormat](https://hadoop.apache.org/docs/current/api/org/apache/hadoop/mapred/TextInputFormat.html) 会很有帮助。
+
+## 转换操作 `coalesce` { #coalesce }
+
+```scala
 coalesce(numPartitions: Int, shuffle: Boolean = false)(implicit ord: Ordering[T] = null): RDD[T]
-----
+```
 
 转换操作 `coalesce` 用于修改分区数。根据标志 `shuffle`（默认关闭，即 `false`），它可能触发 shuffle。
 
@@ -207,4 +209,5 @@ res4: String =
  +-(8) MapPartitionsRDD[2] at coalesce at <console>:27 []
     |  ParallelCollectionRDD[0] at parallelize at <console>:24 []
 ```
-<1> `shuffle` 默认为 `false`，这里为了演示而显式写出。注意分区数与源 RDD `rdd` 的分区数保持相同。
+
+1. `shuffle` 默认为 `false`，这里为了演示而显式写出。注意分区数与源 RDD `rdd` 的分区数保持相同。

@@ -44,7 +44,7 @@ RDD 的特性（拆解其名称）：
 * **并行（Parallel）**，即并行处理数据。
 * **有类型（Typed）**——RDD 的记录有类型，例如 `RDD[Long]` 中的 `Long`，或 `RDD[(Int, String)]` 中的 `(Int, String)`。
 * **已分区（Partitioned）**——记录被分区（拆分为逻辑分区）并分布到集群中的各个节点上。
-* **位置偏好（Location-Stickiness）**——`RDD` 可以为计算分区定义 <<preferredLocations, 放置偏好>>（尽可能靠近记录）。
+* **位置偏好（Location-Stickiness）**——`RDD` 可以为计算分区定义放置偏好（尽可能靠近记录）。
 
 !!! note
     **首选位置（Preferred location）**（又称 *本地性偏好*、*放置偏好* 或 *本地性信息*）是关于 RDD 记录所在位置的信息（Spark 的 [DAGScheduler](../scheduler/DAGScheduler.md#preferred-locations) 用它来决定在哪里计算分区，使任务尽可能靠近数据）。

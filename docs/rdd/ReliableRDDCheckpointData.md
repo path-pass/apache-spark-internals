@@ -6,37 +6,34 @@
 
 创建 ReliableRDDCheckpointData 需要以下参数：
 
-* [[rdd]] rdd:RDD.md[++RDD[T]++]
+* <span id="rdd"></span> [`RDD[T]`](RDD.md)
 
-算子 rdd:RDD.md#checkpoint[RDD.checkpoint] 会创建 ReliableRDDCheckpointData。
+算子 [RDD.checkpoint](RDD.md#checkpoint) 会创建 ReliableRDDCheckpointData。
 
-== [[cpDir]][[checkpointPath]] 检查点目录
+## <span id="checkpointPath"></span>检查点目录 { #cpDir }
 
-ReliableRDDCheckpointData 会在 SparkContext.md#checkpointDir[应用程序范围的检查点目录]下创建一个子目录，用于为给定的 <<rdd, RDD>> <<doCheckpoint, 设置检查点>>。
+ReliableRDDCheckpointData 会在[应用程序范围的检查点目录](../SparkContext.md#checkpointDir)下创建一个子目录，用于为给定的 [RDD](#rdd) [设置检查点](#doCheckpoint)。
 
-子目录的名称使用 <<rdd, RDD>> 的 rdd:RDD.md#id[唯一标识符]：
+子目录的名称使用 [RDD](#rdd) 的[唯一标识符](RDD.md)：
 
-[source,plaintext]
-----
+```text
 rdd-[id]
-----
+```
 
-== [[doCheckpoint]] 为 RDD 设置检查点
+## 为 RDD 设置检查点 { #doCheckpoint }
 
-[source, scala]
-----
+```scala
 doCheckpoint(): CheckpointRDD[T]
-----
+```
 
-doCheckpoint 把 <<rdd, RDD>> rdd:ReliableCheckpointRDD.md#writeRDDToCheckpointDirectory[写入]<<cpDir, 检查点目录>>（这会创建一个新的 RDD）。
+doCheckpoint 把 [RDD](#rdd) [写入](ReliableCheckpointRDD.md#writeRDDToCheckpointDirectory)[检查点目录](#cpDir)（这会创建一个新的 RDD）。
 
-启用配置属性 configuration-properties.md#spark.cleaner.referenceTracking.cleanCheckpoints[spark.cleaner.referenceTracking.cleanCheckpoints] 时，doCheckpoint 会针对新 RDD 调用 SparkContext.md#cleaner[ContextCleaner] 的 core:ContextCleaner.md#registerRDDCheckpointDataForCleanup[registerRDDCheckpointDataForCleanup]。
+启用配置属性 [spark.cleaner.referenceTracking.cleanCheckpoints](../configuration-properties.md) 时，doCheckpoint 会针对新 RDD 调用 [ContextCleaner](../SparkContext.md) 的 [registerRDDCheckpointDataForCleanup](../core/ContextCleaner.md#registerRDDCheckpointDataForCleanup)。
 
 最后，doCheckpoint 记录如下 INFO 日志，并返回新的 RDD。
 
-[source,plaintext]
-----
+```text
 Done checkpointing RDD [id] to [cpDir], new parent is RDD [id]
-----
+```
 
-doCheckpoint 是 rdd:RDDCheckpointData.md#doCheckpoint[RDDCheckpointData] 抽象的一部分。
+doCheckpoint 是 [RDDCheckpointData](RDDCheckpointData.md#doCheckpoint) 抽象的一部分。

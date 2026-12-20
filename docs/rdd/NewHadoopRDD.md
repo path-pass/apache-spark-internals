@@ -1,28 +1,32 @@
-== [[NewHadoopRDD]] NewHadoopRDD
+# NewHadoopRDD { #NewHadoopRDD }
 
-`NewHadoopRDD` 是一种键为 `K`、值为 `V` 的 rdd:index.md[RDD]。
+`NewHadoopRDD` 是一种键为 `K`、值为 `V` 的 [RDD](index.md)。
 
-以下情况会<<creating-instance, 创建 `NewHadoopRDD`>>：
+以下情况会[创建 `NewHadoopRDD`](#creating-instance)：
 
 * `SparkContext.newAPIHadoopFile`
 * `SparkContext.newAPIHadoopRDD`
 * （间接）`SparkContext.binaryFiles`
 * （间接）`SparkContext.wholeTextFiles`
 
-NOTE: `NewHadoopRDD` 是 `BinaryFileRDD` 和 `WholeTextFileRDD` 的基类。
+!!! note
 
-=== [[getPreferredLocations]] `getPreferredLocations` 方法
+    `NewHadoopRDD` 是 `BinaryFileRDD` 和 `WholeTextFileRDD` 的基类。
 
-CAUTION: FIXME
+## `getPreferredLocations` 方法 { #getPreferredLocations }
 
-=== [[creating-instance]] 创建 NewHadoopRDD 实例
+!!! caution
+
+    FIXME
+
+## 创建 NewHadoopRDD 实例 { #creating-instance }
 
 创建 `NewHadoopRDD` 需要以下参数：
 
-* [[sc]] SparkContext.md[]
-* [[inputFormatClass]] HDFS 的 `InputFormat[K, V]`
-* [[keyClass]] `K` 的类名
-* [[valueClass]] `V` 的类名
-* [[_conf]] 标记为 transient 的 HDFS `Configuration`
+* <span id="sc"></span> [SparkContext](../SparkContext.md)
+* <span id="inputFormatClass"></span> HDFS 的 `InputFormat[K, V]`
+* <span id="keyClass"></span> `K` 的类名
+* <span id="valueClass"></span> `V` 的类名
+* <span id="_conf"></span> 标记为 transient 的 HDFS `Configuration`
 
-`NewHadoopRDD` 会初始化<<internal-registries, 内部注册表和计数器>>。
+`NewHadoopRDD` 会初始化内部注册表和计数器。

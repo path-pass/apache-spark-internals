@@ -467,135 +467,138 @@ zipPartitionsWithEvaluator[U: ClassTag](
 <!---
 ## Review Me
 
-== [[storageLevel]][[getStorageLevel]] StorageLevel
+## <span id="getStorageLevel"></span>StorageLevel { #storageLevel }
 
-RDD can have a storage:StorageLevel.md[StorageLevel] specified. The default StorageLevel is storage:StorageLevel.md#NONE[NONE].
+RDD can have a [StorageLevel](../storage/StorageLevel.md) specified. The default StorageLevel is [NONE](../storage/StorageLevel.md).
 
-storageLevel can be specified using <<persist, persist>> method.
+storageLevel can be specified using persist method.
 
-storageLevel becomes NONE again after <<unpersist, unpersisting>>.
+storageLevel becomes NONE again after unpersisting.
 
 The current StorageLevel is available using `getStorageLevel` method.
 
-[source, scala]
-----
+```scala
 getStorageLevel: StorageLevel
-----
+```
 
-== [[id]] Unique Identifier
+## Unique Identifier { #id }
 
-[source, scala]
-----
+```scala
 id: Int
-----
+```
 
-id is an *unique identifier* (aka *RDD ID*) in the given <<_sc, SparkContext>>.
+id is an *unique identifier* (aka *RDD ID*) in the given [SparkContext](#_sc).
 
-id requests the <<sc, SparkContext>> for SparkContext.md#newRddId[newRddId] right when RDD is created.
+id requests the [SparkContext](#sc) for [newRddId](../SparkContext.md) right when RDD is created.
 
-== [[getOrCompute]] Getting Or Computing RDD Partition
+## Getting Or Computing RDD Partition { #getOrCompute }
 
-[source, scala]
-----
+```scala
 getOrCompute(
   partition: Partition,
   context: TaskContext): Iterator[T]
-----
+```
 
-`getOrCompute` creates a storage:BlockId.md#RDDBlockId[RDDBlockId] for the <<id, RDD id>> and the [partition index](Partition.md#index).
+`getOrCompute` creates a [RDDBlockId](../storage/BlockId.md#RDDBlockId) for the RDD id and the [partition index](Partition.md#index).
 
-`getOrCompute` requests the `BlockManager` to storage:BlockManager.md#getOrElseUpdate[getOrElseUpdate] for the block ID (with the <<storageLevel, storage level>> and the `makeIterator` function).
+`getOrCompute` requests the `BlockManager` to [getOrElseUpdate](../storage/BlockManager.md#getOrElseUpdate) for the block ID (with the storage level and the `makeIterator` function).
 
-NOTE: `getOrCompute` uses core:SparkEnv.md#get[SparkEnv] to access the current core:SparkEnv.md#blockManager[BlockManager].
+!!! note
 
-[[getOrCompute-readCachedBlock]]
+    `getOrCompute` uses [SparkEnv](../SparkEnv.md) to access the current [BlockManager](../SparkEnv.md#blockManager).
+
+<span id="getOrCompute-readCachedBlock"></span>
 `getOrCompute` records whether...FIXME (readCachedBlock)
 
-`getOrCompute` branches off per the response from the storage:BlockManager.md#getOrElseUpdate[BlockManager] and whether the internal `readCachedBlock` flag is now on or still off. In either case, `getOrCompute` creates an spark-InterruptibleIterator.md[InterruptibleIterator].
+`getOrCompute` branches off per the response from the [BlockManager](../storage/BlockManager.md#getOrElseUpdate) and whether the internal `readCachedBlock` flag is now on or still off. In either case, `getOrCompute` creates an [InterruptibleIterator](../InterruptibleIterator.md).
 
-NOTE: spark-InterruptibleIterator.md[InterruptibleIterator] simply delegates to a wrapped internal `Iterator`, but allows for [task killing functionality](../scheduler/TaskContext.md#isInterrupted).
+!!! note
+
+    [InterruptibleIterator](../InterruptibleIterator.md) simply delegates to a wrapped internal `Iterator`, but allows for [task killing functionality](../scheduler/TaskContext.md#isInterrupted).
 
 For a `BlockResult` available and `readCachedBlock` flag on, `getOrCompute`...FIXME
 
 For a `BlockResult` available and `readCachedBlock` flag off, `getOrCompute`...FIXME
 
-NOTE: The `BlockResult` could be found in a local block manager or fetched from a remote block manager. It may also have been stored (persisted) just now. In either case, the `BlockResult` is available (and storage:BlockManager.md#getOrElseUpdate[BlockManager.getOrElseUpdate] gives a `Left` value with the `BlockResult`).
+!!! note
+
+    The `BlockResult` could be found in a local block manager or fetched from a remote block manager. It may also have been stored (persisted) just now. In either case, the `BlockResult` is available (and [BlockManager.getOrElseUpdate](../storage/BlockManager.md#getOrElseUpdate) gives a `Left` value with the `BlockResult`).
 
 For `Right(iter)` (regardless of the value of `readCachedBlock` flag since...FIXME), `getOrCompute`...FIXME
 
-NOTE: storage:BlockManager.md#getOrElseUpdate[BlockManager.getOrElseUpdate] gives a `Right(iter)` value to indicate an error with a block.
+!!! note
 
-NOTE: `getOrCompute` is used on Spark executors.
+    [BlockManager.getOrElseUpdate](../storage/BlockManager.md#getOrElseUpdate) gives a `Right(iter)` value to indicate an error with a block.
 
-NOTE: `getOrCompute` is used exclusively when RDD is requested for the <<iterator, iterator over values in a partition>>.
+!!! note
 
-== [[checkpointRDD]] Getting CheckpointRDD
+    `getOrCompute` is used on Spark executors.
 
-[source, scala]
-----
+!!! note
+
+    `getOrCompute` is used exclusively when RDD is requested for the [iterator over values in a partition](#iterator).
+
+## Getting CheckpointRDD { #checkpointRDD }
+
+```scala
 checkpoint Option[CheckpointRDD[T]]
-----
+```
 
-checkpointRDD gives the CheckpointRDD from the <<checkpointData, checkpointData>> internal registry if available (if the RDD was checkpointed).
+checkpointRDD gives the CheckpointRDD from the [checkpointData](#checkpointData) internal registry if available (if the RDD was checkpointed).
 
-checkpointRDD is used when RDD is requested for the <<dependencies, dependencies>>, <<partitions, partitions>> and <<preferredLocations, preferredLocations>>.
+checkpointRDD is used when RDD is requested for the [dependencies](#dependencies), [partitions](#partitions) and [preferredLocations](#preferredLocations).
 
-== [[isCheckpointedAndMaterialized]] isCheckpointedAndMaterialized Method
+## isCheckpointedAndMaterialized Method { #isCheckpointedAndMaterialized }
 
-[source, scala]
-----
+```scala
 isCheckpointedAndMaterialized: Boolean
-----
+```
 
 isCheckpointedAndMaterialized...FIXME
 
-isCheckpointedAndMaterialized is used when RDD is requested to <<computeOrReadCheckpoint, computeOrReadCheckpoint>>, <<localCheckpoint, localCheckpoint>> and <<isCheckpointed, isCheckpointed>>.
+isCheckpointedAndMaterialized is used when RDD is requested to [computeOrReadCheckpoint](#computeOrReadCheckpoint), localCheckpoint and isCheckpointed.
 
-== [[getNarrowAncestors]] getNarrowAncestors Method
+## getNarrowAncestors Method { #getNarrowAncestors }
 
-[source, scala]
-----
+```scala
 getNarrowAncestors: Seq[RDD[_]]
-----
+```
 
 getNarrowAncestors...FIXME
 
 getNarrowAncestors is used when StageInfo is requested to [fromStage](../scheduler/StageInfo.md#fromStage).
 
-== [[persist]] Persisting RDD
+## Persisting RDD { #persist }
 
-[source, scala]
-----
+```scala
 persist(): this.type
 persist(
   newLevel: StorageLevel): this.type
-----
+```
 
-Refer to spark-rdd-caching.md#persist[Persisting RDD].
+Refer to [Persisting RDD](spark-rdd-caching.md#persist).
 
-== [[persist-internal]] persist Internal Method
+## persist Internal Method { #persist-internal }
 
-[source, scala]
-----
+```scala
 persist(
   newLevel: StorageLevel,
   allowOverride: Boolean): this.type
-----
+```
 
 persist...FIXME
 
-persist (private) is used when RDD is requested to <<persist, persist>> and <<localCheckpoint, localCheckpoint>>.
+persist (private) is used when RDD is requested to persist and localCheckpoint.
 
-== [[computeOrReadCheckpoint]] Computing Partition or Reading From Checkpoint
+## Computing Partition or Reading From Checkpoint { #computeOrReadCheckpoint }
 
-[source, scala]
-----
+```scala
 computeOrReadCheckpoint(
   split: Partition,
   context: TaskContext): Iterator[T]
-----
+```
 
-computeOrReadCheckpoint reads `split` partition from a checkpoint (<<isCheckpointedAndMaterialized, if available already>>) or <<compute, computes it>> yourself.
+computeOrReadCheckpoint reads `split` partition from a checkpoint (if available already) or [computes it](#compute) yourself.
 
-computeOrReadCheckpoint is used when RDD is requested to <<iterator, compute records for a partition>> or <<getOrCompute, getOrCompute>>.
+computeOrReadCheckpoint is used when RDD is requested to [compute records for a partition](#iterator) or [getOrCompute](#getOrCompute).
 -->

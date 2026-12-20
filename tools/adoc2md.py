@@ -164,6 +164,7 @@ class Converter:
             return f"\x00{len(codes) - 1}\x00"
 
         s = s.replace("\\{", "{")  # AsciiDoc 属性转义(行内代码中同样生效)
+        s = re.sub(r"\+\+(?!https?://)([^+\n]+?)\+\+", r"`\1`", s)  # ++直通文字++ → 行内代码
         s = re.sub(r"(`+)(?!\s*$).*?\1", keep, s)
         s = s.replace("{java-javadoc-url}", "{{ java.api }}")
 
@@ -443,6 +444,7 @@ def selfcheck():
     assert cv("=== \"Scala\"\n\n    x") == "=== \"Scala\"\n\n    x"
     assert cv("* a\n** b") == "* a\n    * b"
     assert cv("# T\n\n=== [[a]] A\n") == "# T\n\n## A { #a }\n"
+    assert cv("一个 webui:SparkUI.md[++RDD[T]++]") == "一个 [`RDD[T]`](SparkUI.md)"
     assert cv("可以<<FIXME, FIXME>>，见<<b, `b`>>时") == "可以 [FIXME](#FIXME)，见 [`b`](#b) 时"
     assert cv('[cols="1,2",options="header"]\n|===\n| A | B\n| x\na| y\n|===\n') == "| A | B |\n|---|---|\n| x | y |\n"
     assert cv("# T\n\n## B\n\n=== [[a]] A\n") == "# T\n\n## B\n\n## A { #a }\n"

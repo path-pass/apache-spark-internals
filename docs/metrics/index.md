@@ -60,9 +60,9 @@ val metricsSystem = SparkEnv.get.metricsSystem
 
 ## <span id="MetricsConfig"> MetricsConfig { #metricsconfig }
 
-`MetricsConfig` 是 [MetricsSystem](MetricsSystem.md) 的配置（即指标 spark-metrics-Source.md[源]和 spark-metrics-Sink.md[sink]）。
+`MetricsConfig` 是 [MetricsSystem](MetricsSystem.md) 的配置（即指标[源](Source.md)和 [sink](Sink.md)）。
 
-*metrics.properties* 是默认的指标配置文件，通过配置属性 spark-metrics-properties.md#spark.metrics.conf[spark.metrics.conf] 配置。加载该文件时，Spark 优先使用指定路径，其次使用 Spark 的 CLASSPATH。
+*metrics.properties* 是默认的指标配置文件，通过配置属性 [spark.metrics.conf](configuration-properties.md#spark.metrics.conf) 配置。加载该文件时，Spark 优先使用指定路径，其次使用 Spark 的 CLASSPATH。
 
 `MetricsConfig` 也接受以 ``spark.metrics.conf.`` 为前缀的配置属性所给出的指标配置。
 
@@ -70,13 +70,15 @@ Spark 自带文件 `conf/metrics.properties.template`，它是指标配置的模
 
 ## <span id="MetricsServlet"> 指标 sink MetricsServlet { #metricsservlet-metrics-sink }
 
-指标 sink 中有一个 spark-metrics-MetricsServlet.md[MetricsServlet]，在 spark-metrics-MetricsConfig.md[指标配置]中配置了指标 sink *sink.servlet* 时使用。
+指标 sink 中有一个 [MetricsServlet](MetricsServlet.md)，在[指标配置](MetricsConfig.md)中配置了指标 sink *sink.servlet* 时使用。
 
-CAUTION: FIXME 说明配置文件和属性
+!!! caution
+
+    FIXME 说明配置文件和属性
 
 ## <span id="JmxSink"> 指标 sink JmxSink { #jmxsink-metrics-sink }
 
-在 spark-metrics-MetricsConfig.md[指标配置]中启用 `org.apache.spark.metrics.sink.JmxSink`。
+在[指标配置](MetricsConfig.md)中启用 `org.apache.spark.metrics.sink.JmxSink`。
 
 然后就可以用 `jconsole` 通过 JMX 访问 Spark 指标。
 
@@ -145,9 +147,13 @@ X-Frame-Options: SAMEORIGIN
 }
 ```
 
-NOTE: 可以通过 Spark 子系统对应的“主”端口访问它的 `MetricsSystem`，例如 `driver` 用 `4040`，Spark Standalone 的 `master` 和 `applications` 用 `8080`。
+!!! note
 
-NOTE: 必须带上末尾的斜杠（`/`）才能看到输出。
+    可以通过 Spark 子系统对应的“主”端口访问它的 `MetricsSystem`，例如 `driver` 用 `4040`，Spark Standalone 的 `master` 和 `applications` 用 `8080`。
+
+!!! note
+
+    必须带上末尾的斜杠（`/`）才能看到输出。
 
 ## Spark Standalone Master { #spark-standalone-master }
 

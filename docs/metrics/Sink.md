@@ -1,10 +1,10 @@
 # Sink { #sink }
 
-`Sink` 是 *指标 sink* 的<<contract, 契约>>。
+`Sink` 是 *指标 sink* 的[契约](#contract)。
 
-[[contract]]
-[source, scala]
-----
+<span id="contract"></span>
+
+```scala
 package org.apache.spark.metrics.sink
 
 trait Sink {
@@ -12,53 +12,34 @@ trait Sink {
   def stop(): Unit
   def report(): Unit
 }
-----
+```
 
-NOTE: `Sink` 是一个 `private[spark]` 契约。
+!!! note
 
-.Sink 契约
-[cols="1,2",options="header",width="100%"]
-|===
-| 方法
-| 说明
+    `Sink` 是一个 `private[spark]` 契约。
 
-| `start`
-| [[start]] 以下情况会使用：……FIXME
+**Sink 契约**
 
-| `stop`
-| [[stop]] 以下情况会使用：……FIXME
+| 方法 | 说明 |
+|---|---|
+| `start` | <span id="start"></span> 以下情况会使用：……FIXME |
+| `stop` | <span id="stop"></span> 以下情况会使用：……FIXME |
+| `report` | <span id="report"></span> 以下情况会使用：……FIXME |
 
-| `report`
-| [[report]] 以下情况会使用：……FIXME
-|===
+<span id="implementations"></span>
 
-[[implementations]]
-.Sinks
-[cols="1,2",options="header",width="100%"]
-|===
-| Sink
-| 说明
+**Sinks**
 
-| `ConsoleSink`
-| [[ConsoleSink]]
+| Sink | 说明 |
+|---|---|
+| `ConsoleSink` | <span id="ConsoleSink"></span> |
+| `CsvSink` | <span id="CsvSink"></span> |
+| `GraphiteSink` | <span id="GraphiteSink"></span> |
+| `JmxSink` | <span id="JmxSink"></span> |
+| [MetricsServlet](MetricsServlet.md) | <span id="MetricsServlet"></span> |
+| `Slf4jSink` | <span id="Slf4jSink"></span> |
+| `StatsdSink` | <span id="StatsdSink"></span> |
 
-| `CsvSink`
-| [[CsvSink]]
+!!! note
 
-| `GraphiteSink`
-| [[GraphiteSink]]
-
-| `JmxSink`
-| [[JmxSink]]
-
-| spark-metrics-MetricsServlet.md[MetricsServlet]
-| [[MetricsServlet]]
-
-| `Slf4jSink`
-| [[Slf4jSink]]
-
-| `StatsdSink`
-| [[StatsdSink]]
-|===
-
-NOTE: Spark 2.3 中所有已知的 <<implementations, Sink>> 都在 Scala 包 `org.apache.spark.metrics.sink` 中。
+    Spark 2.3 中所有已知的 [Sink](#implementations) 都在 Scala 包 `org.apache.spark.metrics.sink` 中。

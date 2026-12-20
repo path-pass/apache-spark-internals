@@ -2,61 +2,51 @@
 
 *RDDCheckpointData* 是 RDD 检查点相关信息的抽象。
 
-== [[implementations]] 可用的 RDDCheckpointData
+## 可用的 RDDCheckpointData { #implementations }
 
-[cols="30,70",options="header",width="100%"]
-|===
-| RDDCheckpointData
-| 描述
+| RDDCheckpointData | 描述 |
+|---|---|
+| [LocalRDDCheckpointData](LocalRDDCheckpointData.md) | <span id="LocalRDDCheckpointData"></span> |
+| [ReliableRDDCheckpointData](ReliableRDDCheckpointData.md) | <span id="ReliableRDDCheckpointData"></span> [可靠检查点](checkpointing.md#reliable-checkpointing) |
 
-| rdd:LocalRDDCheckpointData.md[LocalRDDCheckpointData]
-| [[LocalRDDCheckpointData]]
-
-| rdd:ReliableRDDCheckpointData.md[ReliableRDDCheckpointData]
-| [[ReliableRDDCheckpointData]] [可靠检查点](checkpointing.md#reliable-checkpointing)
-
-|===
-
-== [[creating-instance]] 创建实例
+## 创建实例 { #creating-instance }
 
 创建 RDDCheckpointData 需要以下参数：
 
-* [[rdd]] rdd:RDD.md[RDD]
+* <span id="rdd"></span> [RDD](RDD.md)
 
-== [[Serializable]] 作为 Serializable 的 RDDCheckpointData
+## 作为 Serializable 的 RDDCheckpointData { #Serializable }
 
 RDDCheckpointData 实现了 java.io.Serializable。
 
-== [[cpState]] 状态
+## 状态 { #cpState }
 
-* [[Initialized]] Initialized
+* <span id="Initialized"></span> Initialized
 
-* [[CheckpointingInProgress]] CheckpointingInProgress
+* <span id="CheckpointingInProgress"></span> CheckpointingInProgress
 
-* [[Checkpointed]] Checkpointed
+* <span id="Checkpointed"></span> Checkpointed
 
-== [[checkpoint]] 为 RDD 设置检查点
+## 为 RDD 设置检查点 { #checkpoint }
 
-[source, scala]
-----
+```scala
 checkpoint(): CheckpointRDD[T]
-----
+```
 
-只有处于 <<Initialized, Initialized>> 状态时，checkpoint 才会把<<cpState, 状态>>改为 <<CheckpointingInProgress, CheckpointingInProgress>>。否则，checkpoint 什么也不做，直接返回。
+只有处于 [Initialized](#Initialized) 状态时，checkpoint 才会把[状态](#cpState)改为 [CheckpointingInProgress](#CheckpointingInProgress)。否则，checkpoint 什么也不做，直接返回。
 
-checkpoint 调用 <<doCheckpoint, doCheckpoint>>，得到一个 CheckpointRDD，并将其保存在内部字段 <<cpRDD, cpRDD>> 中。
+checkpoint 调用 [doCheckpoint](#doCheckpoint)，得到一个 CheckpointRDD，并将其保存在内部字段 cpRDD 中。
 
-checkpoint 把<<cpState, 状态>>改为 <<Checkpointed, Checkpointed>>。
+checkpoint 把[状态](#cpState)改为 [Checkpointed](#Checkpointed)。
 
-最后，checkpoint 调用给定 <<rdd, RDD>> 的 rdd:RDD.md#markCheckpointed[markCheckpointed]。
+最后，checkpoint 调用给定 [RDD](#rdd) 的 [markCheckpointed](RDD.md)。
 
-调用 RDD 的 rdd:RDD.md#doCheckpoint[doCheckpoint] 时，会使用 checkpoint。
+调用 RDD 的 [doCheckpoint](RDD.md#doCheckpoint) 时，会使用 checkpoint。
 
-== [[doCheckpoint]] 方法 doCheckpoint
+## 方法 doCheckpoint { #doCheckpoint }
 
-[source, scala]
-----
+```scala
 doCheckpoint(): CheckpointRDD[T]
-----
+```
 
-请求 RDDCheckpointData <<checkpoint, 为 RDD 设置检查点>>时，会使用 doCheckpoint。
+请求 RDDCheckpointData [为 RDD 设置检查点](#checkpoint)时，会使用 doCheckpoint。

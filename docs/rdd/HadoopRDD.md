@@ -2,7 +2,7 @@
 
 [HadoopRDD](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.HadoopRDD) 是一种 RDD，提供核心功能，用旧版 MapReduce API（[org.apache.hadoop.mapred](https://hadoop.apache.org/docs/current/api/org/apache/hadoop/mapred/package-summary.html)）读取存储在 HDFS、本地文件系统（所有节点都可访问）或任何 Hadoop 支持的文件系统 URI 中的数据。
 
-调用 SparkContext.md[] 的以下方法会创建 HadoopRDD：
+调用 [SparkContext](../SparkContext.md) 的以下方法会创建 HadoopRDD：
 
 * `hadoopFile`
 * `textFile`（示例中最常用！）
@@ -36,22 +36,24 @@ scala> sc.textFile("README.md").count
 
 HadoopRDD 不会设置检查点，调用 `checkpoint()` 时什么也不做。
 
-[CAUTION]
-====
-FIXME
+!!! caution
 
-* `InputMetrics` 是什么？
-* `JobConf` 是什么？
-* InputSplit `FileSplit` 和 `CombineFileSplit` 是什么？ * `InputFormat` 和 `Configurable` 的子类型有哪些？
-* InputFormat 的 RecordReader 是什么？它会创建键和值，它们是什么？
-* Hadoop Split 是什么？是 Hadoop 读取时的输入分片吗？参见 `InputFormat.getSplits` { #whats-hadoop-split-input-splits-for-hadoop-reads-see-inputformatgetsplits }
-====
+    FIXME
 
-=== [[getPreferredLocations]] `getPreferredLocations` 方法
+    * `InputMetrics` 是什么？
+    * `JobConf` 是什么？
+    * InputSplit `FileSplit` 和 `CombineFileSplit` 是什么？
+    * `InputFormat` 和 `Configurable` 的子类型有哪些？
+    * InputFormat 的 RecordReader 是什么？它会创建键和值，它们是什么？
+    * Hadoop Split 是什么？是 Hadoop 读取时的输入分片吗？参见 `InputFormat.getSplits`
 
-CAUTION: FIXME
+## `getPreferredLocations` 方法 { #getPreferredLocations }
 
-=== [[getPartitions]] `getPartitions` 方法
+!!! caution
+
+    FIXME
+
+## `getPartitions` 方法 { #getPartitions }
 
 HadoopRDD 的分区数（即 `getPartitions` 的返回值）用 `InputFormat.getSplits(jobConf, minPartitions)` 计算，其中 `minPartitions` 只是一个提示，表示至少想要多少个分区。既然只是提示，实际分区数不一定恰好等于给定的数目。
 
@@ -63,4 +65,6 @@ HadoopRDD 的分区数（即 `getPartitions` 的返回值）用 `InputFormat.get
 >
 > （FileInputFormat 是所有基于文件的 InputFormat 的基类，它提供了 getSplits(JobConf, int) 的通用实现。FileInputFormat 的子类还可以覆盖方法 isSplitable（FileSystem, Path），确保输入文件不被拆分，而是由 Mapper 整体处理。）
 
-TIP: 阅读 [org.apache.hadoop.mapred.FileInputFormat.getSplits 的源码](https://github.com/apache/hadoop/blob/trunk/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/FileInputFormat.java#L319)可能会有所启发。
+!!! tip
+
+    阅读 [org.apache.hadoop.mapred.FileInputFormat.getSplits 的源码](https://github.com/apache/hadoop/blob/trunk/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/FileInputFormat.java#L319)可能会有所启发。

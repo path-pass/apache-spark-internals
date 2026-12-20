@@ -51,38 +51,39 @@ X-XSS-Protection: 1; mode=block
     ...
 ```
 
-仅在[启动](MetricsSystem.md#start) `MetricsSystem` 并请求它[注册指标 sink](MetricsSystem.md#registerSinks)时，才会<<creating-instance, 创建>> `MetricsServlet`。
+仅在[启动](MetricsSystem.md#start) `MetricsSystem` 并请求它[注册指标 sink](MetricsSystem.md#registerSinks)时，才会[创建](#creating-instance) `MetricsServlet`。
 
-可以用（spark-metrics-MetricsConfig.md[指标配置]中）以 *sink.servlet* 为前缀的配置属性配置 `MetricsServlet`。不过这不是必需的，因为 `MetricsConfig` 会 spark-metrics-MetricsConfig.md#setDefaultProperties[确保] `MetricsServlet` 始终有配置。
+可以用（[指标配置](MetricsConfig.md)中）以 *sink.servlet* 为前缀的配置属性配置 `MetricsServlet`。不过这不是必需的，因为 `MetricsConfig` 会[确保](MetricsConfig.md#setDefaultProperties) `MetricsServlet` 始终有配置。
 
-`MetricsServlet` 使用 Jackson 的通用数据绑定包 [jackson-databind](https://fasterxml.github.io/jackson-databind/) 中的 <<mapper, ObjectMapper>>，并配合 [Dropwizard Metrics]({{ codahale.home }}) 库（即注册一个 Coda Hale `MetricsModule`）。
+`MetricsServlet` 使用 Jackson 的通用数据绑定包 [jackson-databind](https://fasterxml.github.io/jackson-databind/) 中的 [ObjectMapper](#mapper)，并配合 [Dropwizard Metrics]({{ codahale.home }}) 库（即注册一个 Coda Hale `MetricsModule`）。
 
-[[properties]]
-.MetricsServlet 的配置属性
-[cols="1,1,2",options="header",width="100%"]
-|===
-| 名称
-| 默认值
-| 说明
+<span id="properties"></span>
 
-| `path`
-| `/metrics/json/`
-| [[path]] 要绑定的 URI 路径前缀
+**MetricsServlet 的配置属性**
 
-| `sample`
-| `false`
-| [[sample]] 是否显示直方图的全部样本
-|===
+| 名称 | 默认值 | 说明 |
+|---|---|---|
+| `path` | `/metrics/json/` | <span id="path"></span> 要绑定的 URI 路径前缀 |
+| `sample` | `false` | <span id="sample"></span> 是否显示直方图的全部样本 |
 
-[[internal-registries]]
-.MetricsServlet 的内部属性（例如注册表、计数器和标志）
-[cols="1,2",options="header",width="100%"]
-|===
-| 名称
-| 说明
+<span id="internal-registries"></span>
 
-| `mapper`
-| [[mapper]] Jackson 的 [com.fasterxml.jackson.databind.ObjectMapper](https://fasterxml.github.io/jackson-databind/javadoc/2.6/com/fasterxml/jackson/databind/ObjectMapper.html)。原文说明：
+**MetricsServlet 的内部属性（例如注册表、计数器和标志）**
+
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">名称</th>
+<th markdown="span">说明</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`mapper`
+
+</td>
+<td markdown="block">
+
+<span id="mapper"></span> Jackson 的 [com.fasterxml.jackson.databind.ObjectMapper](https://fasterxml.github.io/jackson-databind/javadoc/2.6/com/fasterxml/jackson/databind/ObjectMapper.html)。原文说明：
 
 _"provides functionality for reading and writing JSON, either to and from basic POJOs (Plain Old Java Objects), or to and from a general-purpose JSON Tree Model (JsonNode), as well as related functionality for performing conversions."_
 
@@ -90,47 +91,70 @@ _"provides functionality for reading and writing JSON, either to and from basic 
 
 创建时，会请求 `mapper` 注册一个 Coda Hale [com.codahale.metrics.json.MetricsModule]({{ codahale.api }}/com/codahale/metrics/json/MetricsModule.html)。
 
-仅在调用 `MetricsServlet` 的 <<getMetricsSnapshot, getMetricsSnapshot>> 时使用。
+仅在调用 `MetricsServlet` 的 [getMetricsSnapshot](#getMetricsSnapshot) 时使用。
 
-| `servletPath`
-| [[servletPath]] 配置属性 <<path, path>> 的值
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| `servletShowSample`
-| [[servletShowSample]] 控制是否显示样本的标志（`true` 显示，`false` 不显示）。
+`servletPath`
 
-`servletShowSample` 取配置属性 <<sample, sample>> 的值（如已定义），否则为 `false`。
+</td>
+<td markdown="block">
 
-请求 <<mapper, ObjectMapper>> 注册 Coda Hale [com.codahale.metrics.json.MetricsModule]({{ codahale.api }}/com/codahale/metrics/json/MetricsModule.html) 时使用。
-|===
+<span id="servletPath"></span> 配置属性 [path](#path) 的值
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`servletShowSample`
+
+</td>
+<td markdown="block">
+
+<span id="servletShowSample"></span> 控制是否显示样本的标志（`true` 显示，`false` 不显示）。
+
+`servletShowSample` 取配置属性 [sample](#sample) 的值（如已定义），否则为 `false`。
+
+请求 [ObjectMapper](#mapper) 注册 Coda Hale [com.codahale.metrics.json.MetricsModule]({{ codahale.api }}/com/codahale/metrics/json/MetricsModule.html) 时使用。
+
+</td>
+</tr>
+</table>
 
 ## 创建实例 { #creating-instance }
 
 创建 `MetricsServlet` 需要以下参数：
 
-* [[property]] 配置属性（Java `Properties`）
-* [[registry]] `MetricRegistry` ([Dropwizard Metrics]({{ codahale.api }}/com/codahale/metrics/MetricRegistry.html)
-* [[securityMgr]] `SecurityManager`
+* <span id="property"></span> 配置属性（Java `Properties`）
+* <span id="registry"></span> `MetricRegistry` ([Dropwizard Metrics]({{ codahale.api }}/com/codahale/metrics/MetricRegistry.html)
+* <span id="securityMgr"></span> `SecurityManager`
 
-`MetricsServlet` 会初始化<<internal-registries, 内部注册表和计数器>>。
+`MetricsServlet` 会初始化[内部注册表和计数器](#internal-registries)。
 
-=== [[getMetricsSnapshot]] 获取指标快照：`getMetricsSnapshot` 方法
+## 获取指标快照：`getMetricsSnapshot` 方法 { #getMetricsSnapshot }
 
-[source, scala]
-----
+```scala
 getMetricsSnapshot(request: HttpServletRequest): String
-----
+```
 
-`getMetricsSnapshot` 只是请求 <<mapper, Jackson ObjectMapper>>（使用 [ObjectMapper.writeValueAsString](https://fasterxml.github.io/jackson-databind/javadoc/2.6/com/fasterxml/jackson/databind/ObjectMapper.html#writeValueAsString-java.lang.Object-)）把 <<registry, MetricRegistry>> 序列化为 JSON 字符串。
+`getMetricsSnapshot` 只是请求 [Jackson ObjectMapper](#mapper)（使用 [ObjectMapper.writeValueAsString](https://fasterxml.github.io/jackson-databind/javadoc/2.6/com/fasterxml/jackson/databind/ObjectMapper.html#writeValueAsString-java.lang.Object-)）把 [MetricRegistry](#registry) 序列化为 JSON 字符串。
 
-NOTE: 仅在调用 `MetricsServlet` 的 <<getHandlers, getHandlers>> 时使用 `getMetricsSnapshot`。
+!!! note
 
-=== [[getHandlers]] 获取 JSON Servlet 处理器：`getHandlers` 方法
+    仅在调用 `MetricsServlet` 的 [getHandlers](#getHandlers) 时使用 `getMetricsSnapshot`。
 
-[source, scala]
-----
+## 获取 JSON Servlet 处理器：`getHandlers` 方法 { #getHandlers }
+
+```scala
 getHandlers(conf: SparkConf): Array[ServletContextHandler]
-----
+```
 
-`getHandlers` 只返回一个（放在集合中的）`ServletContextHandler`，它对 URI 路径 <<servletPath, servletPath>> 上的每个请求都以 JSON 格式返回<<getMetricsSnapshot, 指标快照>>。
+`getHandlers` 只返回一个（放在集合中的）`ServletContextHandler`，它对 URI 路径 [servletPath](#servletPath) 上的每个请求都以 JSON 格式返回[指标快照](#getMetricsSnapshot)。
 
-NOTE: 仅在从 `MetricsSystem` 获取 MetricsSystem.md#getServletHandlers[指标 ServletContextHandler] 时使用 `getHandlers`。
+!!! note
+
+    仅在从 `MetricsSystem` 获取[指标 ServletContextHandler](MetricsSystem.md#getServletHandlers) 时使用 `getHandlers`。

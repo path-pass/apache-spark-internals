@@ -27,13 +27,13 @@
 !!! note
     待审校
 
-[MetricsServlet JSON 指标 sink](MetricsServlet.md)，只对带 web UI 的<<metrics-instances, 指标实例>>（即 Spark 应用程序的 driver 和 Spark Standalone 的 `Master`）可用。
+[MetricsServlet JSON 指标 sink](MetricsServlet.md)，只对带 web UI 的指标实例（即 Spark 应用程序的 driver 和 Spark Standalone 的 `Master`）可用。
 
 `MetricsSystem` 最多只能有一个 `MetricsServlet` JSON 指标 sink（[默认会注册](MetricsConfig.md#setDefaultProperties)）。
 
-在 MetricsSystem 注册 <<registerSinks, sink>>（并找到 sink 名为 `servlet` 的配置项）时初始化。
+在 MetricsSystem 注册 [sink](#registerSinks)（并找到 sink 名为 `servlet` 的配置项）时初始化。
 
-从 MetricsSystem 获取 <<getServletHandlers, JSON servlet 处理器>>时使用。
+从 MetricsSystem 获取 [JSON servlet 处理器](#getServletHandlers)时使用。
 
 ## <span id="createMetricsSystem"> 创建 MetricsSystem { #creating-metricssystem }
 
@@ -79,9 +79,9 @@ buildRegistryName(
   source: Source): String
 ```
 
-`buildRegistryName` 使用 Spark 属性 spark-metrics-properties.md#spark.metrics.namespace[spark.metrics.namespace] 和 executor:Executor.md#spark.executor.id[spark.executor.id]，区分 Spark 应用程序的 driver、executor 与 Spark 框架的其他组件。
+`buildRegistryName` 使用 Spark 属性 [spark.metrics.namespace](configuration-properties.md#spark.metrics.namespace) 和 [spark.executor.id](../executor/Executor.md)，区分 Spark 应用程序的 driver、executor 与 Spark 框架的其他组件。
 
-（仅当 <<instance, instance>> 为 `driver` 或 `executor` 时）`buildRegistryName` 构建的指标源名称由 spark-metrics-properties.md#spark.metrics.namespace[spark.metrics.namespace]、executor:Executor.md#spark.executor.id[spark.executor.id] 和 `source` 的名称组成。
+（仅当 [instance](#instance) 为 `driver` 或 `executor` 时）`buildRegistryName` 构建的指标源名称由 [spark.metrics.namespace](configuration-properties.md#spark.metrics.namespace)、[spark.executor.id](../executor/Executor.md) 和 `source` 的名称组成。
 
 FIXME 补全其他组件的情况。
 
@@ -93,13 +93,15 @@ FIXME 补全其他组件的情况。
 registerSources(): Unit
 ```
 
-`registerSources` 查找<<instance, 指标实例>>的 <<metricsConfig, metricsConfig>> 配置。
+`registerSources` 查找[指标实例](#instance)的 [metricsConfig](#metricsConfig) 配置。
 
-NOTE: `instance` 在<<creating-instance, 创建>> MetricsSystem 时定义。
+!!! note
 
-`registerSources` 查找该子系统所有 spark-metrics-Source.md[指标源]的配置（即以 `source.` 为前缀的配置）。
+    `instance` 在[创建](#creating-instance) MetricsSystem 时定义。
 
-对每个指标源，`registerSources` 找到 `class` 属性并创建一个实例，最后<<registerSource, 注册它>>。
+`registerSources` 查找该子系统所有[指标源](Source.md)的配置（即以 `source.` 为前缀的配置）。
+
+对每个指标源，`registerSources` 找到 `class` 属性并创建一个实例，最后[注册它](#registerSource)。
 
 `registerSources` 失败时，日志中会出现如下 ERROR 消息，后面跟着异常信息。
 
@@ -135,15 +137,15 @@ Can only call getServletHandlers on a running MetricsSystem
 registerSinks(): Unit
 ```
 
-`registerSinks` 从 <<metricsConfig, MetricsConfig>> 获取 <<instance, instance>> 的 spark-metrics-MetricsConfig.md#getInstance[配置]。
+`registerSinks` 从 [MetricsConfig](#metricsConfig) 获取 [instance](#instance) 的[配置](MetricsConfig.md#getInstance)。
 
-`registerSinks` 从 <<metricsConfig, MetricsConfig>> 获取所有指标 sink 的 spark-metrics-MetricsConfig.md#subProperties[配置]（即匹配正则表达式 `^sink\\.(.+)\\.(.+)` 的配置项）。
+`registerSinks` 从 [MetricsConfig](#metricsConfig) 获取所有指标 sink 的[配置](MetricsConfig.md#subProperties)（即匹配正则表达式 `^sink\\.(.+)\\.(.+)` 的配置项）。
 
-对每个指标 sink 配置，`registerSinks` 取出 `class` 属性，（如已定义）用一个接收该配置、<<registry, MetricRegistry>> 和 <<securityMgr, SecurityManager>> 的构造器创建该指标 sink 的实例。
+对每个指标 sink 配置，`registerSinks` 取出 `class` 属性，（如已定义）用一个接收该配置、[MetricRegistry](#registry) 和 [SecurityManager](#securityMgr) 的构造器创建该指标 sink 的实例。
 
-对于唯一的 *servlet* 指标 sink，`registerSinks` 把它转换为 spark-metrics-MetricsServlet.md[MetricsServlet]，并设置内部字段 <<metricsServlet, metricsServlet>>。
+对于唯一的 *servlet* 指标 sink，`registerSinks` 把它转换为 [MetricsServlet](MetricsServlet.md)，并设置内部字段 [metricsServlet](#metricsServlet)。
 
-对于其他所有指标 sink，`registerSinks` 把 sink 添加到内部注册表 <<sinks, sinks>> 中。
+对于其他所有指标 sink，`registerSinks` 把 sink 添加到内部注册表 [sinks](#sinks) 中。
 
 出现 `Exception` 时，`registerSinks` 会记录如下 ERROR 日志：
 
@@ -175,18 +177,20 @@ report(): Unit
 start(): Unit
 ```
 
-`start` 打开 <<running, running>> 标志。
+`start` 打开 [running](#running) 标志。
 
-NOTE: `start` 只能调用一次，多次调用会<<start-IllegalArgumentException, 抛出>> `IllegalArgumentException`。
+!!! note
 
-`start` <<registerSource, 注册>> Spark SQL 的<<StaticSources, “静态”指标源>>，即 `CodegenMetrics` 和 `HiveCatalogMetrics`。
+    `start` 只能调用一次，多次调用会[抛出](#start-IllegalArgumentException) `IllegalArgumentException`。
 
-然后，`start` 为 <<instance, Spark 实例>>注册配置好的指标<<registerSources, 源>>和 <<registerSinks, sink>>。
+`start` [注册](#registerSource) Spark SQL 的 [“静态”指标源](#StaticSources)，即 `CodegenMetrics` 和 `HiveCatalogMetrics`。
 
-最后，`start` 调用已注册的<<sinks, 指标 sink>> 的 spark-metrics-Sink.md#start[start]。
+然后，`start` 为 [Spark 实例](#instance)注册配置好的指标[源](#registerSources)和 [sink](#registerSinks)。
 
-[[start-IllegalArgumentException]]
-<<running, running>> 标志已打开时，`start` 抛出 `IllegalArgumentException`。
+最后，`start` 调用已注册的[指标 sink](#sinks) 的 [start](Sink.md#start)。
+
+<span id="start-IllegalArgumentException"></span>
+[running](#running) 标志已打开时，`start` 抛出 `IllegalArgumentException`。
 
 ```text
 requirement failed: Attempting to start a MetricsSystem that is already running
@@ -219,9 +223,9 @@ log4j.logger.org.apache.spark.metrics.MetricsSystem=ALL
 
 [MetricsConfig](MetricsConfig.md)
 
-在<<creating-instance, 创建>> MetricsSystem 时初始化。
+在[创建](#creating-instance) MetricsSystem 时初始化。
 
-在 MetricsSystem 注册 <<registerSinks, sink>> 和<<registerSources, 源>>时使用。
+在 MetricsSystem 注册 [sink](#registerSinks) 和[源](#registerSources)时使用。
 
 ### <span id="running"> running 标志 { #running-flag }
 
@@ -233,10 +237,10 @@ log4j.logger.org.apache.spark.metrics.MetricsSystem=ALL
 
 [指标 sink](Sink.md)
 
-在 MetricsSystem <<registerSinks, 注册新的指标 sink>>并<<start, 最终启动它们>>时使用。
+在 MetricsSystem [注册新的指标 sink](#registerSinks) 并[最终启动它们](#start)时使用。
 
 ### <span id="sources"> sources { #sources }
 
 [指标源](Source.md)
 
-在 MetricsSystem <<registerSource, 注册新的指标源>>时使用。
+在 MetricsSystem [注册新的指标源](#registerSource)时使用。
