@@ -15,7 +15,7 @@ subtitle: 屏障调度
 
 1. [屏障阶段](#barrier-stage) 的所有任务一次性全部启动。如果任务槽（task slot）不够，就会抛出异常
 
-1. 任务要么全部成功，要么全部失败。一旦有任务失败，Spark 会中止所有其他任务（[TaskScheduler](../scheduler/TaskScheduler.md) 会终止其他所有正在运行的任务），并重启整个屏障阶段
+1. 任务要么全部成功，要么全部失败。一旦有任务失败，Spark 会中止所有其他任务（[TaskScheduler](../scheduler/TaskScheduler.md) 会杀死其他所有正在运行的任务），并重启整个屏障阶段
 
 1. Spark 并不假定任务之间互不通信，恰恰相反：Spark 提供了 [BarrierTaskContext](BarrierTaskContext.md)，方便任务相互发现（例如 [barrier](BarrierTaskContext.md#barrier)、[allGather](BarrierTaskContext.md#allGather)）
 

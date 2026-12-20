@@ -1,10 +1,10 @@
-# CoarseGrainedExecutorBackend
+# CoarseGrainedExecutorBackend { #coarsegrainedexecutorbackend }
 
-`CoarseGrainedExecutorBackend` is an [ExecutorBackend](ExecutorBackend.md) that controls the lifecycle of a single [executor](#executor).
+`CoarseGrainedExecutorBackend` 是一种 [ExecutorBackend](ExecutorBackend.md)，负责控制单个 [executor](#executor) 的生命周期。
 
-`CoarseGrainedExecutorBackend` is an `IsolatedThreadSafeRpcEndpoint` that [connects to the driver](#onStart) (before accepting [messages](#messages)) and [shuts down when the driver disconnects](#onDisconnected).
+`CoarseGrainedExecutorBackend` 是一个 `IsolatedThreadSafeRpcEndpoint`，它会在接收[消息](#messages)之前[连接到 driver](#onStart)，并在 [driver 断开连接时关闭](#onDisconnected)。
 
-`CoarseGrainedExecutorBackend` can [receive](#receive) the following messages:
+`CoarseGrainedExecutorBackend` 可以[接收](#receive)以下消息：
 
 * [DecommissionExecutor](#DecommissionExecutor)
 * [KillTask](#KillTask)
@@ -14,52 +14,52 @@
 * [StopExecutor](#StopExecutor)
 * [UpdateDelegationTokens](#UpdateDelegationTokens)
 
-When [launched](#main), `CoarseGrainedExecutorBackend` immediately connects to the parent [CoarseGrainedSchedulerBackend](../scheduler/CoarseGrainedSchedulerBackend.md) (to inform that it is ready to launch tasks).
+[启动](#main)后，`CoarseGrainedExecutorBackend` 会立即连接到上级的 [CoarseGrainedSchedulerBackend](../scheduler/CoarseGrainedSchedulerBackend.md)，告知对方自己已准备好启动任务。
 
-`CoarseGrainedExecutorBackend` [registers the Executor RPC endpoint](#creating-instance) to communicate with the driver (with [DriverEndpoint](../scheduler/DriverEndpoint.md)).
+`CoarseGrainedExecutorBackend` [注册 Executor RPC 端点](#creating-instance)，用于与 driver 上的 [DriverEndpoint](../scheduler/DriverEndpoint.md) 通信。
 
-![CoarseGrainedExecutorBackend Communicates with Driver's CoarseGrainedSchedulerBackend Endpoint](../images/executor/CoarseGrainedExecutorBackend.png)
+![CoarseGrainedExecutorBackend 与 driver 的 CoarseGrainedSchedulerBackend 端点通信](../images/executor/CoarseGrainedExecutorBackend.png)
 
-`CoarseGrainedExecutorBackend` sends regular [executor status updates](#statusUpdate) to the [driver](#driver) (to keep the [Spark scheduler](../scheduler/index.md) updated on the number of CPU cores free for task scheduling).
+`CoarseGrainedExecutorBackend` 定期向 [driver](#driver) 发送 [executor 状态更新](#statusUpdate)，让 [Spark 调度器](../scheduler/index.md)及时了解可用于任务调度的空闲 CPU 核心数。
 
-![CoarseGrainedExecutorBackend Sending Task Status Updates to Driver's CoarseGrainedScheduler Endpoint](../images/executor/CoarseGrainedExecutorBackend-statusUpdate.png)
+![CoarseGrainedExecutorBackend 向 driver 的 CoarseGrainedScheduler 端点发送任务状态更新](../images/executor/CoarseGrainedExecutorBackend-statusUpdate.png)
 
-`CoarseGrainedExecutorBackend` is started in a resource container (as a [standalone application](#main)).
+`CoarseGrainedExecutorBackend`（作为[独立应用程序](#main)）在资源容器中启动。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`CoarseGrainedExecutorBackend` takes the following to be created:
+创建 `CoarseGrainedExecutorBackend` 需要以下参数：
 
 * <span id="rpcEnv"> [RpcEnv](../rpc/RpcEnv.md)
 * <span id="driverUrl"> Driver URL
 * <span id="executorId"> Executor ID
-* <span id="bindAddress"> Bind Address (_unused_)
-* <span id="hostname"> Hostname
-* <span id="cores"> Number of CPU cores
+* <span id="bindAddress"> 绑定地址（*未使用*）
+* <span id="hostname"> 主机名
+* <span id="cores"> CPU 核心数
 * <span id="env"> [SparkEnv](../SparkEnv.md)
-* <span id="resourcesFileOpt"> Resources Configuration File
+* <span id="resourcesFileOpt"> 资源配置文件
 * <span id="resourceProfile"> [ResourceProfile](../stage-level-scheduling/ResourceProfile.md)
 
 !!! note
-    [driverUrl](#driverUrl), [executorId](#executorId), [hostname](#hostname), [cores](#cores) and [userClassPath](#userClassPath) correspond to `CoarseGrainedExecutorBackend` standalone application's [command-line arguments](#command-line-arguments).
+    [driverUrl](#driverUrl)、[executorId](#executorId)、[hostname](#hostname)、[cores](#cores) 和 [userClassPath](#userClassPath) 对应于 `CoarseGrainedExecutorBackend` 独立应用程序的[命令行参数](#command-line-arguments)。
 
-`CoarseGrainedExecutorBackend` is created upon launching [CoarseGrainedExecutorBackend](#run) standalone application.
+启动 [CoarseGrainedExecutorBackend](#run) 独立应用程序时会创建 `CoarseGrainedExecutorBackend`。
 
 ## Executor { #executor }
 
-`CoarseGrainedExecutorBackend` manages the lifecycle of a single [Executor](Executor.md):
+`CoarseGrainedExecutorBackend` 管理单个 [Executor](Executor.md) 的生命周期：
 
-* An `Executor` is [created](Executor.md#creating-instance) upon [receiving a RegisteredExecutor message](#RegisteredExecutor)
-* [Stopped](Executor.md#stop) upon [receiving a Shutdown message](#Shutdown) (that happens on a separate `CoarseGrainedExecutorBackend-stop-executor` thread)
+* [收到 RegisteredExecutor 消息](#RegisteredExecutor)时[创建](Executor.md#creating-instance) `Executor`
+* [收到 Shutdown 消息](#Shutdown)时[停止](Executor.md#stop) `Executor`（在单独的 `CoarseGrainedExecutorBackend-stop-executor` 线程中进行）
 
-The `Executor` is used for the following:
+`Executor` 用于以下操作：
 
 * [decommissionSelf](#decommissionSelf)
-* [Launching a task](Executor.md#launchTask) (upon [receiving a LaunchTask message](#LaunchTask))
-* [Killing a task](Executor.md#killTask) (upon [receiving a KillTask message](#KillTask))
-* Reporting the number of CPU cores used for a given task in [statusUpdate](#statusUpdate)
+* [启动任务](Executor.md#launchTask)（[收到 LaunchTask 消息](#LaunchTask)时）
+* [杀死任务](Executor.md#killTask)（[收到 KillTask 消息](#KillTask)时）
+* 在 [statusUpdate](#statusUpdate) 中报告给定任务使用的 CPU 核心数
 
-## Reporting Task Status { #statusUpdate }
+## 报告任务状态 { #statusUpdate }
 
 ??? note "ExecutorBackend"
 
@@ -70,9 +70,9 @@ The `Executor` is used for the following:
       data: ByteBuffer): Unit
     ```
 
-    `statusUpdate` is part of the [ExecutorBackend](ExecutorBackend.md#statusUpdate) abstraction.
+    `statusUpdate` 是 [ExecutorBackend](ExecutorBackend.md#statusUpdate) 抽象的一部分。
 
-`statusUpdate`...FIXME
+`statusUpdate`……FIXME
 
 <!---
 `statusUpdate` creates a [StatusUpdate](../scheduler/DriverEndpoint.md#StatusUpdate) (with the input `taskId`, `state`, and `data` together with the <<executorId, executor id>>) and sends it to the <<driver, driver>> (if connected already).
@@ -81,7 +81,7 @@ The `Executor` is used for the following:
 image::CoarseGrainedExecutorBackend-statusUpdate.png[align="center"]
 -->
 
-## Starting Up { #onStart }
+## 启动 { #onStart }
 
 ??? note "RpcEndpoint"
 
@@ -89,68 +89,68 @@ image::CoarseGrainedExecutorBackend-statusUpdate.png[align="center"]
     onStart(): Unit
     ```
 
-    `onStart` is part of the [RpcEndpoint](../rpc/RpcEndpoint.md#onStart) abstraction.
+    `onStart` 是 [RpcEndpoint](../rpc/RpcEndpoint.md#onStart) 抽象的一部分。
 
-With [spark.decommission.enabled](../configuration-properties.md#spark.decommission.enabled) enabled, `onStart`...FIXME
+启用 [spark.decommission.enabled](../configuration-properties.md#spark.decommission.enabled) 时，`onStart`……FIXME
 
-`onStart` prints out the following INFO message to the logs (with the [driverUrl](#driverUrl)):
+`onStart` 会记录如下 INFO 日志（其中包含 [driverUrl](#driverUrl)）：
 
 ```text
 Connecting to driver: [driverUrl]
 ```
 
-`onStart` [builds a transport-related configuration](../network/SparkTransportConf.md#fromSparkConf) for `shuffle` module.
+`onStart` 为 `shuffle` 模块[构建传输相关的配置](../network/SparkTransportConf.md#fromSparkConf)。
 
-`onStart` [parseOrFindResources](#parseOrFindResources) in the given [resourcesFileOpt](#resourcesFileOpt), if defined, and initializes the [_resources](#_resources) internal registry (of `ResourceInformation`s).
+如果给定了 [resourcesFileOpt](#resourcesFileOpt)，`onStart` 会对它执行 [parseOrFindResources](#parseOrFindResources)，并初始化用于保存 `ResourceInformation` 的内部注册表 [_resources](#_resources)。
 
-`onStart` [asyncSetupEndpointRefByURI](../rpc/RpcEnv.md#asyncSetupEndpointRefByURI) (with the given [driverUrl](#driverUrl)).
+`onStart` 以给定的 [driverUrl](#driverUrl) 调用 [asyncSetupEndpointRefByURI](../rpc/RpcEnv.md#asyncSetupEndpointRefByURI)。
 
-If successful, `onStart` initializes the [driver](#driver) internal registry.
+如果成功，`onStart` 会初始化内部字段 [driver](#driver)。
 
-`onStart` makes this `CoarseGrainedExecutorBackend` available to other Spark services using the [executorBackend](../SparkEnv.md#executorBackend) registry.
+`onStart` 通过注册表 [executorBackend](../SparkEnv.md#executorBackend)，让其他 Spark 服务可以访问这个 `CoarseGrainedExecutorBackend`。
 
-`onStart` sends a blocking [RegisterExecutor](../scheduler/CoarseGrainedSchedulerBackend.md#RegisterExecutor) message. If successful, `onStart` sends a [RegisteredExecutor](#RegisteredExecutor) (to itself).
+`onStart` 以阻塞方式发送 [RegisterExecutor](../scheduler/CoarseGrainedSchedulerBackend.md#RegisterExecutor) 消息。如果成功，`onStart` 会向自身发送一条 [RegisteredExecutor](#RegisteredExecutor) 消息。
 
-In case of any failure, `onStart` [terminates this CoarseGrainedExecutorBackend](#exitExecutor) with the error code `1` and the following reason (with no notification to the driver):
+如果任何一步失败，`onStart` 都会[终止该 CoarseGrainedExecutorBackend](#exitExecutor)，不通知 driver。错误码为 `1`，原因为：
 
 ```text
 Cannot register with driver: [driverUrl]
 ```
 
-## Messages
+## 消息 { #messages }
 
 ### DecommissionExecutor { #DecommissionExecutor }
 
-`DecommissionExecutor` is sent out when `CoarseGrainedSchedulerBackend` is requested to [decommissionExecutors](../scheduler/CoarseGrainedSchedulerBackend.md#decommissionExecutors)
+调用 `CoarseGrainedSchedulerBackend` 的 [decommissionExecutors](../scheduler/CoarseGrainedSchedulerBackend.md#decommissionExecutors) 时会发出 `DecommissionExecutor`。
 
-When [received](#receive), `CoarseGrainedExecutorBackend` [decommissionSelf](#decommissionSelf).
+[收到](#receive)该消息时，`CoarseGrainedExecutorBackend` 执行 [decommissionSelf](#decommissionSelf)。
 
 ### RegisteredExecutor { #RegisteredExecutor }
 
-When [received](#receive), `CoarseGrainedExecutorBackend` prints out the following INFO message to the logs:
+[收到](#receive)该消息时，`CoarseGrainedExecutorBackend` 会记录如下 INFO 日志：
 
 ```text
 Successfully registered with driver
 ```
 
-`CoarseGrainedExecutorBackend` initializes the single managed [Executor](#executor) (with the given [executorId](#executorId), the [hostname](#hostname)) and sends a [LaunchedExecutor](#LaunchedExecutor) message back to the [driver](#driver).
+`CoarseGrainedExecutorBackend`（使用给定的 [executorId](#executorId) 和 [hostname](#hostname)）初始化它管理的唯一 [Executor](#executor)，并向 [driver](#driver) 回送一条 [LaunchedExecutor](#LaunchedExecutor) 消息。
 
 ---
 
-`RegisteredExecutor` is sent out when `CoarseGrainedSchedulerBackend` has finished [onStart](#onStart) successfully (and registered with the driver).
+`CoarseGrainedSchedulerBackend` 成功完成 [onStart](#onStart)（并向 driver 注册）后，会发出 `RegisteredExecutor`。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.executor.CoarseGrainedExecutorBackend` logger to see what happens inside.
+为 `org.apache.spark.executor.CoarseGrainedExecutorBackend` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j2.properties`:
+在 `conf/log4j2.properties` 中添加以下内容：
 
 ```text
 logger.CoarseGrainedExecutorBackend.name = org.apache.spark.executor.CoarseGrainedExecutorBackend
 logger.CoarseGrainedExecutorBackend.level = all
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
 
 <!---
 ## Review Me

@@ -1,88 +1,88 @@
-# Executor
+# Executor { #executor }
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`Executor` takes the following to be created:
+创建 `Executor` 需要以下参数：
 
 * <span id="executorId"> Executor ID
-* <span id="executorHostname"> Host name
+* <span id="executorHostname"> 主机名
 * <span id="env"> [SparkEnv](../SparkEnv.md)
-* [User-defined jars](#userClassPath)
-* [isLocal flag](#isLocal)
-* <span id="uncaughtExceptionHandler"> `UncaughtExceptionHandler` (default: `SparkUncaughtExceptionHandler`)
-* <span id="resources"> Resources (`Map[String, ResourceInformation]`)
+* [用户定义的 jar](#userClassPath)
+* [isLocal 标志](#isLocal)
+* <span id="uncaughtExceptionHandler"> `UncaughtExceptionHandler`（默认：`SparkUncaughtExceptionHandler`）
+* <span id="resources"> 资源（`Map[String, ResourceInformation]`）
 
-`Executor` is created when:
+以下情况会创建 `Executor`：
 
-* `CoarseGrainedExecutorBackend` is requested to [handle a RegisteredExecutor message](CoarseGrainedExecutorBackend.md#RegisteredExecutor) (after having registered with the driver)
-* `LocalEndpoint` is [created](../local/LocalEndpoint.md#executor)
+* `CoarseGrainedExecutorBackend` 向 driver 注册后，收到[处理 RegisteredExecutor 消息](CoarseGrainedExecutorBackend.md#RegisteredExecutor)的请求时
+* [创建](../local/LocalEndpoint.md#executor) `LocalEndpoint` 时
 
-### When Created
+### 创建时 { #when-created }
 
-When created, `Executor` prints out the following INFO messages to the logs:
+创建时，`Executor` 会记录如下 INFO 日志：
 
 ```text
 Starting executor ID [executorId] on host [executorHostname]
 ```
 
-(only for [non-local](#isLocal) modes) `Executor` sets `SparkUncaughtExceptionHandler` as the default handler invoked when a thread abruptly terminates due to an uncaught exception.
+（仅限[非本地](#isLocal)模式）`Executor` 把 `SparkUncaughtExceptionHandler` 设为默认处理器，线程因未捕获的异常而意外终止时会调用它。
 
-(only for [non-local](#isLocal) modes) `Executor` requests the [BlockManager](../SparkEnv.md#blockManager) to [initialize](../storage/BlockManager.md#initialize) (with the [Spark application id](../SparkConf.md#getAppId) of the [SparkConf](../SparkEnv.md#conf)).
+（仅限[非本地](#isLocal)模式）`Executor` 请求 [BlockManager](../SparkEnv.md#blockManager) 使用 [SparkConf](../SparkEnv.md#conf) 中的 [Spark 应用程序 ID](../SparkConf.md#getAppId) 进行[初始化](../storage/BlockManager.md#initialize)。
 
 <span id="creating-instance-BlockManager-shuffleMetricsSource">
 
-(only for [non-local](#isLocal) modes) `Executor` requests the [MetricsSystem](../SparkEnv.md#metricsSystem) to [register](../metrics/MetricsSystem.md#registerSource) the following metric sources:
+（仅限[非本地](#isLocal)模式）`Executor` 请求 [MetricsSystem](../SparkEnv.md#metricsSystem) [注册](../metrics/MetricsSystem.md#registerSource)以下指标源：
 
 * [ExecutorSource](#executorSource)
 * `JVMCPUSource`
 * [ExecutorMetricsSource](#executorMetricsSource)
-* [ShuffleMetricsSource](../storage/BlockManager.md#shuffleMetricsSource) (of the [BlockManager](../SparkEnv.md#blockManager))
+* [BlockManager](../SparkEnv.md#blockManager) 的 [ShuffleMetricsSource](../storage/BlockManager.md#shuffleMetricsSource)
 
-`Executor` uses `SparkEnv` to access the [MetricsSystem](../SparkEnv.md#metricsSystem) and [BlockManager](../SparkEnv.md#blockManager).
+`Executor` 通过 `SparkEnv` 访问 [MetricsSystem](../SparkEnv.md#metricsSystem) 和 [BlockManager](../SparkEnv.md#blockManager)。
 
-`Executor` [creates a task class loader](#createClassLoader) (optionally with [REPL support](#addReplClassLoaderIfNeeded)) and requests the system `Serializer` to [use as the default classloader](../serializer/Serializer.md#setDefaultClassLoader) (for deserializing tasks).
+`Executor` [创建任务类加载器](#createClassLoader)（可选择启用 [REPL 支持](#addReplClassLoaderIfNeeded)），并请求系统 `Serializer` [把它用作默认类加载器](../serializer/Serializer.md#setDefaultClassLoader)（用于反序列化任务）。
 
-`Executor` [starts sending heartbeats with the metrics of active tasks](#startDriverHeartbeater).
+`Executor` [开始发送带有活动任务指标的心跳](#startDriverHeartbeater)。
 
-## <span id="plugins"> PluginContainer
+## <span id="plugins"> PluginContainer { #plugincontainer }
 
-`Executor` creates a [PluginContainer](../plugins/PluginContainer.md#apply) (with the [SparkEnv](#env) and the [resources](#resources)).
+`Executor` 使用 [SparkEnv](#env) 和 [resources](#resources) 创建一个 [PluginContainer](../plugins/PluginContainer.md#apply)。
 
-The `PluginContainer` is used to create a [TaskRunner](TaskRunner.md#plugins) for [launching a task](#launchTask).
+[启动任务](#launchTask)时，会用该 `PluginContainer` 创建 [TaskRunner](TaskRunner.md#plugins)。
 
-The `PluginContainer` is requested to [shutdown](../plugins/PluginContainer.md#shutdown) in [stop](#stop).
+在 [stop](#stop) 中会调用该 `PluginContainer` 的 [shutdown](../plugins/PluginContainer.md#shutdown)。
 
-## <span id="executorSource"> ExecutorSource
+## <span id="executorSource"> ExecutorSource { #executorsource }
 
-When [created](#creating-instance), `Executor` creates an [ExecutorSource](ExecutorSource.md) (with the [threadPool](#threadPool), the [executorId](#executorId) and the [schemes](#schemes)).
+[创建](#creating-instance)时，`Executor` 使用 [threadPool](#threadPool)、[executorId](#executorId) 和 [schemes](#schemes) 创建一个 [ExecutorSource](ExecutorSource.md)。
 
-The `ExecutorSource` is then [registered](../metrics/MetricsSystem.md#registerSource) with the application's [MetricsSystem](../SparkEnv.md#metricsSystem) (in local and non-local modes) to [report metrics](../metrics/MetricsSystem.md#report).
+随后（在本地和非本地模式下）该 `ExecutorSource` 会[注册](../metrics/MetricsSystem.md#registerSource)到应用程序的 [MetricsSystem](../SparkEnv.md#metricsSystem)，用于[报告指标](../metrics/MetricsSystem.md#report)。
 
-The metrics are updated right after a [TaskRunner](TaskRunner.md) has finished [executing a task](TaskRunner.md#run).
+[TaskRunner](TaskRunner.md) 完成[任务执行](TaskRunner.md#run)后，会立即更新这些指标。
 
-## <span id="executorMetricsSource"> ExecutorMetricsSource
+## <span id="executorMetricsSource"> ExecutorMetricsSource { #executormetricssource }
 
-`Executor` creates an [ExecutorMetricsSource](ExecutorMetricsSource.md) when [created](#creating-instance) with the [spark.metrics.executorMetricsSource.enabled](../metrics/configuration-properties.md#spark.metrics.executorMetricsSource.enabled) enabled.
+如果启用了 [spark.metrics.executorMetricsSource.enabled](../metrics/configuration-properties.md#spark.metrics.executorMetricsSource.enabled)，`Executor` 会在[初始化](#creating-instance)过程中创建一个 [ExecutorMetricsSource](ExecutorMetricsSource.md)。
 
-`Executor` uses the `ExecutorMetricsSource` to create the [ExecutorMetricsPoller](#metricsPoller).
+`Executor` 使用 `ExecutorMetricsSource` 创建 [ExecutorMetricsPoller](#metricsPoller)。
 
-`Executor` requests the `ExecutorMetricsSource` to [register](ExecutorMetricsSource.md#register) immediately when [created](#creating-instance) with the [isLocal](#isLocal) flag disabled.
+如果 [isLocal](#isLocal) 标志为 `false`，`Executor` 会在[初始化](#creating-instance)过程中立即调用 `ExecutorMetricsSource` 的 [register](ExecutorMetricsSource.md#register)。
 
-## <span id="metricsPoller"> ExecutorMetricsPoller
+## <span id="metricsPoller"> ExecutorMetricsPoller { #executormetricspoller }
 
-`Executor` creates an [ExecutorMetricsPoller](ExecutorMetricsPoller.md) when [created](#creating-instance) with the following:
+[初始化](#creating-instance)过程中，`Executor` 使用以下参数创建一个 [ExecutorMetricsPoller](ExecutorMetricsPoller.md)：
 
-* [MemoryManager](../SparkEnv.md#memoryManager) of the [SparkEnv](#env)
+* [SparkEnv](#env) 的 [MemoryManager](../SparkEnv.md#memoryManager)
 * [spark.executor.metrics.pollingInterval](../configuration-properties.md#spark.executor.metrics.pollingInterval)
 * [ExecutorMetricsSource](#executorMetricsSource)
 
-`Executor` requests the `ExecutorMetricsPoller` to [start](ExecutorMetricsPoller.md#start) immediately when [created](#creating-instance) and to [stop](ExecutorMetricsPoller.md#stop) when requested to [stop](#stop).
+`Executor` [创建](#creating-instance)时会立即调用 `ExecutorMetricsPoller` 的 [start](ExecutorMetricsPoller.md#start)，执行自身的 [stop](#stop) 时则会调用 `ExecutorMetricsPoller` 的 [stop](ExecutorMetricsPoller.md#stop)。
 
-`TaskRunner` requests the `ExecutorMetricsPoller` to [onTaskStart](ExecutorMetricsPoller.md#onTaskStart) and [onTaskCompletion](ExecutorMetricsPoller.md#onTaskCompletion) at the beginning and the end of [run](TaskRunner.md#run), respectively.
+`TaskRunner` 分别在 [run](TaskRunner.md#run) 开始和结束时调用 `ExecutorMetricsPoller` 的 [onTaskStart](ExecutorMetricsPoller.md#onTaskStart) 和 [onTaskCompletion](ExecutorMetricsPoller.md#onTaskCompletion)。
 
-When requested to [reportHeartBeat](#reportHeartBeat) with [pollOnHeartbeat](#pollOnHeartbeat) enabled, `Executor` requests the `ExecutorMetricsPoller` to [poll](ExecutorMetricsPoller.md#poll).
+如果启用了 [pollOnHeartbeat](#pollOnHeartbeat)，调用 `Executor` 的 [reportHeartBeat](#reportHeartBeat) 时，它会调用 `ExecutorMetricsPoller` 的 [poll](ExecutorMetricsPoller.md#poll)。
 
-## <span id="updateDependencies"> Fetching File and Jar Dependencies
+## <span id="updateDependencies"> 拉取文件和 Jar 依赖 { #fetching-file-and-jar-dependencies }
 
 ```scala
 updateDependencies(
@@ -90,69 +90,69 @@ updateDependencies(
   newJars: Map[String, Long]): Unit
 ```
 
-`updateDependencies` fetches missing or outdated extra files (in the given `newFiles`). For every name-timestamp pair that...FIXME..., `updateDependencies` prints out the following INFO message to the logs:
+`updateDependencies` 拉取给定的 `newFiles` 中缺失或已过期的额外文件。对于每个……FIXME……的名称-时间戳对，`updateDependencies` 会记录如下 INFO 日志：
 
 ```text
 Fetching [name] with timestamp [timestamp]
 ```
 
-`updateDependencies` fetches missing or outdated extra jars (in the given `newJars`). For every name-timestamp pair that...FIXME..., `updateDependencies` prints out the following INFO message to the logs:
+`updateDependencies` 拉取给定的 `newJars` 中缺失或已过期的额外 jar。对于每个……FIXME……的名称-时间戳对，`updateDependencies` 会记录如下 INFO 日志：
 
 ```text
 Fetching [name] with timestamp [timestamp]
 ```
 
-`updateDependencies` [fetches the file](../Utils.md#fetchFile) to the [SparkFiles root directory](../SparkFiles.md#getRootDirectory).
+`updateDependencies` 把[文件拉取](../Utils.md#fetchFile)到 [SparkFiles 根目录](../SparkFiles.md#getRootDirectory)。
 
-`updateDependencies`...FIXME
+`updateDependencies`……FIXME
 
-`updateDependencies` is used when:
+以下情况会使用 `updateDependencies`：
 
-* `TaskRunner` is requested to [start](TaskRunner.md#run) (and run a task)
+* 请求 `TaskRunner` [启动](TaskRunner.md#run)（并运行任务）时
 
-## <span id="maxResultSize"> spark.driver.maxResultSize
+## <span id="maxResultSize"> spark.driver.maxResultSize { #sparkdrivermaxresultsize }
 
-`Executor` uses the [spark.driver.maxResultSize](../configuration-properties.md#spark.driver.maxResultSize) for `TaskRunner` when requested to [run a task](TaskRunner.md#run) (and [decide on a serialized task result](TaskRunner.md#run-serializedResult)).
+`TaskRunner` [运行任务](TaskRunner.md#run)并[决定如何处理序列化后的任务结果](TaskRunner.md#run-serializedResult)时，`Executor` 会用到 [spark.driver.maxResultSize](../configuration-properties.md#spark.driver.maxResultSize)。
 
-## <span id="maxDirectResultSize"> Maximum Size of Direct Results
+## <span id="maxDirectResultSize"> 直接结果的大小上限 { #maximum-size-of-direct-results }
 
-`Executor` uses the minimum of [spark.task.maxDirectResultSize](../configuration-properties.md#spark.task.maxDirectResultSize) and [spark.rpc.message.maxSize](../rpc/RpcUtils.md#maxMessageSizeBytes) when `TaskRunner` is requested to [run a task](TaskRunner.md#run) (and [decide on the type of a serialized task result](TaskRunner.md#run-serializedResult)).
+请求 `TaskRunner` [运行任务](TaskRunner.md#run)（并[确定序列化任务结果的类型](TaskRunner.md#run-serializedResult)）时，`Executor` 使用 [spark.task.maxDirectResultSize](../configuration-properties.md#spark.task.maxDirectResultSize) 和 [spark.rpc.message.maxSize](../rpc/RpcUtils.md#maxMessageSizeBytes) 中的较小值。
 
-## <span id="isLocal"> isLocal Flag
+## <span id="isLocal"> isLocal 标志 { #islocal-flag }
 
-`Executor` is given the `isLocal` flag when [created](#creating-instance) to indicate a non-local mode (whether the executor and the Spark application runs with `local` or cluster-specific master URL).
+[创建](#creating-instance) `Executor` 时会传入 `isLocal` 标志，用于表示是否为非本地模式（即 executor 和 Spark 应用程序是使用 `local` 还是特定集群的 master URL 运行）。
 
-`isLocal` is disabled (`false`) by default and is off explicitly when `CoarseGrainedExecutorBackend` is requested to [handle a RegisteredExecutor message](CoarseGrainedExecutorBackend.md#RegisteredExecutor).
+`isLocal` 默认为 `false`；请求 `CoarseGrainedExecutorBackend` [处理 RegisteredExecutor 消息](CoarseGrainedExecutorBackend.md#RegisteredExecutor)时，也会显式设为 `false`。
 
-`isLocal` is enabled (`true`) when `LocalEndpoint` is [created](../local/LocalEndpoint.md#executor)
+[创建](../local/LocalEndpoint.md#executor) `LocalEndpoint` 时，`isLocal` 设为 `true`
 
-## <span id="userClassPathFirst"><span id="spark.executor.userClassPathFirst"> spark.executor.userClassPathFirst
+## <span id="userClassPathFirst"><span id="spark.executor.userClassPathFirst"> spark.executor.userClassPathFirst { #sparkexecutoruserclasspathfirst }
 
-`Executor` reads the value of the [spark.executor.userClassPathFirst](../configuration-properties.md#spark.executor.userClassPathFirst) configuration property when [created](#creating-instance).
+[创建](#creating-instance)时，`Executor` 会读取配置属性 [spark.executor.userClassPathFirst](../configuration-properties.md#spark.executor.userClassPathFirst) 的值。
 
-When enabled, `Executor` uses `ChildFirstURLClassLoader` (not `MutableURLClassLoader`) when requested to [createClassLoader](#createClassLoader) (and [addReplClassLoaderIfNeeded](#addReplClassLoaderIfNeeded)).
+启用该属性后，调用 `Executor` 的 [createClassLoader](#createClassLoader)（以及 [addReplClassLoaderIfNeeded](#addReplClassLoaderIfNeeded)）时会使用 `ChildFirstURLClassLoader`（而不是 `MutableURLClassLoader`）。
 
-## <span id="userClassPath"> User-Defined Jars
+## <span id="userClassPath"> 用户定义的 Jar { #user-defined-jars }
 
-`Executor` is given user-defined jars when [created](#creating-instance). No jars are assumed by default.
+[创建](#creating-instance) `Executor` 时会传入用户定义的 jar。默认不传入任何用户定义的 jar。
 
-The jars are specified using [spark.executor.extraClassPath](../configuration-properties.md#spark.executor.extraClassPath) configuration property (via [--user-class-path](CoarseGrainedExecutorBackend.md#main) command-line option of `CoarseGrainedExecutorBackend`).
+这些 jar 通过配置属性 [spark.executor.extraClassPath](../configuration-properties.md#spark.executor.extraClassPath) 指定（经由 `CoarseGrainedExecutorBackend` 的命令行选项 [--user-class-path](CoarseGrainedExecutorBackend.md#main)）。
 
-## <span id="runningTasks"> Running Tasks Registry
+## <span id="runningTasks"> 运行中任务注册表 { #running-tasks-registry }
 
 ```scala
 runningTasks: Map[Long, TaskRunner]
 ```
 
-`Executor` tracks [TaskRunners](executor:TaskRunner.md) by task IDs.
+`Executor` 按任务 ID 跟踪 [TaskRunner](TaskRunner.md)。
 
-## <span id="heartbeatReceiverRef"> HeartbeatReceiver RPC Endpoint Reference
+## <span id="heartbeatReceiverRef"> HeartbeatReceiver RPC 端点引用 { #heartbeatreceiver-rpc-endpoint-reference }
 
-When [created](#creating-instance), `Executor` creates an [RPC endpoint reference](../rpc/RpcUtils.md#makeDriverRef) to [HeartbeatReceiver](../HeartbeatReceiver.md) (running on the driver).
+`Executor` 在[创建](#creating-instance)时会为运行在 driver 上的 [HeartbeatReceiver](../HeartbeatReceiver.md) 创建一个 [RPC 端点引用](../rpc/RpcUtils.md#makeDriverRef)。
 
-`Executor` uses the RPC endpoint reference when requested to [reportHeartBeat](#reportHeartBeat).
+调用 `Executor` 的 [reportHeartBeat](#reportHeartBeat) 时会使用该 RPC 端点引用。
 
-## <span id="launchTask"> Launching Task
+## <span id="launchTask"> 启动任务 { #launching-task }
 
 ```scala
 launchTask(
@@ -160,144 +160,144 @@ launchTask(
   taskDescription: TaskDescription): Unit
 ```
 
-`launchTask` creates a [TaskRunner](TaskRunner.md) (with the given [ExecutorBackend](ExecutorBackend.md), the [TaskDescription](../scheduler/TaskDescription.md) and the [PluginContainer](#plugins)) and adds it to the [runningTasks](#runningTasks) internal registry.
+`launchTask` 使用给定的 [ExecutorBackend](ExecutorBackend.md)、[TaskDescription](../scheduler/TaskDescription.md) 和 [PluginContainer](#plugins) 创建一个 [TaskRunner](TaskRunner.md)，并把它添加到内部注册表 [runningTasks](#runningTasks) 中。
 
-`launchTask` requests the ["Executor task launch worker" thread pool](#threadPool) to execute the `TaskRunner` (sometime in the future).
+`launchTask` 请求名为 [Executor task launch worker](#threadPool) 的线程池在稍后的某个时刻执行该 `TaskRunner`。
 
-In case the [decommissioned](#decommissioned) flag is enabled, `launchTask` prints out the following ERROR message to the logs:
+如果 [decommissioned](#decommissioned) 标志为 `true`，`launchTask` 会记录如下 ERROR 日志：
 
 ```text
 Launching a task while in decommissioned state.
 ```
 
-![Launching tasks on executor using TaskRunners](../images/executor/executor-taskrunner-executorbackend.png)
+![在 executor 上使用 TaskRunner 启动任务](../images/executor/executor-taskrunner-executorbackend.png)
 
-`launchTask` is used when:
+以下情况会使用 `launchTask`：
 
-* `CoarseGrainedExecutorBackend` is requested to [handle a LaunchTask message](CoarseGrainedExecutorBackend.md#LaunchTask)
-* `LocalEndpoint` RPC endpoint (of [LocalSchedulerBackend](../local/LocalSchedulerBackend.md)) is requested to [reviveOffers](../local/LocalEndpoint.md#reviveOffers)
+* 请求 `CoarseGrainedExecutorBackend` [处理 LaunchTask 消息](CoarseGrainedExecutorBackend.md#LaunchTask)时
+* 调用 [LocalSchedulerBackend](../local/LocalSchedulerBackend.md) 的 RPC 端点 `LocalEndpoint` 的 [reviveOffers](../local/LocalEndpoint.md#reviveOffers) 时
 
-## <span id="startDriverHeartbeater"><span id="heartbeats-and-active-task-metrics"> Sending Heartbeats and Active Tasks Metrics
+## <span id="startDriverHeartbeater"><span id="heartbeats-and-active-task-metrics"> 发送心跳和活动任务指标 { #sending-heartbeats-and-active-tasks-metrics }
 
-Executors keep sending [metrics for active tasks](#metrics) to the driver every [spark.executor.heartbeatInterval](../configuration-properties.md#spark.executor.heartbeatInterval) (defaults to `10s` with some random initial delay so the heartbeats from different executors do not pile up on the driver).
+executor 每隔 [spark.executor.heartbeatInterval](../configuration-properties.md#spark.executor.heartbeatInterval)（默认 `10s`，并带有随机的初始延迟，以免不同 executor 的心跳在 driver 上堆积）向 driver 发送[活动任务的指标](#metrics)。
 
-![Executors use HeartbeatReceiver endpoint to report task metrics](../images/executor/executor-heartbeatReceiver-endpoint.png)
+![executor 使用 HeartbeatReceiver 端点报告任务指标](../images/executor/executor-heartbeatReceiver-endpoint.png)
 
-An executor sends heartbeats using the [Heartbeat Sender Thread](#heartbeater).
+executor 使用[心跳发送线程](#heartbeater)发送心跳。
 
-![HeartbeatReceiver's Heartbeat Message Handler](../images/executor/HeartbeatReceiver-Heartbeat.png)
+![HeartbeatReceiver 的 Heartbeat 消息处理器](../images/executor/HeartbeatReceiver-Heartbeat.png)
 
-For each [task](../scheduler/Task.md) in [TaskRunner](TaskRunner.md) (in [runningTasks](#runningTasks) internal registry), the task's metrics are computed and become part of the heartbeat (with accumulators).
+对于内部注册表 [runningTasks](#runningTasks) 中各个 [TaskRunner](TaskRunner.md) 所对应的[任务](../scheduler/Task.md)，executor 都会计算其指标，并将这些指标连同累加器一起放入心跳消息中。
 
-A blocking [Heartbeat](../HeartbeatReceiver.md#Heartbeat) message that holds the executor id, all accumulator updates (per task id), and [BlockManagerId](../storage/BlockManagerId.md) is sent to [HeartbeatReceiver RPC endpoint](../HeartbeatReceiver.md).
+以阻塞方式向 [HeartbeatReceiver RPC 端点](../HeartbeatReceiver.md)发送一条 [Heartbeat](../HeartbeatReceiver.md#Heartbeat) 消息，其中包含 executor ID、按任务 ID 分组的所有累加器更新以及 [BlockManagerId](../storage/BlockManagerId.md)。
 
-If the response [requests to re-register BlockManager](../HeartbeatReceiver.md#Heartbeat), `Executor` prints out the following INFO message to the logs:
+如果响应[要求重新注册 BlockManager](../HeartbeatReceiver.md#Heartbeat)，`Executor` 会记录如下 INFO 日志：
 
 ```text
 Told to re-register on heartbeat
 ```
 
-`BlockManager` is requested to [reregister](../storage/BlockManager.md#reregister).
+然后调用 `BlockManager` 的 [reregister](../storage/BlockManager.md#reregister)。
 
-The internal [heartbeatFailures](#heartbeatFailures) counter is reset.
+内部计数器 [heartbeatFailures](#heartbeatFailures) 被重置。
 
-If there are any issues with communicating with the driver, `Executor` prints out the following WARN message to the logs:
+如果与 driver 通信出现任何问题，`Executor` 会记录如下 WARN 日志：
 
 ```text
 Issue communicating with driver in heartbeater
 ```
 
-The internal [heartbeatFailures](#heartbeatFailures) is incremented and checked to be less than the [spark.executor.heartbeat.maxFailures](../configuration-properties.md#spark.executor.heartbeat.maxFailures). If the number is greater, the following ERROR is printed out to the logs:
+`Executor` 将内部计数器 [heartbeatFailures](#heartbeatFailures) 加一，然后检查其值是否小于 [spark.executor.heartbeat.maxFailures](../configuration-properties.md#spark.executor.heartbeat.maxFailures)。如果超过该值，会记录如下 ERROR 日志：
 
 ```text
 Exit as unable to send heartbeats to driver more than [HEARTBEAT_MAX_FAILURES] times
 ```
 
-The executor exits (using `System.exit` and exit code 56).
+executor 随即退出（使用 `System.exit`，退出码为 56）。
 
-## <span id="heartbeater"> Heartbeat Sender Thread
+## <span id="heartbeater"> 心跳发送线程 { #heartbeat-sender-thread }
 
-`heartbeater` is a `ScheduledThreadPoolExecutor` ([Java]({{ java.api }}/java/util/concurrent/ScheduledThreadPoolExecutor.html)) with a single thread.
+`heartbeater` 是一个只有单个线程的 `ScheduledThreadPoolExecutor`（[Java]({{ java.api }}/java/util/concurrent/ScheduledThreadPoolExecutor.html)）。
 
-The name of the thread pool is **driver-heartbeater**.
+该线程池的名称是 **driver-heartbeater**。
 
-## <span id="threadPool"> Executor task launch worker Thread Pool
+## <span id="threadPool"> 线程池 Executor task launch worker { #executor-task-launch-worker-thread-pool }
 
-When [created](#creating-instance), `Executor` creates `threadPool` daemon cached thread pool with the name **Executor task launch worker-[ID]** (with `ID` being the task id).
+[创建](#creating-instance)时，`Executor` 会创建一个名为 **Executor task launch worker-[ID]** 的缓存线程池 `threadPool`（由守护线程组成）（其中 `ID` 是任务 ID）。
 
-The `threadPool` thread pool is used for [launching tasks](#launchTask).
+线程池 `threadPool` 用于[启动任务](#launchTask)。
 
-## Executor Memory
+## Executor 内存 { #executor-memory }
 
-The amount of memory per executor is configured using [spark.executor.memory](../configuration-properties.md#spark.executor.memory) configuration property. It sets the available memory equally for all executors per application.
+每个 executor 的内存量通过配置属性 [spark.executor.memory](../configuration-properties.md#spark.executor.memory) 设置。同一个应用程序的所有 executor 都会获得相同的可用内存。
 
-You can find the value displayed as **Memory per Node** in the web UI of the standalone Master.
+在 standalone Master 的 Web UI 中，这个值显示为 **Memory per Node**。
 
-![Memory per Node in Spark Standalone's web UI](../images/executor/spark-standalone-webui-memory-per-node.png)
+![Spark Standalone Web UI 中的 Memory per Node](../images/executor/spark-standalone-webui-memory-per-node.png)
 
-## <span id="reportHeartBeat"> Heartbeating With Partial Metrics For Active Tasks To Driver
+## <span id="reportHeartBeat"> 向 driver 发送带有活动任务部分指标的心跳 { #heartbeating-with-partial-metrics-for-active-tasks-to-driver }
 
 ```scala
 reportHeartBeat(): Unit
 ```
 
-`reportHeartBeat` collects [TaskRunners](TaskRunner.md) for [currently running tasks](#runningTasks) (_active tasks_) with their [tasks](TaskRunner.md#task) deserialized (i.e. either ready for execution or already started).
+`reportHeartBeat` 从[当前正在运行的任务](#runningTasks)（*活动任务*）中，收集那些已完成[任务](TaskRunner.md#task)反序列化的 [TaskRunner](TaskRunner.md)。此时，相应的任务要么已准备好执行，要么已经开始执行。
 
-[TaskRunner](TaskRunner.md) has [task](TaskRunner.md#task) deserialized when it [runs the task](TaskRunner.md#run).
+[TaskRunner](TaskRunner.md) 在[运行任务](TaskRunner.md#run)时会反序列化其[任务](TaskRunner.md#task)。
 
-For every running task, `reportHeartBeat` takes the [TaskMetrics](../scheduler/Task.md#metrics) and:
+对于每个正在运行的任务，`reportHeartBeat` 会取出其 [TaskMetrics](../scheduler/Task.md#metrics)，并执行以下操作：
 
-* Requests [ShuffleRead metrics to be merged](TaskMetrics.md#mergeShuffleReadMetrics)
-* [Sets jvmGCTime metrics](TaskMetrics.md#setJvmGCTime)
+* 请求[合并 ShuffleRead 指标](TaskMetrics.md#mergeShuffleReadMetrics)
+* [设置 jvmGCTime 指标](TaskMetrics.md#setJvmGCTime)
 
-`reportHeartBeat` then records the latest values of [internal and external accumulators](TaskMetrics.md#accumulators) for every task.
-
-!!! note
-    Internal accumulators are a task's metrics while external accumulators are a Spark application's accumulators that a user has created.
-
-`reportHeartBeat` sends a blocking [Heartbeat](../HeartbeatReceiver.md#Heartbeat) message to the [HeartbeatReceiver](#heartbeatReceiverRef) (on the driver). `reportHeartBeat` uses the value of [spark.executor.heartbeatInterval](../configuration-properties.md#spark.executor.heartbeatInterval) configuration property for the RPC timeout.
+接着，`reportHeartBeat` 为每个任务记录[内部和外部累加器](TaskMetrics.md#accumulators)的最新值。
 
 !!! note
-    A `Heartbeat` message contains the executor identifier, the accumulator updates, and the identifier of the [BlockManager](../storage/BlockManager.md).
+    内部累加器是任务的指标，外部累加器则是用户在 Spark 应用程序中创建的累加器。
 
-If the response (from [HeartbeatReceiver](#heartbeatReceiverRef)) is to re-register the `BlockManager`, `reportHeartBeat` prints out the following INFO message to the logs and requests the `BlockManager` to [re-register](../storage/BlockManager.md#reregister) (which will register the blocks the `BlockManager` manages with the driver).
+`reportHeartBeat` 以阻塞方式向 driver 上的 [HeartbeatReceiver](#heartbeatReceiverRef) 发送一条 [Heartbeat](../HeartbeatReceiver.md#Heartbeat) 消息。`reportHeartBeat` 使用配置属性 [spark.executor.heartbeatInterval](../configuration-properties.md#spark.executor.heartbeatInterval) 的值作为 RPC 超时时间。
+
+!!! note
+    `Heartbeat` 消息包含 executor 标识符、累加器更新以及 [BlockManager](../storage/BlockManager.md) 的标识符。
+
+如果 [HeartbeatReceiver](#heartbeatReceiverRef) 返回的响应要求重新注册 `BlockManager`，`reportHeartBeat` 会记录如下 INFO 日志，并请求 `BlockManager` [重新注册](../storage/BlockManager.md#reregister)（这会将 `BlockManager` 管理的数据块注册到 driver）。
 
 ```text
 Told to re-register on heartbeat
 ```
 
-`HeartbeatResponse` requests the `BlockManager` to re-register when either [TaskScheduler](../scheduler/TaskScheduler.md#executorHeartbeatReceived) or [HeartbeatReceiver](../HeartbeatReceiver.md#Heartbeat) know nothing about the executor.
+当 [TaskScheduler](../scheduler/TaskScheduler.md#executorHeartbeatReceived) 或 [HeartbeatReceiver](../HeartbeatReceiver.md#Heartbeat) 中的任一方没有该 executor 的相关信息时，`HeartbeatResponse` 会要求 `BlockManager` 重新注册。
 
-When posting the `Heartbeat` was successful, `reportHeartBeat` resets [heartbeatFailures](#heartbeatFailures) internal counter.
+成功发送 `Heartbeat` 后，`reportHeartBeat` 会重置内部计数器 [heartbeatFailures](#heartbeatFailures)。
 
-In case of a non-fatal exception, you should see the following WARN message in the logs (followed by the stack trace).
+如果出现非致命异常，日志中会出现以下 WARN 消息（后面跟着堆栈跟踪）。
 
 ```text
 Issue communicating with driver in heartbeater
 ```
 
-Every failure `reportHeartBeat` increments [heartbeat failures](#heartbeatFailures) up to [spark.executor.heartbeat.maxFailures](../configuration-properties.md#spark.executor.heartbeat.maxFailures) configuration property. When the heartbeat failures reaches the maximum, `reportHeartBeat` prints out the following ERROR message to the logs and the executor terminates with the error code: `56`.
+每次失败，`reportHeartBeat` 都会把[心跳失败次数](#heartbeatFailures)加一，上限为配置属性 [spark.executor.heartbeat.maxFailures](../configuration-properties.md#spark.executor.heartbeat.maxFailures)。心跳失败次数达到上限时，`reportHeartBeat` 会记录如下 ERROR 日志，executor 随即以错误码 `56` 终止。
 
 ```text
 Exit as unable to send heartbeats to driver more than [HEARTBEAT_MAX_FAILURES] times
 ```
 
-`reportHeartBeat` is used when:
+以下情况会使用 `reportHeartBeat`：
 
-* `Executor` is requested to [schedule reporting heartbeat and partial metrics for active tasks to the driver](#startDriverHeartbeater) (that happens every [spark.executor.heartbeatInterval](../configuration-properties.md#spark.executor.heartbeatInterval)).
+* 请求 `Executor` [安排定期向 driver 报告心跳和活动任务部分指标的任务](#startDriverHeartbeater)时（每隔 [spark.executor.heartbeatInterval](../configuration-properties.md#spark.executor.heartbeatInterval) 执行一次）
 
-### <span id="HEARTBEAT_MAX_FAILURES"><span id="spark.executor.heartbeat.maxFailures"> spark.executor.heartbeat.maxFailures
+### <span id="HEARTBEAT_MAX_FAILURES"><span id="spark.executor.heartbeat.maxFailures"> spark.executor.heartbeat.maxFailures { #sparkexecutorheartbeatmaxfailures }
 
-`Executor` uses [spark.executor.heartbeat.maxFailures](../configuration-properties.md#spark.executor.heartbeat.maxFailures) configuration property in [reportHeartBeat](#reportHeartBeat).
+`Executor` 在 [reportHeartBeat](#reportHeartBeat) 中使用配置属性 [spark.executor.heartbeat.maxFailures](../configuration-properties.md#spark.executor.heartbeat.maxFailures)。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.executor.Executor` logger to see what happens inside.
+为 `org.apache.spark.executor.Executor` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.executor.Executor=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
