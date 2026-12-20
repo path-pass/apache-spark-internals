@@ -1,28 +1,28 @@
 == [[NewHadoopRDD]] NewHadoopRDD
 
-`NewHadoopRDD` is an rdd:index.md[RDD] of `K` keys and `V` values.
+`NewHadoopRDD` 是一种键为 `K`、值为 `V` 的 rdd:index.md[RDD]。
 
-<<creating-instance, `NewHadoopRDD` is created>> when:
+以下情况会<<creating-instance, 创建 `NewHadoopRDD`>>：
 
 * `SparkContext.newAPIHadoopFile`
 * `SparkContext.newAPIHadoopRDD`
-* (indirectly) `SparkContext.binaryFiles`
-* (indirectly) `SparkContext.wholeTextFiles`
+* （间接）`SparkContext.binaryFiles`
+* （间接）`SparkContext.wholeTextFiles`
 
-NOTE: `NewHadoopRDD` is the base RDD of `BinaryFileRDD` and `WholeTextFileRDD`.
+NOTE: `NewHadoopRDD` 是 `BinaryFileRDD` 和 `WholeTextFileRDD` 的基类。
 
-=== [[getPreferredLocations]] `getPreferredLocations` Method
+=== [[getPreferredLocations]] `getPreferredLocations` 方法
 
 CAUTION: FIXME
 
-=== [[creating-instance]] Creating NewHadoopRDD Instance
+=== [[creating-instance]] 创建 NewHadoopRDD 实例
 
-`NewHadoopRDD` takes the following when created:
+创建 `NewHadoopRDD` 需要以下参数：
 
 * [[sc]] SparkContext.md[]
-* [[inputFormatClass]] HDFS' `InputFormat[K, V]`
-* [[keyClass]] `K` class name
-* [[valueClass]] `V` class name
-* [[_conf]] transient HDFS' `Configuration`
+* [[inputFormatClass]] HDFS 的 `InputFormat[K, V]`
+* [[keyClass]] `K` 的类名
+* [[valueClass]] `V` 的类名
+* [[_conf]] 标记为 transient 的 HDFS `Configuration`
 
-`NewHadoopRDD` initializes the <<internal-registries, internal registries and counters>>.
+`NewHadoopRDD` 会初始化<<internal-registries, 内部注册表和计数器>>。

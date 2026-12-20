@@ -1,34 +1,34 @@
-# MapPartitionsRDD
+# MapPartitionsRDD { #mappartitionsrdd }
 
-`MapPartitionsRDD[U, T]` is a [RDD](RDD.md) that transforms (_maps_) input `T` records into `U`s using [partition function](#f).
+`MapPartitionsRDD[U, T]` 是一种 [RDD](RDD.md)，用[分区函数](#f)把输入的 `T` 记录转换（*映射*）为 `U`。
 
-`MapPartitionsRDD` is a [RDD](RDD.md) that has exactly [one-to-one narrow dependency](NarrowDependency.md#OneToOneDependency) on the [parent RDD](#prev).
+`MapPartitionsRDD` 是一种对[父 RDD](#prev) 恰好有一个[一对一窄依赖](NarrowDependency.md#OneToOneDependency)的 [RDD](RDD.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`MapPartitionsRDD` takes the following to be created:
+创建 `MapPartitionsRDD` 需要以下参数：
 
-* <span id="prev"> Parent [RDD](RDD.md) (`RDD[T]`)
-* <span id="f"> Partition Function
-* <span id="preservesPartitioning"> `preservesPartitioning` flag
-* [isFromBarrier Flag](#isFromBarrier)
-* <span id="isOrderSensitive"> `isOrderSensitive` flag
+* <span id="prev"> 父 [RDD](RDD.md)（`RDD[T]`）
+* <span id="f"> 分区函数
+* <span id="preservesPartitioning"> 标志 `preservesPartitioning`
+* [标志 isFromBarrier](#isFromBarrier)
+* <span id="isOrderSensitive"> 标志 `isOrderSensitive`
 
-`MapPartitionsRDD` is created when:
+以下情况会创建 `MapPartitionsRDD`：
 
-* `PairRDDFunctions` is requested to [mapValues](PairRDDFunctions.md#mapValues) and [flatMapValues](PairRDDFunctions.md#flatMapValues)
-* `RDD` is requested to [map](RDD.md#map), [flatMap](RDD.md#flatMap), [filter](RDD.md#filter), [glom](RDD.md#glom), [mapPartitions](RDD.md#mapPartitions), [mapPartitionsWithIndexInternal](RDD.md#mapPartitionsWithIndexInternal), [mapPartitionsInternal](RDD.md#mapPartitionsInternal), [mapPartitionsWithIndex](RDD.md#mapPartitionsWithIndex)
-* `RDDBarrier` is requested to [mapPartitions](../barrier-execution-mode/RDDBarrier.md#mapPartitions), [mapPartitionsWithIndex](../barrier-execution-mode/RDDBarrier.md#mapPartitionsWithIndex)
+* 调用 `PairRDDFunctions` 的 [mapValues](PairRDDFunctions.md#mapValues) 和 [flatMapValues](PairRDDFunctions.md#flatMapValues) 时
+* 调用 `RDD` 的 [map](RDD.md#map)、[flatMap](RDD.md#flatMap)、[filter](RDD.md#filter)、[glom](RDD.md#glom)、[mapPartitions](RDD.md#mapPartitions)、[mapPartitionsWithIndexInternal](RDD.md#mapPartitionsWithIndexInternal)、[mapPartitionsInternal](RDD.md#mapPartitionsInternal)、[mapPartitionsWithIndex](RDD.md#mapPartitionsWithIndex) 时
+* 调用 `RDDBarrier` 的 [mapPartitions](../barrier-execution-mode/RDDBarrier.md#mapPartitions)、[mapPartitionsWithIndex](../barrier-execution-mode/RDDBarrier.md#mapPartitionsWithIndex) 时
 
-## Barrier RDD
+## 屏障 RDD { #barrier-rdd }
 
-`MapPartitionsRDD` can be a [barrier RDD](RDD.md#isBarrier) in [Barrier Execution Mode](../barrier-execution-mode/index.md).
+在[屏障执行模式](../barrier-execution-mode/index.md)下，`MapPartitionsRDD` 可以是[屏障 RDD](RDD.md#isBarrier)。
 
-### isFromBarrier Flag { #isFromBarrier }
+### 标志 isFromBarrier { #isFromBarrier }
 
-`MapPartitionsRDD` can be given `isFromBarrier` flag when [created](#creating-instance).
+[创建](#creating-instance) `MapPartitionsRDD` 时可以传入标志 `isFromBarrier`。
 
-`isFromBarrier` flag is assumed disabled (`false`) and can only be enabled (`true`) using [RDDBarrier](../barrier-execution-mode/RDDBarrier.md) transformations:
+标志 `isFromBarrier` 默认关闭（`false`），只能通过 [RDDBarrier](../barrier-execution-mode/RDDBarrier.md) 的转换操作打开（`true`）：
 
 * [RDDBarrier.mapPartitions](../barrier-execution-mode/RDDBarrier.md#mapPartitions)
 * [RDDBarrier.mapPartitionsWithIndex](../barrier-execution-mode/RDDBarrier.md#mapPartitionsWithIndex)
@@ -41,6 +41,6 @@
     isBarrier_ : Boolean
     ```
 
-    `isBarrier_` is part of the [RDD](RDD.md#isBarrier_) abstraction.
+    `isBarrier_` 是 [RDD](RDD.md#isBarrier_) 抽象的一部分。
 
-`isBarrier_` is enabled (`true`) when either this `MapPartitionsRDD` is [isFromBarrier](#isFromBarrier) or any of the [parent RDDs](Dependency.md#rdd) is [isBarrier](RDD.md#isBarrier). Otherwise, `isBarrier_` is disabled (`false`).
+如果这个 `MapPartitionsRDD` 的 [isFromBarrier](#isFromBarrier) 为真，或者任一[父 RDD](Dependency.md#rdd) 的 [isBarrier](RDD.md#isBarrier) 为真，`isBarrier_` 就为 `true`，否则为 `false`。

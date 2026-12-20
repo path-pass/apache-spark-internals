@@ -1,4 +1,4 @@
-# RDDOperationScope
+# RDDOperationScope { #rddoperationscope }
 
 ## withScope { #withScope }
 
@@ -15,19 +15,19 @@ withScope[T](
   body: => T): T
 ```
 
-??? note "name Argument"
-    Value | Caller
+??? note "参数 name"
+    值 | 调用方
     ------|-------
     `checkpoint` | [RDD.doCheckpoint](RDD.md#doCheckpoint)
-    _Some_ method name | Executed without `name`
-    The name of a physical operator (with no `Exec` suffix) | `SparkPlan.executeQuery` ([Spark SQL]({{ book.spark_sql }}/physical-operators/SparkPlan/#executeQuery))
+    *某个* 方法名 | 不带 `name` 执行时
+    物理算子的名称（不带后缀 `Exec`）| `SparkPlan.executeQuery`（[Spark SQL]({{ book.spark_sql }}/physical-operators/SparkPlan/#executeQuery)）
 
-`withScope`...FIXME
+`withScope`……FIXME
 
 ---
 
-`withScope` is used when:
+以下情况会使用 `withScope`：
 
-* `RDD` is requested to [doCheckpoint](RDD.md#doCheckpoint) and [withScope](RDD.md#withScope) (for most, if not all, `RDD` API operators)
-* `SparkContext` is requested to [withScope](../SparkContext.md#withScope) (for most, if not all, `SparkContext` API operators)
-* `SparkPlan` ([Spark SQL]({{ book.spark_sql }}/physical-operators/SparkPlan/#executeQuery)) is requested to `executeQuery`
+* 调用 `RDD` 的 [doCheckpoint](RDD.md#doCheckpoint) 和 [withScope](RDD.md#withScope) 时（适用于大多数甚至全部 `RDD` API 算子）
+* 调用 `SparkContext` 的 [withScope](../SparkContext.md#withScope) 时（适用于大多数甚至全部 `SparkContext` API 算子）
+* 调用 `SparkPlan`（[Spark SQL]({{ book.spark_sql }}/physical-operators/SparkPlan/#executeQuery)）的 `executeQuery` 时

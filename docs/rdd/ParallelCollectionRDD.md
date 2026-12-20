@@ -1,9 +1,9 @@
-# ParallelCollectionRDD
+# ParallelCollectionRDD { #parallelcollectionrdd }
 
-`ParallelCollectionRDD` is an RDD of a collection of elements with `numSlices` partitions and optional `locationPrefs`.
+`ParallelCollectionRDD` 是由元素集合构成的 RDD，有 `numSlices` 个分区和可选的 `locationPrefs`。
 
-`ParallelCollectionRDD` is the result of `SparkContext.parallelize` and `SparkContext.makeRDD` methods.
+`ParallelCollectionRDD` 是方法 `SparkContext.parallelize` 和 `SparkContext.makeRDD` 的结果。
 
-The data collection is split on to `numSlices` slices.
+数据集合被切分成 `numSlices` 片。
 
-It uses `ParallelCollectionPartition`.
+它使用 `ParallelCollectionPartition`。

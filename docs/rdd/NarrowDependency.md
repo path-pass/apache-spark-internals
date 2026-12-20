@@ -3,30 +3,30 @@ tags:
   - DeveloperApi
 ---
 
-# NarrowDependency
+# NarrowDependency { #narrowdependency }
 
-`NarrowDependency[T]` is an [extension](#contract) of the [Dependency](Dependency.md) abstraction for [narrow dependencies](#implementations) (of [RDD[T]](#rdd)s) where [each partition of the child RDD depends on a small number of partitions of the parent RDD](#getParents).
+`NarrowDependency[T]` 是 [Dependency](Dependency.md) 抽象的[扩展](#contract)，用于（[RDD[T]](#rdd) 的）[窄依赖](#implementations)，即[子 RDD 的每个分区只依赖父 RDD 的少量分区](#getParents)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="getParents"> getParents
+### <span id="getParents"> getParents { #getparents }
 
 ```scala
 getParents(
   partitionId: Int): Seq[Int]
 ```
 
-The parent partitions for a given child partition
+给定子分区所对应的父分区
 
-Used when:
+以下情况会使用：
 
-* `DAGScheduler` is requested for the [preferred locations](../scheduler/DAGScheduler.md#getPreferredLocsInternal) (of a partition of an `RDD`)
+* 从 `DAGScheduler` 获取（`RDD` 某个分区的）[首选位置](../scheduler/DAGScheduler.md#getPreferredLocsInternal)时
 
-## Implementations
+## 实现 { #implementations }
 
-### <span id="OneToOneDependency"> OneToOneDependency
+### <span id="OneToOneDependency"> OneToOneDependency { #onetoonedependency }
 
-`OneToOneDependency` is a `NarrowDependency` with [getParents](#getParents) returning a single-element collection with the given `partitionId`.
+`OneToOneDependency` 是一种 `NarrowDependency`，它的 [getParents](#getParents) 返回只含给定 `partitionId` 的单元素集合。
 
 ```text
 val myRdd = sc.parallelize(0 to 9).map((_, 1))
@@ -47,15 +47,15 @@ scala> println(dep.getParents(1))
 List(1)
 ```
 
-### <span id="PruneDependency"> PruneDependency
+### <span id="PruneDependency"> PruneDependency { #prunedependency }
 
-`PruneDependency` is a `NarrowDependency` that represents a dependency between the `PartitionPruningRDD` and the parent RDD (with a subset of partitions of the parents).
+`PruneDependency` 是一种 `NarrowDependency`，表示 `PartitionPruningRDD` 对父 RDD 中部分分区的依赖。
 
-### <span id="RangeDependency"> RangeDependency
+### <span id="RangeDependency"> RangeDependency { #rangedependency }
 
-`RangeDependency` is a `NarrowDependency` that represents a one-to-one dependency between ranges of partitions in the parent and child RDDs.
+`RangeDependency` 是一种 `NarrowDependency`，表示父 RDD 与子 RDD 中分区范围之间的一对一依赖。
 
-Used in `UnionRDD` (`SparkContext.union`).
+用于 `UnionRDD`（`SparkContext.union`）。
 
 ```text
 val r1 = sc.range(0, 4)
@@ -74,11 +74,11 @@ scala> println(dep.getParents(0))
 List(0)
 ```
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`NarrowDependency` takes the following to be created:
+创建 `NarrowDependency` 需要以下参数：
 
 * <span id="_rdd"><span id="rdd"> [RDD[T]](RDD.md)
 
-!!! note "Abstract Class"
-    `NarrowDependency` is an abstract class and cannot be created directly. It is created indirectly for the [concrete NarrowDependencies](#implementations).
+!!! note "抽象类"
+    `NarrowDependency` 是一个抽象类，不能直接创建，只能通过[具体的 NarrowDependency](#implementations) 间接创建。
