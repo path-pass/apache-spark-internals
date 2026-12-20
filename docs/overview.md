@@ -6,11 +6,11 @@
 
 你也可以把 Spark 描述为一个分布式数据处理引擎，支持 *批处理和流处理模式*，具备 SQL 查询、图处理和机器学习能力。
 
-与 Hadoop 基于磁盘的两阶段 MapReduce 计算引擎不同，Spark 的多阶段（主要是）内存计算引擎能够在内存中完成大部分计算，因此对于某些应用（例如迭代算法或交互式数据挖掘）在大多数情况下性能更好（参见 [Spark officially sets a new record in large-scale sorting](https://databricks.com/blog/2014/11/05/spark-officially-sets-a-new-record-in-large-scale-sorting.html)）。
+与 Hadoop 基于磁盘的两阶段 MapReduce 计算引擎不同，Spark 的多阶段（主要是）内存计算引擎能够在内存中完成大部分计算，因此对于某些应用程序（例如迭代算法或交互式数据挖掘）在大多数情况下性能更好（参见 [Spark officially sets a new record in large-scale sorting](https://databricks.com/blog/2014/11/05/spark-officially-sets-a-new-record-in-large-scale-sorting.html)）。
 
 Spark 的目标是速度、易用性、可扩展性和交互式分析。
 
-Spark 是一个 **用于执行复杂多阶段应用的分布式平台**，例如 **机器学习算法** 和 **交互式即席查询**。Spark 为内存集群计算提供了一种高效的抽象，称为[弹性分布式数据集](rdd/index.md)。
+Spark 是一个 **用于执行复杂多阶段应用程序的分布式平台**，例如 **机器学习算法** 和 **交互式即席查询**。Spark 为内存集群计算提供了一种高效的抽象，称为[弹性分布式数据集](rdd/index.md)。
 
 借助 Spark 应用框架，Spark 简化了大规模机器学习和预测分析的使用。
 
@@ -21,15 +21,15 @@ Spark 主要用 [Scala](http://scala-lang.org/) 编写，但也为 Java、Python
 * 跨任意数据源访问任意类型的数据。
 * 存储和数据处理的需求巨大。
 
-Apache Spark 项目是一个总称，涵盖构建在 Spark Core 之上的 [SQL](https://jaceklaskowski.gitbooks.io/mastering-spark-sql/)（含 Dataset）、[流处理](https://jaceklaskowski.gitbooks.io/spark-structured-streaming/)、[机器学习](http://spark.apache.org/mllib/)（管道）和 [图](http://spark.apache.org/graphx/) 处理引擎。你可以使用一致的 API 在单个应用中运行它们全部。
+Apache Spark 项目是一个总称，涵盖构建在 Spark Core 之上的 [SQL](https://jaceklaskowski.gitbooks.io/mastering-spark-sql/)（含 Dataset）、[流处理](https://jaceklaskowski.gitbooks.io/spark-structured-streaming/)、[机器学习](http://spark.apache.org/mllib/)（管道）和 [图](http://spark.apache.org/graphx/) 处理引擎。你可以使用一致的 API 在单个应用程序中运行它们全部。
 
 Spark 既可以在本地运行，也可以在集群中、本地机房或云端运行。它可以运行在 Hadoop YARN、Apache Mesos 之上，也可以以 standalone 方式运行，或运行在云端（Amazon EC2 或 IBM Bluemix）。
 
-Apache Spark 的 [Structured Streaming](https://jaceklaskowski.gitbooks.io/spark-structured-streaming/) 和 [SQL](https://jaceklaskowski.gitbooks.io/mastering-spark-sql/) 编程模型，加上 MLlib 和 GraphX，让开发者和数据科学家更容易构建利用机器学习和图分析的应用。
+Apache Spark 的 [Structured Streaming](https://jaceklaskowski.gitbooks.io/spark-structured-streaming/) 和 [SQL](https://jaceklaskowski.gitbooks.io/mastering-spark-sql/) 编程模型，加上 MLlib 和 GraphX，让开发者和数据科学家更容易构建利用机器学习和图分析的应用程序。
 
-从高层来看，任何 Spark 应用都会从某些输入创建 *RDD*，对这些 RDD 执行 rdd:index.md[（惰性）转换]，把它们变成其他形式（形状），最后执行 rdd:index.md[行动] 来收集或存储数据。没多少东西，对吧？
+从高层来看，任何 Spark 应用程序都会从某些输入创建 *RDD*，对这些 RDD 执行 rdd:index.md[（惰性）转换]，把它们变成其他形式（形状），最后执行 rdd:index.md[行动] 来收集或存储数据。没多少东西，对吧？
 
-你可以从程序员、数据工程师和管理员的角度来看待 Spark。说实话，这三类人都要在 Spark 上花相当多的时间，才能最终用上所有可用的特性。程序员使用特定语言的 API（在 RDD 层面使用转换和行动），数据工程师使用更高层的抽象，如 DataFrame、Pipeline API 或（连接到 Spark 的）外部工具，而这一切之所以能够运行，最终都是因为管理员搭建好了用于部署 Spark 应用的 Spark 集群。
+你可以从程序员、数据工程师和管理员的角度来看待 Spark。说实话，这三类人都要在 Spark 上花相当多的时间，才能最终用上所有可用的特性。程序员使用特定语言的 API（在 RDD 层面使用转换和行动），数据工程师使用更高层的抽象，如 DataFrame、Pipeline API 或（连接到 Spark 的）外部工具，而这一切之所以能够运行，最终都是因为管理员搭建好了用于部署 Spark 应用程序的 Spark 集群。
 
 Spark 的目标是成为一个通用计算平台，在单一的统一引擎之上承载各种专门的应用框架。
 
@@ -41,9 +41,9 @@ NOTE: 当你听到 "Apache Spark" 时，它可能指两样东西——Spark 引�
 
 ### 上手容易 { #easy-to-get-started }
 
-Spark 提供了 [spark-shell](tools/spark-shell.md)，让你可以非常轻松地在笔记本电脑的命令行上开始编写和运行 Spark 应用。
+Spark 提供了 [spark-shell](tools/spark-shell.md)，让你可以非常轻松地在笔记本电脑的命令行上开始编写和运行 Spark 应用程序。
 
-之后你可以使用 Spark Standalone 内置的集群管理器，把 Spark 应用部署到生产级集群上，在完整数据集上运行。
+之后你可以使用 Spark Standalone 内置的集群管理器，把 Spark 应用程序部署到生产级集群上，在完整数据集上运行。
 
 ### 面向多样化工作负载的统一引擎 { #unified-engine-for-diverse-workloads }
 
@@ -87,7 +87,7 @@ Spark 从 Hadoop MapReduce 中汲取了许多思想。它们可以很好地协�
 
 === [[rich-standard-library]] 丰富的标准库
 
-在 Spark 中，你不仅能使用 `map` 和 `reduce`（就像 Hadoop MapReduce 作业那样），还能使用大量其他高层算子，让 Spark 查询和应用开发更轻松。
+在 Spark 中，你不仅能使用 `map` 和 `reduce`（就像 Hadoop MapReduce 作业那样），还能使用大量其他高层算子，让 Spark 查询和应用程序开发更轻松。
 
 它扩展了可用的计算风格，不再局限于 Hadoop MapReduce 中唯一的 map-and-reduce。
 
@@ -109,11 +109,11 @@ Spark 的另一个高效之处在于，团队可以利用成员们已有的不�
 
 === 单一环境
 
-无论你擅长哪种编程语言，Scala、Java、Python、R 还是 SQL，都可以使用同一个集群运行时环境来做原型开发、即席查询，以及部署利用 Spark 平台所提供的众多数据接入点的应用。
+无论你擅长哪种编程语言，Scala、Java、Python、R 还是 SQL，都可以使用同一个集群运行时环境来做原型开发、即席查询，以及部署利用 Spark 平台所提供的众多数据接入点的应用程序。
 
 你可以低层到直接使用 RDD API，也可以利用 Spark SQL（Dataset）、Spark MLlib（ML Pipeline）、Spark GraphX（图）或 spark-streaming/spark-streaming.md[Spark Streaming]（DStream）的高层 API。
 
-或者在一个应用中把它们全部用上。
+或者在一个应用程序中把它们全部用上。
 
 针对不同类型工作负载的单一编程模型和执行引擎，简化了开发和部署架构。
 
@@ -121,7 +121,7 @@ Spark 的另一个高效之处在于，团队可以利用成员们已有的不�
 
 Spark 可以读取多种类型的数据源——关系型、NoSQL、文件系统等——并支持多种数据格式——Parquet、Avro、CSV、JSON。
 
-无论输入还是输出数据源，都让程序员和数据工程师能够把 Spark 作为平台，以交互方式（使用 Spark shell）或在应用中，读取或保存大量数据进行处理。
+无论输入还是输出数据源，都让程序员和数据工程师能够把 Spark 作为平台，以交互方式（使用 Spark shell）或在应用程序中，读取或保存大量数据进行处理。
 
 === 当年没有的工具，如今触手可及
 

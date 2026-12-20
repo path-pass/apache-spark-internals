@@ -1,8 +1,8 @@
 = CleanerListener
 
-*CleanerListener* is an abstraction of listeners that can be core:ContextCleaner.md#attachListener[registered with ContextCleaner] to be informed when <<rddCleaned, RDDs>>, <<broadcastCleaned, broadcasts>>, <<shuffleCleaned, shuffles>>, <<accumCleaned, accumulators>> and <<checkpointCleaned, checkpointed RDDs>> are cleaned.
+*CleanerListener* 是监听器的抽象。这些监听器可以 core:ContextCleaner.md#attachListener[注册到 ContextCleaner]，在 <<rddCleaned, RDD>>、<<broadcastCleaned, 广播变量>>、<<shuffleCleaned, shuffle>>、<<accumCleaned, 累加器>>和<<checkpointCleaned, 已创建检查点的 RDD>> 被清理时收到通知。
 
-== [[rddCleaned]] rddCleaned Callback Method
+== [[rddCleaned]] rddCleaned 回调方法
 
 [source, scala]
 ----
@@ -10,9 +10,9 @@ rddCleaned(
   rddId: Int): Unit
 ----
 
-rddCleaned is used when...FIXME
+以下情况会使用 rddCleaned：……FIXME
 
-== [[broadcastCleaned]] broadcastCleaned Callback Method
+== [[broadcastCleaned]] broadcastCleaned 回调方法
 
 [source, scala]
 ----
@@ -20,9 +20,9 @@ broadcastCleaned(
   broadcastId: Long): Unit
 ----
 
-broadcastCleaned is used when...FIXME
+以下情况会使用 broadcastCleaned：……FIXME
 
-== [[shuffleCleaned]] shuffleCleaned Callback Method
+== [[shuffleCleaned]] shuffleCleaned 回调方法
 
 [source, scala]
 ----
@@ -31,9 +31,9 @@ shuffleCleaned(
   blocking: Boolean): Unit
 ----
 
-shuffleCleaned is used when...FIXME
+以下情况会使用 shuffleCleaned：……FIXME
 
-== [[accumCleaned]] accumCleaned Callback Method
+== [[accumCleaned]] accumCleaned 回调方法
 
 [source, scala]
 ----
@@ -41,9 +41,9 @@ accumCleaned(
   accId: Long): Unit
 ----
 
-accumCleaned is used when...FIXME
+以下情况会使用 accumCleaned：……FIXME
 
-== [[checkpointCleaned]] checkpointCleaned Callback Method
+== [[checkpointCleaned]] checkpointCleaned 回调方法
 
 [source, scala]
 ----
@@ -51,4 +51,4 @@ checkpointCleaned(
   rddId: Long): Unit
 ----
 
-checkpointCleaned is used when...FIXME
+以下情况会使用 checkpointCleaned：……FIXME

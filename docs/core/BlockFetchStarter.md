@@ -1,6 +1,6 @@
-# BlockFetchStarter
+# BlockFetchStarter { #blockfetchstarter }
 
-*BlockFetchStarter* is the <<contract, contract>> of...FIXME...to <<createAndStart, createAndStart>>.
+*BlockFetchStarter* 是……FIXME……用于 <<createAndStart, createAndStart>> 的<<contract, 契约>>。
 
 [[contract]]
 [[createAndStart]]
@@ -10,8 +10,8 @@ void createAndStart(String[] blockIds, BlockFetchingListener listener)
    throws IOException, InterruptedException;
 ----
 
-`createAndStart` is used when:
+以下情况会使用 `createAndStart`：
 
-* `NettyBlockTransferService` is requested to storage:NettyBlockTransferService.md#fetchBlocks[fetchBlocks] (when network:TransportConf.md#io.maxRetries[maxIORetries] is `0`)
+* 在 network:TransportConf.md#io.maxRetries[maxIORetries] 为 `0` 的情况下调用 `NettyBlockTransferService` 的 storage:NettyBlockTransferService.md#fetchBlocks[fetchBlocks] 时
 
-* `RetryingBlockFetcher` is requested to core:RetryingBlockFetcher.md#fetchAllOutstanding[fetchAllOutstanding]
+* 调用 `RetryingBlockFetcher` 的 core:RetryingBlockFetcher.md#fetchAllOutstanding[fetchAllOutstanding] 时

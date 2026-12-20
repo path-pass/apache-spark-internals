@@ -60,7 +60,7 @@ RDD 支持两类操作：
 * [转换操作（transformation）](#transformations)——返回另一个 RDD 的惰性操作。
 * [行动操作（action）](#actions)——触发计算并返回值的操作。
 
-创建 RDD 的动机（[据作者所说](https://www.cs.berkeley.edu/~matei/papers/2012/nsdi_spark.pdf)）来自现有计算框架处理效率低下的两类应用：
+创建 RDD 的动机（[据作者所说](https://www.cs.berkeley.edu/~matei/papers/2012/nsdi_spark.pdf)）来自现有计算框架处理效率低下的两类应用程序：
 
 * 机器学习和图计算中的 **迭代算法**
 * 在同一数据集上进行即席查询的 **交互式数据挖掘工具**

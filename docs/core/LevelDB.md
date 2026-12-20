@@ -1,14 +1,14 @@
-# LevelDB
+# LevelDB { #leveldb }
 
-`LevelDB` is a [KVStore](KVStore.md) for [FsHistoryProvider](../history-server/FsHistoryProvider.md).
+`LevelDB` 是供 [FsHistoryProvider](../history-server/FsHistoryProvider.md) 使用的 [KVStore](KVStore.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`LevelDB` takes the following to be created:
+创建 `LevelDB` 需要以下参数：
 
-* <span id="path"> Path
+* <span id="path"> 路径
 * <span id="serializer"> `KVStoreSerializer`
 
-`LevelDB` is created when:
+以下情况会创建 `LevelDB`：
 
-* `KVUtils` utility is used to `open` (a LevelDB store)
+* 调用 `KVUtils` 的 `open` 方法打开 LevelDB 存储时

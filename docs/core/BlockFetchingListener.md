@@ -1,12 +1,12 @@
-# BlockFetchingListener
+# BlockFetchingListener { #blockfetchinglistener }
 
-`BlockFetchingListener` is an [extension](#contract) of the `EventListener` ([Java]({{ java.api }}/java/util/EventListener.html)) abstraction that want to be notified about [block fetch success](#onBlockFetchSuccess) and [failures](#onBlockFetchFailure).
+`BlockFetchingListener` 是 `EventListener`（[Java]({{ java.api }}/java/util/EventListener.html)）抽象的[扩展](#contract)，用于接收[数据块拉取成功](#onBlockFetchSuccess)和[失败](#onBlockFetchFailure)的通知。
 
-`BlockFetchingListener` is used to create a [OneForOneBlockFetcher](../storage/OneForOneBlockFetcher.md), `OneForOneBlockPusher` and [RetryingBlockFetcher](RetryingBlockFetcher.md).
+创建 [OneForOneBlockFetcher](../storage/OneForOneBlockFetcher.md)、`OneForOneBlockPusher` 和 [RetryingBlockFetcher](RetryingBlockFetcher.md) 时需要 `BlockFetchingListener`。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="onBlockFetchFailure"> onBlockFetchFailure
+### <span id="onBlockFetchFailure"> onBlockFetchFailure { #onblockfetchfailure }
 
 ```java
 void onBlockFetchFailure(
@@ -14,7 +14,7 @@ void onBlockFetchFailure(
   Throwable exception)
 ```
 
-### <span id="onBlockFetchSuccess"> onBlockFetchSuccess
+### <span id="onBlockFetchSuccess"> onBlockFetchSuccess { #onblockfetchsuccess }
 
 ```java
 void onBlockFetchSuccess(
@@ -22,8 +22,8 @@ void onBlockFetchSuccess(
   ManagedBuffer data)
 ```
 
-## Implementations
+## 实现 { #implementations }
 
-* "Unnamed" in [ShuffleBlockFetcherIterator](../storage/ShuffleBlockFetcherIterator.md#sendRequest)
-* "Unnamed" in [BlockTransferService](../storage/BlockTransferService.md#fetchBlockSync)
+* [ShuffleBlockFetcherIterator](../storage/ShuffleBlockFetcherIterator.md#sendRequest) 中的匿名实现
+* [BlockTransferService](../storage/BlockTransferService.md#fetchBlockSync) 中的匿名实现
 * [RetryingBlockFetchListener](RetryingBlockFetcher.md#RetryingBlockFetchListener)

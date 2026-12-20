@@ -1,12 +1,12 @@
-# KVStore
+# KVStore { #kvstore }
 
-`KVStore` is an [abstraction](#contract) of [key-value stores](#implementations).
+`KVStore` 是[键值存储](#implementations)的[抽象](#contract)。
 
-`KVStore` is a Java [Closeable]({{ java.api }}/java/io/Closeable.html).
+`KVStore` 是 Java [Closeable]({{ java.api }}/java/io/Closeable.html) 接口的子类型。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="count"> count
+### <span id="count"> count { #count }
 
 ```java
 long count(
@@ -17,7 +17,7 @@ long count(
   Object indexedValue)
 ```
 
-### <span id="delete"> delete
+### <span id="delete"> delete { #delete }
 
 ```java
 void delete(
@@ -25,14 +25,14 @@ void delete(
   Object naturalKey)
 ```
 
-### <span id="getMetadata"> getMetadata
+### <span id="getMetadata"> getMetadata { #getmetadata }
 
 ```java
 <T> T getMetadata(
   Class<T> klass)
 ```
 
-### <span id="read"> read
+### <span id="read"> read { #read }
 
 ```java
 <T> T read(
@@ -40,7 +40,7 @@ void delete(
   Object naturalKey)
 ```
 
-### <span id="removeAllByIndexValues"> removeAllByIndexValues
+### <span id="removeAllByIndexValues"> removeAllByIndexValues { #removeallbyindexvalues }
 
 ```java
 <T> boolean removeAllByIndexValues(
@@ -49,30 +49,30 @@ void delete(
   Collection<?> indexValues)
 ```
 
-### <span id="setMetadata"> setMetadata
+### <span id="setMetadata"> setMetadata { #setmetadata }
 
 ```java
 void setMetadata(
   Object value)
 ```
 
-### <span id="view"> view
+### <span id="view"> view { #view }
 
 ```java
 <T> KVStoreView<T> view(
   Class<T> type)
 ```
 
-`KVStoreView` over entities of the given `type`
+用于查看指定 `type` 的实体的 `KVStoreView`
 
-### <span id="write"> write
+### <span id="write"> write { #write }
 
 ```java
 void write(
   Object value)
 ```
 
-## Implementations
+## 实现 { #implementations }
 
 * [ElementTrackingStore](../status/ElementTrackingStore.md)
 * [InMemoryStore](InMemoryStore.md)
