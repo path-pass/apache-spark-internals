@@ -1,60 +1,60 @@
-# BlockManagerSource -- Metrics Source for BlockManager
+# BlockManagerSource：BlockManager 的指标源 { #blockmanagersource-metrics-source-for-blockmanager }
 
-`BlockManagerSource` is the spark-metrics-Source.md[metrics source] of a storage:BlockManager.md[BlockManager].
+`BlockManagerSource` 是 storage:BlockManager.md[BlockManager] 的 spark-metrics-Source.md[指标源]。
 
 [[sourceName]]
-`BlockManagerSource` is registered under the name **BlockManager** (when [SparkContext](../SparkContext.md) is created).
+创建 [SparkContext](../SparkContext.md) 时，`BlockManagerSource` 会以名称 **BlockManager** 注册。
 
 [[metrics]]
-.BlockManagerSource's Gauge Metrics (in alphabetical order)
+.BlockManagerSource 的 Gauge 指标（按字母顺序）
 [width="100%",cols="1,1,2",options="header"]
 |===
-| Name
-| Type
-| Description
+| 名称
+| 类型
+| 说明
 
 | `disk.diskSpaceUsed_MB`
 | long
-| Requests `BlockManagerMaster` for BlockManagerMaster.md#getStorageStatus[storage status] (for every storage:BlockManager.md[BlockManager]) and sums up their disk space used (`diskUsed`).
+| 从 `BlockManagerMaster` 获取每个 storage:BlockManager.md[BlockManager] 的 BlockManagerMaster.md#getStorageStatus[存储状态]，并对其已用磁盘空间（`diskUsed`）求和。
 
 | `memory.maxMem_MB`
 | long
-| Requests `BlockManagerMaster` for BlockManagerMaster.md#getStorageStatus[storage status] (for every storage:BlockManager.md[BlockManager]) and sums up their maximum memory limit (`maxMem`).
+| 从 `BlockManagerMaster` 获取每个 storage:BlockManager.md[BlockManager] 的 BlockManagerMaster.md#getStorageStatus[存储状态]，并对其内存上限（`maxMem`）求和。
 
 | `memory.maxOffHeapMem_MB`
 | long
-| Requests `BlockManagerMaster` for BlockManagerMaster.md#getStorageStatus[storage status] (for every storage:BlockManager.md[BlockManager]) and sums up their off-heap memory remaining (`maxOffHeapMem`).
+| 从 `BlockManagerMaster` 获取每个 storage:BlockManager.md[BlockManager] 的 BlockManagerMaster.md#getStorageStatus[存储状态]，并对其剩余堆外内存（`maxOffHeapMem`）求和。
 
 | `memory.maxOnHeapMem_MB`
 | long
-| Requests `BlockManagerMaster` for BlockManagerMaster.md#getStorageStatus[storage status] (for every storage:BlockManager.md[BlockManager]) and sums up their on-heap memory remaining (`maxOnHeapMem`).
+| 从 `BlockManagerMaster` 获取每个 storage:BlockManager.md[BlockManager] 的 BlockManagerMaster.md#getStorageStatus[存储状态]，并对其堆内剩余内存（`maxOnHeapMem`）求和。
 
 | `memory.memUsed_MB`
 | long
-| Requests `BlockManagerMaster` for BlockManagerMaster.md#getStorageStatus[storage status] (for every storage:BlockManager.md[BlockManager]) and sums up their memory used (`memUsed`).
+| 从 `BlockManagerMaster` 获取每个 storage:BlockManager.md[BlockManager] 的 BlockManagerMaster.md#getStorageStatus[存储状态]，并对其已用内存（`memUsed`）求和。
 
 | `memory.offHeapMemUsed_MB`
 | long
-| Requests `BlockManagerMaster` for BlockManagerMaster.md#getStorageStatus[storage status] (for every storage:BlockManager.md[BlockManager]) and sums up their off-heap memory used (`offHeapMemUsed`).
+| 从 `BlockManagerMaster` 获取每个 storage:BlockManager.md[BlockManager] 的 BlockManagerMaster.md#getStorageStatus[存储状态]，并对其已用堆外内存（`offHeapMemUsed`）求和。
 
 | `memory.onHeapMemUsed_MB`
 | long
-| Requests `BlockManagerMaster` for BlockManagerMaster.md#getStorageStatus[storage status] (for every storage:BlockManager.md[BlockManager]) and sums up their on-heap memory used (`onHeapMemUsed`).
+| 从 `BlockManagerMaster` 获取每个 storage:BlockManager.md[BlockManager] 的 BlockManagerMaster.md#getStorageStatus[存储状态]，并对其堆内已用内存（`onHeapMemUsed`）求和。
 
 | `memory.remainingMem_MB`
 | long
-| Requests `BlockManagerMaster` for BlockManagerMaster.md#getStorageStatus[storage status] (for every storage:BlockManager.md[BlockManager]) and sums up their memory remaining (`memRemaining`).
+| 从 `BlockManagerMaster` 获取每个 storage:BlockManager.md[BlockManager] 的 BlockManagerMaster.md#getStorageStatus[存储状态]，并对其剩余内存（`memRemaining`）求和。
 
 | `memory.remainingOffHeapMem_MB`
 | long
-| Requests `BlockManagerMaster` for BlockManagerMaster.md#getStorageStatus[storage status] (for every storage:BlockManager.md[BlockManager]) and sums up their off-heap memory remaining (`offHeapMemRemaining`).
+| 从 `BlockManagerMaster` 获取每个 storage:BlockManager.md[BlockManager] 的 BlockManagerMaster.md#getStorageStatus[存储状态]，并对其剩余堆外内存（`offHeapMemRemaining`）求和。
 
 | `memory.remainingOnHeapMem_MB`
 | long
-| Requests `BlockManagerMaster` for BlockManagerMaster.md#getStorageStatus[storage status] (for every storage:BlockManager.md[BlockManager]) and sums up their on-heap memory remaining (`onHeapMemRemaining`).
+| 从 `BlockManagerMaster` 获取每个 storage:BlockManager.md[BlockManager] 的 BlockManagerMaster.md#getStorageStatus[存储状态]，并对其堆内剩余内存（`onHeapMemRemaining`）求和。
 |===
 
-You can access the `BlockManagerSource` <<metrics, metrics>> using the web UI's port (as spark-webui-properties.md#spark.ui.port[spark.ui.port] configuration property).
+可以通过配置属性 spark-webui-properties.md#spark.ui.port[spark.ui.port] 指定的 Web UI 端口访问 `BlockManagerSource` 的<<metrics, 指标>>。
 
 ```
 $ http --follow http://localhost:4040/metrics/json \
@@ -73,6 +73,6 @@ $ http --follow http://localhost:4040/metrics/json \
 
 [[creating-instance]]
 [[blockManager]]
-`BlockManagerSource` takes a storage:BlockManager.md[BlockManager] when created.
+创建 `BlockManagerSource` 时会传入一个 storage:BlockManager.md[BlockManager]。
 
-`BlockManagerSource` is created when [SparkContext](../SparkContext.md) is created.
+创建 [SparkContext](../SparkContext.md) 时，会创建 `BlockManagerSource`。

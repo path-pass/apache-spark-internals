@@ -1,23 +1,23 @@
-# OneForOneBlockFetcher
+# OneForOneBlockFetcher { #oneforoneblockfetcher }
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`OneForOneBlockFetcher` takes the following to be created:
+创建 `OneForOneBlockFetcher` 需要以下参数：
 
 * <span id="client"> `TransportClient`
-* <span id="appId"> Application ID
+* <span id="appId"> 应用程序 ID
 * <span id="execId"> Executor ID
-* <span id="blockIds"> Block IDs (`String[]`)
+* <span id="blockIds"> 数据块 ID（`String[]`）
 * <span id="listener"> [BlockFetchingListener](../core/BlockFetchingListener.md)
 * <span id="transportConf"> [TransportConf](../network/TransportConf.md)
 * <span id="downloadFileManager"> [DownloadFileManager](../shuffle/DownloadFileManager.md)
 
-`OneForOneBlockFetcher` is created when:
+以下情况会创建 `OneForOneBlockFetcher`：
 
-* `NettyBlockTransferService` is requested to [fetch blocks](NettyBlockTransferService.md#fetchBlocks)
-* `ExternalBlockStoreClient` is requested to [fetch blocks](ExternalBlockStoreClient.md#fetchBlocks)
+* 请求 `NettyBlockTransferService` [拉取数据块](NettyBlockTransferService.md#fetchBlocks)时
+* 请求 `ExternalBlockStoreClient` [拉取数据块](ExternalBlockStoreClient.md#fetchBlocks)时
 
-## <span id="createFetchShuffleBlocksMsg"> createFetchShuffleBlocksMsg
+## <span id="createFetchShuffleBlocksMsg"> createFetchShuffleBlocksMsg { #createfetchshuffleblocksmsg }
 
 ```java
 FetchShuffleBlocks createFetchShuffleBlocksMsg(
@@ -26,31 +26,31 @@ FetchShuffleBlocks createFetchShuffleBlocksMsg(
   String[] blockIds)
 ```
 
-`createFetchShuffleBlocksMsg`...FIXME
+`createFetchShuffleBlocksMsg`……FIXME
 
-## <span id="start"> Starting
+## <span id="start"> 启动 { #starting }
 
 ```java
 void start()
 ```
 
-`start` requests the [TransportClient](#client) to `sendRpc` the [BlockTransferMessage](#message)
+`start` 请求 [TransportClient](#client) 通过 `sendRpc` 发送 [BlockTransferMessage](#message)
 
-`start`...FIXME
+`start`……FIXME
 
-`start` is used when:
+以下情况会使用 `start`：
 
-* `ExternalBlockStoreClient` is requested to [fetchBlocks](ExternalBlockStoreClient.md#fetchBlocks)
-* `NettyBlockTransferService` is requested to [fetchBlocks](NettyBlockTransferService.md#fetchBlocks)
+* 调用 `ExternalBlockStoreClient` 的 [fetchBlocks](ExternalBlockStoreClient.md#fetchBlocks) 时
+* 调用 `NettyBlockTransferService` 的 [fetchBlocks](NettyBlockTransferService.md#fetchBlocks) 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.network.shuffle.OneForOneBlockFetcher` logger to see what happens inside.
+为 `org.apache.spark.network.shuffle.OneForOneBlockFetcher` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.network.shuffle.OneForOneBlockFetcher=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

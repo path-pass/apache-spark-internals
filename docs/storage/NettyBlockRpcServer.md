@@ -1,26 +1,26 @@
-# NettyBlockRpcServer
+# NettyBlockRpcServer { #nettyblockrpcserver }
 
-`NettyBlockRpcServer` is a `RpcHandler` to handle [messages](#messages) for [NettyBlockTransferService](NettyBlockTransferService.md).
+`NettyBlockRpcServer` 是一种 `RpcHandler`，为 [NettyBlockTransferService](NettyBlockTransferService.md) 处理[消息](#messages)。
 
-![NettyBlockRpcServer and NettyBlockTransferService](../images/storage/NettyBlockRpcServer.png)
+![NettyBlockRpcServer 与 NettyBlockTransferService](../images/storage/NettyBlockRpcServer.png)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`NettyBlockRpcServer` takes the following to be created:
+创建 `NettyBlockRpcServer` 需要以下参数：
 
-* <span id="appId"> Application ID
+* <span id="appId"> 应用程序 ID
 * <span id="serializer"> [Serializer](../serializer/Serializer.md)
 * <span id="blockManager"> [BlockDataManager](BlockDataManager.md)
 
-`NettyBlockRpcServer` is created when:
+以下情况会创建 `NettyBlockRpcServer`：
 
-* `NettyBlockTransferService` is requested to [initialize](NettyBlockTransferService.md#init)
+* 请求 `NettyBlockTransferService` [初始化](NettyBlockTransferService.md#init)时
 
-## <span id="streamManager"> OneForOneStreamManager
+## <span id="streamManager"> OneForOneStreamManager { #oneforonestreammanager }
 
-`NettyBlockRpcServer` uses a `OneForOneStreamManager`.
+`NettyBlockRpcServer` 使用一个 `OneForOneStreamManager`。
 
-## <span id="receive"> Receiving RPC Messages
+## <span id="receive"> 接收 RPC 消息 { #receiving-rpc-messages }
 
 ```scala
 receive(
@@ -29,91 +29,91 @@ receive(
   responseContext: RpcResponseCallback): Unit
 ```
 
-`receive` deserializes the incoming RPC message (from `ByteBuffer` to `BlockTransferMessage`) and prints out the following TRACE message to the logs:
+`receive` 把传入的 RPC 消息从 `ByteBuffer` 反序列化为 `BlockTransferMessage`，并记录如下 TRACE 日志：
 
 ```text
 Received request: [message]
 ```
 
-`receive` handles the message.
+`receive` 处理该消息。
 
-`receive` is part of the `RpcHandler` abstraction.
+`receive` 是 `RpcHandler` 抽象的一部分。
 
-### <span id="FetchShuffleBlocks"> FetchShuffleBlocks
+### <span id="FetchShuffleBlocks"> FetchShuffleBlocks { #fetchshuffleblocks }
 
-`FetchShuffleBlocks` carries the following:
+`FetchShuffleBlocks` 携带以下内容：
 
-* Application ID
+* 应用程序 ID
 * Executor ID
 * Shuffle ID
-* Map IDs (`long[]`)
-* Reduce IDs (`long[][]`)
-* `batchFetchEnabled` flag
+* Map ID（`long[]`）
+* Reduce ID（`long[][]`）
+* `batchFetchEnabled` 标志
 
-When received, `receive`...FIXME
+收到该消息时，`receive`……FIXME
 
-`receive` prints out the following TRACE message in the logs:
+`receive` 会记录如下 TRACE 日志：
 
 ```text
 Registered streamId [streamId] with [numBlockIds] buffers
 ```
 
-In the end, `receive` responds with a `StreamHandle` (with the `streamId` and the number of blocks). The response is serialized to a `ByteBuffer`.
+最后，`receive` 用一个 `StreamHandle`（包含 `streamId` 和数据块数量）作出响应。该响应会被序列化为 `ByteBuffer`。
 
-`FetchShuffleBlocks` is posted when:
+以下情况会发送 `FetchShuffleBlocks`：
 
-* `OneForOneBlockFetcher` is requested to [createFetchShuffleBlocksMsgAndBuildBlockIds](../storage/OneForOneBlockFetcher.md#createFetchShuffleBlocksMsgAndBuildBlockIds)
+* 调用 `OneForOneBlockFetcher` 的 [createFetchShuffleBlocksMsgAndBuildBlockIds](../storage/OneForOneBlockFetcher.md#createFetchShuffleBlocksMsgAndBuildBlockIds) 时
 
-### <span id="GetLocalDirsForExecutors"> GetLocalDirsForExecutors
+### <span id="GetLocalDirsForExecutors"> GetLocalDirsForExecutors { #getlocaldirsforexecutors }
 
-### <span id="OpenBlocks"> OpenBlocks
+### <span id="OpenBlocks"> OpenBlocks { #openblocks }
 
-`OpenBlocks` carries the following:
+`OpenBlocks` 携带以下内容：
 
-* Application ID
+* 应用程序 ID
 * Executor ID
-* Block IDs
+* 数据块 ID
 
-When received, `receive`...FIXME
+收到该消息时，`receive`……FIXME
 
-`receive` prints out the following TRACE message in the logs:
+`receive` 会记录如下 TRACE 日志：
 
 ```text
 Registered streamId [streamId] with [blocksNum] buffers
 ```
 
-In the end, `receive` responds with a `StreamHandle` (with the `streamId` and the number of blocks). The response is serialized to a `ByteBuffer`.
+最后，`receive` 用一个 `StreamHandle`（包含 `streamId` 和数据块数量）作出响应。该响应会被序列化为 `ByteBuffer`。
 
-`OpenBlocks` is posted when:
+以下情况会发送 `OpenBlocks`：
 
-* `OneForOneBlockFetcher` is requested to [start](../storage/OneForOneBlockFetcher.md#start)
+* 调用 `OneForOneBlockFetcher` 的 [start](../storage/OneForOneBlockFetcher.md#start) 时
 
-### <span id="UploadBlock"> UploadBlock
+### <span id="UploadBlock"> UploadBlock { #uploadblock }
 
-`UploadBlock` carries the following:
+`UploadBlock` 携带以下内容：
 
-* Application ID
+* 应用程序 ID
 * Executor ID
-* Block ID
-* Metadata (`byte[]`)
-* Block Data (`byte[]`)
+* 数据块 ID
+* 元数据（`byte[]`）
+* 数据块内容（`byte[]`）
 
-When received, `receive` deserializes the `metadata` to get the [StorageLevel](StorageLevel.md) and `ClassTag` of the block being uploaded.
+收到该消息时，`receive` 反序列化 `metadata`，得到所上传数据块的 [StorageLevel](StorageLevel.md) 和 `ClassTag`。
 
-`receive`...FIXME
+`receive`……FIXME
 
-`UploadBlock` is posted when:
+以下情况会发送 `UploadBlock`：
 
-* `NettyBlockTransferService` is requested to [upload a block](../storage/NettyBlockTransferService.md#uploadBlock)
+* 请求 `NettyBlockTransferService` [上传数据块](../storage/NettyBlockTransferService.md#uploadBlock)时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.network.netty.NettyBlockRpcServer` logger to see what happens inside.
+为 `org.apache.spark.network.netty.NettyBlockRpcServer` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.network.netty.NettyBlockRpcServer=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
