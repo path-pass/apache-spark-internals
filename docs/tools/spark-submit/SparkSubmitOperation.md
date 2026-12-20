@@ -1,10 +1,10 @@
-# SparkSubmitOperation
+# SparkSubmitOperation { #sparksubmitoperation }
 
-`SparkSubmitOperation` is an [abstraction](#contract) of [operations](#implementations) of [spark-submit](index.md) (when requested to [kill a submission](SparkSubmit.md#kill) or for a [submission status](SparkSubmit.md#requestStatus)).
+`SparkSubmitOperation` 是 [spark-submit](index.md) [操作](#implementations)的[抽象](#contract)（用于[杀死提交](SparkSubmit.md#kill)或获取[提交状态](SparkSubmit.md#requestStatus)）。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="kill"> Killing Submission
+### <span id="kill"> 杀死提交 { #killing-submission }
 
 ```scala
 kill(
@@ -12,13 +12,13 @@ kill(
   conf: SparkConf): Unit
 ```
 
-Kills a given submission
+杀死给定的提交
 
-Used when:
+以下情况会使用：
 
-* `SparkSubmit` is requested to [kill a submission](SparkSubmit.md#kill)
+* 请求 `SparkSubmit` [杀死提交](SparkSubmit.md#kill)时
 
-### <span id="printSubmissionStatus"> Displaying Submission Status
+### <span id="printSubmissionStatus"> 显示提交状态 { #displaying-submission-status }
 
 ```scala
 printSubmissionStatus(
@@ -26,23 +26,23 @@ printSubmissionStatus(
   conf: SparkConf): Unit
 ```
 
-Displays status of a given submission
+显示给定提交的状态
 
-Used when:
+以下情况会使用：
 
-* `SparkSubmit` is requested for [submission status](SparkSubmit.md#requestStatus)
+* 从 `SparkSubmit` 获取[提交状态](SparkSubmit.md#requestStatus)时
 
-### <span id="supports"> Checking Whether Master URL Supported
+### <span id="supports"> 检查是否支持 Master URL { #checking-whether-master-url-supported }
 
 ```scala
 supports(
   master: String): Boolean
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkSubmit` is requested to [kill a submission](SparkSubmit.md#kill) and for a [submission status](SparkSubmit.md#requestStatus) (via [getSubmitOperations](SparkSubmitUtils.md#getSubmitOperations) utility)
+* 请求 `SparkSubmit` [杀死提交](SparkSubmit.md#kill)时，以及从 `SparkSubmit` 获取[提交状态](SparkSubmit.md#requestStatus)时（这两种情况下都通过工具方法 [getSubmitOperations](SparkSubmitUtils.md#getSubmitOperations) 调用 `supports`）
 
-## Implementations
+## 实现 { #implementations }
 
 * `K8SSparkSubmitOperation` ([Spark on Kubernetes]({{ book.spark_k8s }}/K8SSparkSubmitOperation))
