@@ -1,12 +1,12 @@
 = RpcEnvFactory
 
-RpcEnvFactory is an abstraction of <<implementations, factories>> to <<create, create RpcEnvs>>.
+RpcEnvFactory 是对用于 <<create, 创建 RpcEnv>> 的 <<implementations, 工厂>> 的抽象。
 
-== [[implementations]] Available RpcEnvFactories
+== [[implementations]] 可用的 RpcEnvFactory
 
-rpc:NettyRpcEnvFactory.md[] is the default and only known RpcEnvFactory in Apache Spark (as of https://github.com/apache/spark/commit/4f5a24d7e73104771f233af041eeba4f41675974[this commit]).
+截至 [这次提交](https://github.com/apache/spark/commit/4f5a24d7e73104771f233af041eeba4f41675974)，rpc:NettyRpcEnvFactory.md[] 是 Apache Spark 中默认且唯一已知的 RpcEnvFactory。
 
-== [[create]] Creating RpcEnv
+== [[create]] 创建 RpcEnv
 
 [source,scala]
 ----
@@ -14,4 +14,4 @@ create(
   config: RpcEnvConfig): RpcEnv
 ----
 
-create is used when RpcEnv utility is requested to rpc:RpcEnv.md#create[create an RpcEnv].
+请求 RpcEnv 工具 rpc:RpcEnv.md#create[创建 RpcEnv] 时，会使用 create。

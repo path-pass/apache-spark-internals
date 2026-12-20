@@ -1,38 +1,38 @@
-# Netty-Based RpcEnv
+# 基于 Netty 的 RpcEnv { #netty-based-rpcenv }
 
-Netty-based RPC Environment is created by `NettyRpcEnvFactory` when rpc:index.md#settings[spark.rpc] is `netty` or `org.apache.spark.rpc.netty.NettyRpcEnvFactory`.
+当 rpc:index.md#settings[spark.rpc] 为 `netty` 或 `org.apache.spark.rpc.netty.NettyRpcEnvFactory` 时，由 `NettyRpcEnvFactory` 创建基于 Netty 的 RPC 环境。
 
-NettyRpcEnv is only started on spark-driver.md[the driver]. See <<client-mode, Client Mode>>.
+NettyRpcEnv 只在 spark-driver.md[driver] 上启动。参见 <<client-mode, 客户端模式>>。
 
-The default port to listen to is `7077`.
+默认监听端口为 `7077`。
 
-When NettyRpcEnv starts, the following INFO message is printed out in the logs:
+NettyRpcEnv 启动时，会记录如下 INFO 日志：
 
 ```
 Successfully started service 'NettyRpcEnv' on port 0.
 ```
 
-== [[thread-pools]] Thread Pools
+== [[thread-pools]] 线程池
 
 === shuffle-server-ID
 
-`EventLoopGroup` uses a daemon thread pool called `shuffle-server-ID`, where `ID` is a unique integer for `NioEventLoopGroup` (`NIO`) or `EpollEventLoopGroup` (`EPOLL`) for the Shuffle server.
+`EventLoopGroup` 使用名为 `shuffle-server-ID` 的守护线程池，其中 `ID` 是 Shuffle 服务器所用 `NioEventLoopGroup`（`NIO`）或 `EpollEventLoopGroup`（`EPOLL`）的唯一整数标识。
 
-CAUTION: FIXME Review Netty's `NioEventLoopGroup`.
+CAUTION: FIXME 审阅 Netty 的 `NioEventLoopGroup`。
 
-CAUTION: FIXME Where are `SO_BACKLOG`, `SO_RCVBUF`, `SO_SNDBUF` channel options used?
+CAUTION: FIXME `SO_BACKLOG`、`SO_RCVBUF`、`SO_SNDBUF` 这些通道选项在哪里使用？
 
 === dispatcher-event-loop-ID
 
-NettyRpcEnv's Dispatcher uses the daemon fixed thread pool with <<settings, spark.rpc.netty.dispatcher.numThreads>> threads.
+NettyRpcEnv 的 Dispatcher 使用固定大小的守护线程池，线程数为 <<settings, spark.rpc.netty.dispatcher.numThreads>>。
 
-Thread names are formatted as `dispatcher-event-loop-ID`, where `ID` is a unique, sequentially assigned integer.
+线程名的格式为 `dispatcher-event-loop-ID`，其中 `ID` 是按顺序分配的唯一整数。
 
-It starts the message processing loop on all of the threads.
+它会在所有线程上启动消息处理循环。
 
 === netty-rpc-env-timeout
 
-NettyRpcEnv uses the daemon single-thread scheduled thread pool `netty-rpc-env-timeout`.
+NettyRpcEnv 使用由一个守护线程组成的定时任务线程池 `netty-rpc-env-timeout`。
 
 ```
 "netty-rpc-env-timeout" #87 daemon prio=5 os_prio=31 tid=0x00007f887775a000 nid=0xc503 waiting on condition [0x0000000123397000]
@@ -40,38 +40,38 @@ NettyRpcEnv uses the daemon single-thread scheduled thread pool `netty-rpc-env-t
 
 === netty-rpc-connection-ID
 
-NettyRpcEnv uses the daemon cached thread pool with up to <<settings, spark.rpc.connect.threads>> threads.
+NettyRpcEnv 使用缓存型守护线程池，最多 <<settings, spark.rpc.connect.threads>> 个线程。
 
-Thread names are formatted as `netty-rpc-connection-ID`, where `ID` is a unique, sequentially assigned integer.
+线程名的格式为 `netty-rpc-connection-ID`，其中 `ID` 是按顺序分配的唯一整数。
 
-== [[settings]] Settings
+== [[settings]] 设置
 
-The Netty-based implementation uses the following properties:
+基于 Netty 的实现使用以下属性：
 
-* `spark.rpc.io.mode` (default: `NIO`) - `NIO` or `EPOLL` for low-level IO. `NIO` is always available, while `EPOLL` is only available on Linux. `NIO` uses `io.netty.channel.nio.NioEventLoopGroup` while `EPOLL` `io.netty.channel.epoll.EpollEventLoopGroup`.
-* `spark.shuffle.io.numConnectionsPerPeer` always equals `1`
-* `spark.rpc.io.threads` (default: `0`; maximum: `8`) - the number of threads to use for the Netty client and server thread pools.
-** `spark.shuffle.io.serverThreads` (default: the value of `spark.rpc.io.threads`)
-** `spark.shuffle.io.clientThreads` (default: the value of `spark.rpc.io.threads`)
-* `spark.rpc.netty.dispatcher.numThreads` (default: the number of processors available to JVM)
-* `spark.rpc.connect.threads` (default: `64`) - used in cluster mode to communicate with a remote RPC endpoint
-* `spark.port.maxRetries` (default: `16` or `100` for testing when `spark.testing` is set) controls the maximum number of binding attempts/retries to a port before giving up.
+* `spark.rpc.io.mode`（默认值：`NIO`）：底层 IO 使用 `NIO` 还是 `EPOLL`。`NIO` 始终可用，而 `EPOLL` 只在 Linux 上可用。`NIO` 使用 `io.netty.channel.nio.NioEventLoopGroup`，`EPOLL` 使用 `io.netty.channel.epoll.EpollEventLoopGroup`。
+* `spark.shuffle.io.numConnectionsPerPeer` 始终等于 `1`
+* `spark.rpc.io.threads`（默认值：`0`；最大值：`8`）：Netty 客户端和服务器线程池使用的线程数。
+** `spark.shuffle.io.serverThreads`（默认值：`spark.rpc.io.threads` 的值）
+** `spark.shuffle.io.clientThreads`（默认值：`spark.rpc.io.threads` 的值）
+* `spark.rpc.netty.dispatcher.numThreads`（默认值：JVM 可用的处理器数）
+* `spark.rpc.connect.threads`（默认值：`64`）：在集群模式下用于与远程 RPC 端点通信
+* `spark.port.maxRetries`（默认值：`16`；设置了 `spark.testing` 时，测试用值为 `100`）：控制绑定端口时最多可以尝试或重试多少次，超过该次数就放弃。
 
-== [[endpoints]] Endpoints
+== [[endpoints]] 端点
 
-* `endpoint-verifier` (`RpcEndpointVerifier`) - a rpc:RpcEndpoint.md[RpcEndpoint] for remote RpcEnvs to query whether an RpcEndpoint exists or not. It uses `Dispatcher` that keeps track of registered endpoints and responds `true`/`false` to `CheckExistence` message.
+* `endpoint-verifier`（`RpcEndpointVerifier`）：一个 rpc:RpcEndpoint.md[RpcEndpoint]，供远程 RpcEnv 查询某个 RpcEndpoint 是否存在。它使用跟踪已注册端点的 `Dispatcher`，并对 `CheckExistence` 消息回复 `true`/`false`。
 
-`endpoint-verifier` is used to check out whether a given endpoint exists or not before the endpoint's reference is given back to clients.
+在把端点的引用返回给客户端之前，会用 `endpoint-verifier` 检查给定端点是否存在。
 
-One use case is when an spark-standalone.md#AppClient[AppClient connects to standalone Masters] before it registers the application it acts for.
+一个用例是 spark-standalone.md#AppClient[AppClient 连接到 standalone Master]，然后再注册它所代表的应用程序。
 
-CAUTION: FIXME Who'd like to use `endpoint-verifier` and how?
+CAUTION: FIXME 谁会使用 `endpoint-verifier`，又会如何使用？
 
-== Message Dispatcher
+== 消息分发器
 
-A message dispatcher is responsible for routing RPC messages to the appropriate endpoint(s).
+消息分发器负责把 RPC 消息路由到相应的端点。
 
-It uses the daemon fixed thread pool `dispatcher-event-loop` with `spark.rpc.netty.dispatcher.numThreads` threads for dispatching messages.
+它使用固定大小的守护线程池 `dispatcher-event-loop` 分发消息，线程数为 `spark.rpc.netty.dispatcher.numThreads`。
 
 ```
 "dispatcher-event-loop-0" #26 daemon prio=5 os_prio=31 tid=0x00007f8877153800 nid=0x7103 waiting on condition [0x000000011f78b000]

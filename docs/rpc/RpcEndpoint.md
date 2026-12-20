@@ -1,45 +1,45 @@
-# RpcEndpoint
+# RpcEndpoint { #rpcendpoint }
 
-`RpcEndpoint` is an [abstraction](#contract) of [RPC endpoints](#implementations) that are registered to an [RpcEnv](#rpcEnv) to process [one-](#receive) (_fire-and-forget_) or [two-way](#receiveAndReply) messages.
+`RpcEndpoint` 是 [RPC 端点](#implementations)的[抽象](#contract)。这些端点注册到 [RpcEnv](#rpcEnv) 上，用于处理[单向](#receive)（即 _发送后无需等待响应_）或[双向](#receiveAndReply)消息。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="onConnected"> onConnected
+### <span id="onConnected"> onConnected { #onconnected }
 
 ```scala
 onConnected(
   remoteAddress: RpcAddress): Unit
 ```
 
-Invoked when [RpcAddress](RpcAddress.md) is connected to the current node
+当 [RpcAddress](RpcAddress.md) 所指的远程节点与当前节点建立连接时调用
 
-Used when:
+以下情况会使用：
 
-* `Inbox` is requested to process a `RemoteProcessConnected` message
+* 请求 `Inbox` 处理 `RemoteProcessConnected` 消息时
 
-### <span id="onDisconnected"> onDisconnected
+### <span id="onDisconnected"> onDisconnected { #ondisconnected }
 
 ```scala
 onDisconnected(
   remoteAddress: RpcAddress): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `Inbox` is requested to process a `RemoteProcessDisconnected` message
+* 请求 `Inbox` 处理 `RemoteProcessDisconnected` 消息时
 
-### <span id="onError"> onError
+### <span id="onError"> onError { #onerror }
 
 ```scala
 onError(
   cause: Throwable): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `Inbox` is requested to process a message that threw a `NonFatal` exception
+* `Inbox` 在处理消息的过程中抛出 `NonFatal` 异常时
 
-### <span id="onNetworkError"> onNetworkError
+### <span id="onNetworkError"> onNetworkError { #onnetworkerror }
 
 ```scala
 onNetworkError(
@@ -47,60 +47,60 @@ onNetworkError(
   remoteAddress: RpcAddress): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `Inbox` is requested to process a `RemoteProcessConnectionError` message
+* 请求 `Inbox` 处理 `RemoteProcessConnectionError` 消息时
 
-### <span id="onStart"> onStart
+### <span id="onStart"> onStart { #onstart }
 
 ```scala
 onStart(): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `Inbox` is requested to process an `OnStart` message
+* 请求 `Inbox` 处理 `OnStart` 消息时
 
-### <span id="onStop"> onStop
+### <span id="onStop"> onStop { #onstop }
 
 ```scala
 onStop(): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `Inbox` is requested to process an `OnStop` message
+* 请求 `Inbox` 处理 `OnStop` 消息时
 
-### <span id="receive"> Processing One-Way Messages
+### <span id="receive"> 处理单向消息 { #processing-one-way-messages }
 
 ```scala
 receive: PartialFunction[Any, Unit]
 ```
 
-Used when:
+以下情况会使用：
 
-* `Inbox` is requested to process an `OneWayMessage` message
+* 请求 `Inbox` 处理 `OneWayMessage` 消息时
 
-### <span id="receiveAndReply"> Processing Two-Way Messages
+### <span id="receiveAndReply"> 处理双向消息 { #processing-two-way-messages }
 
 ```scala
 receiveAndReply(
   context: RpcCallContext): PartialFunction[Any, Unit]
 ```
 
-Used when:
+以下情况会使用：
 
-* `Inbox` is requested to process a `RpcMessage` message
+* 请求 `Inbox` 处理 `RpcMessage` 消息时
 
-### <span id="rpcEnv"> RpcEnv
+### <span id="rpcEnv"> RpcEnv { #rpcenv }
 
 ```scala
 rpcEnv: RpcEnv
 ```
 
-[RpcEnv](RpcEnv.md) this `RpcEndpoint` is registered to
+该 `RpcEndpoint` 注册所在的 [RpcEnv](RpcEnv.md)
 
-## Implementations
+## 实现 { #implementations }
 
 * AMEndpoint
 * <span id="IsolatedRpcEndpoint"> IsolatedRpcEndpoint
@@ -110,24 +110,24 @@ rpcEnv: RpcEnv
 * <span id="ThreadSafeRpcEndpoint"> ThreadSafeRpcEndpoint
 * WorkerWatcher
 
-## <span id="self"> self
+## <span id="self"> self { #self }
 
 ```scala
 self: RpcEndpointRef
 ```
 
-`self` requests the [RpcEnv](#rpcEnv) for the [RpcEndpointRef](RpcEnv.md#endpointRef) of this `RpcEndpoint`.
+`self` 从 [RpcEnv](#rpcEnv) 获取该 `RpcEndpoint` 的 [RpcEndpointRef](RpcEnv.md#endpointRef)。
 
-`self` throws an `IllegalArgumentException` when the [RpcEnv](#rpcEnv) has not been initialized:
+如果 [RpcEnv](#rpcEnv) 尚未初始化，`self` 会抛出 `IllegalArgumentException`：
 
 ```text
 rpcEnv has not been initialized
 ```
 
-## <span id="stop"> Stopping RpcEndpoint
+## <span id="stop"> 停止 RpcEndpoint { #stopping-rpcendpoint }
 
 ```scala
 stop(): Unit
 ```
 
-`stop` requests the [RpcEnv](#rpcEnv) to [stop](RpcEnv.md#stop) this [RpcEndpoint](#self)
+`stop` 请求 [RpcEnv](#rpcEnv) [停止](RpcEnv.md#stop)该 [RpcEndpoint](#self)。

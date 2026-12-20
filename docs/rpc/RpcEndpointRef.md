@@ -1,24 +1,24 @@
-# RpcEndpointRef
+# RpcEndpointRef { #rpcendpointref }
 
-`RpcEndpointRef` is a reference to a rpc:RpcEndpoint.md[RpcEndpoint] in a rpc:index.md[RpcEnv].
+`RpcEndpointRef` 是对 rpc:index.md[RpcEnv] 中某个 rpc:RpcEndpoint.md[RpcEndpoint] 的引用。
 
-RpcEndpointRef is a serializable entity and so you can send it over a network or save it for later use (it can however be deserialized using the owning `RpcEnv` only).
+RpcEndpointRef 是可序列化的实体，因此可以通过网络发送，也可以保存起来以后使用；不过只有它所属的 `RpcEnv` 才能对它反序列化。
 
-A RpcEndpointRef has <<rpcaddress, an address>> (a Spark URL), and a name.
+RpcEndpointRef 有一个 <<rpcaddress, 地址>>（Spark URL）和一个名称。
 
-You can send asynchronous one-way messages to the corresponding RpcEndpoint using <<send, send>> method.
+可以使用 <<send, send>> 方法向对应的 RpcEndpoint 发送异步的单向消息。
 
-You can send a semi-synchronous message, i.e. "subscribe" to be notified when a response arrives, using `ask` method. You can also block the current calling thread for a response using `askWithRetry` method.
+可以使用 `ask` 方法发送半同步消息，即“订阅”响应，在响应到达时收到通知；也可以使用 `askWithRetry` 方法阻塞当前调用线程，直到收到响应。
 
-* `spark.rpc.numRetries` (default: `3`) - the number of times to retry connection attempts.
-* `spark.rpc.retry.wait` (default: `3s`) - the number of milliseconds to wait on each retry.
+* `spark.rpc.numRetries`（默认值：`3`）：连接重试次数。
+* `spark.rpc.retry.wait`（默认值：`3s`）：每次重试前等待的毫秒数。
 
-It also uses rpc:index.md#endpoint-lookup-timeout[lookup timeouts].
+它还会使用 rpc:index.md#endpoint-lookup-timeout[查找超时]。
 
-== [[send]] send Method
+== [[send]] send 方法
 
 CAUTION: FIXME
 
-== [[askWithRetry]] askWithRetry Method
+== [[askWithRetry]] askWithRetry 方法
 
 CAUTION: FIXME

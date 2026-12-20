@@ -1,27 +1,27 @@
-# RpcAddress
+# RpcAddress { #rpcaddress }
 
-`RpcAddress` is a logical address of an RPC system, with hostname and port.
+`RpcAddress` 是 RPC 系统的逻辑地址，由主机名和端口组成。
 
-`RpcAddress` can be encoded as a **Spark URL** in the format of `spark://host:port`.
+`RpcAddress` 可以编码为 `spark://host:port` 格式的 **Spark URL**。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`RpcAddress` takes the following to be created:
+创建 `RpcAddress` 需要以下参数：
 
-* <span id="host"> Host
-* <span id="port"> Port
+* <span id="host"> 主机
+* <span id="port"> 端口
 
-## <span id="fromSparkURL"> Creating RpcAddress based on Spark URL
+## <span id="fromSparkURL"> 根据 Spark URL 创建 RpcAddress { #creating-rpcaddress-based-on-spark-url }
 
 ```scala
 fromSparkURL(
   sparkUrl: String): RpcAddress
 ```
 
-`fromSparkURL` [extract a host and a port](../Utils.md#extractHostPortFromSparkUrl) from the input Spark URL and creates an [RpcAddress](#creating-instance).
+`fromSparkURL` 从输入的 Spark URL 中[提取主机和端口](../Utils.md#extractHostPortFromSparkUrl)，并创建一个 [RpcAddress](#creating-instance)。
 
-`fromSparkURL` is used when:
+以下情况会使用 `fromSparkURL`：
 
-* `StandaloneAppClient` (Spark Standalone) is created
-* `ClientApp` (Spark Standalone) is requested to `start`
-* `Worker` (Spark Standalone) is requested to `startRpcEnvAndEndpoint`
+* 创建 `StandaloneAppClient`（Spark Standalone）时
+* 调用 `ClientApp`（Spark Standalone）的 `start` 时
+* 调用 `Worker`（Spark Standalone）的 `startRpcEnvAndEndpoint` 时

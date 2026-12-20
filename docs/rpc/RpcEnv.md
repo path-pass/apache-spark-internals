@@ -1,98 +1,98 @@
-# RpcEnv
+# RpcEnv { #rpcenv }
 
-`RpcEnv` is an [abstraction](#contract) of [RPC environments](#implementations).
+`RpcEnv` 是 [RPC 环境](#implementations)的[抽象](#contract)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="address"> address
+### <span id="address"> address { #address }
 
 ```scala
 address: RpcAddress
 ```
 
-[RpcAddress](RpcAddress.md) of this RPC environments
+该 RPC 环境的 [RpcAddress](RpcAddress.md)
 
-### <span id="asyncSetupEndpointRefByURI"> asyncSetupEndpointRefByURI
+### <span id="asyncSetupEndpointRefByURI"> asyncSetupEndpointRefByURI { #asyncsetupendpointrefbyuri }
 
 ```scala
 asyncSetupEndpointRefByURI(
   uri: String): Future[RpcEndpointRef]
 ```
 
-Looking up a [RpcEndpointRef](RpcEndpointRef.md) of the RPC endpoint by URI (asynchronously)
+按 URI 异步查找 RPC 端点的 [RpcEndpointRef](RpcEndpointRef.md)
 
-Used when:
+以下情况会使用：
 
-* `WorkerWatcher` is created
-* `CoarseGrainedExecutorBackend` is requested to [onStart](../executor/CoarseGrainedExecutorBackend.md#onStart)
-* `RpcEnv` is requested to [setupEndpointRefByURI](#setupEndpointRefByURI)
+* 创建 `WorkerWatcher` 时
+* 调用 `CoarseGrainedExecutorBackend` 的 [onStart](../executor/CoarseGrainedExecutorBackend.md#onStart) 时
+* 调用 `RpcEnv` 的 [setupEndpointRefByURI](#setupEndpointRefByURI) 时
 
-### <span id="awaitTermination"> awaitTermination
+### <span id="awaitTermination"> awaitTermination { #awaittermination }
 
 ```scala
 awaitTermination(): Unit
 ```
 
-Blocks the current thread till the RPC environment terminates
+阻塞当前线程，直到 RPC 环境终止
 
-Used when:
+以下情况会使用：
 
-* `SparkEnv` is requested to [stop](../SparkEnv.md#stop)
-* `ClientApp` (Spark Standalone) is requested to `start`
-* `LocalSparkCluster` (Spark Standalone) is requested to `stop`
-* `Master` (Spark Standalone) and `Worker` (Spark Standalone) are launched
-* `CoarseGrainedExecutorBackend` is requested to [run](../executor/CoarseGrainedExecutorBackend.md#run)
+* 调用 `SparkEnv` 的 [stop](../SparkEnv.md#stop) 时
+* 调用 `ClientApp`（Spark Standalone）的 `start` 时
+* 调用 `LocalSparkCluster`（Spark Standalone）的 `stop` 时
+* 启动 `Master`（Spark Standalone）和 `Worker`（Spark Standalone）时
+* 调用 `CoarseGrainedExecutorBackend` 的 [run](../executor/CoarseGrainedExecutorBackend.md#run) 时
 
-### <span id="deserialize"> deserialize
+### <span id="deserialize"> deserialize { #deserialize }
 
 ```scala
 deserialize[T](
   deserializationAction: () => T): T
 ```
 
-Used when:
+以下情况会使用：
 
-* `PersistenceEngine` is requested to `readPersistedData`
-* `NettyRpcEnv` is requested to [deserialize](NettyRpcEnv.md#deserialize)
+* 调用 `PersistenceEngine` 的 `readPersistedData` 时
+* 调用 `NettyRpcEnv` 的 [deserialize](NettyRpcEnv.md#deserialize) 时
 
-### <span id="endpointRef"> endpointRef
+### <span id="endpointRef"> endpointRef { #endpointref }
 
 ```scala
 endpointRef(
   endpoint: RpcEndpoint): RpcEndpointRef
 ```
 
-Used when:
+以下情况会使用：
 
-* `RpcEndpoint` is requested for the [RpcEndpointRef to itself](RpcEndpoint.md#self)
+* 从 `RpcEndpoint` 获取[指向自身的 RpcEndpointRef](RpcEndpoint.md#self) 时
 
-### <span id="fileServer"> RpcEnvFileServer
+### <span id="fileServer"> RpcEnvFileServer { #rpcenvfileserver }
 
 ```scala
 fileServer: RpcEnvFileServer
 ```
 
-[RpcEnvFileServer](RpcEnvFileServer.md) of this RPC environment
+该 RPC 环境的 [RpcEnvFileServer](RpcEnvFileServer.md)
 
-Used when:
+以下情况会使用：
 
-* `SparkContext` is requested to [addFile](../SparkContext.md#addFile), [addJar](../SparkContext.md#addJar) and is [created](../SparkContext-creating-instance-internals.md#spark.repl.class.outputDir) (and registers the REPL's output directory)
+* 调用 `SparkContext` 的 [addFile](../SparkContext.md#addFile) 和 [addJar](../SparkContext.md#addJar) 时，以及[创建](../SparkContext-creating-instance-internals.md#spark.repl.class.outputDir) `SparkContext` 并注册 REPL 输出目录时
 
-### <span id="openChannel"> openChannel
+### <span id="openChannel"> openChannel { #openchannel }
 
 ```scala
 openChannel(
   uri: String): ReadableByteChannel
 ```
 
-Opens a channel to download a file at the given URI
+打开一个通道，用于下载给定 URI 处的文件
 
-Used when:
+以下情况会使用：
 
-* `Utils` utility is used to [doFetchFile](../Utils.md#doFetchFile)
-* `ExecutorClassLoader` is requested to `getClassFileInputStreamFromSparkRPC`
+* 使用 `Utils` 工具执行 [doFetchFile](../Utils.md#doFetchFile) 时
+* 调用 `ExecutorClassLoader` 的 `getClassFileInputStreamFromSparkRPC` 时
 
-### <span id="setupEndpoint"> setupEndpoint
+### <span id="setupEndpoint"> setupEndpoint { #setupendpoint }
 
 ```scala
 setupEndpoint(
@@ -100,52 +100,52 @@ setupEndpoint(
   endpoint: RpcEndpoint): RpcEndpointRef
 ```
 
-### <span id="shutdown"> shutdown
+### <span id="shutdown"> shutdown { #shutdown }
 
 ```scala
 shutdown(): Unit
 ```
 
-Shuts down this RPC environment asynchronously (and to make sure this `RpcEnv` exits successfully, use [awaitTermination](#awaitTermination))
+异步关闭该 RPC 环境。要确保该 `RpcEnv` 成功退出，请使用 [awaitTermination](#awaitTermination)
 
-Used when:
+以下情况会使用：
 
-* `SparkEnv` is requested to [stop](../SparkEnv.md#stop)
-* `LocalSparkCluster` (Spark Standalone) is requested to `stop`
-* `DriverWrapper` is launched
-* `CoarseGrainedExecutorBackend` is [launched](../executor/CoarseGrainedExecutorBackend.md#run)
-* `NettyRpcEnvFactory` is requested to [create an RpcEnv](NettyRpcEnvFactory.md#create) (in server mode and failed to assign a port)
+* 调用 `SparkEnv` 的 [stop](../SparkEnv.md#stop) 时
+* 调用 `LocalSparkCluster`（Spark Standalone）的 `stop` 时
+* 启动 `DriverWrapper` 时
+* [启动](../executor/CoarseGrainedExecutorBackend.md#run) `CoarseGrainedExecutorBackend` 时
+* 在服务器模式下请求 `NettyRpcEnvFactory` [创建 RpcEnv](NettyRpcEnvFactory.md#create)，但未能分配端口时
 
-### <span id="stop"> Stopping RpcEndpointRef
+### <span id="stop"> 停止 RpcEndpointRef { #stopping-rpcendpointref }
 
 ```scala
 stop(
   endpoint: RpcEndpointRef): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkContext` is requested to [stop](../SparkContext.md#stop)
-* `RpcEndpoint` is requested to [stop](RpcEndpoint.md#stop)
-* `BlockManager` is requested to [stop](../storage/BlockManager.md#stop)
-* _in Spark SQL_
+* 调用 `SparkContext` 的 [stop](../SparkContext.md#stop) 时
+* 调用 `RpcEndpoint` 的 [stop](RpcEndpoint.md#stop) 时
+* 调用 `BlockManager` 的 [stop](../storage/BlockManager.md#stop) 时
+* _在 Spark SQL 中_
 
-## Implementations
+## 实现 { #implementations }
 
 * [NettyRpcEnv](NettyRpcEnv.md)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`RpcEnv` takes the following to be created:
+创建 `RpcEnv` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 
-`RpcEnv` is created using [RpcEnv.create](#create) utility.
+`RpcEnv` 通过工具方法 [RpcEnv.create](#create) 创建。
 
-??? note "Abstract Class"
-    `RpcEnv` is an abstract class and cannot be created directly. It is created indirectly for the [concrete RpcEnvs](#implementations).
+??? note "抽象类"
+    `RpcEnv` 是抽象类，不能直接创建。创建 RpcEnv 的[具体实现](#implementations)时，会间接创建它。
 
-## <span id="create"> Creating RpcEnv
+## <span id="create"> 创建 RpcEnv { #creating-rpcenv }
 
 ```scala
 create(
@@ -166,29 +166,29 @@ create(
   clientMode: Boolean): RpcEnv
 ```
 
-1. Uses `0` for `numUsableCores`
+1. `numUsableCores` 使用 `0`
 
-`create` creates a [NettyRpcEnvFactory](NettyRpcEnvFactory.md) and requests it to [create an RpcEnv](NettyRpcEnvFactory.md#create) (with a new [RpcEnvConfig](RpcEnvConfig.md) with all the given arguments).
+`create` 创建一个 [NettyRpcEnvFactory](NettyRpcEnvFactory.md)，然后将所有给定参数封装到一个新的 [RpcEnvConfig](RpcEnvConfig.md) 中，并请求该工厂使用此配置[创建 RpcEnv](NettyRpcEnvFactory.md#create)。
 
-`create` is used when:
+以下情况会使用 `create`：
 
-* `SparkEnv` utility is requested to [create a SparkEnv](../SparkEnv.md#create) (`clientMode` flag is turned on for executors and off for the driver)
-* With `clientMode` flag `true`:
+* 请求 `SparkEnv` 工具[创建 SparkEnv](../SparkEnv.md#create) 时；对 executor 开启 `clientMode` 标志，对 driver 则关闭
+* `clientMode` 标志为 `true` 时：
 
-    * `CoarseGrainedExecutorBackend` is requested to [run](../executor/CoarseGrainedExecutorBackend.md#run)
-    * `ClientApp` (Spark Standalone) is requested to `start`
-    * `Master` (Spark Standalone) is requested to `startRpcEnvAndEndpoint`
-    * `Worker` (Spark Standalone) is requested to `startRpcEnvAndEndpoint`
-    * `DriverWrapper` is launched
-    * `ApplicationMaster` (Spark on YARN) is requested to `runExecutorLauncher` (in client deploy mode)
+    * 调用 `CoarseGrainedExecutorBackend` 的 [run](../executor/CoarseGrainedExecutorBackend.md#run) 时
+    * 调用 `ClientApp`（Spark Standalone）的 `start` 时
+    * 调用 `Master`（Spark Standalone）的 `startRpcEnvAndEndpoint` 时
+    * 调用 `Worker`（Spark Standalone）的 `startRpcEnvAndEndpoint` 时
+    * 启动 `DriverWrapper` 时
+    * 在 client 部署模式下调用 `ApplicationMaster`（Spark on YARN）的 `runExecutorLauncher` 时
 
-## <span id="defaultLookupTimeout"> Default Endpoint Lookup Timeout
+## <span id="defaultLookupTimeout"> 默认端点查找超时 { #default-endpoint-lookup-timeout }
 
-`RpcEnv` uses the default lookup timeout for...FIXME
+`RpcEnv` 使用默认查找超时来……FIXME
 
-When a remote endpoint is resolved, a local RPC environment connects to the remote one (**endpoint lookup**). To configure the time needed for the endpoint lookup you can use the following settings.
+解析远程端点时，本地 RPC 环境会连接到远程 RPC 环境，这称为 **端点查找**。可以通过以下配置项设置端点查找的超时时间。
 
-It is a prioritized list of **lookup timeout** properties (the higher on the list, the more important):
+下面是按优先级排列的 **查找超时** 属性列表，越靠前优先级越高：
 
 * [spark.rpc.lookupTimeout](../configuration-properties.md#spark.rpc.lookupTimeout)
 * [spark.network.timeout](#spark.network.timeout)

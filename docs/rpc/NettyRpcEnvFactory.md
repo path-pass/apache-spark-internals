@@ -1,23 +1,23 @@
-# NettyRpcEnvFactory
+# NettyRpcEnvFactory { #nettyrpcenvfactory }
 
-`NettyRpcEnvFactory` is an [RpcEnvFactory](RpcEnvFactory.md) for a [Netty-based RpcEnv](#create).
+`NettyRpcEnvFactory` 是用于创建[基于 Netty 的 RpcEnv](#create) 的 [RpcEnvFactory](RpcEnvFactory.md)。
 
-## <span id="create"> Creating RpcEnv
+## <span id="create"> 创建 RpcEnv { #creating-rpcenv }
 
 ```scala
 create(
   config: RpcEnvConfig): RpcEnv
 ```
 
-`create` creates a [JavaSerializerInstance](../serializer/JavaSerializerInstance.md) (using a JavaSerializer).
+`create` 使用 JavaSerializer 创建一个 [JavaSerializerInstance](../serializer/JavaSerializerInstance.md)。
 
 !!! note
-    `KryoSerializer` is not supported.
+    不支持 `KryoSerializer`。
 
-create creates a rpc:NettyRpcEnv.md[] with the JavaSerializerInstance. create uses the given rpc:RpcEnvConfig.md[] for the rpc:RpcEnvConfig.md#advertiseAddress[advertised address], rpc:RpcEnvConfig.md#securityManager[SecurityManager] and rpc:RpcEnvConfig.md#numUsableCores[number of CPU cores].
+create 用该 JavaSerializerInstance 创建一个 rpc:NettyRpcEnv.md[]。create 从给定的 rpc:RpcEnvConfig.md[] 中获取 rpc:RpcEnvConfig.md#advertiseAddress[对外通告地址]、rpc:RpcEnvConfig.md#securityManager[SecurityManager] 和 rpc:RpcEnvConfig.md#numUsableCores[CPU 核数]。
 
-create returns the NettyRpcEnv unless the rpc:RpcEnvConfig.md#clientMode[clientMode] is turned off (_server mode_).
+如果 rpc:RpcEnvConfig.md#clientMode[clientMode] 没有关闭，create 就返回该 NettyRpcEnv；关闭时即为 _服务器模式_。
 
-In server mode, create attempts to start the NettyRpcEnv on a given port. create uses the given rpc:RpcEnvConfig.md[] for the rpc:RpcEnvConfig.md#port[port], rpc:RpcEnvConfig.md#bindAddress[bind address], and rpc:RpcEnvConfig.md#name[name]. With the port, the NettyRpcEnv is requested to rpc:NettyRpcEnv.md#startServer[start a server].
+在服务器模式下，create 尝试在给定端口上启动 NettyRpcEnv。create 从给定的 rpc:RpcEnvConfig.md[] 中获取 rpc:RpcEnvConfig.md#port[端口]、rpc:RpcEnvConfig.md#bindAddress[绑定地址] 和 rpc:RpcEnvConfig.md#name[名称]，然后用该端口请求 NettyRpcEnv rpc:NettyRpcEnv.md#startServer[启动服务器]。
 
-create is part of the rpc:RpcEnvFactory.md#create[RpcEnvFactory] abstraction.
+create 是 rpc:RpcEnvFactory.md#create[RpcEnvFactory] 抽象的一部分。
