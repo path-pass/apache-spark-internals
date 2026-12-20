@@ -518,18 +518,18 @@ NOTE: 如果 `B` 是 `A` 的祖先之一，则阶段 `A` 依赖阶段 `B`。
 
 请求 `DAGScheduler` [中止阶段](#abortStage)时会使用 `stageDependsOn`。
 
-## Submitting Waiting Child Stages for Execution { #submitWaitingChildStages }
+## 提交等待中的子阶段以供执行 { #submitWaitingChildStages }
 
 ```scala
 submitWaitingChildStages(
   parent: Stage): Unit
 ```
 
-`submitWaitingChildStages` submits for execution all waiting stages for which the input `parent` Stage.md[Stage] is the direct parent.
+`submitWaitingChildStages` 把传入的 `parent` Stage.md[Stage] 的所有处于等待状态的直接子阶段提交执行。
 
-NOTE: *Waiting stages* are the stages registered in [`waitingStages` internal registry](#waitingStages).
+NOTE: *处于等待状态的阶段* 是指注册在[内部注册表 `waitingStages`](#waitingStages) 中的阶段。
 
-When executed, you should see the following `TRACE` messages in the logs:
+执行时，日志中会出现以下 `TRACE` 消息：
 
 ```text
 Checking if any dependencies of [parent] are now runnable
@@ -538,133 +538,133 @@ waiting: [waitingStages]
 failed: [failedStages]
 ```
 
-`submitWaitingChildStages` finds child stages of the input `parent` stage, removes them from `waitingStages` internal registry, and [submits](#submitStage) one by one sorted by their job ids.
+`submitWaitingChildStages` 找出输入的 `parent` 阶段的子阶段，把它们从内部注册表 `waitingStages` 中移除，再按作业 ID 排序逐个[提交](#submitStage)。
 
-`submitWaitingChildStages` is used when `DAGScheduler` is requested to [submits missing tasks for a stage](#submitMissingTasks) and [handles a successful ShuffleMapTask completion](#handleTaskCompletion).
+请求 `DAGScheduler` [提交阶段中缺失的任务](#submitMissingTasks)以及[处理 ShuffleMapTask 成功完成的事件](#handleTaskCompletion)时，会使用 `submitWaitingChildStages`。
 
-## Submitting Stage (with Missing Parents) for Execution { #submitStage }
+## 提交阶段（及其缺失的父阶段）以供执行 { #submitStage }
 
 ```scala
 submitStage(
   stage: Stage): Unit
 ```
 
-`submitStage` submits the input `stage` or its missing parents (if there any stages not computed yet before the input `stage` could).
+`submitStage` 提交输入的 `stage`；如果还有必须先完成计算的父阶段，则提交这些缺失的父阶段。
 
-NOTE: `submitStage` is also used to DAGSchedulerEventProcessLoop.md#resubmitFailedStages[resubmit failed stages].
+NOTE: `submitStage` 也用于 DAGSchedulerEventProcessLoop.md#resubmitFailedStages[重新提交失败的阶段]。
 
-`submitStage` recursively submits any missing parents of the `stage`.
+`submitStage` 递归地提交 `stage` 所有缺失的父阶段。
 
-Internally, `submitStage` first finds the earliest-created job id that needs the `stage`.
+在内部，`submitStage` 先在需要该 `stage` 的作业中，找出最早创建的作业的 ID。
 
-NOTE: A stage itself tracks the jobs (their ids) it belongs to (using the internal `jobIds` registry).
+NOTE: 阶段自己通过内部注册表 `jobIds` 跟踪它所属作业的 ID。
 
-The following steps depend on whether there is a job or not.
+接下来的步骤取决于是否存在这样的作业。
 
-If there are no jobs that require the `stage`, `submitStage` [aborts it](#abortStage) with the reason:
+如果没有作业需要该 `stage`，`submitStage` 会以如下原因[中止它](#abortStage)：
 
 ```text
 No active job for stage [id]
 ```
 
-If however there is a job for the `stage`, you should see the following DEBUG message in the logs:
+如果存在需要该 `stage` 的作业，日志中会出现以下 DEBUG 消息：
 
 ```text
 submitStage([stage])
 ```
 
-`submitStage` checks the status of the `stage` and continues when it was not recorded in [waiting](#waitingStages), [running](#runningStages) or [failed](#failedStages) internal registries. It simply exits otherwise.
+`submitStage` 检查 `stage` 的状态，只有当它不在[等待中](#waitingStages)、[运行中](#runningStages)或[已失败](#failedStages)阶段的内部注册表中时才继续，否则直接退出。
 
-With the `stage` ready for submission, `submitStage` calculates the [list of missing parent stages of the `stage`](#getMissingParentStages) (sorted by their job ids). You should see the following DEBUG message in the logs:
+`stage` 可以提交时，`submitStage` 计算 [`stage` 缺失的父阶段列表](#getMissingParentStages)，并按作业 ID 排序。日志中会出现以下 DEBUG 消息：
 
 ```text
 missing: [missing]
 ```
 
-When the `stage` has no parent stages missing, you should see the following INFO message in the logs:
+如果 `stage` 没有缺失的父阶段，日志中会出现以下 INFO 消息：
 
 ```
 Submitting [stage] ([stage.rdd]), which has no missing parents
 ```
 
-`submitStage` [submits the `stage`](#submitMissingTasks) (with the earliest-created job id) and finishes.
+`submitStage` 使用最早创建的作业的 ID [提交该 `stage`](#submitMissingTasks)，然后结束。
 
-If however there are missing parent stages for the `stage`, `submitStage` [submits all the parent stages](#submitStage), and the `stage` is recorded in the internal [waitingStages](#waitingStages) registry.
+如果 `stage` 有缺失的父阶段，`submitStage` 会[提交所有这些父阶段](#submitStage)，并把该 `stage` 记录到内部注册表 [waitingStages](#waitingStages) 中。
 
-`submitStage` is used recursively for missing parents of the given stage and when DAGScheduler is requested for the following:
+`submitStage` 会对给定阶段缺失的父阶段递归调用，此外请求 DAGScheduler 执行以下操作时也会使用它：
 
-* [resubmitFailedStages](#resubmitFailedStages) (ResubmitFailedStages event)
+* [resubmitFailedStages](#resubmitFailedStages)，对应 ResubmitFailedStages 事件
 
-* [submitWaitingChildStages](#submitWaitingChildStages) (CompletionEvent event)
+* [submitWaitingChildStages](#submitWaitingChildStages)，对应 CompletionEvent 事件
 
-* Handle [JobSubmitted](#handleJobSubmitted), [MapStageSubmitted](#handleMapStageSubmitted) and [TaskCompletion](#handleTaskCompletion) events
+* 处理 [JobSubmitted](#handleJobSubmitted)、[MapStageSubmitted](#handleMapStageSubmitted) 和 [TaskCompletion](#handleTaskCompletion) 事件
 
-## Stage Attempts { #stage-attempts }
+## 阶段尝试 { #stage-attempts }
 
-A single stage can be re-executed in multiple *attempts* due to fault recovery. The number of attempts is configured (FIXME).
+在故障恢复过程中，同一个阶段可能需要多次 *尝试* 执行。尝试次数可以配置（FIXME）。
 
-If `TaskScheduler` reports that a task failed because a map output file from a previous stage was lost, the DAGScheduler resubmits the lost stage. This is detected through a DAGSchedulerEventProcessLoop.md#handleTaskCompletion-FetchFailed[`CompletionEvent` with `FetchFailed`], or an [ExecutorLost](#ExecutorLost) event. DAGScheduler will wait a small amount of time to see whether other nodes or tasks fail, then resubmit `TaskSets` for any lost stage(s) that compute the missing tasks.
+如果 `TaskScheduler` 报告某个任务因之前某个阶段的 map 输出文件丢失而失败，DAGScheduler 会重新提交丢失的阶段。这种情况通过 DAGSchedulerEventProcessLoop.md#handleTaskCompletion-FetchFailed[带 `FetchFailed` 的 `CompletionEvent`] 或 [ExecutorLost](#ExecutorLost) 事件检测到。DAGScheduler 会稍等片刻，看看是否还有其他节点或任务失败，然后为所有丢失的阶段重新提交 `TaskSets`，以执行缺失的任务。
 
-Please note that tasks from the old attempts of a stage could still be running.
+请注意，该阶段先前几次尝试中的任务可能仍在运行。
 
-A stage object tracks multiple [StageInfo](StageInfo.md) objects to pass to Spark listeners or the web UI.
+阶段对象跟踪多个 [StageInfo](StageInfo.md) 对象，用于传给 Spark 监听器或 Web UI。
 
-The latest `StageInfo` for the most recent attempt for a stage is accessible through `latestInfo`.
+阶段最近一次尝试的最新 `StageInfo` 可以通过 `latestInfo` 获取。
 
-## Preferred Locations { #preferred-locations }
+## 首选位置 { #preferred-locations }
 
-DAGScheduler computes where to run each task in a stage based on the rdd/index.md#getPreferredLocations[preferred locations of its underlying RDDs], or [the location of cached or shuffle data](#getCacheLocs).
+DAGScheduler 根据底层 RDD 的 rdd/index.md#getPreferredLocations[首选位置]，或[缓存数据或 shuffle 数据的位置](#getCacheLocs)，计算阶段中每个任务的运行位置。
 
-## Adaptive Query Planning / Adaptive Scheduling { #adaptive-query-planning }
+## 自适应查询规划 / 自适应调度 { #adaptive-query-planning }
 
-See [SPARK-9850 Adaptive execution in Spark](https://issues.apache.org/jira/browse/SPARK-9850) for the design document. The work is currently in progress.
+设计文档参见 [SPARK-9850 Adaptive execution in Spark](https://issues.apache.org/jira/browse/SPARK-9850)。这项工作目前仍在进行中。
 
-[DAGScheduler.submitMapStage](https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/scheduler/DAGScheduler.scala#L661) method is used for adaptive query planning, to run map stages and look at statistics about their outputs before submitting downstream stages.
+[DAGScheduler.submitMapStage](https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/scheduler/DAGScheduler.scala#L661) 方法用于自适应查询规划：先运行 map 阶段，查看其输出的统计信息，再提交下游阶段。
 
-## ScheduledExecutorService daemon services { #scheduledexecutorservice-daemon-services }
+## ScheduledExecutorService 守护服务 { #scheduledexecutorservice-daemon-services }
 
-DAGScheduler uses the following ScheduledThreadPoolExecutors (with the policy of removing cancelled tasks from a work queue at time of cancellation):
+DAGScheduler 使用以下 ScheduledThreadPoolExecutor，其策略是在任务取消时就把它从工作队列中移除：
 
-* `dag-scheduler-message` - a daemon thread pool using `j.u.c.ScheduledThreadPoolExecutor` with core pool size `1`. It is used to post a DAGSchedulerEventProcessLoop.md#ResubmitFailedStages[ResubmitFailedStages] event when DAGSchedulerEventProcessLoop.md#handleTaskCompletion-FetchFailed[`FetchFailed` is reported].
+* `dag-scheduler-message`：使用 `j.u.c.ScheduledThreadPoolExecutor` 的守护线程池，核心线程数为 `1`。在 DAGSchedulerEventProcessLoop.md#handleTaskCompletion-FetchFailed[报告 `FetchFailed`] 时，用它发布 DAGSchedulerEventProcessLoop.md#ResubmitFailedStages[ResubmitFailedStages] 事件。
 
-They are created using `ThreadUtils.newDaemonSingleThreadScheduledExecutor` method that uses Guava DSL to instantiate a ThreadFactory.
+它们通过 `ThreadUtils.newDaemonSingleThreadScheduledExecutor` 方法创建，该方法使用 Guava DSL 实例化 ThreadFactory。
 
-## Finding Missing Parent ShuffleMapStages For Stage { #getMissingParentStages }
+## 查找阶段缺失的父 ShuffleMapStage { #getMissingParentStages }
 
 ```scala
 getMissingParentStages(
   stage: Stage): List[Stage]
 ```
 
-`getMissingParentStages` finds missing parent [ShuffleMapStage](ShuffleMapStage.md)s in the dependency graph of the input `stage` (using the [breadth-first search algorithm](https://en.wikipedia.org/wiki/Breadth-first_search)).
+`getMissingParentStages` 使用[广度优先搜索算法](https://en.wikipedia.org/wiki/Breadth-first_search)，在输入 `stage` 的依赖图中查找缺失的父 [ShuffleMapStage](ShuffleMapStage.md)。
 
-Internally, `getMissingParentStages` starts with the ``stage``'s RDD and walks up the tree of all parent RDDs to find [uncached partitions](#getCacheLocs).
+在内部，`getMissingParentStages` 从 ``stage`` 的 RDD 开始，沿所有父 RDD 组成的树向上遍历，查找[未缓存的分区](#getCacheLocs)。
 
-NOTE: A `Stage` tracks the associated RDD using Stage.md#rdd[`rdd` property].
+NOTE: `Stage` 通过 Stage.md#rdd[`rdd` 属性] 跟踪关联的 RDD。
 
-NOTE: An _uncached partition_ of a RDD is a partition that has `Nil` in the [internal registry of partition locations per RDD](#cacheLocs) (which results in no RDD blocks in any of the active storage:BlockManager.md[BlockManager]s on executors).
+NOTE: RDD 的 *未缓存分区* 是指在[按 RDD 记录分区位置的内部注册表](#cacheLocs)中值为 `Nil` 的分区，也就是说，executor 上所有活跃的 storage:BlockManager.md[BlockManager] 中都没有它的 RDD 数据块。
 
-`getMissingParentStages` traverses the rdd/index.md#dependencies[parent dependencies of the RDD] and acts according to their type, i.e. [ShuffleDependency](../rdd/ShuffleDependency.md) or [NarrowDependency](../rdd/NarrowDependency.md).
+`getMissingParentStages` 遍历 RDD 的 rdd/index.md#dependencies[父依赖]，并按依赖类型，即 [ShuffleDependency](../rdd/ShuffleDependency.md) 或 [NarrowDependency](../rdd/NarrowDependency.md)，分别处理。
 
-NOTE: [ShuffleDependency](../rdd/ShuffleDependency.md) and [NarrowDependency](../rdd/NarrowDependency.md) are the main top-level [Dependencies](../rdd/Dependency.md).
+NOTE: [ShuffleDependency](../rdd/ShuffleDependency.md) 和 [NarrowDependency](../rdd/NarrowDependency.md) 是两种主要的顶层 [Dependency](../rdd/Dependency.md)。
 
-For each `NarrowDependency`, `getMissingParentStages` simply marks the corresponding RDD to visit and moves on to a next dependency of a RDD or works on another unvisited parent RDD.
+对每个 `NarrowDependency`，`getMissingParentStages` 只是把对应的 RDD 标记为待访问，然后处理 RDD 的下一个依赖，或者处理另一个未访问的父 RDD。
 
-NOTE: [NarrowDependency](../rdd/NarrowDependency.md) is a RDD dependency that allows for pipelined execution.
+NOTE: [NarrowDependency](../rdd/NarrowDependency.md) 是支持流水线化执行的 RDD 依赖。
 
-`getMissingParentStages` focuses on `ShuffleDependency` dependencies.
+`getMissingParentStages` 重点处理 `ShuffleDependency` 依赖。
 
-NOTE: [ShuffleDependency](../rdd/ShuffleDependency.md) is a RDD dependency that represents a dependency on the output of a [ShuffleMapStage](ShuffleMapStage.md), i.e. **shuffle map stage**.
+NOTE: [ShuffleDependency](../rdd/ShuffleDependency.md) 是一种 RDD 依赖，表示对 [ShuffleMapStage](ShuffleMapStage.md)（即 **shuffle map 阶段**）的输出的依赖。
 
-For each `ShuffleDependency`, `getMissingParentStages` [finds `ShuffleMapStage` stages](#getOrCreateShuffleMapStage). If the `ShuffleMapStage` is not _available_, it is added to the set of missing (map) stages.
+对每个 `ShuffleDependency`，`getMissingParentStages` [查找 `ShuffleMapStage`](#getOrCreateShuffleMapStage)。如果该 `ShuffleMapStage` *不可用*，就把它加入缺失的 map 阶段集合。
 
-NOTE: A `ShuffleMapStage` is *available* when all its partitions are computed, i.e. results are available (as blocks).
+NOTE: 当 `ShuffleMapStage` 的所有分区都已计算完成，即各分区的计算结果都能以数据块的形式获取时，它就是 *可用* 的。
 
-CAUTION: FIXME...IMAGE with ShuffleDependencies queried
+CAUTION: FIXME……补一张查询 ShuffleDependency 的示意图
 
-`getMissingParentStages` is used when `DAGScheduler` is requested to [submit a stage](#submitStage) and handle [JobSubmitted](#handleJobSubmitted) and [MapStageSubmitted](#handleMapStageSubmitted) events.
+请求 `DAGScheduler` [提交阶段](#submitStage)以及处理 [JobSubmitted](#handleJobSubmitted) 和 [MapStageSubmitted](#handleMapStageSubmitted) 事件时，会使用 `getMissingParentStages`。
 
-## Submitting Missing Tasks of Stage { #submitMissingTasks }
+## 提交阶段中缺失的任务 { #submitMissingTasks }
 
 ```scala
 submitMissingTasks(
@@ -672,67 +672,67 @@ submitMissingTasks(
   jobId: Int): Unit
 ```
 
-`submitMissingTasks` prints out the following DEBUG message to the logs:
+`submitMissingTasks` 会记录如下 DEBUG 日志：
 
 ```text
 submitMissingTasks([stage])
 ```
 
-`submitMissingTasks` requests the given [Stage](Stage.md) for the [missing partitions](Stage.md#findMissingPartitions) (partitions that need to be computed).
+`submitMissingTasks` 从给定的 [Stage](Stage.md) 获取[缺失的分区](Stage.md#findMissingPartitions)，即需要计算的分区。
 
-`submitMissingTasks` adds the stage to the [runningStages](#runningStages) internal registry.
+`submitMissingTasks` 把该阶段加入内部注册表 [runningStages](#runningStages)。
 
-`submitMissingTasks` notifies the [OutputCommitCoordinator](#outputCommitCoordinator) that [stage execution started](../OutputCommitCoordinator.md#stageStart).
+`submitMissingTasks` 通知 [OutputCommitCoordinator](#outputCommitCoordinator) [阶段已开始执行](../OutputCommitCoordinator.md#stageStart)。
 
 <span id="submitMissingTasks-taskIdToLocations">
-`submitMissingTasks` [determines preferred locations](#getPreferredLocs) (_task locality preferences_) of the missing partitions.
+`submitMissingTasks` [确定缺失分区的首选位置](#getPreferredLocs)，即 *任务本地性偏好*。
 
-`submitMissingTasks` requests the stage for a [new stage attempt](Stage.md#makeNewStageAttempt).
+`submitMissingTasks` 请求该阶段创建[新的阶段尝试](Stage.md#makeNewStageAttempt)。
 
-`submitMissingTasks` requests the [LiveListenerBus](#listenerBus) to [post](LiveListenerBus.md#post) a [SparkListenerStageSubmitted](../SparkListener.md#SparkListenerStageSubmitted) event.
+`submitMissingTasks` 请求 [LiveListenerBus](#listenerBus) [发布](LiveListenerBus.md#post)一个 [SparkListenerStageSubmitted](../SparkListener.md#SparkListenerStageSubmitted) 事件。
 
-`submitMissingTasks` uses the [closure Serializer](#closureSerializer) to [serialize](serializer:Serializer.md#serialize) the stage and create a so-called task binary. `submitMissingTasks` serializes the RDD (of the stage) and either the `ShuffleDependency` or the compute function based on the type of the stage (`ShuffleMapStage` or `ResultStage`, respectively).
+`submitMissingTasks` 使用[闭包 Serializer](#closureSerializer) [序列化](../serializer/Serializer.md)该阶段，生成所谓的任务二进制数据（task binary）。`submitMissingTasks` 序列化该阶段的 RDD，并根据阶段类型序列化 `ShuffleDependency` 或计算函数：`ShuffleMapStage` 对应前者，`ResultStage` 对应后者。
 
-`submitMissingTasks` creates a [broadcast variable](../SparkContext.md#broadcast) for the task binary.
+`submitMissingTasks` 为任务二进制数据创建一个[广播变量](../SparkContext.md#broadcast)。
 
 !!! note
-    That shows how important [broadcast variable](../broadcast-variables/index.md)s are for Spark itself to distribute data among executors in a Spark application in the most efficient way.
+    由此可见，[广播变量](../broadcast-variables/index.md)对于 Spark 自身在应用程序的各个 executor 之间高效地分发数据至关重要。
 
-`submitMissingTasks` creates [tasks](Task.md) for every missing partition:
+`submitMissingTasks` 为每个缺失的分区创建[任务](Task.md)：
 
-* [ShuffleMapTasks](ShuffleMapTask.md) for a [ShuffleMapStage](ShuffleMapStage.md)
+* 对 [ShuffleMapStage](ShuffleMapStage.md) 创建 [ShuffleMapTask](ShuffleMapTask.md)
 
-* [ResultTasks](ResultTask.md) for a [ResultStage](ResultStage.md)
+* 对 [ResultStage](ResultStage.md) 创建 [ResultTask](ResultTask.md)
 
-If there are tasks to submit for execution (i.e. there are missing partitions in the stage), submitMissingTasks prints out the following INFO message to the logs:
+如果有要提交执行的任务，即阶段中有缺失的分区，submitMissingTasks 会记录如下 INFO 日志：
 
 ```text
 Submitting [size] missing tasks from [stage] ([rdd]) (first 15 tasks are for partitions [partitionIds])
 ```
 
-`submitMissingTasks` requests the [TaskScheduler](#taskScheduler) to TaskScheduler.md#submitTasks[submit the tasks for execution] (as a new TaskSet.md[TaskSet]).
+`submitMissingTasks` 请求 [TaskScheduler](#taskScheduler) 以一个新的 TaskSet.md[TaskSet] 的形式 TaskScheduler.md#submitTasks[提交这些任务以供执行]。
 
-With no tasks to submit for execution, `submitMissingTasks` [marks the stage as finished successfully](#markStageAsFinished).
+如果没有要提交执行的任务，`submitMissingTasks` 会[把该阶段标记为已成功完成](#markStageAsFinished)。
 
-`submitMissingTasks` prints out the following DEBUG messages based on the type of the stage:
+`submitMissingTasks` 会根据阶段类型记录以下 DEBUG 日志：
 
 ```text
 Stage [stage] is actually done; (available: [isAvailable],available outputs: [numAvailableOutputs],partitions: [numPartitions])
 ```
 
-or
+或
 
 ```text
 Stage [stage] is actually done; (partitions: [numPartitions])
 ```
 
-for `ShuffleMapStage` and `ResultStage`, respectively.
+前者对应 `ShuffleMapStage`，后者对应 `ResultStage`。
 
-In the end, with no tasks to submit for execution, `submitMissingTasks` [submits waiting child stages for execution](#submitWaitingChildStages) and exits.
+最后，如果没有要提交执行的任务，`submitMissingTasks` 会[提交等待中的子阶段以供执行](#submitWaitingChildStages)，然后退出。
 
-`submitMissingTasks` is used when `DAGScheduler` is requested to [submit a stage for execution](#submitStage).
+请求 `DAGScheduler` [提交阶段以供执行](#submitStage)时会使用 `submitMissingTasks`。
 
-## Finding Preferred Locations for Missing Partitions { #getPreferredLocs }
+## 查找缺失分区的首选位置 { #getPreferredLocs }
 
 ```scala
 getPreferredLocs(
@@ -740,45 +740,45 @@ getPreferredLocs(
   partition: Int): Seq[TaskLocation]
 ```
 
-`getPreferredLocs` is simply an alias for the internal (recursive) [getPreferredLocsInternal](#getPreferredLocsInternal).
+`getPreferredLocs` 只是内部递归方法 [getPreferredLocsInternal](#getPreferredLocsInternal) 的别名。
 
 ---
 
-`getPreferredLocs` is used when:
+以下情况会使用 `getPreferredLocs`：
 
-* `SparkContext` is requested to [getPreferredLocs](../SparkContext.md#getPreferredLocs)
-* `DAGScheduler` is requested to [submit the missing tasks of a stage](#submitMissingTasks)
+* 调用 `SparkContext` 的 [getPreferredLocs](../SparkContext.md#getPreferredLocs) 时
+* 请求 `DAGScheduler` [提交阶段中缺失的任务](#submitMissingTasks)时
 
-## Finding BlockManagers (Executors) for Cached RDD Partitions (aka Block Location Discovery) { #getCacheLocs }
+## 查找已缓存的 RDD 分区所在的 BlockManager（executor）（又称数据块位置发现） { #getCacheLocs }
 
 ```scala
 getCacheLocs(
    rdd: RDD[_]): IndexedSeq[Seq[TaskLocation]]
 ```
 
-`getCacheLocs` gives [TaskLocations](TaskLocation.md) (block locations) for the partitions of the input `rdd`. `getCacheLocs` caches lookup results in [cacheLocs](#cacheLocs) internal registry.
+`getCacheLocs` 给出输入 `rdd` 各分区的 [TaskLocation](TaskLocation.md)，即数据块位置。`getCacheLocs` 把查找结果缓存在内部注册表 [cacheLocs](#cacheLocs) 中。
 
-NOTE: The size of the collection from `getCacheLocs` is exactly the number of partitions in `rdd` RDD.
+NOTE: `getCacheLocs` 返回的集合大小正好等于 `rdd` 的分区数。
 
-NOTE: The size of every [TaskLocation](TaskLocation.md) collection (i.e. every entry in the result of `getCacheLocs`) is exactly the number of blocks managed using storage:BlockManager.md[BlockManagers] on executors.
+NOTE: 每个 [TaskLocation](TaskLocation.md) 集合，即 `getCacheLocs` 结果中的每个元素，其大小正好等于 executor 上由 storage:BlockManager.md[BlockManager] 管理的数据块数。
 
-Internally, `getCacheLocs` finds `rdd` in the [cacheLocs](#cacheLocs) internal registry (of partition locations per RDD).
+`getCacheLocs` 在内部注册表 [cacheLocs](#cacheLocs) 中查找 `rdd`。该注册表按 RDD 记录分区位置。
 
-If `rdd` is not in [cacheLocs](#cacheLocs) internal registry, `getCacheLocs` branches per its storage:StorageLevel.md[storage level].
+如果 `rdd` 不在内部注册表 [cacheLocs](#cacheLocs) 中，`getCacheLocs` 会按其 storage:StorageLevel.md[存储级别] 分别处理。
 
-For `NONE` storage level (i.e. no caching), the result is an empty locations (i.e. no location preference).
+对于 `NONE` 存储级别，即不缓存，返回的位置列表为空，表示没有位置偏好。
 
-For other non-``NONE`` storage levels, `getCacheLocs` storage:BlockManagerMaster.md#getLocations-block-array[requests `BlockManagerMaster` for block locations] that are then mapped to [TaskLocations](TaskLocation.md) with the hostname of the owning `BlockManager` for a block (of a partition) and the executor id.
+对于其他非 ``NONE`` 的存储级别，`getCacheLocs` storage:BlockManagerMaster.md#getLocations-block-array[从 `BlockManagerMaster` 获取数据块位置]，再用分区数据块所属 `BlockManager` 的主机名和 executor ID 把它们映射为 [TaskLocation](TaskLocation.md)。
 
-`getCacheLocs` records the computed block locations per partition (as [TaskLocation](TaskLocation.md)) in [cacheLocs](#cacheLocs) internal registry.
+`getCacheLocs` 把算出的每个分区的数据块位置，以 [TaskLocation](TaskLocation.md) 的形式记录到内部注册表 [cacheLocs](#cacheLocs) 中。
 
-NOTE: `getCacheLocs` requests locations from `BlockManagerMaster` using storage:BlockId.md#RDDBlockId[RDDBlockId] with the RDD id and the partition indices (which implies that the order of the partitions matters to request proper blocks).
+NOTE: `getCacheLocs` 用由 RDD ID 和分区下标构成的 storage:BlockId.md#RDDBlockId[RDDBlockId] 向 `BlockManagerMaster` 请求位置。因此，只有分区顺序正确，才能请求到对应的数据块。
 
-NOTE: DAGScheduler uses TaskLocation.md[TaskLocations] (with host and executor) while storage:BlockManagerMaster.md[BlockManagerMaster] uses storage:BlockManagerId.md[] (to track similar information, i.e. block locations).
+NOTE: DAGScheduler 使用包含主机和 executor 的 TaskLocation.md[TaskLocation]，而 storage:BlockManagerMaster.md[BlockManagerMaster] 使用 storage:BlockManagerId.md[] 跟踪类似的信息，即数据块位置。
 
-`getCacheLocs` is used when `DAGScheduler` is requested to find [missing parent MapStages](#getMissingParentStages) and [getPreferredLocsInternal](#getPreferredLocsInternal).
+请求 `DAGScheduler` 查找[缺失的父 MapStage](#getMissingParentStages)以及执行 [getPreferredLocsInternal](#getPreferredLocsInternal) 时，会使用 `getCacheLocs`。
 
-## Finding Placement Preferences for RDD Partition (recursively) { #getPreferredLocsInternal }
+## 递归查找 RDD 分区的放置偏好 { #getPreferredLocsInternal }
 
 ```scala
 getPreferredLocsInternal(
@@ -787,29 +787,29 @@ getPreferredLocsInternal(
   visited: HashSet[(RDD[_], Int)]): Seq[TaskLocation]
 ```
 
-`getPreferredLocsInternal` first [finds the `TaskLocations` for the `partition` of the `rdd`](#getCacheLocs) (using [cacheLocs](#cacheLocs) internal cache) and returns them.
+`getPreferredLocsInternal` 先借助内部缓存 [cacheLocs](#cacheLocs) [查找 `rdd` 的 `partition` 对应的 `TaskLocations`](#getCacheLocs)，找到就返回。
 
-Otherwise, if not found, `getPreferredLocsInternal` rdd/index.md#preferredLocations[requests `rdd` for the preferred locations of `partition`] and returns them.
+如果找不到，`getPreferredLocsInternal` 会 rdd/index.md#preferredLocations[从 `rdd` 获取 `partition` 的首选位置]，找到就返回。
 
-NOTE: Preferred locations of the partitions of a RDD are also called *placement preferences* or *locality preferences*.
+NOTE: RDD 分区的首选位置也称为 *放置偏好* 或 *本地性偏好*。
 
-Otherwise, if not found, `getPreferredLocsInternal` finds the first parent [NarrowDependency](../rdd/NarrowDependency.md) and (recursively) [finds `TaskLocations`](#getPreferredLocsInternal).
+如果仍找不到，`getPreferredLocsInternal` 会找到第一个父 [NarrowDependency](../rdd/NarrowDependency.md)，并递归地[查找 `TaskLocations`](#getPreferredLocsInternal)。
 
-If all the attempts fail to yield any non-empty result, `getPreferredLocsInternal` returns an empty collection of TaskLocation.md[TaskLocations].
+如果所有尝试都没有得到非空结果，`getPreferredLocsInternal` 返回一个空的 TaskLocation.md[TaskLocation] 集合。
 
-`getPreferredLocsInternal` is used when `DAGScheduler` is requested for the [preferred locations for missing partitions](#getPreferredLocs).
+从 `DAGScheduler` 获取[缺失分区的首选位置](#getPreferredLocs)时会使用 `getPreferredLocsInternal`。
 
-## Stopping DAGScheduler { #stop }
+## 停止 DAGScheduler { #stop }
 
 ```scala
 stop(): Unit
 ```
 
-`stop` stops the internal `dag-scheduler-message` thread pool, [dag-scheduler-event-loop](#event-loop), and [TaskScheduler](TaskScheduler.md#stop).
+`stop` 停止内部的 `dag-scheduler-message` 线程池、[dag-scheduler-event-loop](#event-loop) 和 [TaskScheduler](TaskScheduler.md#stop)。
 
-`stop` is used when `SparkContext` is requested to [stop](../SparkContext.md#stop).
+调用 `SparkContext` 的 [stop](../SparkContext.md#stop) 时会使用 `stop`。
 
-## Killing Task { #killTaskAttempt }
+## 杀死任务 { #killTaskAttempt }
 
 ```scala
 killTaskAttempt(
@@ -818,9 +818,9 @@ killTaskAttempt(
   reason: String): Boolean
 ```
 
-`killTaskAttempt` requests the [TaskScheduler](#taskScheduler) to [kill a task](TaskScheduler.md#killTaskAttempt).
+`killTaskAttempt` 请求 [TaskScheduler](#taskScheduler) [杀死任务](TaskScheduler.md#killTaskAttempt)。
 
-`killTaskAttempt` is used when `SparkContext` is requested to [kill a task](../SparkContext.md#killTaskAttempt).
+请求 `SparkContext` [杀死任务](../SparkContext.md#killTaskAttempt)时会使用 `killTaskAttempt`。
 
 ## cleanUpAfterSchedulerStop { #cleanUpAfterSchedulerStop }
 
@@ -828,9 +828,9 @@ killTaskAttempt(
 cleanUpAfterSchedulerStop(): Unit
 ```
 
-`cleanUpAfterSchedulerStop`...FIXME
+`cleanUpAfterSchedulerStop`……FIXME
 
-`cleanUpAfterSchedulerStop` is used when `DAGSchedulerEventProcessLoop` is requested to [onStop](DAGSchedulerEventProcessLoop.md#onStop).
+调用 `DAGSchedulerEventProcessLoop` 的 [onStop](DAGSchedulerEventProcessLoop.md#onStop) 时会使用 `cleanUpAfterSchedulerStop`。
 
 ## removeExecutorAndUnregisterOutputs { #removeExecutorAndUnregisterOutputs }
 
@@ -842,9 +842,9 @@ removeExecutorAndUnregisterOutputs(
   maybeEpoch: Option[Long] = None): Unit
 ```
 
-removeExecutorAndUnregisterOutputs...FIXME
+removeExecutorAndUnregisterOutputs……FIXME
 
-removeExecutorAndUnregisterOutputs is used when DAGScheduler is requested to handle [task completion](#handleTaskCompletion) (due to a fetch failure) and [executor lost](#handleExecutorLost) events.
+请求 DAGScheduler 处理因拉取失败引起的[任务完成](#handleTaskCompletion)事件以及 [executor 丢失](#handleExecutorLost)事件时，会使用 removeExecutorAndUnregisterOutputs。
 
 ## markMapStageJobsAsFinished { #markMapStageJobsAsFinished }
 
@@ -853,15 +853,15 @@ markMapStageJobsAsFinished(
   shuffleStage: ShuffleMapStage): Unit
 ```
 
-`markMapStageJobsAsFinished` checks out whether the given [ShuffleMapStage](ShuffleMapStage.md) is [fully-available](ShuffleMapStage.md#isAvailable) yet there are still [map-stage jobs](ShuffleMapStage.md#mapStageJobs) running.
+`markMapStageJobsAsFinished` 检查给定的 [ShuffleMapStage](ShuffleMapStage.md) 是否已[完全可用](ShuffleMapStage.md#isAvailable)，同时是否仍有 [map 阶段作业](ShuffleMapStage.md#mapStageJobs)在运行。
 
-If so, `markMapStageJobsAsFinished` requests the [MapOutputTrackerMaster](#mapOutputTracker) for the [statistics](MapOutputTrackerMaster.md#getStatistics) (for the [ShuffleDependency](ShuffleMapStage.md#shuffleDep) of the given [ShuffleMapStage](ShuffleMapStage.md)).
+如果是，`markMapStageJobsAsFinished` 会从 [MapOutputTrackerMaster](#mapOutputTracker) 获取与给定 [ShuffleMapStage](ShuffleMapStage.md) 关联的 [ShuffleDependency](ShuffleMapStage.md#shuffleDep) 的[统计信息](MapOutputTrackerMaster.md#getStatistics)。
 
-For every map-stage job, `markMapStageJobsAsFinished` [marks the map-stage job as finished](#markMapStageJobAsFinished) (with the statistics).
+对每个 map 阶段作业，`markMapStageJobsAsFinished` 都会[将其标记为已完成](#markMapStageJobAsFinished)，并传入这些统计信息。
 
-`markMapStageJobsAsFinished` is used when:
+以下情况会使用 `markMapStageJobsAsFinished`：
 
-* `DAGScheduler` is requested to [submit missing tasks](#submitMissingTasks) (of a `ShuffleMapStage` that has just been computed) and [processShuffleMapStageCompletion](#processShuffleMapStageCompletion)
+* 请求 `DAGScheduler` 为刚计算完的 `ShuffleMapStage` [提交缺失的任务](#submitMissingTasks)，以及调用其 [processShuffleMapStageCompletion](#processShuffleMapStageCompletion) 时
 
 ## processShuffleMapStageCompletion { #processShuffleMapStageCompletion }
 
@@ -870,11 +870,11 @@ processShuffleMapStageCompletion(
   shuffleStage: ShuffleMapStage): Unit
 ```
 
-`processShuffleMapStageCompletion`...FIXME
+`processShuffleMapStageCompletion`……FIXME
 
-`processShuffleMapStageCompletion` is used when:
+以下情况会使用 `processShuffleMapStageCompletion`：
 
-* `DAGScheduler` is requested to [handleTaskCompletion](#handleTaskCompletion) and [handleShuffleMergeFinalized](#handleShuffleMergeFinalized)
+* 调用 `DAGScheduler` 的 [handleTaskCompletion](#handleTaskCompletion) 或 [handleShuffleMergeFinalized](#handleShuffleMergeFinalized) 时
 
 ## handleShuffleMergeFinalized { #handleShuffleMergeFinalized }
 
@@ -883,11 +883,11 @@ handleShuffleMergeFinalized(
   stage: ShuffleMapStage): Unit
 ```
 
-`handleShuffleMergeFinalized`...FIXME
+`handleShuffleMergeFinalized`……FIXME
 
-`handleShuffleMergeFinalized` is used when:
+以下情况会使用 `handleShuffleMergeFinalized`：
 
-* `DAGSchedulerEventProcessLoop` is requested to [handle a ShuffleMergeFinalized event](DAGSchedulerEventProcessLoop.md#ShuffleMergeFinalized)
+* 请求 `DAGSchedulerEventProcessLoop` [处理 ShuffleMergeFinalized 事件](DAGSchedulerEventProcessLoop.md#ShuffleMergeFinalized)时
 
 ## scheduleShuffleMergeFinalize { #scheduleShuffleMergeFinalize }
 
@@ -896,11 +896,11 @@ scheduleShuffleMergeFinalize(
   stage: ShuffleMapStage): Unit
 ```
 
-`scheduleShuffleMergeFinalize`...FIXME
+`scheduleShuffleMergeFinalize`……FIXME
 
-`scheduleShuffleMergeFinalize` is used when:
+以下情况会使用 `scheduleShuffleMergeFinalize`：
 
-* `DAGScheduler` is requested to [handle a task completion](#handleTaskCompletion)
+* 请求 `DAGScheduler` [处理任务完成事件](#handleTaskCompletion)时
 
 ### finalizeShuffleMerge { #finalizeShuffleMerge }
 
@@ -909,7 +909,7 @@ finalizeShuffleMerge(
   stage: ShuffleMapStage): Unit
 ```
 
-`finalizeShuffleMerge`...FIXME
+`finalizeShuffleMerge`……FIXME
 
 ## updateJobIdStageIdMaps { #updateJobIdStageIdMaps }
 
@@ -919,9 +919,9 @@ updateJobIdStageIdMaps(
   stage: Stage): Unit
 ```
 
-`updateJobIdStageIdMaps`...FIXME
+`updateJobIdStageIdMaps`……FIXME
 
-`updateJobIdStageIdMaps` is used when `DAGScheduler` is requested to create [ShuffleMapStage](#createShuffleMapStage) and [ResultStage](#createResultStage) stages.
+请求 `DAGScheduler` 创建 [ShuffleMapStage](#createShuffleMapStage) 和 [ResultStage](#createResultStage) 时会使用 `updateJobIdStageIdMaps`。
 
 ## executorHeartbeatReceived { #executorHeartbeatReceived }
 
@@ -935,9 +935,9 @@ executorHeartbeatReceived(
   executorUpdates: mutable.Map[(Int, Int), ExecutorMetrics]): Boolean
 ```
 
-`executorHeartbeatReceived` posts a [SparkListenerExecutorMetricsUpdate](../SparkListener.md#SparkListenerExecutorMetricsUpdate) (to [listenerBus](#listenerBus)) and informs [BlockManagerMaster](../storage/BlockManagerMaster.md) that `blockManagerId` block manager is alive (by posting [BlockManagerHeartbeat](../storage/BlockManagerMaster.md#BlockManagerHeartbeat)).
+`executorHeartbeatReceived` 向 [listenerBus](#listenerBus) 发布一个 [SparkListenerExecutorMetricsUpdate](../SparkListener.md#SparkListenerExecutorMetricsUpdate)，并通过发布 [BlockManagerHeartbeat](../storage/BlockManagerMaster.md#BlockManagerHeartbeat) 通知 [BlockManagerMaster](../storage/BlockManagerMaster.md)：`blockManagerId` 对应的 block manager 仍然存活。
 
-`executorHeartbeatReceived` is used when `TaskSchedulerImpl` is requested to [handle an executor heartbeat](TaskSchedulerImpl.md#executorHeartbeatReceived).
+请求 `TaskSchedulerImpl` [处理 executor 心跳](TaskSchedulerImpl.md#executorHeartbeatReceived)时会使用 `executorHeartbeatReceived`。
 
 ## Event Handlers { #event-handlers }
 
