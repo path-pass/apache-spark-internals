@@ -1,37 +1,37 @@
-# HashPartitioner
+# HashPartitioner { #hashpartitioner }
 
-`HashPartitioner` is a [Partitioner](Partitioner.md) for **hash-based partitioning**.
+`HashPartitioner` 是一种 **按哈希值分区** 的 [Partitioner](Partitioner.md)。
 
 !!! important
-    `HashPartitioner` [places null keys in 0th partition](#getPartition).
+    `HashPartitioner` [把 null 键放在第 0 个分区](#getPartition)。
 
-`HashPartitioner` is used as the [default Partitioner](Partitioner.md#defaultPartitioner).
+`HashPartitioner` 用作[默认 Partitioner](Partitioner.md#defaultPartitioner)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`HashPartitioner` takes the following to be created:
+创建 `HashPartitioner` 需要以下参数：
 
-* <span id="partitions"> Number of partitions
+* <span id="partitions"> 分区数
 
-## <span id="numPartitions"> Number of Partitions
+## <span id="numPartitions"> 分区数 { #number-of-partitions }
 
 ```scala
 numPartitions: Int
 ```
 
-`numPartitions` returns the given [number of partitions](#partitions).
+`numPartitions` 返回给定的[分区数](#partitions)。
 
-`numPartitions` is part of the [Partitioner](Partitioner.md#numPartitions) abstraction.
+`numPartitions` 是 [Partitioner](Partitioner.md#numPartitions) 抽象的一部分。
 
-## <span id="getPartition"> Partition for Key
+## <span id="getPartition"> 键对应的分区 { #partition-for-key }
 
 ```scala
 getPartition(
   key: Any): Int
 ```
 
-For `null` keys `getPartition` simply returns `0`.
+对于 `null` 键，`getPartition` 直接返回 `0`。
 
-For non-`null` keys, `getPartition` uses the [Object.hashCode]({{ java.api }}/java/lang/Object.html#hashCode()) of the key  modulo the [number of partitions](#numPartitions). For negative results, `getPartition` adds the number of partitions to make it non-negative.
+对于非 `null` 键，`getPartition` 用键的 [Object.hashCode]({{ java.api }}/java/lang/Object.html#hashCode()) 对[分区数](#numPartitions)取模。如果结果为负，`getPartition` 会加上分区数使其变为非负。
 
-`getPartition` is part of the [Partitioner](Partitioner.md#getPartition) abstraction.
+`getPartition` 是 [Partitioner](Partitioner.md#getPartition) 抽象的一部分。
