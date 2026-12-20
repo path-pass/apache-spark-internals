@@ -28,17 +28,44 @@ def fix_prose(text: str) -> str:
         parts.append(("p", m.group(0)))
         last = m.end()
     parts.append(("t", text[last:]))
-    out = []
+    out, pos = [], 0
     for i, (kind, s) in enumerate(parts):
         if kind == "t":
+            # 中文行里,后面不跟空白/数字的半角逗号,以及紧跟强调结束符的半角冒号,都是中文标点
+            def zh_line(m, base=pos):
+                a = text.rfind("\n", 0, base + m.start()) + 1
+                b = text.find("\n", base + m.start())
+                return bool(re.search(rf"[{CJK}]", text[a:b if b >= 0 else len(text)]))
+            s = re.sub(r",(?![ \t\d])", lambda m: "\uff0c" if zh_line(m) else m.group(0), s)
+            s = re.sub(r"(?<=[*_]):(?![\s/])", lambda m: "\uff1a" if zh_line(m) else m.group(0), s)
             s = re.sub(rf"(?<=[{CJK}]),|,(?=[{CJK}])", "\uff0c", s)
             s = re.sub(rf"(?<=[{CJK}]);", "\uff1b", s)
             s = re.sub(rf"(?<=[{CJK}])\?", "\uff1f", s)
             s = re.sub(rf"(?<=[{CJK}])!(?!\[)", "\uff01", s)
             s = re.sub(rf"(?<=[{CJK}\uff09]):(?!//)", "\uff1a", s)
             s = re.sub(rf";(?=[{CJK}])", "\uff1b", s)
+            s = re.sub(r"(?<=[\uff09\u3001-\u303f]),", "\uff0c", s)
+            s = re.sub(r"(?<=[\uff09\u3001-\u303f]):", "\uff1a", s)
+        pos += len(parts[i][1])
         out.append(s)
-    return "".join(out)
+    return fix_quotes("".join(out))
+
+
+def fix_quotes(text: str) -> str:
+    # 每行里受保护片段之外的半角双引号按顺序两两配对,内容含汉字的那一对改成中文引号
+    lines = text.split("\n")
+    for n, line in enumerate(lines):
+        prot = [False] * len(line)
+        for m in PROTECT.finditer(line):
+            for k in range(m.start(), m.end()):
+                prot[k] = True
+        qs = [i for i, c in enumerate(line) if c == '"' and not prot[i]]
+        chars = list(line)
+        for o, c in zip(qs[0::2], qs[1::2]):
+            if re.search(rf"[{CJK}]", line[o + 1:c]):
+                chars[o], chars[c] = "\u201c", "\u201d"
+        lines[n] = "".join(chars)
+    return "\n".join(lines)
 
 
 def fix_emphasis(line: str) -> str:
@@ -54,7 +81,9 @@ def fix_emphasis(line: str) -> str:
     start = lead.end() if lead else 0
     runs = {1: [], 2: []}
     for m in re.finditer(r"\*+", line):
-        if m.start() >= start and not code[m.start()] and len(m.group(0)) in runs:
+        # 两侧都是空白的星号(如乘号 a * b)不是强调分隔符
+        lone = (m.start() == 0 or line[m.start() - 1].isspace()) and (m.end() == len(line) or line[m.end()].isspace())
+        if m.start() >= start and not code[m.start()] and not lone and len(m.group(0)) in runs:
             runs[len(m.group(0))].append(m.start())
     edits = []  # (open_pos, close_pos, width)
     for w, pos in runs.items():
@@ -80,6 +109,7 @@ def fix_parens(line: str) -> str:
         for k in range(m.start(), m.end()):
             code[k] = True
     chars, stack = list(line), []
+    has_cjk = bool(re.search(rf"[{CJK}]", re.sub(r"`+[^`]*`+", "", line)))
     is_cjk = lambda c: bool(re.match(rf"[{CJK}\u3000-\u303f\uff01-\uff60]", c))
     for k, c in enumerate(line):
         if code[k]:
@@ -92,9 +122,16 @@ def fix_parens(line: str) -> str:
                 continue
             inner = line[i + 1:k]
             near = (i > 0 and is_cjk(line[i - 1])) or (k + 1 < len(line) and is_cjk(line[k + 1]))
-            if near or re.search(rf"[{CJK}]", re.sub(r"\]\([^)]*\)|`[^`]*`", "", inner)):
+            call = i > 0 and re.match(r"[A-Za-z0-9_]", line[i - 1])
+            if near or re.search(rf"[{CJK}]", re.sub(r"\]\([^)]*\)|`[^`]*`", "", inner)) or (
+                    has_cjk and inner.strip() and not call):
                 chars[i], chars[k] = "\uff08", "\uff09"
-    return "".join(chars)
+    out = "".join(chars)
+    if not has_cjk:
+        return out
+    out = re.sub(r" ?\uff09 ?(?=[^\s*_`\[{])", "\uff09", out)
+    # 行首的列表 / 引用标记后面的空格不能删
+    return re.sub(r"(?:(^\s*(?:[*+>-]|\d+\.) )| ?)\uff08 ?", lambda m: (m.group(1) or "") + "\uff08", out)
 
 
 def fix_url_brackets(line: str) -> str:
@@ -119,8 +156,13 @@ def process(src: str) -> str:
             continue
         line = fix_url_brackets(line)
         line = fix_emphasis(line)
+        if re.match(r"^\s*(!!!|\?\?\?|===)", line):
+            out.append(line)  # 提示框 / 标签页标题行:引号是语法,不动
+            continue
         line = fix_parens(line)
         line = fix_prose(line)
+        if re.search(rf"[{CJK}]", line):
+            line = re.sub(r"(?<=[^\s:]):[ \t]*$", "\uff1a", line)  # 中文行行尾冒号
         out.append(line)
     return "".join(out)
 
@@ -139,6 +181,23 @@ def selfcheck():
     assert process("是一个 **框架 **,带有（主要是）** 引擎**,可以") == "是一个 **框架**\uff0c带有\uff08主要是\uff09**引擎**\uff0c可以"
     assert process("提供 *批处理 *、* 交互式* 和 *流*") == "提供 *批处理*\u3001*交互式* 和 *流*"
     assert process("** driver 一旦终止") == "** driver 一旦终止"
+    assert process("是一个 `Serializable`([Java](u.html))(因此)") == "是一个 `Serializable`\uff08[Java](u.html)\uff09\uff08因此\uff09"
+    assert process("会报告 `IllegalArgumentException`:\n") == "会报告 `IllegalArgumentException`\uff1a\n"
+    assert process("调用 `RDD.collect()(0)` 和 foo(x) 中") == "调用 `RDD.collect()(0)` 和 foo(x) 中"
+    assert process("称为 **\"屏障调度\"**,它") == "称为 **\u201c屏障调度\u201d**\uff0c它"
+    assert process("!!! note \"标题\"\n") == "!!! note \"标题\"\n"
+    assert process("中\uff09,xgboost") == "中\uff09\uff0cxgboost"
+    assert process("### 屏障阶段尝试(ContextBarrierId) { #barrierId }\n") == "### 屏障阶段尝试\uff08ContextBarrierId\uff09 { #barrierId }\n"
+    assert process("当 mapper 数 * shuffle 分区数大于,按 mapper 数 * 分区数") == "当 mapper 数 * shuffle 分区数大于\uff0c按 mapper 数 * 分区数"
+    assert process("如果有 executor,`schedule` 会") == "如果有 executor\uff0c`schedule` 会"
+    assert process("1. **扩容策略**:有任务时") == "1. **扩容策略**\uff1a有任务时"
+    assert process("默认值:`a,b`, `c`") == "默认值\uff1a`a,b`, `c`"
+    assert process("系列 \"The Internals Of\" 系列,请访问 [\"The Of\" 书](u)") == "系列 \"The Internals Of\" 系列\uff0c请访问 [\"The Of\" 书](u)"
+    assert process("这是一个\"总称\",涵盖") == "这是一个\u201c总称\u201d\uff0c涵盖"
+    assert process("* (视频)[K](u)") == "* \uff08视频\uff09[K](u)"
+    assert process("> (Spark 的目标)") == "> \uff08Spark 的目标\uff09"
+    assert process("对象 (分布在上) 之上") == "对象\uff08分布在上\uff09之上"
+    assert process("我是 [J](u),\n一名") == "我是 [J](u)\uff0c\n一名"
     print("selfcheck ok")
 
 
