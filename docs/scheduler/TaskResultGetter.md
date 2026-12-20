@@ -22,7 +22,7 @@ NOTE: scheduler:TaskSchedulerImpl.md#creating-instance[创建 `TaskSchedulerImpl
 log4j.logger.org.apache.spark.scheduler.TaskResultGetter=DEBUG
 ```
 
-参见 spark-logging.md[日志]。
+参见 spark-logging.md[日志]。 { #refer-to-spark-loggingmdlogging }
 ====
 
 === [[getTaskResultExecutor]][[task-result-getter]] 异步任务执行器 `task-result-getter`

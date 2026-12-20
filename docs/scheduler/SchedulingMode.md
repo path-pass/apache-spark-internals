@@ -18,7 +18,7 @@ NOTE: 在三种可能的 `SchedulingMode` 策略中，scheduler:TaskSchedulerImp
 ====
 根池初始化完成后，调度模式就不再起作用了，因为表示根池的 spark-scheduler-Schedulable.md[Schedulable] 已完全设置好。
 
-之后，scheduler:TaskSchedulerImpl.md#submitTasks[`TaskSchedulerImpl` 以 `TaskSets` 的形式提交任务以供执行] 时会使用根池。
+之后，scheduler:TaskSchedulerImpl.md#submitTasks[`TaskSchedulerImpl` 以 `TaskSets` 的形式提交任务以供执行] 时会使用根池。 { #the-root-pool-is-later-used-when-schedulertaskschedulerimplmdsubmittaskstaskschedulerimpl-submits-tasks-as-tasksets-for-execution }
 ====
 
 NOTE: scheduler:TaskScheduler.md#rootPool[根池] 是一个 `Schedulable`。参见 spark-scheduler-Schedulable.md[Schedulable]。

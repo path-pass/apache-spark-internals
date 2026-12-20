@@ -90,7 +90,7 @@ NOTE: 当 yarn/spark-yarn-client.md#creating-instance[创建 Client] 时（仅�
 
 不要使用 SparkConf.md[SparkConf]，因为对 `client` 部署模式来说为时已晚——启动 Spark 应用程序的 JVM 此时已经建立好了。
 
-关于其内部处理的底层细节，参见 spark-class.md#buildSparkSubmitCommand[`buildSparkSubmitCommand` 内部方法]。
+关于其内部处理的底层细节，参见 spark-class.md#buildSparkSubmitCommand[`buildSparkSubmitCommand` 内部方法]。 { #refer-to-spark-classmdbuildsparksubmitcommandbuildsparksubmitcommand-internal-method-for-the-very-low-level-details-of-how-it-is-handled-internally }
 ====
 
 `spark.driver.extraClassPath` 使用与操作系统相关的路径分隔符。

@@ -59,7 +59,7 @@ synchronized void initiateRetry()
 
 * 调用 RetryingBlockFetcher 的 <<fetchAllOutstanding, fetchAllOutstanding>> 时
 
-* 调用 `RetryingBlockFetchListener` 的 <<RetryingBlockFetchListener-onBlockFetchFailure, onBlockFetchFailure>> 时
+* 调用 `RetryingBlockFetchListener` 的 <<RetryingBlockFetchListener-onBlockFetchFailure, onBlockFetchFailure>> 时 { #retryingblockfetchlistener-is-requested-to }
 ====
 
 == [[fetchAllOutstanding]] `fetchAllOutstanding` 内部方法

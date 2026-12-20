@@ -46,7 +46,7 @@ sc.setLocalProperty("spark.scheduler.pool", "production")
 log4j.logger.org.apache.spark.scheduler.FairSchedulableBuilder=ALL
 ```
 
-参见 <<spark-logging.md#, 日志>>。
+参见 <<spark-logging.md#, 日志>>。 { #refer-to }
 ====
 
 === [[allocations-file]] 调度池配置文件
