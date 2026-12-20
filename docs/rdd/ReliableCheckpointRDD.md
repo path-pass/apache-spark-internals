@@ -1,32 +1,32 @@
-# ReliableCheckpointRDD
+# ReliableCheckpointRDD { #reliablecheckpointrdd }
 
-`ReliableCheckpointRDD` is an [CheckpointRDD](CheckpointRDD.md).
+`ReliableCheckpointRDD` 是一种 [CheckpointRDD](CheckpointRDD.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-ReliableCheckpointRDD takes the following to be created:
+创建 ReliableCheckpointRDD 需要以下参数：
 
 * [[sc]] SparkContext.md[]
-* [[checkpointPath]] Checkpoint Directory (on a Hadoop DFS-compatible file system)
+* [[checkpointPath]] 检查点目录（位于兼容 Hadoop DFS 的文件系统上）
 * <<_partitioner, Partitioner>>
 
-ReliableCheckpointRDD is created when:
+以下情况会创建 ReliableCheckpointRDD：
 
-* ReliableCheckpointRDD utility is used to <<writeRDDToCheckpointDirectory, created one>>.
+* 使用 ReliableCheckpointRDD 的工具方法<<writeRDDToCheckpointDirectory, 创建实例>>时。
 
-* SparkContext is requested to SparkContext.md#checkpointFile[checkpointFile]
+* 调用 SparkContext 的 SparkContext.md#checkpointFile[checkpointFile] 时
 
-== [[checkpointPartitionerFileName]] Checkpointed Partitioner File
+== [[checkpointPartitionerFileName]] 检查点分区器文件
 
-ReliableCheckpointRDD uses *_partitioner* as the name of the file in the <<checkpointPath, checkpoint directory>> with the <<partitioner, Partitioner>> serialized to.
+ReliableCheckpointRDD 用 *_partitioner* 作为<<checkpointPath, 检查点目录>>中文件的名称，<<partitioner, Partitioner>> 会被序列化到这个文件中。
 
 == [[partitioner]] Partitioner
 
-ReliableCheckpointRDD can be given a rdd:Partitioner.md[Partitioner] to be created.
+创建 ReliableCheckpointRDD 时可以传入一个 rdd:Partitioner.md[Partitioner]。
 
-When rdd:RDD.md#partitioner[requested for the Partitioner] (as an RDD), ReliableCheckpointRDD returns the one it was created with or <<readCheckpointedPartitionerFile, reads the partitioner from the given RDD checkpoint directory, if exists>>.
+从 ReliableCheckpointRDD（作为 RDD）rdd:RDD.md#partitioner[获取 Partitioner] 时，如果创建时传入了分区器，就返回该分区器，否则<<readCheckpointedPartitionerFile, 从给定的 RDD 检查点目录读取分区器（如果存在）>>。
 
-== [[writeRDDToCheckpointDirectory]] Writing RDD to Checkpoint Directory
+== [[writeRDDToCheckpointDirectory]] 把 RDD 写入检查点目录
 
 [source, scala]
 ----
@@ -36,11 +36,11 @@ writeRDDToCheckpointDirectory[T: ClassTag](
   blockSize: Int = -1): ReliableCheckpointRDD[T]
 ----
 
-writeRDDToCheckpointDirectory...FIXME
+writeRDDToCheckpointDirectory……FIXME
 
-writeRDDToCheckpointDirectory is used when ReliableRDDCheckpointData is requested to rdd:ReliableRDDCheckpointData.md#doCheckpoint[doCheckpoint].
+调用 ReliableRDDCheckpointData 的 rdd:ReliableRDDCheckpointData.md#doCheckpoint[doCheckpoint] 时，会使用 writeRDDToCheckpointDirectory。
 
-== [[writePartitionerToCheckpointDir]] Writing Partitioner to Checkpoint Directory
+== [[writePartitionerToCheckpointDir]] 把分区器写入检查点目录
 
 [source,scala]
 ----
@@ -50,29 +50,29 @@ writePartitionerToCheckpointDir(
   checkpointDirPath: Path): Unit
 ----
 
-writePartitionerToCheckpointDir creates the <<checkpointPartitionerFileName, partitioner file>> with the buffer size based on configuration-properties.md#spark.buffer.size[spark.buffer.size] configuration property.
+writePartitionerToCheckpointDir 创建<<checkpointPartitionerFileName, 分区器文件>>，缓冲区大小取决于配置属性 configuration-properties.md#spark.buffer.size[spark.buffer.size]。
 
-writePartitionerToCheckpointDir requests the core:SparkEnv.md#serializer[default Serializer] for a new serializer:Serializer.md#newInstance[SerializerInstance].
+writePartitionerToCheckpointDir 从 core:SparkEnv.md#serializer[默认 Serializer] 获取一个新的 serializer:Serializer.md#newInstance[SerializerInstance]。
 
-writePartitionerToCheckpointDir requests the SerializerInstance to serializer:SerializerInstance.md#serializeStream[serialize the output stream] and serializer:DeserializationStream.md#writeObject[writes] the given Partitioner.
+writePartitionerToCheckpointDir 请求该 SerializerInstance serializer:SerializerInstance.md#serializeStream[序列化输出流]，并 serializer:DeserializationStream.md#writeObject[写入]给定的 Partitioner。
 
-In the end, writePartitionerToCheckpointDir prints out the following DEBUG message to the logs:
+最后，writePartitionerToCheckpointDir 会记录如下 DEBUG 日志：
 
 [source,plaintext]
 ----
 Written partitioner to [partitionerFilePath]
 ----
 
-In case of any non-fatal exception, writePartitionerToCheckpointDir prints out the following DEBUG message to the logs:
+出现任何非致命异常时，writePartitionerToCheckpointDir 会记录如下 DEBUG 日志：
 
 [source,plaintext]
 ----
 Error writing partitioner [partitioner] to [checkpointDirPath]
 ----
 
-writePartitionerToCheckpointDir is used when ReliableCheckpointRDD is requested to <<writeRDDToCheckpointDirectory, write the RDD to the checkpoint directory>>.
+请求 ReliableCheckpointRDD <<writeRDDToCheckpointDirectory, 把 RDD 写入检查点目录>>时，会使用 writePartitionerToCheckpointDir。
 
-== [[readCheckpointedPartitionerFile]] Reading Partitioner from Checkpointed Directory
+== [[readCheckpointedPartitionerFile]] 从检查点目录读取分区器
 
 [source,scala]
 ----
@@ -81,32 +81,32 @@ readCheckpointedPartitionerFile(
   checkpointDirPath: String): Option[Partitioner]
 ----
 
-readCheckpointedPartitionerFile opens the <<checkpointPartitionerFileName, partitioner file>> with the buffer size based on configuration-properties.md#spark.buffer.size[spark.buffer.size] configuration property.
+readCheckpointedPartitionerFile 打开<<checkpointPartitionerFileName, 分区器文件>>，缓冲区大小取决于配置属性 configuration-properties.md#spark.buffer.size[spark.buffer.size]。
 
-readCheckpointedPartitionerFile requests the core:SparkEnv.md#serializer[default Serializer] for a new serializer:Serializer.md#newInstance[SerializerInstance].
+readCheckpointedPartitionerFile 从 core:SparkEnv.md#serializer[默认 Serializer] 获取一个新的 serializer:Serializer.md#newInstance[SerializerInstance]。
 
-readCheckpointedPartitionerFile requests the SerializerInstance to serializer:SerializerInstance.md#deserializeStream[deserialize the input stream] and serializer:DeserializationStream.md#readObject[read the Partitioner] from the partitioner file.
+readCheckpointedPartitionerFile 请求该 SerializerInstance serializer:SerializerInstance.md#deserializeStream[反序列化输入流]，并从分区器文件中 serializer:DeserializationStream.md#readObject[读取 Partitioner]。
 
-readCheckpointedPartitionerFile prints out the following DEBUG message to the logs and returns the partitioner.
+readCheckpointedPartitionerFile 记录如下 DEBUG 日志，并返回该分区器。
 
 [source,plaintext]
 ----
 Read partitioner from [partitionerFilePath]
 ----
 
-In case of FileNotFoundException or any non-fatal exceptions, readCheckpointedPartitionerFile prints out a corresponding message to the logs and returns None.
+出现 FileNotFoundException 或任何非致命异常时，readCheckpointedPartitionerFile 会在日志中记录相应的消息，并返回 None。
 
-readCheckpointedPartitionerFile is used when ReliableCheckpointRDD is requested for the <<partitioner, Partitioner>>.
+从 ReliableCheckpointRDD 获取 <<partitioner, Partitioner>> 时，会使用 readCheckpointedPartitionerFile。
 
-== [[logging]] Logging
+== [[logging]] 日志
 
-Enable `ALL` logging level for `org.apache.spark.rdd.ReliableCheckpointRDD$` logger to see what happens inside.
+为 `org.apache.spark.rdd.ReliableCheckpointRDD$` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 [source,plaintext]
 ----
 log4j.logger.org.apache.spark.rdd.ReliableCheckpointRDD$=ALL
 ----
 
-Refer to spark-logging.md[Logging].
+参见 spark-logging.md[日志]。
