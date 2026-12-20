@@ -1,33 +1,33 @@
-# RDDCheckpointData
+# RDDCheckpointData { #rddcheckpointdata }
 
-*RDDCheckpointData* is an abstraction of information related to RDD checkpointing.
+*RDDCheckpointData* 是 RDD 检查点相关信息的抽象。
 
-== [[implementations]] Available RDDCheckpointDatas
+== [[implementations]] 可用的 RDDCheckpointData
 
 [cols="30,70",options="header",width="100%"]
 |===
 | RDDCheckpointData
-| Description
+| 描述
 
 | rdd:LocalRDDCheckpointData.md[LocalRDDCheckpointData]
 | [[LocalRDDCheckpointData]]
 
 | rdd:ReliableRDDCheckpointData.md[ReliableRDDCheckpointData]
-| [[ReliableRDDCheckpointData]] [Reliable Checkpointing](checkpointing.md#reliable-checkpointing)
+| [[ReliableRDDCheckpointData]] [可靠检查点](checkpointing.md#reliable-checkpointing)
 
 |===
 
-== [[creating-instance]] Creating Instance
+== [[creating-instance]] 创建实例
 
-RDDCheckpointData takes the following to be created:
+创建 RDDCheckpointData 需要以下参数：
 
 * [[rdd]] rdd:RDD.md[RDD]
 
-== [[Serializable]] RDDCheckpointData as Serializable
+== [[Serializable]] 作为 Serializable 的 RDDCheckpointData
 
-RDDCheckpointData is java.io.Serializable.
+RDDCheckpointData 实现了 java.io.Serializable。
 
-== [[cpState]] States
+== [[cpState]] 状态
 
 * [[Initialized]] Initialized
 
@@ -35,28 +35,28 @@ RDDCheckpointData is java.io.Serializable.
 
 * [[Checkpointed]] Checkpointed
 
-== [[checkpoint]] Checkpointing RDD
+== [[checkpoint]] 为 RDD 设置检查点
 
 [source, scala]
 ----
 checkpoint(): CheckpointRDD[T]
 ----
 
-checkpoint changes the <<cpState, state>> to <<CheckpointingInProgress, CheckpointingInProgress>> only when in <<Initialized, Initialized>> state. Otherwise, checkpoint does nothing and returns.
+只有处于 <<Initialized, Initialized>> 状态时，checkpoint 才会把<<cpState, 状态>>改为 <<CheckpointingInProgress, CheckpointingInProgress>>。否则，checkpoint 什么也不做，直接返回。
 
-checkpoint <<doCheckpoint, doCheckpoint>> that gives an CheckpointRDD (that is the <<cpRDD, cpRDD>> internal registry).
+checkpoint 调用 <<doCheckpoint, doCheckpoint>>，得到一个 CheckpointRDD，并将其保存在内部字段 <<cpRDD, cpRDD>> 中。
 
-checkpoint changes the <<cpState, state>> to <<Checkpointed, Checkpointed>>.
+checkpoint 把<<cpState, 状态>>改为 <<Checkpointed, Checkpointed>>。
 
-In the end, checkpoint requests the given <<rdd, RDD>> to rdd:RDD.md#markCheckpointed[markCheckpointed].
+最后，checkpoint 调用给定 <<rdd, RDD>> 的 rdd:RDD.md#markCheckpointed[markCheckpointed]。
 
-checkpoint is used when RDD is requested to rdd:RDD.md#doCheckpoint[doCheckpoint].
+调用 RDD 的 rdd:RDD.md#doCheckpoint[doCheckpoint] 时，会使用 checkpoint。
 
-== [[doCheckpoint]] doCheckpoint Method
+== [[doCheckpoint]] 方法 doCheckpoint
 
 [source, scala]
 ----
 doCheckpoint(): CheckpointRDD[T]
 ----
 
-doCheckpoint is used when RDDCheckpointData is requested to <<checkpoint, checkpoint the RDD>>.
+请求 RDDCheckpointData <<checkpoint, 为 RDD 设置检查点>>时，会使用 doCheckpoint。

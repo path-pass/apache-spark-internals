@@ -1,41 +1,41 @@
-# RDD Checkpointing
+# RDD 检查点 { #rdd-checkpointing }
 
-*RDD Checkpointing* is a process of truncating [RDD lineage graph](lineage.md) and saving it to a reliable distributed (HDFS) or local file system.
+*RDD 检查点* 是截断 [RDD 血缘图](lineage.md)，并把 RDD 保存到可靠的分布式文件系统（HDFS）或本地文件系统的过程。
 
-There are two types of checkpointing:
+检查点分为两类：
 
-* <<reliable-checkpointing, reliable>> - RDD checkpointing that saves the actual intermediate RDD data to a reliable distributed file system (e.g. Hadoop DFS)
-* <<local-checkpointing, local>> - RDD checkpointing that saves the data to a local file system
+* <<reliable-checkpointing, 可靠检查点>>：把实际的 RDD 中间数据保存到可靠的分布式文件系统（例如 Hadoop DFS）
+* <<local-checkpointing, 本地检查点>>：把数据保存到本地文件系统
 
-It's up to a Spark application developer to decide when and how to checkpoint using `RDD.checkpoint()` method.
+何时以及如何用方法 `RDD.checkpoint()` 设置检查点，由 Spark 应用程序开发者决定。
 
-Before checkpointing is used, a Spark developer has to set the checkpoint directory using `SparkContext.setCheckpointDir(directory: String)` method.
+使用检查点之前，Spark 开发者必须用方法 `SparkContext.setCheckpointDir(directory: String)` 设置检查点目录。
 
-== [[reliable-checkpointing]] Reliable Checkpointing
+== [[reliable-checkpointing]] 可靠检查点
 
-You call `SparkContext.setCheckpointDir(directory: String)` to set the *checkpoint directory* - the directory where RDDs are checkpointed. The `directory` must be a HDFS path if running on a cluster. The reason is that the driver may attempt to reconstruct the checkpointed RDD from its own local file system, which is incorrect because the checkpoint files are actually on the executor machines.
+调用 `SparkContext.setCheckpointDir(directory: String)` 设置 *检查点目录*，即保存 RDD 检查点的目录。如果在集群上运行，`directory` 必须是 HDFS 路径。原因是 driver 可能会尝试从它自己的本地文件系统重建已生成检查点的 RDD，而这是不对的，因为检查点文件实际上位于 executor 所在的机器上。
 
-You mark an RDD for checkpointing by calling `RDD.checkpoint()`. The RDD will be saved to a file inside the checkpoint directory and all references to its parent RDDs will be removed. This function has to be called before any job has been executed on this RDD.
+调用 `RDD.checkpoint()` 可以把 RDD 标记为需要设置检查点。Spark 会将该 RDD 保存到检查点目录中的文件里，并移除对其父 RDD 的所有引用。必须在该 RDD 上执行任何作业之前调用这个函数。
 
-NOTE: It is strongly recommended that a checkpointed RDD is persisted in memory, otherwise saving it on a file will require recomputation.
+NOTE: 强烈建议把要设置检查点的 RDD 持久化在内存中，否则把它保存到文件时需要重新计算。
 
-When an action is called on a checkpointed RDD, the following INFO message is printed out in the logs:
+在已生成检查点的 RDD 上调用行动操作时，会记录如下 INFO 日志：
 
 ```
 Done checkpointing RDD 5 to [path], new parent is RDD [id]
 ```
 
-== [[local-checkpointing]] Local Checkpointing
+== [[local-checkpointing]] 本地检查点
 
-[localCheckpoint](RDD.md#localCheckpoint) allows to truncate [RDD lineage graph](lineage.md) while skipping the expensive step of replicating the materialized data to a reliable distributed file system.
+[localCheckpoint](RDD.md#localCheckpoint) 可以截断 [RDD 血缘图](lineage.md)，同时跳过把物化数据复制到可靠分布式文件系统这一代价高昂的步骤。
 
-This is useful for RDDs with long lineages that need to be truncated periodically, e.g. GraphX.
+这对于血缘关系很长、需要定期截断血缘关系的 RDD 很有用，例如 GraphX 中的 RDD。
 
-Local checkpointing trades fault-tolerance for performance.
+本地检查点以牺牲容错性为代价换取性能。
 
-NOTE: The checkpoint directory set through `SparkContext.setCheckpointDir` is not used.
+NOTE: 不会使用通过 `SparkContext.setCheckpointDir` 设置的检查点目录。
 
-== [[demo]] Demo
+== [[demo]] 演示
 
 [source,plaintext]
 ----
