@@ -1,6 +1,6 @@
-# Transformations -- Lazy Operations on RDD (to Create One or More RDDs)
+# 转换操作：RDD 上的惰性操作（创建一个或多个 RDD） { #transformations-lazy-operations-on-rdd-to-create-one-or-more-rdds }
 
-**Transformations** are lazy operations on an rdd:RDD.md[RDD] that create one or many new RDDs.
+**转换操作** 是 rdd:RDD.md[RDD] 上的惰性操作，会创建一个或多个新的 RDD。
 
 ```scala
 // T and U are Scala types
@@ -8,14 +8,14 @@ transformation: RDD[T] => RDD[U]
 transformation: RDD[T] => Seq[RDD[U]]
 ```
 
-In other words, transformations are *functions* that take an RDD as the input and produce one or many RDDs as the output. Transformations do not change the input RDD (since rdd:index.md#introduction[RDDs are immutable] and hence cannot be modified), but produce one or more new RDDs by applying the computations they represent.
+换句话说，转换操作是以一个 RDD 为输入、以一个或多个 RDD 为输出的 *函数*。转换操作不会改变输入 RDD（因为 rdd:index.md#introduction[RDD 不可变]，所以无法修改），而是通过应用它们所代表的计算生成一个或多个新的 RDD。
 
 [[methods]]
-.(Subset of) RDD Transformations (Public API)
+.RDD 转换操作（公共 API，部分）
 [cols="1m,3",options="header",width="100%"]
 |===
-| Method
-| Description
+| 方法
+| 描述
 
 | aggregate
 a| [[aggregate]]
@@ -35,9 +35,9 @@ a| [[barrier]]
 barrier(): RDDBarrier[T]
 ----
 
-(*New in 2.4.0*) Marks the current stage as a <<spark-barrier-execution-mode.md#barrier-stage, barrier stage>> in <<spark-barrier-execution-mode.md#, Barrier Execution Mode>>, where Spark must launch all tasks together
+（*2.4.0 新增*）在<<spark-barrier-execution-mode.md#, 屏障执行模式>>中把当前阶段标记为<<spark-barrier-execution-mode.md#barrier-stage, 屏障阶段>>，此时 Spark 必须同时启动所有任务
 
-Internally, `barrier` creates a <<spark-RDDBarrier.md#, RDDBarrier>> over the RDD
+在内部，`barrier` 基于该 RDD 创建一个 <<spark-RDDBarrier.md#, RDDBarrier>>
 
 | cache
 a| [[cache]]
@@ -47,9 +47,9 @@ a| [[cache]]
 cache(): this.type
 ----
 
-Persists the RDD with the storage:StorageLevel.md#MEMORY_ONLY[MEMORY_ONLY] storage level
+以存储级别 storage:StorageLevel.md#MEMORY_ONLY[MEMORY_ONLY] 持久化该 RDD
 
-Synonym of <<persist, persist>>
+<<persist, persist>> 的同义方法
 
 | coalesce
 a| [[coalesce]]
@@ -137,18 +137,18 @@ persist(newLevel: StorageLevel): this.type
 
 |===
 
-By applying transformations you incrementally build a [RDD lineage](lineage.md) with all the parent RDDs of the final RDD(s).
+通过应用转换操作，你会逐步构建出 [RDD 血缘关系](lineage.md)，其中包含最终 RDD 的所有父 RDD。
 
-Transformations are lazy, i.e. are not executed immediately. Only after calling an action are transformations executed.
+转换操作是惰性的，也就是说不会立即执行。只有调用行动操作后，转换操作才会执行。
 
-After executing a transformation, the result RDD(s) will always be different from their parents and can be smaller (e.g. `filter`, `count`, `distinct`, `sample`), bigger (e.g. `flatMap`, `union`, `cartesian`) or the same size (e.g. `map`).
+执行转换操作后，结果 RDD 总是与其父 RDD 不同，可能更小（例如 `filter`、`count`、`distinct`、`sample`）、更大（例如 `flatMap`、`union`、`cartesian`）或大小相同（例如 `map`）。
 
-CAUTION: There are transformations that may trigger jobs, e.g. `sortBy`, <<zipWithIndex, zipWithIndex>>, etc.
+CAUTION: 有些转换操作可能会触发作业，例如 `sortBy`、<<zipWithIndex, zipWithIndex>> 等。
 
-.From SparkContext by transformations to the result
+.从 SparkContext 经转换操作得到结果
 image::rdd-sparkcontext-transformations-action.png[align="center"]
 
-Certain transformations can be *pipelined* which is an optimization that Spark uses to improve performance of computations.
+某些转换操作可以 *流水线化*，这是 Spark 用来提高计算性能的一种优化。
 
 [source,scala]
 ----
@@ -174,39 +174,39 @@ INFO DAGScheduler: Job 18 finished: takeOrdered at <console>:34, took 0.074386 s
 top10words: Array[(String, Int)] = Array((the,21), (to,14), (Spark,13), (for,11), (and,10), (##,8), (a,8), (run,7), (can,6), (is,6))
 ----
 
-There are two kinds of transformations:
+转换操作分为两类：
 
-* <<narrow-transformations, narrow transformations>>
-* <<wide-transformations, wide transformations>>
+* <<narrow-transformations, 窄转换>>
+* <<wide-transformations, 宽转换>>
 
-=== [[narrow-transformations]] Narrow Transformations
+=== [[narrow-transformations]] 窄转换
 
-*Narrow transformations* are the result of `map`, `filter` and such that is from the data from a single partition only, i.e. it is self-sustained.
+*窄转换* 是 `map`、`filter` 等操作产生的结果，每个输出分区的计算只需要一个输入分区的数据，因此可以独立完成。
 
-An output RDD has partitions with records that originate from a single partition in the parent RDD. Only a limited subset of partitions used to calculate the result.
+输出 RDD 的每个分区中的记录都来自父 RDD 的单个分区，计算结果时只需用到其中一部分分区。
 
-Spark groups narrow transformations as a stage which is called *pipelining*.
+Spark 把窄转换归并为一个阶段，这称为 *流水线化*。
 
-=== [[wide-transformations]] Wide Transformations
+=== [[wide-transformations]] 宽转换
 
-*Wide transformations* are the result of `groupByKey` and `reduceByKey`. The data required to compute the records in a single partition may reside in many partitions of the parent RDD.
+*宽转换* 是 `groupByKey` 和 `reduceByKey` 的结果。计算单个分区中的记录所需的数据可能分布在父 RDD 的多个分区中。
 
-NOTE: Wide transformations are also called shuffle transformations as they may or may not depend on a shuffle.
+NOTE: 宽转换也称为 shuffle 转换，因为它们可能依赖 shuffle，也可能不依赖。
 
-All of the tuples with the same key must end up in the same partition, processed by the same task. To satisfy these operations, Spark must execute a RDD shuffle, which transfers data across cluster and results in a new stage with a new set of partitions.
+键相同的所有元组最终必须进入同一个分区，由同一个任务处理。为完成这些操作，Spark 必须执行一次 RDD shuffle，在集群各节点之间传输数据，并生成一个包含一组新分区的新阶段。
 
-## <span id="zipWithIndex"> zipWithIndex
+## <span id="zipWithIndex"> zipWithIndex { #zipwithindex }
 
 [source, scala]
 ----
 zipWithIndex(): RDD[(T, Long)]
 ----
 
-`zipWithIndex` zips this `RDD[T]` with its element indices.
+`zipWithIndex` 将这个 `RDD[T]` 中的每个元素与其对应的索引配对。
 
 [CAUTION]
 ====
-If the number of partitions of the source RDD is greater than 1, it will submit an additional job to calculate start indices.
+如果源 RDD 的分区数大于 1，它会额外提交一个作业来计算起始索引。
 
 [source, scala]
 ----
@@ -227,6 +227,6 @@ res1: Int = 8
 eightPartitions.zipWithIndex
 ----
 
-.Spark job submitted by zipWithIndex transformation
+.转换操作 zipWithIndex 提交的 Spark 作业
 image::spark-transformations-zipWithIndex-webui.png[align="center"]
 ====
