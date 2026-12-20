@@ -691,7 +691,7 @@ submitMissingTasks([stage])
 
 `submitMissingTasks` 请求 [LiveListenerBus](#listenerBus) [发布](LiveListenerBus.md#post)一个 [SparkListenerStageSubmitted](../SparkListener.md#SparkListenerStageSubmitted) 事件。
 
-`submitMissingTasks` 使用[闭包 Serializer](#closureSerializer) [序列化](../serializer/Serializer.md)该阶段，生成所谓的任务二进制数据（task binary）。`submitMissingTasks` 序列化该阶段的 RDD，并根据阶段类型序列化 `ShuffleDependency` 或计算函数：`ShuffleMapStage` 对应前者，`ResultStage` 对应后者。
+`submitMissingTasks` 使用[闭包序列化器](#closureSerializer) [序列化](../serializer/Serializer.md)该阶段，生成所谓的任务二进制数据（task binary）。`submitMissingTasks` 序列化该阶段的 RDD，并根据阶段类型序列化 `ShuffleDependency` 或计算函数：`ShuffleMapStage` 对应前者，`ResultStage` 对应后者。
 
 `submitMissingTasks` 为任务二进制数据创建一个[广播变量](../SparkContext.md#broadcast)。
 

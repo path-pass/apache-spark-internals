@@ -1,41 +1,41 @@
-# ResultTask
+# ResultTask { #resulttask }
 
-`ResultTask[T, U]` is a [Task](Task.md) that [executes](#runTask) a partition processing function on a [partition](#partition) with records (of type `T`) to produce a result (of type `U`) that is sent back to the driver.
+`ResultTask[T, U]` 是一种 [Task](Task.md)，它在包含 `T` 类型记录的[分区](#partition)上[执行](#runTask)分区处理函数，生成 `U` 类型的结果并发回 driver。
 
 ```text
 T -- [ResultTask] --> U
 ```
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ResultTask` takes the following to be created:
+创建 `ResultTask` 需要以下参数：
 
 * <span id="stageId"> [Stage](Stage.md) ID
-* <span id="stageAttemptId"> Stage Attempt ID
-* <span id="taskBinary"> [Broadcast variable](../broadcast-variables/index.md) with a serialized task (`Broadcast[Array[Byte]]`)
-* <span id="partition"> [Partition](../rdd/Partition.md) to compute
+* <span id="stageAttemptId"> 阶段尝试 ID
+* <span id="taskBinary"> 包含序列化后的任务的[广播变量](../broadcast-variables/index.md)（`Broadcast[Array[Byte]]`）
+* <span id="partition"> 要计算的 [Partition](../rdd/Partition.md)
 * <span id="locs"> [TaskLocation](../scheduler/TaskLocation.md)
-* <span id="outputId"> Output ID
-* <span id="localProperties"> [Local Properties](../SparkContext.md#localProperties)
-* <span id="serializedTaskMetrics"> Serialized [TaskMetrics](../executor/TaskMetrics.md) (`Array[Byte]`)
-* <span id="jobId"> [ActiveJob](ActiveJob.md) ID (optional)
-* <span id="appId"> Application ID (optional)
-* <span id="appAttemptId"> Application Attempt ID (optional)
-* <span id="isBarrier"> `isBarrier` flag (default: `false`)
+* <span id="outputId"> 输出 ID
+* <span id="localProperties"> [本地属性](../SparkContext.md#localProperties)
+* <span id="serializedTaskMetrics"> 序列化后的 [TaskMetrics](../executor/TaskMetrics.md)（`Array[Byte]`）
+* <span id="jobId"> [ActiveJob](ActiveJob.md) ID（可选）
+* <span id="appId"> 应用程序 ID（可选）
+* <span id="appAttemptId"> 应用程序尝试 ID（可选）
+* <span id="isBarrier"> `isBarrier` 标志（默认值：`false`）
 
-`ResultTask` is created when:
+以下情况会创建 `ResultTask`：
 
-* `DAGScheduler` is requested to [submit missing tasks](DAGScheduler.md#submitMissingTasks) of a [ResultStage](ResultStage.md)
+* 请求 `DAGScheduler` 为 [ResultStage](ResultStage.md) [提交缺失的任务](DAGScheduler.md#submitMissingTasks)时
 
-## <span id="runTask"> Running Task
+## <span id="runTask"> 运行任务 { #running-task }
 
 ```scala
 runTask(
   context: TaskContext): U
 ```
 
-`runTask` is part of the [Task](Task.md#runTask) abstraction.
+`runTask` 是 [Task](Task.md#runTask) 抽象的一部分。
 
-`runTask` deserializes a [RDD](../rdd/RDD.md) and a partition processing function from the [broadcast variable](#taskBinary) (using the [Closure Serializer](../SparkEnv.md#closureSerializer)).
+`runTask` 使用[闭包序列化器](../SparkEnv.md#closureSerializer)，从[广播变量](#taskBinary)中反序列化出 [RDD](../rdd/RDD.md) 和分区处理函数。
 
-In the end, `runTask` executes the function (on the records from the [partition](#partition) of the `RDD`).
+最后，`runTask` 对 `RDD` 的[分区](#partition)中的记录执行该函数。

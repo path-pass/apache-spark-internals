@@ -1,108 +1,108 @@
-== [[Pool]] Schedulable Pool
+== [[Pool]] 可调度池
 
-`Pool` is a scheduler:spark-scheduler-Schedulable.md[Schedulable] entity that represents a tree of scheduler:TaskSetManager.md[TaskSetManagers], i.e. it contains a collection of `TaskSetManagers` or the `Pools` thereof.
+`Pool` 是一个 scheduler:spark-scheduler-Schedulable.md[Schedulable] 实体，表示由 scheduler:TaskSetManager.md[TaskSetManager] 组成的树，即它包含一组 `TaskSetManagers`，或者一组包含这些 `TaskSetManagers` 的 `Pools`。
 
-A `Pool` has a mandatory name, a spark-scheduler-SchedulingMode.md[scheduling mode], initial `minShare` and `weight` that are defined when it is created.
+`Pool` 有一个必填的名称、一个 spark-scheduler-SchedulingMode.md[调度模式]，以及初始的 `minShare` 和 `weight`，这些都在创建时定义。
 
-NOTE: An instance of `Pool` is created when scheduler:TaskSchedulerImpl.md#initialize[TaskSchedulerImpl is initialized].
+NOTE: scheduler:TaskSchedulerImpl.md#initialize[初始化 TaskSchedulerImpl] 时会创建一个 `Pool` 实例。
 
-NOTE: The scheduler:TaskScheduler.md#contract[TaskScheduler Contract] and spark-scheduler-Schedulable.md#contract[Schedulable Contract] both require that their entities have `rootPool` of type `Pool`.
+NOTE: scheduler:TaskScheduler.md#contract[TaskScheduler 契约] 和 spark-scheduler-Schedulable.md#contract[Schedulable 契约] 都要求其实体具有 `Pool` 类型的 `rootPool`。
 
-=== [[increaseRunningTasks]] `increaseRunningTasks` Method
-
-CAUTION: FIXME
-
-=== [[decreaseRunningTasks]] `decreaseRunningTasks` Method
+=== [[increaseRunningTasks]] `increaseRunningTasks` 方法
 
 CAUTION: FIXME
 
-=== [[taskSetSchedulingAlgorithm]] `taskSetSchedulingAlgorithm` Attribute
+=== [[decreaseRunningTasks]] `decreaseRunningTasks` 方法
 
-Using the spark-scheduler-SchedulingMode.md[scheduling mode] (given when a `Pool` object is created), `Pool` selects <<SchedulingAlgorithm, SchedulingAlgorithm>> and sets `taskSetSchedulingAlgorithm`:
+CAUTION: FIXME
 
-* <<FIFOSchedulingAlgorithm, FIFOSchedulingAlgorithm>> for FIFO scheduling mode.
-* <<FairSchedulingAlgorithm, FairSchedulingAlgorithm>> for FAIR scheduling mode.
+=== [[taskSetSchedulingAlgorithm]] `taskSetSchedulingAlgorithm` 属性
 
-It throws an `IllegalArgumentException` when unsupported scheduling mode is passed on:
+`Pool` 根据创建 `Pool` 对象时传入的 spark-scheduler-SchedulingMode.md[调度模式] 选择 <<SchedulingAlgorithm, SchedulingAlgorithm>>，并设置 `taskSetSchedulingAlgorithm`：
+
+* FIFO 调度模式使用 <<FIFOSchedulingAlgorithm, FIFOSchedulingAlgorithm>>。
+* FAIR 调度模式使用 <<FairSchedulingAlgorithm, FairSchedulingAlgorithm>>。
+
+如果传入了不支持的调度模式，会抛出 `IllegalArgumentException`：
 
 ```
 Unsupported spark.scheduler.mode: [schedulingMode]
 ```
 
-TIP: Read about the scheduling modes in spark-scheduler-SchedulingMode.md[SchedulingMode].
+TIP: 关于调度模式，请阅读 spark-scheduler-SchedulingMode.md[SchedulingMode]。
 
-NOTE: `taskSetSchedulingAlgorithm` is used in <<getSortedTaskSetQueue, getSortedTaskSetQueue>>.
+NOTE: <<getSortedTaskSetQueue, getSortedTaskSetQueue>> 中会使用 `taskSetSchedulingAlgorithm`。
 
-=== [[getSortedTaskSetQueue]] Getting TaskSetManagers Sorted -- `getSortedTaskSetQueue` Method
+=== [[getSortedTaskSetQueue]] 获取排序后的 TaskSetManager：`getSortedTaskSetQueue` 方法
 
-NOTE: `getSortedTaskSetQueue` is part of the spark-scheduler-Schedulable.md#contract[Schedulable Contract].
+NOTE: `getSortedTaskSetQueue` 是 spark-scheduler-Schedulable.md#contract[Schedulable 契约] 的一部分。
 
-`getSortedTaskSetQueue` sorts all the spark-scheduler-Schedulable.md[Schedulables] in spark-scheduler-Schedulable.md#contract[schedulableQueue] queue by a <<SchedulingAlgorithm, SchedulingAlgorithm>> (from the internal <<taskSetSchedulingAlgorithm, taskSetSchedulingAlgorithm>>).
+`getSortedTaskSetQueue` 使用内部 <<taskSetSchedulingAlgorithm, taskSetSchedulingAlgorithm>> 提供的 <<SchedulingAlgorithm, SchedulingAlgorithm>>，对 spark-scheduler-Schedulable.md#contract[schedulableQueue] 队列中的所有 spark-scheduler-Schedulable.md[Schedulable] 排序。
 
-NOTE: It is called when scheduler:TaskSchedulerImpl.md#resourceOffers[`TaskSchedulerImpl` processes executor resource offers].
+NOTE: scheduler:TaskSchedulerImpl.md#resourceOffers[`TaskSchedulerImpl` 处理 executor 资源 offer] 时会调用它。
 
-=== [[schedulableNameToSchedulable]] Schedulables by Name -- `schedulableNameToSchedulable` Registry
+=== [[schedulableNameToSchedulable]] 按名称查找 Schedulable：`schedulableNameToSchedulable` 注册表
 
 [source, scala]
 ----
 schedulableNameToSchedulable = new ConcurrentHashMap[String, Schedulable]
 ----
 
-`schedulableNameToSchedulable` is a lookup table of spark-scheduler-Schedulable.md[Schedulable] objects by their names.
+`schedulableNameToSchedulable` 是名称到 spark-scheduler-Schedulable.md[Schedulable] 对象的映射表。
 
-Beside the obvious usage in the housekeeping methods like `addSchedulable`, `removeSchedulable`, `getSchedulableByName` from the spark-scheduler-Schedulable.md#contract[Schedulable Contract], it is exclusively used in SparkContext.md#getPoolForName[SparkContext.getPoolForName].
+除了在 spark-scheduler-Schedulable.md#contract[Schedulable 契约] 的 `addSchedulable`、`removeSchedulable`、`getSchedulableByName` 等维护方法中使用外，它只在 SparkContext.md#getPoolForName[SparkContext.getPoolForName] 中使用。
 
-=== [[addSchedulable]] `addSchedulable` Method
+=== [[addSchedulable]] `addSchedulable` 方法
 
-NOTE: `addSchedulable` is part of the spark-scheduler-Schedulable.md#contract[Schedulable Contract].
+NOTE: `addSchedulable` 是 spark-scheduler-Schedulable.md#contract[Schedulable 契约] 的一部分。
 
-`addSchedulable` adds a `Schedulable` to the spark-scheduler-Schedulable.md#contract[schedulableQueue] and <<schedulableNameToSchedulable, schedulableNameToSchedulable>>.
+`addSchedulable` 把 `Schedulable` 加入 spark-scheduler-Schedulable.md#contract[schedulableQueue] 和 <<schedulableNameToSchedulable, schedulableNameToSchedulable>>。
 
-More importantly, it sets the `Schedulable` entity's spark-scheduler-Schedulable.md#contract[parent] to itself.
+更重要的是，它会把该 `Schedulable` 实体的 spark-scheduler-Schedulable.md#contract[parent] 设为当前 Pool。
 
-=== [[removeSchedulable]] `removeSchedulable` Method
+=== [[removeSchedulable]] `removeSchedulable` 方法
 
-NOTE: `removeSchedulable` is part of the spark-scheduler-Schedulable.md#contract[Schedulable Contract].
+NOTE: `removeSchedulable` 是 spark-scheduler-Schedulable.md#contract[Schedulable 契约] 的一部分。
 
-`removeSchedulable` removes a `Schedulable` from the spark-scheduler-Schedulable.md#contract[schedulableQueue] and <<schedulableNameToSchedulable, schedulableNameToSchedulable>>.
+`removeSchedulable` 从 spark-scheduler-Schedulable.md#contract[schedulableQueue] 和 <<schedulableNameToSchedulable, schedulableNameToSchedulable>> 中移除 `Schedulable`。
 
-NOTE: `removeSchedulable` is the opposite to <<addSchedulable, `addSchedulable` method>>.
+NOTE: `removeSchedulable` 是 <<addSchedulable, `addSchedulable` 方法>> 的逆操作。
 
 === [[SchedulingAlgorithm]] SchedulingAlgorithm
 
-`SchedulingAlgorithm` is the interface for a sorting algorithm to sort spark-scheduler-Schedulable.md[Schedulables].
+`SchedulingAlgorithm` 是对 spark-scheduler-Schedulable.md[Schedulable] 进行排序的算法接口。
 
-There are currently two `SchedulingAlgorithms`:
+目前有两种 `SchedulingAlgorithms`：
 
-* <<FIFOSchedulingAlgorithm, FIFOSchedulingAlgorithm>> for FIFO scheduling mode.
-* <<FairSchedulingAlgorithm, FairSchedulingAlgorithm>> for FAIR scheduling mode.
+* FIFO 调度模式使用 <<FIFOSchedulingAlgorithm, FIFOSchedulingAlgorithm>>。
+* FAIR 调度模式使用 <<FairSchedulingAlgorithm, FairSchedulingAlgorithm>>。
 
 ==== [[FIFOSchedulingAlgorithm]] FIFOSchedulingAlgorithm
 
-`FIFOSchedulingAlgorithm` is a scheduling algorithm that compares `Schedulables` by their `priority` first and, when equal, by their `stageId`.
+`FIFOSchedulingAlgorithm` 是一种调度算法，先按 `priority` 比较 `Schedulables`，相等时再按 `stageId` 比较。
 
-NOTE: `priority` and `stageId` are part of spark-scheduler-Schedulable.md#contract[Schedulable Contract].
+NOTE: `priority` 和 `stageId` 是 spark-scheduler-Schedulable.md#contract[Schedulable 契约] 的一部分。
 
-CAUTION: FIXME _A picture is worth a thousand words._ How to picture the algorithm?
+CAUTION: FIXME _一图胜千言。_ 怎样用图来表示这个算法？
 
 ==== [[FairSchedulingAlgorithm]] FairSchedulingAlgorithm
 
-`FairSchedulingAlgorithm` is a scheduling algorithm that compares `Schedulables` by their `minShare`, `runningTasks`, and `weight`.
+`FairSchedulingAlgorithm` 是一种调度算法，按 `minShare`、`runningTasks` 和 `weight` 比较 `Schedulables`。
 
-NOTE: `minShare`, `runningTasks`, and `weight` are part of spark-scheduler-Schedulable.md#contract[Schedulable Contract].
+NOTE: `minShare`、`runningTasks` 和 `weight` 是 spark-scheduler-Schedulable.md#contract[Schedulable 契约] 的一部分。
 
 .FairSchedulingAlgorithm
 image::spark-pool-FairSchedulingAlgorithm.png[align="center"]
 
-For each input `Schedulable`, `minShareRatio` is computed as `runningTasks` by `minShare` (but at least `1`) while `taskToWeightRatio` is `runningTasks` by `weight`.
+对每个输入的 `Schedulable`，`minShareRatio` 等于 `runningTasks` 除以 `minShare`（`minShare` 至少取 `1`），`taskToWeightRatio` 等于 `runningTasks` 除以 `weight`。
 
-=== [[getSchedulableByName]] Finding Schedulable by Name -- `getSchedulableByName` Method
+=== [[getSchedulableByName]] 按名称查找 Schedulable：`getSchedulableByName` 方法
 
 [source, scala]
 ----
 getSchedulableByName(schedulableName: String): Schedulable
 ----
 
-NOTE: `getSchedulableByName` is part of the <<spark-scheduler-Schedulable.md#getSchedulableByName, Schedulable Contract>> to find a <<spark-scheduler-Schedulable.md#, Schedulable>> by name.
+NOTE: `getSchedulableByName` 是 <<spark-scheduler-Schedulable.md#getSchedulableByName, Schedulable 契约>> 的一部分，用于按名称查找 <<spark-scheduler-Schedulable.md#, Schedulable>>。
 
-`getSchedulableByName`...FIXME
+`getSchedulableByName`……FIXME

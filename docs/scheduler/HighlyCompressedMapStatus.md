@@ -1,3 +1,3 @@
-# HighlyCompressedMapStatus
+# HighlyCompressedMapStatus { #highlycompressedmapstatus }
 
-`HighlyCompressedMapStatus` is...FIXME
+`HighlyCompressedMapStatus` 是……FIXME
