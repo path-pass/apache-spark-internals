@@ -1,69 +1,69 @@
-# RangePartitioner
+# RangePartitioner { #rangepartitioner }
 
-`RangePartitioner` is a [Partitioner](Partitioner.md) that partitions sortable records by range into roughly equal ranges (that can be used for **bucketed partitioning**).
+`RangePartitioner` 是一种 [Partitioner](Partitioner.md)，它将可排序的记录划分到若干大致相等的区间中（可用于 **分桶分区**）。
 
-`RangePartitioner` is used for [sortByKey](OrderedRDDFunctions.md#sortByKey) operator (_mostly_).
+`RangePartitioner`（*主要*）用于算子 [sortByKey](OrderedRDDFunctions.md#sortByKey)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`RangePartitioner` takes the following to be created:
+创建 `RangePartitioner` 需要以下参数：
 
-* <span id="partitions"> Hint for the number of partitions
-* <span id="rdd"> Key-Value [RDD](RDD.md) (`RDD[_ <: Product2[K, V]]`)
-* <span id="ascending"> `ascending` flag (default: `true`)
-* <span id="samplePointsPerPartitionHint"> samplePointsPerPartitionHint (default: `20`)
+* <span id="partitions"> 分区数提示
+* <span id="rdd"> 键值对 [RDD](RDD.md)（`RDD[_ <: Product2[K, V]]`）
+* <span id="ascending"> 标志 `ascending`（默认值：`true`）
+* <span id="samplePointsPerPartitionHint"> samplePointsPerPartitionHint（默认值：`20`）
 
-## <span id="numPartitions"> Number of Partitions
+## <span id="numPartitions"> 分区数 { #number-of-partitions }
 
 ```scala
 numPartitions: Int
 ```
 
-`numPartitions` is part of the [Partitioner](Partitioner.md#numPartitions) abstraction.
+`numPartitions` 是 [Partitioner](Partitioner.md#numPartitions) 抽象的一部分。
 
 ---
 
-`numPartitions` is 1 more than the length of the [range bounds](#rangeBounds) (since the number of [range bounds](#rangeBounds) is 0 for 0 or 1 partitions).
+`numPartitions` 比[范围边界](#rangeBounds)数组的长度多 1（因为分区数为 0 或 1 时，[范围边界](#rangeBounds)的数量为 0）。
 
-## <span id="getPartition"> Partition for Key
+## <span id="getPartition"> 键对应的分区 { #partition-for-key }
 
 ```scala
 getPartition(
   key: Any): Int
 ```
 
-`getPartition` is part of the [Partitioner](Partitioner.md#getPartition) abstraction.
+`getPartition` 是 [Partitioner](Partitioner.md#getPartition) 抽象的一部分。
 
 ---
 
-`getPartition` branches off based on the length of the [range bounds](#rangeBounds).
+`getPartition` 根据[范围边界](#rangeBounds)数组的长度走不同分支。
 
-For up to 128 range bounds, `getPartition` is either the first range bound (from the [rangeBounds](#rangeBounds)) for which the `key` value is greater than the value of the range bound or 128 (if no value was found among the [rangeBounds](#rangeBounds)). `getPartition` starts finding a candidate partition number from `0` and walks over the [rangeBounds](#rangeBounds) until a range bound for which the given `key` value is greater than the value of the range bound is found or there are no more [rangeBounds](#rangeBounds). `getPartition` increments the candidate partition candidate every iteration.
+范围边界不超过 128 个时，`getPartition` 的结果要么是（[rangeBounds](#rangeBounds) 中）第一个小于 `key` 值的范围边界，要么是 128（如果在 [rangeBounds](#rangeBounds) 中没有找到这样的值）。`getPartition` 从 `0` 开始查找候选分区号，并遍历 [rangeBounds](#rangeBounds)，直到找到一个小于给定 `key` 值的范围边界，或者 [rangeBounds](#rangeBounds) 已遍历完。每次迭代，`getPartition` 都会把候选分区号加一。
 
-For the number of the [rangeBounds](#rangeBounds) above 128, `getPartition`...FIXME
+[rangeBounds](#rangeBounds) 中的边界数超过 128 时，`getPartition`……FIXME
 
-In the end, `getPartition` returns the candidate partition number for the [ascending](#ascending) enabled, or flips it (to be the number of the [rangeBounds](#rangeBounds) minus the candidate partition number), otheriwse.
+最后，如果打开了 [ascending](#ascending)，`getPartition` 返回候选分区号，否则将其翻转（即 [rangeBounds](#rangeBounds) 中的边界数减去候选分区号）。
 
-## <span id="rangeBounds"> Range Bounds
+## <span id="rangeBounds"> 范围边界 { #range-bounds }
 
 ```scala
 rangeBounds: Array[K]
 ```
 
-`rangeBounds` is an array of upper bounds.
+`rangeBounds` 是一个上界数组。
 
-For the [number of partitions](#partitions) up to and including 1, `rangeBounds` is an empty array.
+[分区数](#partitions)小于等于 1 时，`rangeBounds` 是空数组。
 
-For more than 1 [partitions](#partitions), `rangeBounds` determines the sample size per partitions. The total sample size is the [samplePointsPerPartitionHint](#samplePointsPerPartitionHint) multiplied by the [number of partitions](#partitions) capped by `1e6`. `rangeBounds` allows for 3x over-sample per partition.
+[分区](#partitions)多于 1 个时，`rangeBounds` 会确定每个分区的样本量。总样本量是 [samplePointsPerPartitionHint](#samplePointsPerPartitionHint) 乘以[分区数](#partitions)，上限为 `1e6`。`rangeBounds` 允许每个分区 3 倍过采样。
 
-`rangeBounds` [sketches](#sketch) the keys of the [input rdd](#rdd) (with the `sampleSizePerPartition`).
+`rangeBounds`（按 `sampleSizePerPartition`）对[输入 RDD](#rdd) 的键进行[采样，生成摘要](#sketch)。
 
 !!! note
-    There is more going on in `rangeBounds`.
+    `rangeBounds` 中还有更多细节。
 
-In the end, `rangeBounds` [determines the bounds](#determineBounds).
+最后，`rangeBounds` [确定边界](#determineBounds)。
 
-### <span id="determineBounds"> determineBounds
+### <span id="determineBounds"> determineBounds { #determinebounds }
 
 ```scala
 determineBounds[K: Ordering](
@@ -71,4 +71,4 @@ determineBounds[K: Ordering](
   partitions: Int): Array[K]
 ```
 
-`determineBounds`...FIXME
+`determineBounds`……FIXME
