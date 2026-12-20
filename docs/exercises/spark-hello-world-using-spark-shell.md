@@ -1,7 +1,7 @@
-== Exercise: Spark's Hello World using Spark shell and Scala
+== 练习：用 Spark shell 和 Scala 编写 Spark 的 Hello World
 
-Run Spark shell and count the number of words in a file using MapReduce pattern.
+运行 Spark shell，用 MapReduce 模式统计文件中的单词数。
 
-* Use `sc.textFile` to read the file into memory
-* Use `RDD.flatMap` for a mapper step
-* Use `reduceByKey` for a reducer step
+* 用 `sc.textFile` 把文件读入内存
+* 用 `RDD.flatMap` 实现 mapper 步骤
+* 用 `reduceByKey` 实现 reducer 步骤

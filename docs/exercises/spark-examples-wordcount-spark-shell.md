@@ -1,10 +1,10 @@
-== WordCount using Spark shell
+== 用 Spark shell 实现 WordCount
 
-It is like any introductory big data example should somehow demonstrate how to count words in distributed fashion.
+大数据入门示例似乎都少不了演示如何分布式统计词频。
 
-In the following example you're going to count the words in `README.md` file that sits in your Spark distribution and save the result under `README.count` directory.
+在下面的示例中，你将统计 Spark 发行版自带的文件 `README.md` 中各个单词的出现次数，并把结果保存到目录 `README.count` 下。
 
-You're going to use spark-shell.md[the Spark shell] for the example. Execute `spark-shell`.
+本示例使用 spark-shell.md[Spark shell]。执行 `spark-shell`。
 
 [source,scala]
 ----
@@ -16,12 +16,12 @@ val wc = words.map(w => (w, 1)).reduceByKey(_ + _) // <3>
 
 wc.saveAsTextFile("README.count")                  // <4>
 ----
-<1> Read the text file - refer to spark-io.md[Using Input and Output (I/O)].
-<2> Split each line into words and flatten the result.
-<3> Map each word into a pair and count them by word (key).
-<4> Save the result into text files - one per partition.
+<1> 读取文本文件，参见 spark-io.md[使用输入和输出（I/O）]。
+<2> 把每一行拆分成单词，并把结果展平。
+<3> 把每个单词映射为一个键值对，并按单词（键）计数。
+<4> 把结果保存为文本文件，每个分区一个文件。
 
-After you have executed the example, see the contents of the `README.count` directory:
+执行示例后，查看目录 `README.count` 的内容：
 
 ```
 $ ls -lt README.count
@@ -31,7 +31,7 @@ total 16
 -rw-r--r--  1 jacek  staff  1663  9 paź 13:36 part-00001
 ```
 
-The files `part-0000x` contain the pairs of word and the count.
+文件 `part-0000x` 包含单词及其计数构成的键值对。
 
 ```
 $ cat README.count/part-00000
@@ -46,13 +46,13 @@ $ cat README.count/part-00000
 ...
 ```
 
-=== Further (self-)development
+=== 进一步（自主）学习
 
-Please read the questions and give answers first before looking at the link given.
+请先阅读问题并给出答案，再查看给出的链接。
 
-1. Why are there two files under the directory?
-2. How could you have only one?
-3. How to `filter` out words by name?
-4. How to `count` words?
+1. 为什么目录下有两个文件？
+2. 怎样才能只有一个文件？
+3. 如何用 `filter` 过滤掉指定的单词？
+4. 如何 `count` 单词？
 
-Please refer to the chapter spark-rdd-partitions.md[Partitions] to find some of the answers.
+请参阅 spark-rdd-partitions.md[分区]一章，找到部分答案。
