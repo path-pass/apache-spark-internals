@@ -1499,178 +1499,178 @@ handleWorkerRemoved(
 
 请求 `DAGSchedulerEventProcessLoop` 处理 [WorkerRemoved](DAGSchedulerEvent.md#WorkerRemoved) 事件时会使用 `handleWorkerRemoved`。
 
-## Internal Properties { #internal-properties }
+## 内部属性 { #internal-properties }
 
 ### failedEpoch { #failedEpoch }
 
-The lookup table of lost executors and the epoch of the event.
+记录丢失的 executor 及其丢失事件对应的 epoch 的查找表。
 
 ### failedStages { #failedStages }
 
-Stages that failed due to fetch failures (when a DAGSchedulerEventProcessLoop.md#handleTaskCompletion-FetchFailed[task fails with `FetchFailed` exception]).
+因数据拉取失败而执行失败的阶段，此时 DAGSchedulerEventProcessLoop.md#handleTaskCompletion-FetchFailed[任务因 `FetchFailed` 异常而失败]。
 
 ### jobIdToActiveJob { #jobIdToActiveJob }
 
-The lookup table of ``ActiveJob``s per job id.
+作业 ID 到 ``ActiveJob`` 的映射表。
 
 ### jobIdToStageIds { #jobIdToStageIds }
 
-The lookup table of all stages per `ActiveJob` id
+`ActiveJob` ID 到该作业所有阶段的映射表。
 
-### nextJobId Counter { #nextJobId }
+### nextJobId 计数器 { #nextJobId }
 
 ```scala
 nextJobId: AtomicInteger
 ```
 
-`nextJobId` is a Java [AtomicInteger]({{ java.api }}/java/util/concurrent/atomic/AtomicInteger.html) for job IDs.
+`nextJobId` 是用于生成作业 ID 的 Java [AtomicInteger]({{ java.api }}/java/util/concurrent/atomic/AtomicInteger.html)。
 
-`nextJobId` starts at `0`.
+`nextJobId` 从 `0` 开始。
 
-Used when `DAGScheduler` is requested for [numTotalJobs](#numTotalJobs), to [submitJob](#submitJob), [runApproximateJob](#runApproximateJob) and [submitMapStage](#submitMapStage).
+从 `DAGScheduler` 获取 [numTotalJobs](#numTotalJobs)，以及调用其 [submitJob](#submitJob)、[runApproximateJob](#runApproximateJob) 和 [submitMapStage](#submitMapStage) 时使用。
 
 ### nextStageId { #nextStageId }
 
-The next stage id counting from `0`.
+下一个阶段 ID，从 `0` 开始计数。
 
-Used when DAGScheduler creates a [shuffle map stage](#createShuffleMapStage) and a [result stage](#createResultStage). It is the key in [stageIdToStage](#stageIdToStage).
+DAGScheduler 创建 [shuffle map 阶段](#createShuffleMapStage)或[结果阶段](#createResultStage)时会使用该 ID。该 ID 也是 [stageIdToStage](#stageIdToStage) 中的键。
 
 ### runningStages { #runningStages }
 
-The set of stages that are currently "running".
+当前“正在运行”的阶段集合。
 
-A stage is added when [submitMissingTasks](#submitMissingTasks) gets executed (without first checking if the stage has not already been added).
+执行 [submitMissingTasks](#submitMissingTasks) 时，会直接将阶段加入该集合，无需事先检查该阶段是否已在集合中。
 
 ### shuffleIdToMapStage { #shuffleIdToMapStage }
 
-A lookup table of [ShuffleMapStage](ShuffleMapStage.md)s by [ShuffleDependency](../rdd/ShuffleDependency.md)
+[ShuffleDependency](../rdd/ShuffleDependency.md) 到 [ShuffleMapStage](ShuffleMapStage.md) 的映射表。
 
 ### stageIdToStage { #stageIdToStage }
 
-A lookup table of stages by stage ID
+阶段 ID 到阶段的映射表。
 
-Used when DAGScheduler [creates a shuffle map stage](#createShuffleMapStage), [creates a result stage](#createResultStage), [cleans up job state and independent stages](#cleanupStateForJobAndIndependentStages), is informed that [a task is started](DAGSchedulerEventProcessLoop.md#handleBeginEvent), [a taskset has failed](DAGSchedulerEventProcessLoop.md#handleTaskSetFailed), [a job is submitted (to compute a `ResultStage`)](DAGSchedulerEventProcessLoop.md#handleJobSubmitted), [a map stage was submitted](DAGSchedulerEventProcessLoop.md#handleMapStageSubmitted), [a task has completed](DAGSchedulerEventProcessLoop.md#handleTaskCompletion) or [a stage was cancelled](DAGSchedulerEventProcessLoop.md#handleStageCancellation), [updates accumulators](#updateAccumulators), [aborts a stage](#abortStage) and [fails a job and independent stages](#failJobAndIndependentStages).
+以下情况会使用：DAGScheduler [创建 shuffle map 阶段](#createShuffleMapStage)、[创建结果阶段](#createResultStage)、[清理作业状态及独立阶段](#cleanupStateForJobAndIndependentStages)；收到通知，得知[任务已启动](DAGSchedulerEventProcessLoop.md#handleBeginEvent)、[任务集已失败](DAGSchedulerEventProcessLoop.md#handleTaskSetFailed)、[提交了用于计算 `ResultStage` 的作业](DAGSchedulerEventProcessLoop.md#handleJobSubmitted)、[提交了 map 阶段](DAGSchedulerEventProcessLoop.md#handleMapStageSubmitted)、[任务已完成](DAGSchedulerEventProcessLoop.md#handleTaskCompletion)或[阶段已取消](DAGSchedulerEventProcessLoop.md#handleStageCancellation)；[更新累加器](#updateAccumulators)、[中止阶段](#abortStage)以及[让作业及独立阶段失败](#failJobAndIndependentStages)。
 
 ### waitingStages { #waitingStages }
 
-Stages with parents to be computed
+父阶段尚待计算的阶段。
 
-## Event Posting Methods { #event-posting-methods }
+## 事件发布方法 { #event-posting-methods }
 
-### Posting AllJobsCancelled { #cancelAllJobs }
+### 发布 AllJobsCancelled { #cancelAllJobs }
 
-Posts an [AllJobsCancelled](DAGSchedulerEvent.md#AllJobsCancelled)
+发布一个 [AllJobsCancelled](DAGSchedulerEvent.md#AllJobsCancelled)。
 
-Used when `SparkContext` is requested to [cancel all running or scheduled Spark jobs](../SparkContext.md#cancelAllJobs)
+请求 `SparkContext` [取消所有正在运行或已调度的 Spark 作业](../SparkContext.md#cancelAllJobs)时使用。
 
-### Posting JobCancelled { #cancelJob }
+### 发布 JobCancelled { #cancelJob }
 
-Posts a [JobCancelled](DAGSchedulerEvent.md#JobCancelled)
+发布一个 [JobCancelled](DAGSchedulerEvent.md#JobCancelled)。
 
-Used when [SparkContext](../SparkContext.md#cancelJob) or [JobWaiter](JobWaiter.md) are requested to cancel a Spark job
+请求 [SparkContext](../SparkContext.md#cancelJob) 或 [JobWaiter](JobWaiter.md) 取消 Spark 作业时使用。
 
-### Posting JobGroupCancelled { #cancelJobGroup }
+### 发布 JobGroupCancelled { #cancelJobGroup }
 
-Posts a [JobGroupCancelled](DAGSchedulerEvent.md#JobGroupCancelled)
+发布一个 [JobGroupCancelled](DAGSchedulerEvent.md#JobGroupCancelled)。
 
-Used when `SparkContext` is requested to [cancel a job group](../SparkContext.md#cancelJobGroup)
+请求 `SparkContext` [取消作业组](../SparkContext.md#cancelJobGroup)时使用。
 
-### Posting StageCancelled { #cancelStage }
+### 发布 StageCancelled { #cancelStage }
 
-Posts a [StageCancelled](DAGSchedulerEvent.md#StageCancelled)
+发布一个 [StageCancelled](DAGSchedulerEvent.md#StageCancelled)。
 
-Used when `SparkContext` is requested to [cancel a stage](../SparkContext.md#cancelStage)
+请求 `SparkContext` [取消阶段](../SparkContext.md#cancelStage)时使用。
 
-### Posting ExecutorAdded { #executorAdded }
+### 发布 ExecutorAdded { #executorAdded }
 
-Posts an [ExecutorAdded](DAGSchedulerEvent.md#ExecutorAdded)
+发布一个 [ExecutorAdded](DAGSchedulerEvent.md#ExecutorAdded)。
 
-Used when `TaskSchedulerImpl` is requested to [handle resource offers](TaskSchedulerImpl.md#resourceOffers) (and a new executor is found in the resource offers)
+请求 `TaskSchedulerImpl` [处理资源 offer](TaskSchedulerImpl.md#resourceOffers)，并在资源 offer 中发现新的 executor 时使用。
 
-### Posting ExecutorLost { #executorLost }
+### 发布 ExecutorLost { #executorLost }
 
-Posts a [ExecutorLost](DAGSchedulerEvent.md#ExecutorLost)
+发布一个 [ExecutorLost](DAGSchedulerEvent.md#ExecutorLost)。
 
-Used when `TaskSchedulerImpl` is requested to [handle a task status update](TaskSchedulerImpl.md#statusUpdate) (and a task gets lost which is used to indicate that the executor got broken and hence should be considered lost) or [executorLost](TaskSchedulerImpl.md#executorLost)
+请求 `TaskSchedulerImpl` [处理任务状态更新](TaskSchedulerImpl.md#statusUpdate)且有任务丢失时使用，此时以任务丢失作为 executor 发生故障的判断依据，因此将该 executor 视为丢失；调用 `TaskSchedulerImpl` 的 [executorLost](TaskSchedulerImpl.md#executorLost) 时也会使用。
 
-### Posting JobSubmitted { #runApproximateJob }
+### 发布 JobSubmitted { #runApproximateJob }
 
-Posts a [JobSubmitted](DAGSchedulerEvent.md#JobSubmitted)
+发布一个 [JobSubmitted](DAGSchedulerEvent.md#JobSubmitted)。
 
-Used when `SparkContext` is requested to [run an approximate job](../SparkContext.md#runApproximateJob)
+请求 `SparkContext` [运行近似作业](../SparkContext.md#runApproximateJob)时使用。
 
-### Posting SpeculativeTaskSubmitted { #speculativeTaskSubmitted }
+### 发布 SpeculativeTaskSubmitted { #speculativeTaskSubmitted }
 
-Posts a [SpeculativeTaskSubmitted](DAGSchedulerEvent.md#SpeculativeTaskSubmitted)
+发布一个 [SpeculativeTaskSubmitted](DAGSchedulerEvent.md#SpeculativeTaskSubmitted)。
 
-Used when `TaskSetManager` is requested to [checkAndSubmitSpeculatableTask](TaskSetManager.md#checkAndSubmitSpeculatableTask)
+调用 `TaskSetManager` 的 [checkAndSubmitSpeculatableTask](TaskSetManager.md#checkAndSubmitSpeculatableTask) 时使用。
 
-### Posting CompletionEvent { #taskEnded }
+### 发布 CompletionEvent { #taskEnded }
 
-Posts a [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent)
+发布一个 [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent)。
 
-Used when `TaskSetManager` is requested to [handleSuccessfulTask](TaskSetManager.md#handleSuccessfulTask), [handleFailedTask](TaskSetManager.md#handleFailedTask), and [executorLost](TaskSetManager.md#executorLost)
+调用 `TaskSetManager` 的 [handleSuccessfulTask](TaskSetManager.md#handleSuccessfulTask)、[handleFailedTask](TaskSetManager.md#handleFailedTask) 和 [executorLost](TaskSetManager.md#executorLost) 时使用。
 
-### Posting GettingResultEvent { #taskGettingResult }
+### 发布 GettingResultEvent { #taskGettingResult }
 
-Posts a [GettingResultEvent](DAGSchedulerEvent.md#GettingResultEvent)
+发布一个 [GettingResultEvent](DAGSchedulerEvent.md#GettingResultEvent)。
 
-Used when `TaskSetManager` is requested to [handle a task fetching result](TaskSetManager.md#handleTaskGettingResult)
+请求 `TaskSetManager` [处理正在拉取结果的任务](TaskSetManager.md#handleTaskGettingResult)时使用。
 
-### Posting TaskSetFailed { #taskSetFailed }
+### 发布 TaskSetFailed { #taskSetFailed }
 
-Posts a [TaskSetFailed](DAGSchedulerEvent.md#TaskSetFailed)
+发布一个 [TaskSetFailed](DAGSchedulerEvent.md#TaskSetFailed)。
 
-Used when `TaskSetManager` is requested to [abort](TaskSetManager.md#abort)
+调用 `TaskSetManager` 的 [abort](TaskSetManager.md#abort) 时使用。
 
-### Posting BeginEvent { #taskStarted }
+### 发布 BeginEvent { #taskStarted }
 
-Posts a [BeginEvent](DAGSchedulerEvent.md#BeginEvent)
+发布一个 [BeginEvent](DAGSchedulerEvent.md#BeginEvent)。
 
-Used when `TaskSetManager` is requested to [start a task](TaskSetManager.md#resourceOffer)
+请求 `TaskSetManager` [启动任务](TaskSetManager.md#resourceOffer)时使用。
 
-### Posting WorkerRemoved { #workerRemoved }
+### 发布 WorkerRemoved { #workerRemoved }
 
-Posts a [WorkerRemoved](DAGSchedulerEvent.md#WorkerRemoved)
+发布一个 [WorkerRemoved](DAGSchedulerEvent.md#WorkerRemoved)。
 
-Used when `TaskSchedulerImpl` is requested to [handle a removed worker event](TaskSchedulerImpl.md#workerRemoved)
+请求 `TaskSchedulerImpl` [处理 worker 移除事件](TaskSchedulerImpl.md#workerRemoved)时使用。
 
-## Updating Accumulators of Completed Tasks { #updateAccumulators }
+## 更新已完成任务的累加器 { #updateAccumulators }
 
 ```scala
 updateAccumulators(
   event: CompletionEvent): Unit
 ```
 
-`updateAccumulators` merges the partial values of accumulators from a completed task (based on the given [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent)) into their "source" accumulators on the driver.
+`updateAccumulators` 根据给定的 [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent)，将已完成任务中各累加器的局部值合并到 driver 上对应的“源”累加器中。
 
-For every [AccumulatorV2](DAGSchedulerEvent.md#CompletionEvent-accumUpdates) update (in the given [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent)), `updateAccumulators` [finds the corresponding accumulator on the driver](../accumulators/AccumulatorContext.md#get) and requests the `AccumulatorV2` to [merge the updates](../accumulators/AccumulatorV2.md#merge).
+对给定 [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent) 中的每个 [AccumulatorV2](DAGSchedulerEvent.md#CompletionEvent-accumUpdates) 更新，`updateAccumulators` 都会[找到 driver 上对应的累加器](../accumulators/AccumulatorContext.md#get)，并请求该 `AccumulatorV2` [合并这些更新](../accumulators/AccumulatorV2.md#merge)。
 
-`updateAccumulators`...FIXME
+`updateAccumulators`……FIXME
 
-For named accumulators with the update value being a non-zero value, i.e. not `Accumulable.zero`:
+对于更新值非零，即不等于 `Accumulable.zero` 的命名累加器：
 
-* `stage.latestInfo.accumulables` for the `AccumulableInfo.id` is set
-* `CompletionEvent.taskInfo.accumulables` has a new [AccumulableInfo](../accumulators/AccumulableInfo.md) added.
+* 设置 `stage.latestInfo.accumulables` 中与 `AccumulableInfo.id` 对应的条目
+* 向 `CompletionEvent.taskInfo.accumulables` 添加一个新的 [AccumulableInfo](../accumulators/AccumulableInfo.md)。
 
-CAUTION: FIXME Where are `Stage.latestInfo.accumulables` and `CompletionEvent.taskInfo.accumulables` used?
+CAUTION: FIXME `Stage.latestInfo.accumulables` 和 `CompletionEvent.taskInfo.accumulables` 在哪里使用？
 
-`updateAccumulators` is used when `DAGScheduler` is requested to [handle a task completion](#handleTaskCompletion).
+请求 `DAGScheduler` [处理任务完成事件](#handleTaskCompletion)时会使用 `updateAccumulators`。
 
-## Posting SparkListenerTaskEnd (at Task Completion) { #postTaskEnd }
+## 任务完成时发布 SparkListenerTaskEnd { #postTaskEnd }
 
 ```scala
 postTaskEnd(
   event: CompletionEvent): Unit
 ```
 
-`postTaskEnd` [reconstructs task metrics](../executor/TaskMetrics.md#fromAccumulators) (from the accumulator updates in the `CompletionEvent`).
+`postTaskEnd` 根据 `CompletionEvent` 中的累加器更新[重建任务指标](../executor/TaskMetrics.md#fromAccumulators)。
 
-In the end, `postTaskEnd` creates a [SparkListenerTaskEnd](../SparkListenerTaskEnd.md) and requests the [LiveListenerBus](#listenerBus) to [post it](LiveListenerBus.md#post).
+最后，`postTaskEnd` 创建一个 [SparkListenerTaskEnd](../SparkListenerTaskEnd.md)，并请求 [LiveListenerBus](#listenerBus) [发布它](LiveListenerBus.md#post)。
 
-`postTaskEnd` is used when:
+以下情况会使用 `postTaskEnd`：
 
-* `DAGScheduler` is requested to [handle a task completion](#handleTaskCompletion)
+* 请求 `DAGScheduler` [处理任务完成事件](#handleTaskCompletion)时
 
 ## checkBarrierStageWithNumSlots { #checkBarrierStageWithNumSlots }
 
@@ -1680,58 +1680,58 @@ checkBarrierStageWithNumSlots(
   rp: ResourceProfile): Unit
 ```
 
-??? note "Noop for Non-Barrier RDDs"
-    Unless the given `RDD` is [isBarrier](../rdd/RDD.md#isBarrier), `checkBarrierStageWithNumSlots` does nothing (is a _noop_).
+??? note "对非屏障 RDD 不执行任何操作"
+    如果给定 `RDD` 的 [isBarrier](../rdd/RDD.md#isBarrier) 返回 `false`，`checkBarrierStageWithNumSlots` 就不执行任何操作，即 *空操作*。
 
-`checkBarrierStageWithNumSlots` requests the given `RDD` for the [number of partitions](../rdd/RDD.md#getNumPartitions).
+`checkBarrierStageWithNumSlots` 从给定的 `RDD` 获取[分区数](../rdd/RDD.md#getNumPartitions)。
 
-`checkBarrierStageWithNumSlots` requests the [SparkContext](#sc) for the [maximum number of concurrent tasks](../SparkContext.md#maxNumConcurrentTasks) for the given [ResourceProfile](../stage-level-scheduling/ResourceProfile.md).
+`checkBarrierStageWithNumSlots` 从 [SparkContext](#sc) 获取给定 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md) 的[最大并发任务数](../SparkContext.md#maxNumConcurrentTasks)。
 
-If the number of partitions (based on the [RDD](../rdd/RDD.md#getNumPartitions)) is greater than the maximum number of concurrent tasks (based on the [ResourceProfile](../SparkContext.md#maxNumConcurrentTasks)), `checkBarrierStageWithNumSlots` reports a [BarrierJobSlotsNumberCheckFailed](../SparkCoreErrors.md#numPartitionsGreaterThanMaxNumConcurrentTasksError) exception.
+如果分区数（基于 [RDD](../rdd/RDD.md#getNumPartitions)）大于最大并发任务数（基于 [ResourceProfile](../SparkContext.md#maxNumConcurrentTasks)），`checkBarrierStageWithNumSlots` 会报告 [BarrierJobSlotsNumberCheckFailed](../SparkCoreErrors.md#numPartitionsGreaterThanMaxNumConcurrentTasksError) 异常。
 
 ---
 
-`checkBarrierStageWithNumSlots` is used when:
+以下情况会使用 `checkBarrierStageWithNumSlots`：
 
-* `DAGScheduler` is requested to create a [ShuffleMapStage](#createShuffleMapStage) or a [ResultStage](#createResultStage) stage
+* 请求 `DAGScheduler` 创建 [ShuffleMapStage](#createShuffleMapStage) 或 [ResultStage](#createResultStage) 时
 
-## Utilities { #utilities }
+## 工具方法 { #utilities }
 
 !!! danger
-    The section includes (_hides_) utility methods that do not really contribute to the understanding of how `DAGScheduler` works internally.
+    本节收录（也可以说是 *隐藏*）了一些工具方法，它们对理解 `DAGScheduler` 的内部工作原理帮助不大。
 
-    It's very likely they should not even be part of this page.
+    它们很可能根本不应该出现在本页中。
 
-### Finding Shuffle Dependencies and ResourceProfiles of RDD { #getShuffleDependenciesAndResourceProfiles }
+### 查找 RDD 的 shuffle 依赖和 ResourceProfile { #getShuffleDependenciesAndResourceProfiles }
 
 ```scala
 getShuffleDependenciesAndResourceProfiles(
   rdd: RDD[_]): (HashSet[ShuffleDependency[_, _, _]], HashSet[ResourceProfile])
 ```
 
-`getShuffleDependenciesAndResourceProfiles` returns the direct [ShuffleDependencies](../rdd/RDD.md#dependencies) and all the [ResourceProfiles](../rdd/RDD.md#getResourceProfile) of the given [RDD](../rdd/RDD.md) and parent non-shuffle `RDD`s, if available.
+`getShuffleDependenciesAndResourceProfiles` 返回给定 [RDD](../rdd/RDD.md) 及通过非 shuffle 依赖与其关联的父 `RDD` 的直接 [ShuffleDependency](../rdd/RDD.md#dependencies) 和所有可用的 [ResourceProfile](../rdd/RDD.md#getResourceProfile)。
 
 ---
 
-`getShuffleDependenciesAndResourceProfiles` collects [ResourceProfiles](../rdd/RDD.md#getResourceProfile) of the given [RDD](../rdd/RDD.md) and any parent `RDD`s, if available.
+`getShuffleDependenciesAndResourceProfiles` 收集给定 [RDD](../rdd/RDD.md) 及其所有父 `RDD` 已有的 [ResourceProfile](../rdd/RDD.md#getResourceProfile)。
 
-`getShuffleDependenciesAndResourceProfiles` collects direct [ShuffleDependencies](../rdd/RDD.md#dependencies) of the given [RDD](../rdd/RDD.md) and any parent `RDD`s of non-`ShuffleDependency`ies, if available.
+`getShuffleDependenciesAndResourceProfiles` 收集给定 [RDD](../rdd/RDD.md) 以及经由非 `ShuffleDependency` 关联的所有父 `RDD` 已有的直接 [ShuffleDependency](../rdd/RDD.md#dependencies)。
 
 ---
 
-`getShuffleDependenciesAndResourceProfiles` is used when:
+以下情况会使用 `getShuffleDependenciesAndResourceProfiles`：
 
-* `DAGScheduler` is requested to create a [ShuffleMapStage](#createShuffleMapStage) and a [ResultStage](#createResultStage), and for the [missing ShuffleDependencies of a RDD](#getMissingAncestorShuffleDependencies)
+* 请求 `DAGScheduler` 创建 [ShuffleMapStage](#createShuffleMapStage) 和 [ResultStage](#createResultStage)，以及查找 [RDD 缺失的 ShuffleDependency](#getMissingAncestorShuffleDependencies) 时
 
-## Logging { #logging }
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.scheduler.DAGScheduler` logger to see what happens inside.
+为 `org.apache.spark.scheduler.DAGScheduler` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j2.properties`:
+在 `conf/log4j2.properties` 中添加以下内容：
 
 ```text
 logger.DAGScheduler.name = org.apache.spark.scheduler.DAGScheduler
 logger.DAGScheduler.level = all
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
