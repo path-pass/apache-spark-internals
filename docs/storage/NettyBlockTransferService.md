@@ -1,47 +1,47 @@
-# NettyBlockTransferService
+# NettyBlockTransferService { #nettyblocktransferservice }
 
-`NettyBlockTransferService` is a [BlockTransferService](BlockTransferService.md) that uses Netty for [uploading](#uploadBlock) and [fetching](#fetchBlocks) blocks of data.
+`NettyBlockTransferService` 是一种 [BlockTransferService](BlockTransferService.md)，使用 Netty [上传](#uploadBlock)和[拉取](#fetchBlocks)数据块。
 
-![NettyBlockTransferService, SparkEnv and BlockManager](../images/storage/NettyBlockTransferService.png)
+![NettyBlockTransferService、SparkEnv 与 BlockManager](../images/storage/NettyBlockTransferService.png)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`NettyBlockTransferService` takes the following to be created:
+创建 `NettyBlockTransferService` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 * <span id="securityManager"> `SecurityManager`
-* <span id="bindAddress"> Bind Address
-* <span id="hostName"> Host Name
-* <span id="_port"> Port
-* <span id="numCores"> Number of CPU Cores
-* <span id="driverEndPointRef"> Driver [RpcEndpointRef](../rpc/RpcEndpointRef.md)
+* <span id="bindAddress"> 绑定地址
+* <span id="hostName"> 主机名
+* <span id="_port"> 端口
+* <span id="numCores"> CPU 核数
+* <span id="driverEndPointRef"> driver 的 [RpcEndpointRef](../rpc/RpcEndpointRef.md)
 
-`NettyBlockTransferService` is created when:
+以下情况会创建 `NettyBlockTransferService`：
 
-* `SparkEnv` utility is used to [create a SparkEnv](../SparkEnv.md#create-NettyBlockTransferService) (for the driver and executors and [creates a BlockManager](../SparkEnv.md#create-BlockManager))
+* 使用 `SparkEnv` 工具为 driver 和 executor [创建 SparkEnv](../SparkEnv.md#create-NettyBlockTransferService)，并[创建 BlockManager](../SparkEnv.md#create-BlockManager) 时
 
-## <span id="init"> Initializing
+## <span id="init"> 初始化 { #initializing }
 
 ```scala
 init(
   blockDataManager: BlockDataManager): Unit
 ```
 
-`init` is part of the [BlockTransferService](BlockTransferService.md#init) abstraction.
+`init` 是 [BlockTransferService](BlockTransferService.md#init) 抽象的一部分。
 
-`init` creates a [NettyBlockRpcServer](NettyBlockRpcServer.md) (with the [application ID](../SparkConf.md#getAppId), a `JavaSerializer` and the given [BlockDataManager](BlockDataManager.md)).
+`init` 用[应用程序 ID](../SparkConf.md#getAppId)、一个 `JavaSerializer` 和给定的 [BlockDataManager](BlockDataManager.md) 创建一个 [NettyBlockRpcServer](NettyBlockRpcServer.md)。
 
-`init` creates a [TransportContext](../network/TransportContext.md) (with the `NettyBlockRpcServer` just created) and requests it for a [TransportClientFactory](../network/TransportContext.md#createClientFactory).
+`init` 用刚创建的 `NettyBlockRpcServer` 创建一个 [TransportContext](../network/TransportContext.md)，并从中获取一个 [TransportClientFactory](../network/TransportContext.md#createClientFactory)。
 
-`init` [createServer](#createServer).
+`init` 执行 [createServer](#createServer)。
 
-In the end, `init` prints out the following INFO message to the logs:
+最后，`init` 会记录如下 INFO 日志：
 
 ```text
 Server created on [hostName]:[port]
 ```
 
-## <span id="fetchBlocks"> Fetching Blocks
+## <span id="fetchBlocks"> 拉取数据块 { #fetching-blocks }
 
 ```scala
 fetchBlocks(
@@ -53,48 +53,48 @@ fetchBlocks(
   tempFileManager: DownloadFileManager): Unit
 ```
 
-`fetchBlocks` prints out the following TRACE message to the logs:
+`fetchBlocks` 会记录如下 TRACE 日志：
 
 ```text
 Fetch blocks from [host]:[port] (executor id [execId])
 ```
 
-`fetchBlocks` requests the [TransportConf](#transportConf) for the [maxIORetries](../network/TransportConf.md#maxIORetries).
+`fetchBlocks` 从 [TransportConf](#transportConf) 获取 [maxIORetries](../network/TransportConf.md#maxIORetries)。
 
-`fetchBlocks` creates a [BlockTransferStarter](#fetchBlocks-BlockTransferStarter).
+`fetchBlocks` 创建一个 [BlockTransferStarter](#fetchBlocks-BlockTransferStarter)。
 
-With the `maxIORetries` above zero, `fetchBlocks` creates a [RetryingBlockFetcher](../core/RetryingBlockFetcher.md) (with the `BlockFetchStarter`, the `blockIds` and the [BlockFetchingListener](../core/BlockFetchingListener.md)) and [starts it](../core/RetryingBlockFetcher.md#start).
+如果 `maxIORetries` 大于零，`fetchBlocks` 用 `BlockFetchStarter`、`blockIds` 和 [BlockFetchingListener](../core/BlockFetchingListener.md) 创建一个 [RetryingBlockFetcher](../core/RetryingBlockFetcher.md)，并[启动它](../core/RetryingBlockFetcher.md#start)。
 
-Otherwise, `fetchBlocks` requests the `BlockFetchStarter` to [createAndStart](../core/BlockFetchStarter.md#createAndStart) (with the `blockIds` and the `BlockFetchingListener`).
+否则，`fetchBlocks` 以 `blockIds` 和 `BlockFetchingListener` 为参数，调用 `BlockFetchStarter` 的 [createAndStart](../core/BlockFetchStarter.md#createAndStart)。
 
-In case of any `Exception`, `fetchBlocks` prints out the following ERROR message to the logs and the given `BlockFetchingListener` gets [notified](../core/BlockFetchingListener.md#onBlockFetchFailure).
+如果出现任何 `Exception`，`fetchBlocks` 会记录如下 ERROR 日志，并[通知](../core/BlockFetchingListener.md#onBlockFetchFailure)给定的 `BlockFetchingListener`。
 
 ```text
 Exception while beginning fetchBlocks
 ```
 
-`fetchBlocks` is part of the [BlockStoreClient](BlockStoreClient.md#fetchBlocks) abstraction.
+`fetchBlocks` 是 [BlockStoreClient](BlockStoreClient.md#fetchBlocks) 抽象的一部分。
 
-### <span id="fetchBlocks-BlockTransferStarter"> BlockTransferStarter
+### <span id="fetchBlocks-BlockTransferStarter"> BlockTransferStarter { #blocktransferstarter }
 
-`fetchBlocks` creates a `BlockTransferStarter`. When requested to `createAndStart`, the `BlockTransferStarter` requests the [TransportClientFactory](BlockStoreClient.md#clientFactory) to [create a TransportClient](../network/TransportClientFactory.md#createClient).
+`fetchBlocks` 创建一个 `BlockTransferStarter`。调用其 `createAndStart` 时，`BlockTransferStarter` 会请求 [TransportClientFactory](BlockStoreClient.md#clientFactory) [创建 TransportClient](../network/TransportClientFactory.md#createClient)。
 
-`createAndStart` creates an [OneForOneBlockFetcher](OneForOneBlockFetcher.md) and requests it to [start](OneForOneBlockFetcher.md#start).
+`createAndStart` 创建一个 [OneForOneBlockFetcher](OneForOneBlockFetcher.md)，并调用它的 [start](OneForOneBlockFetcher.md#start)。
 
-### <span id="fetchBlocks-BlockTransferStarter-IOException"> IOException
+### <span id="fetchBlocks-BlockTransferStarter-IOException"> IOException { #ioexception }
 
-In case of an `IOException`, `createAndStart` requests the [driver RpcEndpointRef](#driverEndPointRef) to send an `IsExecutorAlive` message synchronously (with the given `execId`).
+如果出现 `IOException`，`createAndStart` 会请求 [driver 的 RpcEndpointRef](#driverEndPointRef) 同步发送带有给定 `execId` 的 `IsExecutorAlive` 消息。
 
-If the driver `RpcEndpointRef` replied `false`, `createAndStart` throws an [ExecutorDeadException](../ExecutorDeadException.md):
+如果 driver 的 `RpcEndpointRef` 回复 `false`，`createAndStart` 会抛出 [ExecutorDeadException](../ExecutorDeadException.md)：
 
 ```text
 The relative remote executor(Id: [execId]),
 which maintains the block data to fetch is dead.
 ```
 
-Otherwise, `createAndStart` (re)throws the `IOException`.
+否则，`createAndStart` 会重新抛出该 `IOException`。
 
-## <span id="uploadBlock"> Uploading Block
+## <span id="uploadBlock"> 上传数据块 { #uploading-block }
 
 ```scala
 uploadBlock(
@@ -107,42 +107,42 @@ uploadBlock(
   classTag: ClassTag[_]): Future[Unit]
 ```
 
-`uploadBlock` is part of the [BlockTransferService](BlockTransferService.md#uploadBlock) abstraction.
+`uploadBlock` 是 [BlockTransferService](BlockTransferService.md#uploadBlock) 抽象的一部分。
 
-`uploadBlock` creates a `TransportClient` (with the given `hostname` and `port`).
+`uploadBlock` 用给定的 `hostname` 和 `port` 创建一个 `TransportClient`。
 
-`uploadBlock` serializes the given [StorageLevel](StorageLevel.md) and `ClassTag` (using a `JavaSerializer`).
+`uploadBlock` 使用 `JavaSerializer` 序列化给定的 [StorageLevel](StorageLevel.md) 和 `ClassTag`。
 
-`uploadBlock` uses a stream to transfer shuffle blocks when one of the following holds:
+满足以下任一条件时，`uploadBlock` 使用流来传输 shuffle 数据块：
 
-1. The size of the block data (`ManagedBuffer`) is above [spark.network.maxRemoteBlockSizeFetchToMem](../configuration-properties.md#spark.network.maxRemoteBlockSizeFetchToMem) configuration property
-1. The given [BlockId](BlockId.md) is a shuffle block
+1. 数据块内容（`ManagedBuffer`）的大小超过配置属性 [spark.network.maxRemoteBlockSizeFetchToMem](../configuration-properties.md#spark.network.maxRemoteBlockSizeFetchToMem) 的值
+1. 给定的 [BlockId](BlockId.md) 标识的是 shuffle 数据块
 
-For stream transfer `uploadBlock` requests the `TransportClient` to `uploadStream`. Otherwise, `uploadBlock` requests the `TransportClient` to `sendRpc` a `UploadBlock` message.
+对于流传输，`uploadBlock` 调用 `TransportClient` 的 `uploadStream`。否则，`uploadBlock` 请求 `TransportClient` 通过 `sendRpc` 发送 `UploadBlock` 消息。
 
 !!! note
-    `UploadBlock` message is processed by [NettyBlockRpcServer](NettyBlockRpcServer.md).
+    `UploadBlock` 消息由 [NettyBlockRpcServer](NettyBlockRpcServer.md) 处理。
 
-With the upload successful, `uploadBlock` prints out the following TRACE message to the logs:
+上传成功时，`uploadBlock` 会记录如下 TRACE 日志：
 
 ```text
 Successfully uploaded block [blockId] [as stream]
 ```
 
-With the upload failed, `uploadBlock` prints out the following ERROR message to the logs:
+上传失败时，`uploadBlock` 会记录如下 ERROR 日志：
 
 ```text
 Error while uploading block [blockId] [as stream]
 ```
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.network.netty.NettyBlockTransferService` logger to see what happens inside.
+为 `org.apache.spark.network.netty.NettyBlockTransferService` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.network.netty.NettyBlockTransferService=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

@@ -1,12 +1,12 @@
-# BlockStoreUpdater
+# BlockStoreUpdater { #blockstoreupdater }
 
-`BlockStoreUpdater` is an [abstraction](#contract) of [block store updaters](#implementations) that [store blocks](#save) (from bytes, whether they start in memory or on disk).
+`BlockStoreUpdater` 是[数据块存储更新器](#implementations)的[抽象](#contract)，这些更新器将字节数据[存为数据块](#save)，无论这些字节数据最初位于内存中还是磁盘上。
 
-`BlockStoreUpdater` is an internal class of [BlockManager](BlockManager.md).
+`BlockStoreUpdater` 是 [BlockManager](BlockManager.md) 的内部类。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="blockData"> Block Data
+### <span id="blockData"> 数据块内容 { #block-data }
 
 ```scala
 blockData(): BlockData
@@ -14,85 +14,85 @@ blockData(): BlockData
 
 [BlockData](BlockData.md)
 
-Used when:
+以下情况会使用：
 
-* `BlockStoreUpdater` is requested to [save](#save)
-* `TempFileBasedBlockStoreUpdater` is requested to [readToByteBuffer](TempFileBasedBlockStoreUpdater.md#readToByteBuffer)
+* 调用 `BlockStoreUpdater` 的 [save](#save) 时
+* 调用 `TempFileBasedBlockStoreUpdater` 的 [readToByteBuffer](TempFileBasedBlockStoreUpdater.md#readToByteBuffer) 时
 
-### <span id="readToByteBuffer"> readToByteBuffer
+### <span id="readToByteBuffer"> readToByteBuffer { #readtobytebuffer }
 
 ```scala
 readToByteBuffer(): ChunkedByteBuffer
 ```
 
-Used when:
+以下情况会使用：
 
-* `BlockStoreUpdater` is requested to [save](#save)
+* 调用 `BlockStoreUpdater` 的 [save](#save) 时
 
-### <span id="saveToDiskStore"> Storing Block to Disk
+### <span id="saveToDiskStore"> 把数据块存储到磁盘 { #storing-block-to-disk }
 
 ```scala
 saveToDiskStore(): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `BlockStoreUpdater` is requested to [save](#save)
+* 调用 `BlockStoreUpdater` 的 [save](#save) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [ByteBufferBlockStoreUpdater](ByteBufferBlockStoreUpdater.md)
 * [TempFileBasedBlockStoreUpdater](TempFileBasedBlockStoreUpdater.md)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`BlockStoreUpdater` takes the following to be created:
+创建 `BlockStoreUpdater` 需要以下参数：
 
-* <span id="blockSize"> Block Size
+* <span id="blockSize"> 数据块大小
 * <span id="blockId"> [BlockId](BlockId.md)
 * <span id="level"> [StorageLevel](StorageLevel.md)
-* <span id="classTag"> Scala's `ClassTag`
-* <span id="tellMaster"> `tellMaster` flag
-* <span id="keepReadLock"> `keepReadLock` flag
+* <span id="classTag"> Scala 的 `ClassTag`
+* <span id="tellMaster"> `tellMaster` 标志
+* <span id="keepReadLock"> `keepReadLock` 标志
 
-??? note "Abstract Class"
-    `BlockStoreUpdater` is an abstract class and cannot be created directly. It is created indirectly for the [concrete BlockStoreUpdaters](#implementations).
+??? note "抽象类"
+    `BlockStoreUpdater` 是抽象类，不能直接创建。创建 BlockStoreUpdater 的[具体实现](#implementations)时，会间接创建它。
 
-## <span id="save"> Saving Block to Block Store
+## <span id="save"> 把数据块保存到数据块存储 { #saving-block-to-block-store }
 
 ```scala
 save(): Boolean
 ```
 
-`save` [doPut](BlockManager.md#doPut) with the [putBody](#save-putBody) function.
+`save` 以 [putBody](#save-putBody) 函数为参数执行 [doPut](BlockManager.md#doPut)。
 
-`save` is used when:
+以下情况会使用 `save`：
 
-* `BlockManager` is requested to [putBlockDataAsStream](BlockManager.md#putBlockDataAsStream) and [store block bytes locally](BlockManager.md#putBytes)
+* 调用 `BlockManager` 的 [putBlockDataAsStream](BlockManager.md#putBlockDataAsStream) 以及请求它[在本地存储数据块字节](BlockManager.md#putBytes)时
 
-### <span id="save-putBody"> putBody Function
+### <span id="save-putBody"> putBody 函数 { #putbody-function }
 
-With the [StorageLevel](#level) with [replication](StorageLevel.md#replication) (above `1`), the `putBody` function triggers [replication](BlockManager.md#replicate) concurrently (using a `Future` ([Scala]({{ scala.api }}/scala/concurrent/Future.html)) on a separate thread from the [ExecutionContextExecutorService](BlockManager.md#futureExecutionContext)).
+如果 [StorageLevel](#level) 的 [replication](StorageLevel.md#replication) 大于 `1`，`putBody` 函数会使用 `Future`（[Scala]({{ scala.api }}/scala/concurrent/Future.html)）在 [ExecutionContextExecutorService](BlockManager.md#futureExecutionContext) 提供的另一个线程上并发执行[复制](BlockManager.md#replicate)操作。
 
-In general, `putBody` stores the block in the [MemoryStore](BlockManager.md#memoryStore) first (if requested based on [useMemory](StorageLevel.md#useMemory) of the [StorageLevel](#level)). `putBody` [saves to a DiskStore](#saveToDiskStore) (if [useMemory](StorageLevel.md#useMemory) is not specified or storing to the `MemoryStore` failed).
+一般来说，如果 [StorageLevel](#level) 的 [useMemory](StorageLevel.md#useMemory) 要求使用内存，`putBody` 会先把数据块存入 [MemoryStore](BlockManager.md#memoryStore)。如果没有指定 [useMemory](StorageLevel.md#useMemory)，或者存入 `MemoryStore` 失败，`putBody` 会[保存到 DiskStore](#saveToDiskStore)。
 
 !!! note
-    `putBody` stores the block in the `MemoryStore` only even if the [useMemory](StorageLevel.md#useMemory) and [useDisk](StorageLevel.md#useDisk) flags could both be turned on (`true`).
+    即使 [useMemory](StorageLevel.md#useMemory) 和 [useDisk](StorageLevel.md#useDisk) 两个标志都开启（`true`），`putBody` 也只把数据块存入 `MemoryStore`。
 
-    Spark drops the block to disk later if the memory store can't hold it.
+    如果内存存储放不下该数据块，Spark 之后会把它转存到磁盘。
 
-With the [useMemory](StorageLevel.md#useMemory) of the [StorageLevel](#level) set, `putBody` [saveDeserializedValuesToMemoryStore](#saveDeserializedValuesToMemoryStore) for [deserialized](StorageLevel.md#deserialized) storage level or [saveSerializedValuesToMemoryStore](#saveSerializedValuesToMemoryStore) otherwise.
+启用 [StorageLevel](#level) 的 [useMemory](StorageLevel.md#useMemory) 后，如果存储级别要求以[反序列化](StorageLevel.md#deserialized)后的形式存储，`putBody` 就执行 [saveDeserializedValuesToMemoryStore](#saveDeserializedValuesToMemoryStore)，否则执行 [saveSerializedValuesToMemoryStore](#saveSerializedValuesToMemoryStore)。
 
-`putBody` [saves to a DiskStore](#saveToDiskStore) when either of the following happens:
+出现以下任一情况时，`putBody` 会[保存到 DiskStore](#saveToDiskStore)：
 
-1. Storing in memory fails and the [useDisk](StorageLevel.md#useDisk) (of the [StorageLevel](#level)) is set
-1. [useMemory](StorageLevel.md#useMemory) of the [StorageLevel](#level) is not set yet the [useDisk](StorageLevel.md#useDisk) is
+1. 存入内存失败，且设置了 [StorageLevel](#level) 的 [useDisk](StorageLevel.md#useDisk)
+1. 没有设置 [StorageLevel](#level) 的 [useMemory](StorageLevel.md#useMemory)，但设置了 [useDisk](StorageLevel.md#useDisk)
 
-`putBody` [getCurrentBlockStatus](BlockManager.md#getCurrentBlockStatus) and [checks if it is in either the memory or disk store](StorageLevel.md#isValid).
+`putBody` 执行 [getCurrentBlockStatus](BlockManager.md#getCurrentBlockStatus)，并[检查数据块是否位于内存存储或磁盘存储中](StorageLevel.md#isValid)。
 
-In the end, `putBody` [reportBlockStatus](BlockManager.md#reportBlockStatus) (if the given [tellMaster](#tellMaster) flag and the [tellMaster](#tellMaster) flag of the `BlockInfo` are both enabled) and [addUpdatedBlockStatusToTaskMetrics](BlockManager.md#addUpdatedBlockStatusToTaskMetrics).
+最后，`putBody` 仅在给定的 [tellMaster](#tellMaster) 标志和 `BlockInfo` 的 [tellMaster](#tellMaster) 标志都已启用时才执行 [reportBlockStatus](BlockManager.md#reportBlockStatus)。随后，`putBody` 会执行 [addUpdatedBlockStatusToTaskMetrics](BlockManager.md#addUpdatedBlockStatusToTaskMetrics)。
 
-`putBody` prints out the following DEBUG message to the logs:
+`putBody` 会记录如下 DEBUG 日志：
 
 ```text
 Put block [blockId] locally took [timeUsed] ms
@@ -100,38 +100,38 @@ Put block [blockId] locally took [timeUsed] ms
 
 ---
 
-`putBody` prints out the following WARN message to the logs when an attempt to store a block in memory fails and the [useDisk](StorageLevel.md#useDisk) is set:
+如果尝试把数据块存入内存失败，且设置了 [useDisk](StorageLevel.md#useDisk)，`putBody` 会记录如下 WARN 日志：
 
 ```text
 Persisting block [blockId] to disk instead.
 ```
 
-## <span id="saveDeserializedValuesToMemoryStore"> Saving Deserialized Values to MemoryStore
+## <span id="saveDeserializedValuesToMemoryStore"> 把反序列化后的值保存到 MemoryStore { #saving-deserialized-values-to-memorystore }
 
 ```scala
 saveDeserializedValuesToMemoryStore(
   inputStream: InputStream): Boolean
 ```
 
-`saveDeserializedValuesToMemoryStore`...FIXME
+`saveDeserializedValuesToMemoryStore`……FIXME
 
-`saveDeserializedValuesToMemoryStore` is used when:
+以下情况会使用 `saveDeserializedValuesToMemoryStore`：
 
-* `BlockStoreUpdater` is requested to [save a block](#save) (with [memory deserialized storage level](StorageLevel.md))
+* 请求 `BlockStoreUpdater` [保存数据块](#save)，且[存储级别](StorageLevel.md)要求在内存中以反序列化后的形式存储时
 
-## <span id="saveSerializedValuesToMemoryStore"> Saving Serialized Values to MemoryStore
+## <span id="saveSerializedValuesToMemoryStore"> 把序列化后的值保存到 MemoryStore { #saving-serialized-values-to-memorystore }
 
 ```scala
 saveSerializedValuesToMemoryStore(
   bytes: ChunkedByteBuffer): Boolean
 ```
 
-`saveSerializedValuesToMemoryStore`...FIXME
+`saveSerializedValuesToMemoryStore`……FIXME
 
-`saveSerializedValuesToMemoryStore` is used when:
+以下情况会使用 `saveSerializedValuesToMemoryStore`：
 
-* `BlockStoreUpdater` is requested to [save a block](#save) (with [memory serialized storage level](StorageLevel.md))
+* 请求 `BlockStoreUpdater` [保存数据块](#save)，且[存储级别](StorageLevel.md)要求在内存中以序列化后的形式存储时
 
-## Logging
+## 日志 { #logging }
 
-`BlockStoreUpdater` is an abstract class and logging is configured using the logger of the [implementations](#implementations).
+`BlockStoreUpdater` 是抽象类，日志通过其[实现](#implementations)的 logger 配置。
