@@ -1,10 +1,10 @@
-# TaskContext
+# TaskContext { #taskcontext }
 
-`TaskContext` is an [abstraction](#contract) of [task contexts](#implementations).
+`TaskContext` 是[任务上下文](#implementations)的[抽象](#contract)。
 
-## Contract (Subset)
+## 契约（部分） { #contract-subset }
 
-### <span id="addTaskCompletionListener"> addTaskCompletionListener
+### <span id="addTaskCompletionListener"> addTaskCompletionListener { #addtaskcompletionlistener }
 
 ```scala
 addTaskCompletionListener[U](
@@ -13,7 +13,7 @@ addTaskCompletionListener(
   listener: TaskCompletionListener): TaskContext
 ```
 
-Registers a [TaskCompletionListener](../TaskCompletionListener.md)
+注册一个 [TaskCompletionListener](../TaskCompletionListener.md)
 
 ```scala
 val rdd = sc.range(0, 5, numSlices = 1)
@@ -35,7 +35,7 @@ rdd.foreachPartition { _ =>
 }
 ```
 
-### <span id="addTaskFailureListener"> addTaskFailureListener
+### <span id="addTaskFailureListener"> addTaskFailureListener { #addtaskfailurelistener }
 
 ```scala
 addTaskFailureListener(
@@ -44,7 +44,7 @@ addTaskFailureListener(
   listener: TaskFailureListener): TaskContext
 ```
 
-Registers a [TaskFailureListener](../TaskFailureListener.md)
+注册一个 [TaskFailureListener](../TaskFailureListener.md)
 
 ```scala
 val rdd = sc.range(0, 2, numSlices = 2)
@@ -81,66 +81,66 @@ rdd.mapPartitions { (it: Iterator[Long]) =>
 }.map(throwExceptionForOddNumber).count
 ```
 
-### <span id="fetchFailed"> fetchFailed
+### <span id="fetchFailed"> fetchFailed { #fetchfailed }
 
 ```scala
 fetchFailed: Option[FetchFailedException]
 ```
 
-Used when:
+以下情况会使用：
 
-* `TaskRunner` is requested to [run](../executor/TaskRunner.md#run)
+* 调用 `TaskRunner` 的 [run](../executor/TaskRunner.md#run) 时
 
-### <span id="getKillReason"> getKillReason
+### <span id="getKillReason"> getKillReason { #getkillreason }
 
 ```scala
 getKillReason(): Option[String]
 ```
 
-### <span id="getLocalProperty"> getLocalProperty
+### <span id="getLocalProperty"> getLocalProperty { #getlocalproperty }
 
 ```scala
 getLocalProperty(
   key: String): String
 ```
 
-Looks up a [local property](../SparkContext.md#localProperties) by `key`
+按 `key` 查找[本地属性](../SparkContext.md#localProperties)
 
-### <span id="getMetricsSources"> getMetricsSources
+### <span id="getMetricsSources"> getMetricsSources { #getmetricssources }
 
 ```scala
 getMetricsSources(
   sourceName: String): Seq[Source]
 ```
 
-Looks up [Source](../metrics/Source.md)s by name
+按名称查找 [Source](../metrics/Source.md)
 
-### <span id="registerAccumulator"> Registering Accumulator
+### <span id="registerAccumulator"> 注册累加器 { #registering-accumulator }
 
 ```scala
 registerAccumulator(
   a: AccumulatorV2[_, _]): Unit
 ```
 
-Registers a [AccumulatorV2](../accumulators/AccumulatorV2.md)
+注册一个 [AccumulatorV2](../accumulators/AccumulatorV2.md)
 
-Used when:
+以下情况会使用：
 
-* `AccumulatorV2` is requested to [deserialize itself](../accumulators/AccumulatorV2.md#readObject)
+* 请求 `AccumulatorV2` [反序列化自身](../accumulators/AccumulatorV2.md#readObject)时
 
-### Resources
+### 资源 { #resources }
 
 ```scala
 resources(): Map[String, ResourceInformation]
 ```
 
-Resources (names) allocated to this task
+分配给当前任务的资源（名称）
 
-See:
+参见：
 
 * [TaskContextImpl](TaskContextImpl.md#resources)
 
-### <span id="taskMetrics"> taskMetrics
+### <span id="taskMetrics"> taskMetrics { #taskmetrics }
 
 ```scala
 taskMetrics(): TaskMetrics
@@ -148,27 +148,27 @@ taskMetrics(): TaskMetrics
 
 [TaskMetrics](../executor/TaskMetrics.md)
 
-### others
+### 其他 { #others }
 
 !!! important
-    There are other methods, but don't seem very interesting.
+    还有其他一些方法，但看起来没什么意思。
 
-## Implementations
+## 实现 { #implementations }
 
 * [BarrierTaskContext](../barrier-execution-mode/BarrierTaskContext.md)
 * [TaskContextImpl](TaskContextImpl.md)
 
-## <span id="Serializable"> Serializable
+## <span id="Serializable"> Serializable { #serializable }
 
-`TaskContext` is a `Serializable` ([Java]({{ java.api }}/java/io/Serializable.html)).
+`TaskContext` 实现了 `Serializable` 接口（[Java]({{ java.api }}/java/io/Serializable.html)）。
 
-## <span id="get"> Accessing TaskContext
+## <span id="get"> 访问 TaskContext { #accessing-taskcontext }
 
 ```scala
 get(): TaskContext
 ```
 
-`get` returns the thread-local `TaskContext` instance.
+`get` 返回线程本地的 `TaskContext` 实例。
 
 ```scala
 import org.apache.spark.TaskContext

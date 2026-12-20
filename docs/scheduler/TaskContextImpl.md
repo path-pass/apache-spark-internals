@@ -1,27 +1,27 @@
-# TaskContextImpl
+# TaskContextImpl { #taskcontextimpl }
 
-`TaskContextImpl` is a concrete [TaskContext](TaskContext.md).
+`TaskContextImpl` 是 [TaskContext](TaskContext.md) 的一种具体实现。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`TaskContextImpl` takes the following to be created:
+创建 `TaskContextImpl` 需要以下参数：
 
 * <span id="stageId"> [Stage](Stage.md) ID
-* <span id="stageAttemptNumber"> `Stage` Execution Attempt ID
-* <span id="partitionId"> Partition ID
-* <span id="taskAttemptId"> Task Execution Attempt ID
-* <span id="attemptNumber"> Attempt Number
+* <span id="stageAttemptNumber"> `Stage` 执行尝试 ID
+* <span id="partitionId"> 分区 ID
+* <span id="taskAttemptId"> 任务执行尝试 ID
+* <span id="attemptNumber"> 尝试编号
 * <span id="taskMemoryManager"> [TaskMemoryManager](../memory/TaskMemoryManager.md)
-* <span id="localProperties"> [Local Properties](../SparkContext.md#localProperties)
+* <span id="localProperties"> [本地属性](../SparkContext.md#localProperties)
 * <span id="metricsSystem"> [MetricsSystem](../metrics/MetricsSystem.md)
 * <span id="taskMetrics"> [TaskMetrics](../executor/TaskMetrics.md)
-* [Resources](#resources)
+* [资源](#resources)
 
-`TaskContextImpl` is created when:
+以下情况会创建 `TaskContextImpl`：
 
-* `Task` is requested to [run](Task.md#run)
+* 调用 `Task` 的 [run](Task.md#run) 时
 
-### Resources
+### 资源 { #resources }
 
 ??? note "TaskContext"
 
@@ -29,12 +29,12 @@
     resources: Map[String, ResourceInformation]
     ```
 
-    `resources` is part of the [TaskContext](TaskContext.md#resources) abstraction.
+    `resources` 是 [TaskContext](TaskContext.md#resources) 抽象的一部分。
 
-`TaskContextImpl` can be given resources (names) when [created](#creating-instance).
+[创建](#creating-instance) `TaskContextImpl` 时可以传入资源（名称）。
 
-The resources are given when a `Task` is requested to [run](Task.md#run) that in turn come from a [TaskDescription](TaskDescription.md#resources) (of a [TaskRunner](../executor/TaskRunner.md#taskDescription)).
+这些资源在调用 `Task` 的 [run](Task.md#run) 时传入，而它们又来自 [TaskRunner](../executor/TaskRunner.md#taskDescription) 的 [TaskDescription](TaskDescription.md#resources)。
 
-## <span id="BarrierTaskContext"> BarrierTaskContext
+## <span id="BarrierTaskContext"> BarrierTaskContext { #barriertaskcontext }
 
-`TaskContextImpl` is available to [barrier tasks](Task.md#isBarrier) as a [BarrierTaskContext](../barrier-execution-mode/BarrierTaskContext.md).
+对于[屏障任务](Task.md#isBarrier)，`TaskContextImpl` 以 [BarrierTaskContext](../barrier-execution-mode/BarrierTaskContext.md) 的形式提供。

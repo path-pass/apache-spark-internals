@@ -1,14 +1,14 @@
-# TaskScheduler
+# TaskScheduler { #taskscheduler }
 
-`TaskScheduler` is an abstraction of <<implementations, Spark schedulers>> that can <<submitTasks, submit tasks for execution>> in a Spark application (per <<schedulingMode, scheduling policy>>).
+`TaskScheduler` 是 <<implementations, Spark 调度器>> 的抽象，这些调度器可以按 <<schedulingMode, 调度策略>> 在 Spark 应用程序中 <<submitTasks, 提交任务以供执行>>。
 
-![TaskScheduler and SparkContext](../images/scheduler/sparkstandalone-sparkcontext-taskscheduler-schedulerbackend.png)
+![TaskScheduler 与 SparkContext](../images/scheduler/sparkstandalone-sparkcontext-taskscheduler-schedulerbackend.png)
 
-NOTE: TaskScheduler works closely with scheduler:DAGScheduler.md[DAGScheduler] that <<submitTasks, submits sets of tasks for execution>> (for every stage in a Spark job).
+NOTE: TaskScheduler 与 scheduler:DAGScheduler.md[DAGScheduler] 紧密协作，后者为 Spark 作业的每个阶段 <<submitTasks, 提交任务集以供执行>>。
 
-TaskScheduler can track the executors available in a Spark application using <<executorHeartbeatReceived, executorHeartbeatReceived>> and <<executorLost, executorLost>> interceptors (that inform about active and lost executors, respectively).
+TaskScheduler 可以通过 <<executorHeartbeatReceived, executorHeartbeatReceived>> 和 <<executorLost, executorLost>> 这两个拦截器跟踪 Spark 应用程序中可用的 executor：前者报告哪些 executor 处于活跃状态，后者报告哪些 executor 已丢失。
 
-== [[submitTasks]] Submitting Tasks for Execution
+== [[submitTasks]] 提交任务以供执行
 
 [source, scala]
 ----
@@ -16,11 +16,11 @@ submitTasks(
   taskSet: TaskSet): Unit
 ----
 
-Submits the tasks (of the given scheduler:TaskSet.md[TaskSet]) for execution.
+提交给定 scheduler:TaskSet.md[TaskSet] 中的任务以供执行。
 
-Used when DAGScheduler is requested to scheduler:DAGScheduler.md#submitMissingTasks[submit missing tasks (of a stage)].
+请求 DAGScheduler scheduler:DAGScheduler.md#submitMissingTasks[提交阶段中缺失的任务] 时使用。
 
-== [[executorHeartbeatReceived]] Handling Executor Heartbeat
+== [[executorHeartbeatReceived]] 处理 executor 心跳
 
 [source, scala]
 ----
@@ -30,13 +30,13 @@ executorHeartbeatReceived(
   blockManagerId: BlockManagerId): Boolean
 ----
 
-Handles a heartbeat from an executor
+处理来自 executor 的心跳
 
-Returns `true` when the `execId` executor is managed by the TaskScheduler. `false` indicates that the executor:Executor.md#reportHeartBeat[block manager (on the executor) should re-register].
+如果 `execId` 对应的 executor 由该 TaskScheduler 管理，就返回 `true`。返回 `false` 表示 executor:Executor.md#reportHeartBeat[executor 上的 block manager 应该重新注册]。
 
-Used when HeartbeatReceiver RPC endpoint is requested to [handle a Heartbeat (with task metrics) from an executor](../HeartbeatReceiver.md#Heartbeat)
+请求 HeartbeatReceiver RPC 端点[处理来自 executor 的、带有任务指标的 Heartbeat](../HeartbeatReceiver.md#Heartbeat)时使用。
 
-== [[killTaskAttempt]] Killing Task
+== [[killTaskAttempt]] 杀死任务
 
 [source, scala]
 ----
@@ -46,11 +46,11 @@ killTaskAttempt(
   reason: String): Boolean
 ----
 
-Kills a task (attempt)
+杀死一次任务尝试
 
-Used when DAGScheduler is requested to scheduler:DAGScheduler.md#killTaskAttempt[kill a task]
+请求 DAGScheduler scheduler:DAGScheduler.md#killTaskAttempt[杀死任务] 时使用。
 
-== [[workerRemoved]] workerRemoved Notification
+== [[workerRemoved]] workerRemoved 通知
 
 [source, scala]
 ----
@@ -60,14 +60,14 @@ workerRemoved(
   message: String): Unit
 ----
 
-Used when `DriverEndpoint` is requested to [handle a RemoveWorker event](DriverEndpoint.md#removeWorker)
+请求 `DriverEndpoint` [处理 RemoveWorker 事件](DriverEndpoint.md#removeWorker)时使用。
 
-== [[contract]] Contract
+== [[contract]] 契约
 
 [cols="30m,70",options="header",width="100%"]
 |===
-| Method
-| Description
+| 方法
+| 说明
 
 | applicationAttemptId
 a| [[applicationAttemptId]]
@@ -77,9 +77,9 @@ a| [[applicationAttemptId]]
 applicationAttemptId(): Option[String]
 ----
 
-*Unique identifier of an (execution) attempt* of the Spark application
+Spark 应用程序 *一次执行尝试的唯一标识符*
 
-Used when [SparkContext](../SparkContext.md) is created
+创建 [SparkContext](../SparkContext.md) 时使用
 
 | cancelTasks
 a| [[cancelTasks]]
@@ -91,9 +91,9 @@ cancelTasks(
   interruptThread: Boolean): Unit
 ----
 
-Cancels all the tasks of a given Stage.md[stage]
+取消给定 Stage.md[阶段] 的所有任务
 
-Used when DAGScheduler is requested to DAGScheduler.md#failJobAndIndependentStages[failJobAndIndependentStages]
+调用 DAGScheduler 的 DAGScheduler.md#failJobAndIndependentStages[failJobAndIndependentStages] 时使用
 
 | defaultParallelism
 a| [[defaultParallelism]]
@@ -103,9 +103,9 @@ a| [[defaultParallelism]]
 defaultParallelism(): Int
 ----
 
-*Default level of parallelism*
+*默认并行度*
 
-Used when `SparkContext` is requested for the [default level of parallelism](../SparkContext.md#defaultParallelism)
+从 `SparkContext` 获取[默认并行度](../SparkContext.md#defaultParallelism)时使用
 
 | executorLost
 a| [[executorLost]]
@@ -117,13 +117,13 @@ executorLost(
   reason: ExecutorLossReason): Unit
 ----
 
-Handles an executor lost event
+处理 executor 丢失事件
 
-Used when:
+以下情况会使用：
 
-* `HeartbeatReceiver` RPC endpoint is requested to [expireDeadHosts](../HeartbeatReceiver.md#expireDeadHosts)
+* 调用 `HeartbeatReceiver` RPC 端点的 [expireDeadHosts](../HeartbeatReceiver.md#expireDeadHosts) 时
 
-* `DriverEndpoint` RPC endpoint is requested to [removes](DriverEndpoint.md#removeExecutor) (_forgets_) and [disables](DriverEndpoint.md#disableExecutor) a malfunctioning executor (i.e. either lost or blacklisted for some reason)
+* 请求 `DriverEndpoint` RPC 端点[移除](DriverEndpoint.md#removeExecutor)（即 _不再跟踪_）以及[禁用](DriverEndpoint.md#disableExecutor)出故障的 executor 时，这里的故障指 executor 丢失或因某种原因被列入黑名单
 
 | killAllTaskAttempts
 a| [[killAllTaskAttempts]]
@@ -136,11 +136,11 @@ killAllTaskAttempts(
   reason: String): Unit
 ----
 
-Used when:
+以下情况会使用：
 
-* DAGScheduler is requested to DAGScheduler.md#handleTaskCompletion[handleTaskCompletion]
+* 调用 DAGScheduler 的 DAGScheduler.md#handleTaskCompletion[handleTaskCompletion] 时
 
-* `TaskSchedulerImpl` is requested to TaskSchedulerImpl.md#cancelTasks[cancel all the tasks of a stage]
+* 请求 `TaskSchedulerImpl` TaskSchedulerImpl.md#cancelTasks[取消阶段的所有任务] 时
 
 | rootPool
 a| [[rootPool]]
@@ -150,15 +150,15 @@ a| [[rootPool]]
 rootPool: Pool
 ----
 
-Top-level (root) scheduler:spark-scheduler-Pool.md[schedulable pool]
+顶层（根）scheduler:spark-scheduler-Pool.md[可调度池]
 
-Used when:
+以下情况会使用：
 
-* `TaskSchedulerImpl` is requested to scheduler:TaskSchedulerImpl.md#initialize[initialize]
+* 调用 `TaskSchedulerImpl` 的 scheduler:TaskSchedulerImpl.md#initialize[initialize] 时
 
-* `SparkContext` is requested to SparkContext.md#getAllPools[getAllPools] and SparkContext.md#getPoolForName[getPoolForName]
+* 调用 `SparkContext` 的 SparkContext.md#getAllPools[getAllPools] 和 SparkContext.md#getPoolForName[getPoolForName] 时
 
-* `TaskSchedulerImpl` is requested to scheduler:TaskSchedulerImpl.md#resourceOffers[resourceOffers], scheduler:TaskSchedulerImpl.md#checkSpeculatableTasks[checkSpeculatableTasks], and scheduler:TaskSchedulerImpl.md#removeExecutor[removeExecutor]
+* 调用 `TaskSchedulerImpl` 的 scheduler:TaskSchedulerImpl.md#resourceOffers[resourceOffers]、scheduler:TaskSchedulerImpl.md#checkSpeculatableTasks[checkSpeculatableTasks] 和 scheduler:TaskSchedulerImpl.md#removeExecutor[removeExecutor] 时
 
 | schedulingMode
 a| [[schedulingMode]]
@@ -168,13 +168,13 @@ a| [[schedulingMode]]
 schedulingMode: SchedulingMode
 ----
 
-scheduler:spark-scheduler-SchedulingMode.md[Scheduling mode]
+scheduler:spark-scheduler-SchedulingMode.md[调度模式]
 
-Used when:
+以下情况会使用：
 
-* `TaskSchedulerImpl` is scheduler:TaskSchedulerImpl.md#rootPool[created] and scheduler:TaskSchedulerImpl.md#initialize[initialized]
+* scheduler:TaskSchedulerImpl.md#rootPool[创建] 和 scheduler:TaskSchedulerImpl.md#initialize[初始化] `TaskSchedulerImpl` 时
 
-* `SparkContext` is requested to SparkContext.md#getSchedulingMode[getSchedulingMode]
+* 调用 `SparkContext` 的 SparkContext.md#getSchedulingMode[getSchedulingMode] 时
 
 | setDAGScheduler
 a| [[setDAGScheduler]]
@@ -184,9 +184,9 @@ a| [[setDAGScheduler]]
 setDAGScheduler(dagScheduler: DAGScheduler): Unit
 ----
 
-Associates a scheduler:DAGScheduler.md[DAGScheduler]
+关联一个 scheduler:DAGScheduler.md[DAGScheduler]
 
-Used when DAGScheduler is scheduler:DAGScheduler.md#creating-instance[created]
+scheduler:DAGScheduler.md#creating-instance[创建] DAGScheduler 时使用
 
 | start
 a| [[start]]
@@ -196,9 +196,9 @@ a| [[start]]
 start(): Unit
 ----
 
-Starts the TaskScheduler
+启动 TaskScheduler
 
-Used when [SparkContext](../SparkContext.md) is created
+创建 [SparkContext](../SparkContext.md) 时使用
 
 | stop
 a| [[stop]]
@@ -208,56 +208,56 @@ a| [[stop]]
 stop(): Unit
 ----
 
-Stops the TaskScheduler
+停止 TaskScheduler
 
-Used when DAGScheduler is requested to scheduler:DAGScheduler.md#stop[stop]
+调用 DAGScheduler 的 scheduler:DAGScheduler.md#stop[stop] 时使用
 
 |===
 
-## Lifecycle
+## 生命周期 { #lifecycle }
 
-A `TaskScheduler` is created while [SparkContext is being created](../SparkContext.md#creating-instance) (by calling [SparkContext.createTaskScheduler](../SparkContext.md#createTaskScheduler) for a given master URL and [deploy mode](../tools/spark-submit/index.md#deploy-mode)).
+[创建 SparkContext](../SparkContext.md#creating-instance) 的过程中，会针对给定的 master URL 和[部署模式](../tools/spark-submit/index.md#deploy-mode)调用 [SparkContext.createTaskScheduler](../SparkContext.md#createTaskScheduler)，从而创建 `TaskScheduler`。
 
-![TaskScheduler uses SchedulerBackend to support different clusters](../images/scheduler/taskscheduler-uses-schedulerbackend.png)
+![TaskScheduler 借助 SchedulerBackend 支持不同的集群](../images/scheduler/taskscheduler-uses-schedulerbackend.png)
 
-At this point in SparkContext's lifecycle, the internal `_taskScheduler` points at the TaskScheduler (and it is "announced" by sending a blocking [`TaskSchedulerIsSet` message to HeartbeatReceiver RPC endpoint](../HeartbeatReceiver.md#TaskSchedulerIsSet)).
+在 SparkContext 生命周期的这一时刻，内部的 `_taskScheduler` 指向该 TaskScheduler。随后，SparkContext 会[以阻塞方式向 HeartbeatReceiver RPC 端点发送 `TaskSchedulerIsSet` 消息](../HeartbeatReceiver.md#TaskSchedulerIsSet)，“通告”该 TaskScheduler 已可用。
 
-The <<start, TaskScheduler is started>> right after the blocking `TaskSchedulerIsSet` message receives a response.
+以阻塞方式发送 `TaskSchedulerIsSet` 消息并收到响应后，立即 <<start, 启动 TaskScheduler>>。
 
-The <<applicationId, application ID>> and the <<applicationAttemptId, application's attempt ID>> are set at this point (and `SparkContext` uses the application id to set SparkConf.md#spark.app.id[spark.app.id] Spark property, and configure webui:spark-webui-SparkUI.md[SparkUI], and storage:BlockManager.md[BlockManager]).
+此时会设置 <<applicationId, 应用程序 ID>> 和 <<applicationAttemptId, 应用程序尝试 ID>>。`SparkContext` 用应用程序 ID 设置 Spark 属性 SparkConf.md#spark.app.id[spark.app.id]，并配置 webui:spark-webui-SparkUI.md[SparkUI] 和 storage:BlockManager.md[BlockManager]。
 
-CAUTION: FIXME The application id is described as "associated with the job." in TaskScheduler, but I think it is "associated with the application" and you can have many jobs per application.
+CAUTION: FIXME TaskScheduler 中把应用程序 ID 描述为“associated with the job.”（与作业关联），但我认为应该是“associated with the application”（与应用程序关联），因为一个应用程序可以有多个作业。
 
-Right before SparkContext is fully initialized, <<postStartHook, TaskScheduler.postStartHook>> is called.
+就在 SparkContext 完全初始化之前，会调用 <<postStartHook, TaskScheduler.postStartHook>>。
 
-The internal `_taskScheduler` is cleared (i.e. set to `null`) while SparkContext.md#stop[SparkContext is being stopped].
+SparkContext.md#stop[停止 SparkContext] 的过程中，内部的 `_taskScheduler` 会被清空，即设为 `null`。
 
-<<stop, TaskScheduler is stopped>> while scheduler:DAGScheduler.md#stop[DAGScheduler is being stopped].
+scheduler:DAGScheduler.md#stop[停止 DAGScheduler] 的过程中，会 <<stop, 停止 TaskScheduler>>。
 
-WARNING: FIXME If it is SparkContext to start a TaskScheduler, shouldn't SparkContext stop it too? Why is this the way it is now?
+WARNING: FIXME 既然是 SparkContext 启动 TaskScheduler，那不也应该由 SparkContext 停止它吗？为什么现在是这样设计的？
 
-== [[postStartHook]] Post-Start Initialization
+== [[postStartHook]] 启动后初始化
 
 [source, scala]
 ----
 postStartHook(): Unit
 ----
 
-`postStartHook` does nothing by default, but allows <<implementations, custom implementations>> for some additional post-start initialization.
+`postStartHook` 默认什么也不做，但允许 <<implementations, 自定义实现>> 在启动后进行额外的初始化。
 
-`postStartHook` is used when:
+以下情况会使用 `postStartHook`：
 
-* [SparkContext](../SparkContext.md) is created
+* 创建 [SparkContext](../SparkContext.md) 时
 
-* Spark on YARN's `YarnClusterScheduler` is requested to spark-on-yarn:spark-yarn-yarnclusterscheduler.md#postStartHook[postStartHook]
+* 调用 Spark on YARN 的 `YarnClusterScheduler` 的 spark-on-yarn:spark-yarn-yarnclusterscheduler.md#postStartHook[postStartHook] 时
 
-== [[applicationId]][[appId]] Unique Identifier of Spark Application
+== [[applicationId]][[appId]] Spark 应用程序的唯一标识符
 
 [source, scala]
 ----
 applicationId(): String
 ----
 
-`applicationId` is the *unique identifier* of the Spark application and defaults to *spark-application-[currentTimeMillis]*.
+`applicationId` 是 Spark 应用程序的 *唯一标识符*，默认值为 *spark-application-[currentTimeMillis]*。
 
-`applicationId` is used when [SparkContext](../SparkContext.md) is created.
+创建 [SparkContext](../SparkContext.md) 时会使用 `applicationId`。
