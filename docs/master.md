@@ -1,7 +1,7 @@
 == Master
 
-A *master* is a running Spark instance that connects to a cluster manager for resources.
+*master* 是一个运行中的 Spark 实例，它连接到集群管理器以获取资源。
 
-The master acquires cluster nodes to run executors.
+master 获取集群节点来运行 executor。
 
-CAUTION: FIXME Add it to the Spark architecture figure above.
+CAUTION: FIXME 把它加到上面的 Spark 架构图中。

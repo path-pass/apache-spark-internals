@@ -5,3 +5,4 @@ mkdocs-git-revision-date-plugin>=0.3.2
 mkdocs-awesome-nav>=3.3.0
 mkdocs-redirects>=1.2.1
 mkdocs-macros-plugin>=1.0.5
+jieba>=0.42.1

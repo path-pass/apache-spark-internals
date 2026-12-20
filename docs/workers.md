@@ -1,58 +1,58 @@
 == Workers
 
-*Workers* (aka *slaves*) are running Spark instances where executors live to execute tasks. They are the compute nodes in Spark.
+*Workers*（又称 *slaves*）是运行中的 Spark 实例，executor 驻留在其中执行任务。它们是 Spark 中的计算节点。
 
-CAUTION: FIXME Are workers perhaps part of Spark Standalone only?
+CAUTION: FIXME worker 是否只属于 Spark Standalone?
 
-CAUTION: FIXME How many executors are spawned per worker?
+CAUTION: FIXME 每个 worker 会派生多少个 executor?
 
-A worker receives serialized tasks that it runs in a thread pool.
+worker 接收序列化后的任务，并在线程池中运行它们。
 
-It hosts a local storage:BlockManager.md[Block Manager] that serves blocks to other workers in a Spark cluster. Workers communicate among themselves using their Block Manager instances.
+它托管一个本地的 storage:BlockManager.md[Block Manager]，为 Spark 集群中的其他 worker 提供数据块。worker 之间通过各自的 Block Manager 实例相互通信。
 
-CAUTION: FIXME Diagram of a driver with workers as boxes.
+CAUTION: FIXME 画一张 driver 与若干 worker 方框的示意图。
 
-Explain task execution in Spark and understand Spark’s underlying execution model.
+讲解 Spark 中的任务执行，理解 Spark 底层的执行模型。
 
-New vocabulary often faced in Spark UI
+Spark UI 中常见的新词汇
 
-SparkContext.md[When you create SparkContext], each worker starts an executor. This is a separate process (JVM), and it loads your jar, too. The executors connect back to your driver program. Now the driver can send them commands, like `flatMap`, `map` and `reduceByKey`. When the driver quits, the executors shut down.
+SparkContext.md[创建 SparkContext 时]，每个 worker 会启动一个 executor。这是一个独立的进程（JVM），它也会加载你的 jar 包。executor 会反向连接到你的 driver 程序。这时 driver 就可以向它们发送命令，例如 `flatMap`、`map` 和 `reduceByKey`。driver 退出时，executor 也会关闭。
 
-A new process is not started for each step. A new process is started on each worker when the SparkContext is constructed.
+并不是每一步都会启动新进程。新进程只在构造 SparkContext 时于每个 worker 上启动一次。
 
-The executor deserializes the command (this is possible because it has loaded your jar), and executes it on a partition.
+executor 反序列化命令（之所以能做到，是因为它已经加载了你的 jar 包），并在某个分区上执行它。
 
-Shortly speaking, an application in Spark is executed in three steps:
+简而言之，Spark 中的应用程序分三步执行：
 
-1. Create RDD graph, i.e. DAG (directed acyclic graph) of RDDs to represent entire computation.
-2. Create stage graph, i.e. a DAG of stages that is a logical execution plan based on the RDD graph. Stages are created by breaking the RDD graph at shuffle boundaries.
-3. Based on the plan, schedule and execute tasks on workers.
+1. 创建 RDD 图，即表示整个计算的 RDD DAG（有向无环图）。
+2. 创建阶段图，即基于 RDD 图的阶段 DAG，它是一个逻辑执行计划。阶段是通过在 shuffle 边界处切分 RDD 图而得到的。
+3. 根据该计划，在 worker 上调度并执行任务。
 
-exercises/spark-examples-wordcount-spark-shell.md[In the WordCount example], the RDD graph is as follows:
+exercises/spark-examples-wordcount-spark-shell.md[在 WordCount 示例中],RDD 图如下：
 
 file -> lines -> words -> per-word count -> global word count -> output
 
-Based on this graph, two stages are created. The *stage* creation rule is based on the idea of *pipelining* as many rdd:index.md[narrow transformations] as possible. RDD operations with "narrow" dependencies, like `map()` and `filter()`, are pipelined together into one set of tasks in each stage.
+基于这个图，会创建两个阶段。*阶段（stage）* 的创建规则基于 *流水线（pipelining）* 的思想：尽可能多地把 rdd:index.md[窄转换] 串在一起。具有"窄"依赖的 RDD 操作（如 `map()` 和 `filter()`）会被流水线化，在每个阶段中合并为一组任务。
 
-In the end, every stage will only have shuffle dependencies on other stages, and may compute multiple operations inside it.
+最终，每个阶段只会对其他阶段存在 shuffle 依赖，而阶段内部可以计算多个操作。
 
-In the WordCount example, the narrow transformation finishes at per-word count. Therefore, you get two stages:
+在 WordCount 示例中，窄转换在 per-word count 处结束。因此会得到两个阶段：
 
 * file -> lines -> words -> per-word count
 * global word count -> output
 
-Once stages are defined, Spark will generate scheduler:Task.md[tasks] from scheduler:Stage.md[stages]. The first stage will create scheduler:ShuffleMapTask.md[ShuffleMapTask]s with the last stage creating scheduler:ResultTask.md[ResultTask]s because in the last stage, one action operation is included to produce results.
+阶段确定之后，Spark 会从 scheduler:Stage.md[阶段] 生成 scheduler:Task.md[任务]。第一个阶段会创建 scheduler:ShuffleMapTask.md[ShuffleMapTask]，最后一个阶段则创建 scheduler:ResultTask.md[ResultTask]，因为最后一个阶段包含一个用来产生结果的行动操作。
 
-The number of tasks to be generated depends on how your files are distributed. Suppose that you have 3 three different files in three different nodes, the first stage will generate 3 tasks: one task per partition.
+生成的任务数量取决于文件的分布方式。假设你在三个不同节点上有 3 个不同的文件，第一个阶段就会生成 3 个任务：每个分区一个任务。
 
-Therefore, you should not map your steps to tasks directly. A task belongs to a stage, and is related to a partition.
+因此，不应把你的步骤直接对应到任务上。任务属于某个阶段，并与某个分区相关联。
 
-The number of tasks being generated in each stage will be equal to the number of partitions.
+每个阶段生成的任务数等于分区数。
 
-=== [[Cleanup]] Cleanup
+=== [[Cleanup]] 清理
 
 CAUTION: FIXME
 
-=== [[settings]] Settings
+=== [[settings]] 设置
 
-* `spark.worker.cleanup.enabled` (default: `false`) <<Cleanup, Cleanup>> enabled.
+* `spark.worker.cleanup.enabled`（默认值：`false`）启用 <<Cleanup, 清理>>。

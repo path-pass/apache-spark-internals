@@ -1,29 +1,29 @@
-# Spark Scheduler
+# Spark 调度器 { #spark-scheduler }
 
-**Spark Scheduler** is a core component of Apache Spark that is responsible for scheduling tasks for execution.
+**Spark 调度器（Spark Scheduler）** 是 Apache Spark 的核心组件，负责调度任务的执行。
 
-Spark Scheduler uses the high-level stage-oriented [DAGScheduler](DAGScheduler.md) and the low-level task-oriented [TaskScheduler](TaskScheduler.md).
+Spark 调度器使用面向阶段的高层 [DAGScheduler](DAGScheduler.md) 和面向任务的底层 [TaskScheduler](TaskScheduler.md)。
 
-## Stage Execution
+## 阶段的执行 { #stage-execution }
 
-Every partition of a [Stage](Stage.md) is transformed into a [Task](Task.md) ([ShuffleMapTask](ShuffleMapTask.md) or [ResultTask](ResultTask.md) for [ShuffleMapStage](ShuffleMapStage.md) and [ResultStage](ResultStage.md), respectively).
+[Stage](Stage.md) 的每个分区都会被转换成一个 [Task](Task.md)（对于 [ShuffleMapStage](ShuffleMapStage.md) 和 [ResultStage](ResultStage.md)，分别是 [ShuffleMapTask](ShuffleMapTask.md) 和 [ResultTask](ResultTask.md)）。
 
-Submitting a stage can therefore trigger execution of a series of dependent parent stages.
+因此，提交一个阶段可能会触发一系列它所依赖的父阶段的执行。
 
-![Submitting a job triggers execution of the stage and its parent stages](../images/scheduler/job-stage.png)
+![提交作业会触发该阶段及其父阶段的执行](../images/scheduler/job-stage.png)
 
-When a Spark job is submitted, a new stage is created (they can be created from scratch or linked to, i.e. shared, if other jobs use them already).
+提交 Spark 作业时，会创建一个新的阶段（阶段可以从头创建，如果其他作业已在使用，也可以被链接，即共享）。
 
-![DAGScheduler and Stages for a job](../images/scheduler/scheduler-job-shuffles-result-stages.png)
+![作业的 DAGScheduler 与阶段](../images/scheduler/scheduler-job-shuffles-result-stages.png)
 
-`DAGScheduler` splits up a job into a collection of [Stage](Stage.md)s. A `Stage` contains a sequence of [narrow transformations](../rdd/index.md) that can be completed without shuffling data set, separated at **shuffle boundaries** (where shuffle occurs). Stages are thus a result of breaking the RDD graph at shuffle boundaries.
+`DAGScheduler` 把一个作业拆分成一组 [Stage](Stage.md)。一个 `Stage` 包含一系列无需 shuffle 数据集即可完成的[窄转换](../rdd/index.md)，各阶段在 **shuffle 边界**（发生 shuffle 的地方）处分隔。因此，阶段就是在 shuffle 边界处切分 RDD 图的结果。
 
-![Graph of Stages](../images/scheduler/dagscheduler-stages.png)
+![阶段图](../images/scheduler/dagscheduler-stages.png)
 
-Shuffle boundaries introduce a barrier where stages/tasks must wait for the previous stage to finish before they fetch map outputs.
+shuffle 边界引入了一道屏障：阶段/任务必须等待前一个阶段完成后，才能获取 map 输出。
 
-![DAGScheduler splits a job into stages](../images/scheduler/scheduler-job-splits-into-stages.png)
+![DAGScheduler 把作业拆分为阶段](../images/scheduler/scheduler-job-splits-into-stages.png)
 
-## Resources
+## 参考资料 { #resources }
 
-* [Deep Dive into the Apache Spark Scheduler](https://databricks.com/session/apache-spark-scheduler) by Xingbo Jiang (Databricks)
+* [Deep Dive into the Apache Spark Scheduler](https://databricks.com/session/apache-spark-scheduler),Xingbo Jiang(Databricks)

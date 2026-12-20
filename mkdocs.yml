@@ -1,17 +1,17 @@
-site_name: The Internals of Spark Core
-site_url: https://books.japila.pl/apache-spark-internals
+site_name: Spark Core 内部原理(中文版)
+site_url: https://path-pass.github.io/apache-spark-internals/
 site_author: Jacek Laskowski
-site_description: Demystifying inner-workings of Spark Core
+site_description: 揭秘 Spark Core 的内部工作原理(The Internals of Spark Core 中文翻译)
 
 repo_name: GitHub
-repo_url: https://github.com/japila-books/apache-spark-internals
+repo_url: https://github.com/path-pass/apache-spark-internals
 edit_uri: edit/main/docs/
 
-copyright: Copyright &copy; 2026 Jacek Laskowski
+copyright: 原著 Copyright &copy; 2026 Jacek Laskowski · 中文翻译 <a href="https://github.com/path-pass">path-pass</a> · Apache License 2.0
 
 theme:
   name: material
-  language: en
+  language: zh
   icon:
     logo: material/book-open-page-variant
     repo: material/github
@@ -39,17 +39,17 @@ theme:
     - media: "(prefers-color-scheme)"
       toggle:
         icon: material/brightness-auto
-        name: Switch to light mode
+        name: 切换到浅色模式
     - media: "(prefers-color-scheme: light)"
       scheme: default
       toggle:
         icon: material/brightness-7
-        name: Switch to dark mode
+        name: 切换到深色模式
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       toggle:
         icon: material/brightness-4
-        name: Switch to system preference
+        name: 跟随系统设置
 
 markdown_extensions:
   - admonition
@@ -91,7 +91,9 @@ plugins:
   - meta
   - minify:
       minify_html: true
-  - search
+  - search:
+      # Material 中文语言包的分隔符(空白、jieba 插入的 \u200b、中文标点)+ 代码标识符拆分
+      separator: '[\s\u200b\u3000\-、。，．？！；_,:!=\[\]()"`/]+|\.(?!\d)|&[lg]t;|(?!\b)(?=[A-Z][a-z])'
   # https://squidfunk.github.io/mkdocs-material/setup/setting-up-tags/
   - tags:
       enabled: !ENV [CI, false]
@@ -157,6 +159,7 @@ extra:
     version: 4.2.0
     commit: https://github.com/apache/spark/commit
     docs: https://spark.apache.org/docs/4.2.0
+    api: https://spark.apache.org/docs/4.2.0/api/scala
     github: https://github.com/apache/spark/blob/v4.2.0
     jira: https://issues.apache.org/jira/browse
   tags:

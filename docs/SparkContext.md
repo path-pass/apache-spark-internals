@@ -940,6 +940,8 @@ It is used in:
 
 CAUTION: FIXME
 
+<a id="sparkcontext-and-rdd"></a>
+
 == [[sparkcontext-and-rdd]] SparkContext and RDDs
 
 You use a Spark context to create RDDs (see <<creating-rdds, Creating RDD>>).

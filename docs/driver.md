@@ -1,96 +1,98 @@
 # Driver
 
-A *Spark driver* (_aka_ *an application's driver process*) is a JVM process that hosts SparkContext.md[SparkContext] for a Spark application. It is the master node in a Spark application.
+*Spark driver*（_又称_ *应用程序的 driver 进程*）是为 Spark 应用程序托管 SparkContext.md[SparkContext] 的 JVM 进程。它是 Spark 应用程序中的主节点。
 
-It is the cockpit of jobs and tasks execution (using scheduler:DAGScheduler.md[DAGScheduler] and scheduler:TaskScheduler.md[Task Scheduler]). It hosts spark-webui.md[Web UI] for the environment.
+它是作业和任务执行的控制中心（借助 scheduler:DAGScheduler.md[DAGScheduler] 和 scheduler:TaskScheduler.md[Task Scheduler]）。它为运行环境托管 spark-webui.md[Web UI]。
 
-.Driver with the services
+.driver 及其服务
 image::spark-driver.png[align="center"]
 
-It splits a Spark application into tasks and schedules them to run on executors.
+它把 Spark 应用程序拆分成任务，并调度这些任务到 executor 上运行。
 
-A driver is where the task scheduler lives and spawns tasks across workers.
+任务调度器就驻留在 driver 中，由它在各 worker 上派生任务。
 
-A driver coordinates workers and overall execution of tasks.
+driver 负责协调 worker 以及任务的整体执行。
 
-NOTE: spark-shell.md[Spark shell] is a Spark application and the driver. It creates a `SparkContext` that is available as `sc`.
+NOTE: spark-shell.md[Spark shell] 既是一个 Spark 应用程序，也是 driver。它会创建一个 `SparkContext`，并以 `sc` 的名字提供使用。
 
-Driver requires the additional services (beside the common ones like shuffle:ShuffleManager.md[], memory:MemoryManager.md[], storage:BlockTransferService.md[], [BroadcastManager](broadcast-variables/BroadcastManager.md):
+除了 shuffle:ShuffleManager.md[]、memory:MemoryManager.md[]、storage:BlockTransferService.md[]、[BroadcastManager](broadcast-variables/BroadcastManager.md) 这些通用服务之外，driver 还需要以下额外服务：
 
-* Listener Bus
+* 监听器总线（Listener Bus）
 * rpc:index.md[]
-* scheduler:MapOutputTrackerMaster.md[] with the name *MapOutputTracker*
-* storage:BlockManagerMaster.md[] with the name *BlockManagerMaster*
-* [MetricsSystem](metrics/MetricsSystem.md) with the name *driver*
+* scheduler:MapOutputTrackerMaster.md[]，名称为 *MapOutputTracker*
+* storage:BlockManagerMaster.md[]，名称为 *BlockManagerMaster*
+* [MetricsSystem](metrics/MetricsSystem.md)，名称为 *driver*
 * [OutputCommitCoordinator](OutputCommitCoordinator.md)
 
-CAUTION: FIXME Diagram of RpcEnv for a driver (and later executors). Perhaps it should be in the notes about RpcEnv?
+CAUTION: FIXME driver（以及之后 executor）的 RpcEnv 示意图。也许应该放在 RpcEnv 的笔记里？
 
-* High-level control flow of work
-* Your Spark application runs as long as the Spark driver.
-** Once the driver terminates, so does your Spark application.
-* Creates `SparkContext`, `RDD`'s, and executes transformations and actions
-* Launches scheduler:Task.md[tasks]
+* 工作的高层控制流
+* 你的 Spark 应用程序与 Spark driver 的生命周期相同。
+** driver 一旦终止，你的 Spark 应用程序也随之终止。
+* 创建 `SparkContext`、`RDD`，并执行转换和行动
+* 启动 scheduler:Task.md[任务]
 
-=== [[driver-memory]] Driver's Memory
+<a id="driver-memory"></a>
 
-It can be set first using spark-submit/index.md#command-line-options[spark-submit's `--driver-memory`] command-line option or <<spark_driver_memory, spark.driver.memory>> and falls back to spark-submit/index.md#environment-variables[SPARK_DRIVER_MEMORY] if not set earlier.
+=== [[driver-memory]] Driver 的内存
 
-NOTE: It is printed out to the standard error output in spark-submit/index.md#verbose-mode[spark-submit's verbose mode].
+首先可以通过 spark-submit/index.md#command-line-options[spark-submit 的 `--driver-memory`] 命令行选项或 <<spark_driver_memory, spark.driver.memory>> 设置；如果前面都没有设置，则回退到 spark-submit/index.md#environment-variables[SPARK_DRIVER_MEMORY]。
 
-## <span id="driver-memory"> Driver Cores
+NOTE: 在 spark-submit/index.md#verbose-mode[spark-submit 的 verbose 模式] 下，它会被打印到标准错误输出。
 
-It can be set first using spark-submit/index.md#driver-cores[spark-submit's `--driver-cores`] command-line option for `cluster` deploy mode.
+## Driver 的 CPU 核数 { #driver-cores }
 
-NOTE: In `client` deploy mode the driver's memory corresponds to the memory of the JVM process the Spark application runs on.
+首先可以通过 spark-submit/index.md#driver-cores[spark-submit 的 `--driver-cores`] 命令行选项设置（适用于 `cluster` 部署模式）。
 
-NOTE: It is printed out to the standard error output in spark-submit/index.md#verbose-mode[spark-submit's verbose mode].
+NOTE: 在 `client` 部署模式下，driver 的内存就是运行 Spark 应用程序的那个 JVM 进程的内存。
 
-=== [[settings]] Settings
+NOTE: 在 spark-submit/index.md#verbose-mode[spark-submit 的 verbose 模式] 下，它会被打印到标准错误输出。
 
-.Spark Properties
+=== [[settings]] 设置
+
+.Spark 属性
 [cols="1,1,2",options="header",width="100%"]
 |===
-| Spark Property | Default Value | Description
-| [[spark_driver_blockManager_port]] `spark.driver.blockManager.port` | storage:BlockManager.md#spark_blockManager_port[spark.blockManager.port] | Port to use for the storage:BlockManager.md[BlockManager] on the driver.
+| Spark 属性 | 默认值 | 说明
+| [[spark_driver_blockManager_port]] `spark.driver.blockManager.port` | storage:BlockManager.md#spark_blockManager_port[spark.blockManager.port] | driver 上 storage:BlockManager.md[BlockManager] 使用的端口。
 
-More precisely, `spark.driver.blockManager.port` is used when core:SparkEnv.md#NettyBlockTransferService[`NettyBlockTransferService` is created] (while `SparkEnv` is created for the driver).
+更准确地说，`spark.driver.blockManager.port` 在 core:SparkEnv.md#NettyBlockTransferService[创建 `NettyBlockTransferService`] 时使用（此时正在为 driver 创建 `SparkEnv`）。
 
-| [[spark_driver_memory]] `spark.driver.memory` | `1g` | The driver's memory size (in MiBs).
+| [[spark_driver_memory]] `spark.driver.memory` | `1g` | driver 的内存大小（单位 MiB）。
 
-Refer to <<driver-memory, Driver's Memory>>.
+参见 <<driver-memory, Driver 的内存>>。
 
-| [[spark_driver_cores]] `spark.driver.cores` | `1` | The number of CPU cores assigned to the driver in `cluster` deploy mode.
+| [[spark_driver_cores]] `spark.driver.cores` | `1` | `cluster` 部署模式下分配给 driver 的 CPU 核数。
 
-NOTE: When yarn/spark-yarn-client.md#creating-instance[Client is created] (for Spark on YARN in cluster mode only), it sets the number of cores for `ApplicationManager` using `spark.driver.cores`.
+NOTE: 当 yarn/spark-yarn-client.md#creating-instance[创建 Client] 时（仅限 cluster 模式下的 Spark on YARN），它会用 `spark.driver.cores` 设置 `ApplicationManager` 的核数。
 
-Refer to <<driver-cores, Driver's Cores>>.
+参见 <<driver-cores, Driver 的 CPU 核数>>。
 
 | [[spark_driver_extraLibraryPath]] `spark.driver.extraLibraryPath` | |
 
-| [[spark_driver_extraJavaOptions]] `spark.driver.extraJavaOptions` | | Additional JVM options for the driver.
+| [[spark_driver_extraJavaOptions]] `spark.driver.extraJavaOptions` | | driver 的额外 JVM 选项。
 
 | [[spark.driver.appUIAddress]] spark.driver.appUIAddress
 
-`spark.driver.appUIAddress` is used exclusively in yarn/README.md[Spark on YARN]. It is set when yarn/spark-yarn-client-yarnclientschedulerbackend.md#start[YarnClientSchedulerBackend starts] to yarn/spark-yarn-applicationmaster.md#runExecutorLauncher[run ExecutorLauncher] (and yarn/spark-yarn-applicationmaster.md#registerAM[register ApplicationMaster] for the Spark application).
+`spark.driver.appUIAddress` 仅用于 yarn/README.md[Spark on YARN]。当 yarn/spark-yarn-client-yarnclientschedulerbackend.md#start[YarnClientSchedulerBackend 启动] 以 yarn/spark-yarn-applicationmaster.md#runExecutorLauncher[运行 ExecutorLauncher]（并为 Spark 应用程序 yarn/spark-yarn-applicationmaster.md#registerAM[注册 ApplicationMaster]）时设置。
 
 | [[spark_driver_libraryPath]] `spark.driver.libraryPath` | |
 
 |===
 
-## <span id="spark.driver.extraClassPath"> spark.driver.extraClassPath
+## <span id="spark.driver.extraClassPath"> spark.driver.extraClassPath { #sparkdriverextraclasspath }
 
-`spark.driver.extraClassPath` system property sets the additional classpath entries (e.g. jars and directories) that should be added to the driver's classpath in `cluster` deploy mode.
+`spark.driver.extraClassPath` 系统属性用于设置在 `cluster` 部署模式下需要添加到 driver classpath 的额外条目（例如 jar 包和目录）。
 
 [NOTE]
 ====
-For `client` deploy mode you can use a properties file or command line to set `spark.driver.extraClassPath`.
+在 `client` 部署模式下，可以通过属性文件或命令行来设置 `spark.driver.extraClassPath`。
 
-Do not use SparkConf.md[SparkConf] since it is too late for `client` deploy mode given the JVM has already been set up to start a Spark application.
+不要使用 SparkConf.md[SparkConf]，因为对 `client` 部署模式来说为时已晚——启动 Spark 应用程序的 JVM 此时已经建立好了。
 
-Refer to spark-class.md#buildSparkSubmitCommand[`buildSparkSubmitCommand` Internal Method] for the very low-level details of how it is handled internally.
+关于其内部处理的底层细节，参见 spark-class.md#buildSparkSubmitCommand[`buildSparkSubmitCommand` 内部方法]。
 ====
 
-`spark.driver.extraClassPath` uses a OS-specific path separator.
+`spark.driver.extraClassPath` 使用与操作系统相关的路径分隔符。
 
-NOTE: Use ``spark-submit``'s spark-submit/index.md#driver-class-path[`--driver-class-path` command-line option] on command line to override `spark.driver.extraClassPath` from a spark-properties.md#spark-defaults-conf[Spark properties file].
+NOTE: 在命令行上使用 ``spark-submit`` 的 spark-submit/index.md#driver-class-path[`--driver-class-path` 命令行选项]，可以覆盖 spark-properties.md#spark-defaults-conf[Spark 属性文件] 中的 `spark.driver.extraClassPath`。

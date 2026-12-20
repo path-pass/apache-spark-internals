@@ -1,30 +1,30 @@
 # https://lukasgeiter.github.io/mkdocs-awesome-nav/
 nav:
   - index.md
-  - Features:
+  - 特性:
     - features/index.md
-    - Barrier Execution Mode: barrier-execution-mode
+    - 屏障执行模式: barrier-execution-mode
     - configuration-properties.md
     - developer-api.md
-    - Dynamic Resource Allocation: dynamic-allocation
-    - External Shuffle Service: external-shuffle-service
+    - 动态资源分配: dynamic-allocation
+    - 外部 Shuffle 服务: external-shuffle-service
     - java-25.md
-    - Logging: spark-logging.md
-    - Plugin Framework: plugins
-    - Push-Based Shuffle: push-based-shuffle.md
-    - Shuffle System: shuffle
-    - Speculative Execution of Tasks: speculative-execution-of-tasks.md
-    - Stage-Level Scheduling: stage-level-scheduling
-  - Internals:
-    - Overview: overview.md
+    - 日志: spark-logging.md
+    - 插件框架: plugins
+    - 基于推送的 Shuffle: push-based-shuffle.md
+    - Shuffle 系统: shuffle
+    - 任务推测执行: speculative-execution-of-tasks.md
+    - 阶段级调度: stage-level-scheduling
+  - 内部实现:
+    - 概述: overview.md
     - SparkEnv: SparkEnv.md
     - SparkConf: SparkConf.md
     - SparkContext: SparkContext.md
     - SparkCoreErrors: SparkCoreErrors.md
-    - Local Properties: local-properties.md
-    - Inside Creating SparkContext: SparkContext-creating-instance-internals.md
+    - 本地属性: local-properties.md
+    - SparkContext 创建内幕: SparkContext-creating-instance-internals.md
     - SparkFiles: SparkFiles.md
-    - Spark Properties: spark-properties.md
+    - Spark 属性: spark-properties.md
     - Executor: executor
     - MapOutputTracker:
       - MapOutputStatistics: scheduler/MapOutputStatistics.md
@@ -35,17 +35,17 @@ nav:
       - ShuffleStatus: scheduler/ShuffleStatus.md
     - Core: core
     - OutputCommitCoordinator: OutputCommitCoordinator.md
-    - Scheduler: scheduler
+    - 调度器: scheduler
     - RPC: rpc
-    - Memory: memory
-    - Storage: storage
-    - Serialization: serializer
-    - Deployment Architecture:
-      - Architecture: architecture.md
+    - 内存: memory
+    - 存储: storage
+    - 序列化: serializer
+    - 部署架构:
+      - 架构: architecture.md
       - Driver: driver.md
       - Master: master.md
       - Workers: workers.md
-    - Writers and Committers:
+    - 写入器与提交器:
       - SparkHadoopWriter: SparkHadoopWriter.md
       - HadoopWriteConfigUtil: HadoopWriteConfigUtil.md
       - FileCommitProtocol: FileCommitProtocol.md
@@ -53,9 +53,9 @@ nav:
       - HadoopMapRedCommitProtocol: HadoopMapRedCommitProtocol.md
       - HadoopMapReduceWriteConfigUtil: HadoopMapReduceWriteConfigUtil.md
       - HadoopMapRedWriteConfigUtil: HadoopMapRedWriteConfigUtil.md
-    - Status: status
-    - Network: network
-    - Misc:
+    - 状态: status
+    - 网络: network
+    - 其他:
       - BytesToBytesMap: BytesToBytesMap.md
       - ExecutorDeadException: ExecutorDeadException.md
       - HeartbeatReceiver: HeartbeatReceiver.md
@@ -63,14 +63,14 @@ nav:
       - PartitionEvaluatorFactory: PartitionEvaluatorFactory.md
       - PartitionEvaluator: PartitionEvaluator.md
       - Utils: Utils.md
-    - Tips and Tricks: tips-and-tricks
-    - Spark Local: local
-  - Shared Variables:
-    - Accumulators: accumulators
-    - Broadcast Variables: broadcast-variables
-  - Monitoring:
+    - 技巧: tips-and-tricks
+    - Spark 本地模式: local
+  - 共享变量:
+    - 累加器: accumulators
+    - 广播变量: broadcast-variables
+  - 监控:
     - ConsoleProgressBar: ConsoleProgressBar.md
-    - Debugging Spark: spark-debugging.md
+    - 调试 Spark: spark-debugging.md
     - DriverLogger: DriverLogger.md
     - ListenerBus: ListenerBus.md
     - SparkListener: SparkListener.md
@@ -84,11 +84,11 @@ nav:
     - StatsReportListener: StatsReportListener.md
     - TaskCompletionListener: TaskCompletionListener.md
     - TaskFailureListener: TaskFailureListener.md
-    - Spark History Server: history-server
-    - Status REST API: rest
-    - Metrics:
+    - Spark 历史服务器: history-server
+    - 状态 REST API: rest
+    - 指标:
       - metrics/index.md
-      - Configuration Properties: metrics/configuration-properties.md
+      - 配置属性: metrics/configuration-properties.md
       - MetricsSystem: metrics/MetricsSystem.md
       - MetricsConfig: metrics/MetricsConfig.md
       - Source: metrics/Source.md
@@ -98,7 +98,7 @@ nav:
       - Sinks:
         - MetricsServlet: metrics/MetricsServlet.md
         - PrometheusServlet: metrics/PrometheusServlet.md
-  - Tools:
+  - 工具:
     - tools/index.md
     - AbstractLauncher: tools/AbstractLauncher.md
     - Main: tools/Main.md
@@ -113,18 +113,18 @@ nav:
     - DependencyUtils: tools/DependencyUtils.md
     - AbstractCommandBuilder: tools/AbstractCommandBuilder.md
   - RDD: rdd
-  - Demos:
+  - 演示:
     - demo/index.md
-    - DiskBlockManager and Block Data: demo/diskblockmanager-and-block-data.md
-    - Exercises:
-      - One-liners using PairRDDFunctions: exercises/spark-exercise-pairrddfunctions-oneliners.md
-      - Learning Jobs and Partitions Using take Action: exercises/spark-exercise-take-multiple-jobs.md
-      - Spark Standalone - Using ZooKeeper for High-Availability of Master: exercises/spark-exercise-standalone-master-ha.md
-      - Spark's Hello World using Spark shell and Scala: exercises/spark-hello-world-using-spark-shell.md
-      - WordCount using Spark shell: exercises/spark-examples-wordcount-spark-shell.md
-      - Your first complete Spark application (using Scala and sbt): exercises/spark-first-app.md
-      - Using Spark SQL to update data in Hive using ORC files: exercises/spark-sql-hive-orc-example.md
-      - Developing Custom SparkListener to monitor DAGScheduler in Scala: exercises/spark-exercise-custom-scheduler-listener.md
-      - Working with Datasets from JDBC Data Sources (and PostgreSQL): exercises/spark-exercise-dataframe-jdbc-postgresql.md
-      - Causing Stage to Fail: exercises/spark-exercise-failing-stage.md
-  - Web UIs: webui
+    - DiskBlockManager 与块数据: demo/diskblockmanager-and-block-data.md
+    - 练习:
+      - 用 PairRDDFunctions 写一行代码: exercises/spark-exercise-pairrddfunctions-oneliners.md
+      - 通过 take 行动学习作业与分区: exercises/spark-exercise-take-multiple-jobs.md
+      - Spark Standalone:用 ZooKeeper 实现 Master 高可用: exercises/spark-exercise-standalone-master-ha.md
+      - 用 Spark shell 和 Scala 写 Spark 的 Hello World: exercises/spark-hello-world-using-spark-shell.md
+      - 用 Spark shell 实现 WordCount: exercises/spark-examples-wordcount-spark-shell.md
+      - 你的第一个完整 Spark 应用(Scala + sbt): exercises/spark-first-app.md
+      - 用 Spark SQL 通过 ORC 文件更新 Hive 数据: exercises/spark-sql-hive-orc-example.md
+      - 用 Scala 开发自定义 SparkListener 监控 DAGScheduler: exercises/spark-exercise-custom-scheduler-listener.md
+      - 使用来自 JDBC 数据源(及 PostgreSQL)的 Dataset: exercises/spark-exercise-dataframe-jdbc-postgresql.md
+      - 让阶段失败: exercises/spark-exercise-failing-stage.md
+  - Web UI: webui

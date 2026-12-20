@@ -113,6 +113,8 @@ Some operations, e.g. `map`, `flatMap`, `filter`, don't preserve partitioning.
 
 `map`, `flatMap`, `filter` operations apply a function to every partition.
 
+<a id="repartition"></a>
+
 === [[repartitioning]][[repartition]] Repartitioning RDD -- `repartition` Transformation
 
 [source, scala]
@@ -164,6 +166,8 @@ With the lines, you end up with `rdd` to be exactly 100 partitions of roughly eq
 TIP: If partitioning scheme doesn't work for you, you can write your own custom partitioner.
 
 TIP: It's useful to get familiar with https://hadoop.apache.org/docs/current/api/org/apache/hadoop/mapred/TextInputFormat.html[Hadoop's TextInputFormat].
+
+<a id="coalesce"></a>
 
 === [[coalesce]] `coalesce` Transformation
 

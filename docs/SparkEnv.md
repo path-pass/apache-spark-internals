@@ -5,13 +5,13 @@ tags:
 
 # SparkEnv
 
-`SparkEnv` is a handle to **Spark Execution Environment** with the [core services](#services) of Apache Spark (that interact with each other to establish a distributed computing platform for a Spark application).
+`SparkEnv` 是 **Spark 执行环境（Spark Execution Environment）** 的句柄，其中包含 Apache Spark 的各项[核心服务](#services)（这些服务相互协作，为 Spark 应用程序搭建起分布式计算平台）。
 
-There are two separate `SparkEnv`s of the [driver](#createDriverEnv) and [executors](#createExecutorEnv).
+[driver](#createDriverEnv) 和 [executor](#createExecutorEnv) 各有一个独立的 `SparkEnv`。
 
-## <span id="services"> Core Services
+## <span id="services"> 核心服务 { #core-services }
 
-Property | Service
+属性 | 服务
 ---------|----------
  <span id="blockManager"> blockManager | [BlockManager](storage/BlockManager.md)
  <span id="broadcastManager"> broadcastManager | [BroadcastManager](broadcast-variables/BroadcastManager.md)
@@ -27,9 +27,9 @@ Property | Service
  <span id="serializerManager"> serializerManager | [SerializerManager](serializer/SerializerManager.md)
  <span id="shuffleManager"> shuffleManager | [ShuffleManager](shuffle/ShuffleManager.md)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`SparkEnv` takes the following to be created:
+创建 `SparkEnv` 需要以下参数：
 
 * <span id="executorId"> Executor ID
 * [RpcEnv](#rpcEnv)
@@ -46,19 +46,19 @@ Property | Service
 * [OutputCommitCoordinator](#outputCommitCoordinator)
 * [SparkConf](#conf)
 
-`SparkEnv` is created using [create](#create) utility.
+`SparkEnv` 通过 [create](#create) 工具方法创建。
 
-## <span id="driverTmpDir"> Driver's Temporary Directory
+## <span id="driverTmpDir"> Driver 的临时目录 { #drivers-temporary-directory }
 
 ```scala
 driverTmpDir: Option[String]
 ```
 
-`SparkEnv` defines `driverTmpDir` internal registry for the driver to be used as the [root directory](SparkFiles.md#getRootDirectory) of files added using [SparkContext.addFile](SparkContext.md#addFile).
+`SparkEnv` 定义了内部字段 `driverTmpDir`，供 driver 用作通过 [SparkContext.addFile](SparkContext.md#addFile) 添加的文件的[根目录](SparkFiles.md#getRootDirectory)。
 
-`driverTmpDir` is undefined initially and is defined for the driver only when `SparkEnv` utility is used to [create a "base" SparkEnv](#create).
+`driverTmpDir` 初始时未定义，只有在使用 `SparkEnv` 工具[创建"基础" SparkEnv](#create) 时，才会为 driver 定义它。
 
-### <span id="driverTmpDir-demo"> Demo
+### <span id="driverTmpDir-demo"> 演示 { #demo }
 
 ```text
 import org.apache.spark.SparkEnv
@@ -80,14 +80,14 @@ object BypassPrivateSpark {
 val driverTmpDir = org.apache.spark.BypassPrivateSpark.driverTmpDir(SparkEnv.get).get
 ```
 
-The above is equivalent to the following snippet.
+上面的代码等价于下面这段：
 
 ```scala
 import org.apache.spark.SparkFiles
 SparkFiles.getRootDirectory
 ```
 
-## <span id="createDriverEnv"> Creating SparkEnv for Driver
+## <span id="createDriverEnv"> 为 Driver 创建 SparkEnv { #creating-sparkenv-for-driver }
 
 ```scala
 createDriverEnv(
@@ -98,19 +98,19 @@ createDriverEnv(
   mockOutputCommitCoordinator: Option[OutputCommitCoordinator] = None): SparkEnv
 ```
 
-`createDriverEnv` creates a SparkEnv execution environment for the driver.
+`createDriverEnv` 为 driver 创建一个 SparkEnv 执行环境。
 
-![Spark Environment for driver](images/sparkenv-driver.png)
+![driver 的 Spark 环境](images/sparkenv-driver.png)
 
-`createDriverEnv` accepts an instance of [SparkConf](SparkConf.md), whether it runs in local mode or not, scheduler:LiveListenerBus.md[], the number of cores to use for execution in local mode or `0` otherwise, and a [OutputCommitCoordinator](OutputCommitCoordinator.md) (default: none).
+`createDriverEnv` 接收一个 [SparkConf](SparkConf.md) 实例、是否以本地模式运行、scheduler:LiveListenerBus.md[]、本地模式下用于执行的核数（否则为 `0`），以及一个 [OutputCommitCoordinator](OutputCommitCoordinator.md)（默认：无）。
 
-`createDriverEnv` ensures that spark-driver.md#spark_driver_host[spark.driver.host] and spark-driver.md#spark_driver_port[spark.driver.port] settings are defined.
+`createDriverEnv` 会确保 spark-driver.md#spark_driver_host[spark.driver.host] 和 spark-driver.md#spark_driver_port[spark.driver.port] 这两项设置已定义。
 
-It then passes the call straight on to the <<create, create helper method>> (with `driver` executor id, `isDriver` enabled, and the input parameters).
+然后它把调用直接转交给 <<create, create 辅助方法>>（传入 executor id `driver`、启用 `isDriver`，以及各输入参数）。
 
-`createDriverEnv` is used when `SparkContext` is [created](SparkContext.md#createSparkEnv).
+[创建](SparkContext.md#createSparkEnv) `SparkContext` 时会调用 `createDriverEnv`。
 
-## <span id="createExecutorEnv"> Creating SparkEnv for Executor
+## <span id="createExecutorEnv"> 为 Executor 创建 SparkEnv { #creating-sparkenv-for-executor }
 
 ```scala
 createExecutorEnv(
@@ -130,17 +130,17 @@ createExecutorEnv(
   isLocal: Boolean): SparkEnv
 ```
 
-`createExecutorEnv` creates an **executor's (execution) environment** that is the Spark execution environment for an executor.
+`createExecutorEnv` 创建 **executor 的（执行）环境**，即 executor 的 Spark 执行环境。
 
-![Spark Environment for executor](images/sparkenv-executor.png)
+![executor 的 Spark 环境](images/sparkenv-executor.png)
 
-`createExecutorEnv` simply <<create, creates the base SparkEnv>> (passing in all the input parameters) and <<set, sets it as the current SparkEnv>>.
+`createExecutorEnv` 只是 <<create, 创建基础 SparkEnv>>（传入所有输入参数），并 <<set, 将其设为当前 SparkEnv>>。
 
-NOTE: The number of cores `numCores` is configured using `--cores` command-line option of `CoarseGrainedExecutorBackend` and is specific to a cluster manager.
+NOTE: 核数 `numCores` 通过 `CoarseGrainedExecutorBackend` 的 `--cores` 命令行选项配置，具体取决于集群管理器。
 
-`createExecutorEnv` is used when `CoarseGrainedExecutorBackend` utility is requested to `run`.
+`CoarseGrainedExecutorBackend` 工具执行 `run` 时会调用 `createExecutorEnv`。
 
-## <span id="create"> Creating "Base" SparkEnv
+## <span id="create"> 创建"基础" SparkEnv { #creating-base-sparkenv }
 
 ```scala
 create(
@@ -156,58 +156,58 @@ create(
   mockOutputCommitCoordinator: Option[OutputCommitCoordinator] = None): SparkEnv
 ```
 
-`create` creates the "base" `SparkEnv` (that is common across the driver and executors).
+`create` 创建"基础" `SparkEnv`（driver 和 executor 共用的部分）。
 
-`create` [creates a RpcEnv](rpc/RpcEnv.md#create) as **sparkDriver** on the driver and **sparkExecutor** on executors.
+`create` [创建一个 RpcEnv](rpc/RpcEnv.md#create)：在 driver 上名为 **sparkDriver**，在 executor 上名为 **sparkExecutor**。
 
-`create` creates a [Serializer](serializer/Serializer.md) (based on [spark.serializer](configuration-properties.md#spark.serializer) configuration property). `create` prints out the following DEBUG message to the logs:
+`create` 创建一个 [Serializer](serializer/Serializer.md)（依据 [spark.serializer](configuration-properties.md#spark.serializer) 配置属性）。`create` 会向日志打印如下 DEBUG 消息：
 
 ```text
 Using serializer: [serializer]
 ```
 
-`create` creates a [SerializerManager](serializer/SerializerManager.md).
+`create` 创建一个 [SerializerManager](serializer/SerializerManager.md)。
 
-`create` creates a `JavaSerializer` as the closure serializer.
+`create` 创建一个 `JavaSerializer` 作为闭包序列化器。
 
-`creates` creates a [BroadcastManager](broadcast-variables/BroadcastManager.md).
+`creates` 创建一个 [BroadcastManager](broadcast-variables/BroadcastManager.md)。
 
-`creates` creates a [MapOutputTrackerMaster](scheduler/MapOutputTrackerMaster.md) (on the driver) or a [MapOutputTrackerWorker](scheduler/MapOutputTrackerWorker.md) (on executors). `creates` registers or looks up a [MapOutputTrackerMasterEndpoint](scheduler/MapOutputTrackerMasterEndpoint.md) under the name of **MapOutputTracker**. `creates` prints out the following INFO message to the logs (on the driver only):
+`creates` 创建一个 [MapOutputTrackerMaster](scheduler/MapOutputTrackerMaster.md)（在 driver 上）或 [MapOutputTrackerWorker](scheduler/MapOutputTrackerWorker.md)（在 executor 上）。`creates` 以 **MapOutputTracker** 为名注册或查找一个 [MapOutputTrackerMasterEndpoint](scheduler/MapOutputTrackerMasterEndpoint.md)。`creates` 会向日志打印如下 INFO 消息（仅在 driver 上）：
 
 ```text
 Registering MapOutputTracker
 ```
 
-`creates` creates a [ShuffleManager](shuffle/ShuffleManager.md) (based on [spark.shuffle.manager](configuration-properties.md#spark.shuffle.manager) configuration property).
+`creates` 创建一个 [ShuffleManager](shuffle/ShuffleManager.md)（依据 [spark.shuffle.manager](configuration-properties.md#spark.shuffle.manager) 配置属性）。
 
-`create` creates a [UnifiedMemoryManager](memory/UnifiedMemoryManager.md).
+`create` 创建一个 [UnifiedMemoryManager](memory/UnifiedMemoryManager.md)。
 
-With [spark.shuffle.service.enabled](external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) configuration property enabled, `create` creates an [ExternalBlockStoreClient](storage/ExternalBlockStoreClient.md).
+启用 [spark.shuffle.service.enabled](external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) 配置属性时，`create` 会创建一个 [ExternalBlockStoreClient](storage/ExternalBlockStoreClient.md)。
 
-`create` creates a [BlockManagerMaster](storage/BlockManagerMaster.md).
+`create` 创建一个 [BlockManagerMaster](storage/BlockManagerMaster.md)。
 
-`create` creates a [NettyBlockTransferService](storage/NettyBlockTransferService.md).
+`create` 创建一个 [NettyBlockTransferService](storage/NettyBlockTransferService.md)。
 
-![Creating BlockManager for the Driver](images/core/sparkenv-driver-blockmanager.png)
+![为 Driver 创建 BlockManager](images/core/sparkenv-driver-blockmanager.png)
 
-![Creating BlockManager for Executor](images/core/sparkenv-executor-blockmanager.png)
+![为 Executor 创建 BlockManager](images/core/sparkenv-executor-blockmanager.png)
 
-`create` creates a [BlockManager](storage/BlockManager.md).
+`create` 创建一个 [BlockManager](storage/BlockManager.md)。
 
-`create` creates a [MetricsSystem](metrics/MetricsSystem.md#createMetricsSystem).
+`create` 创建一个 [MetricsSystem](metrics/MetricsSystem.md#createMetricsSystem)。
 
-`create` creates a [OutputCommitCoordinator](OutputCommitCoordinator.md) and registers or looks up a `OutputCommitCoordinatorEndpoint` under the name of **OutputCommitCoordinator**.
+`create` 创建一个 [OutputCommitCoordinator](OutputCommitCoordinator.md)，并以 **OutputCommitCoordinator** 为名注册或查找一个 `OutputCommitCoordinatorEndpoint`。
 
-`create` creates a [SparkEnv](#creating-instance) (with all the services "stitched" together).
+`create` 创建一个 [SparkEnv](#creating-instance)（把所有服务"缝合"在一起）。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.SparkEnv` logger to see what happens inside.
+为 `org.apache.spark.SparkEnv` logger 启用 `ALL` 日志级别，即可查看其内部发生了什么。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加如下一行：
 
 ```text
 log4j.logger.org.apache.spark.SparkEnv=ALL
 ```
 
-Refer to [Logging](spark-logging.md).
+参见 [日志](spark-logging.md)。
