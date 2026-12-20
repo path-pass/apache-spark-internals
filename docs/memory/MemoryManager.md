@@ -266,4 +266,4 @@ defaultPageSizeBytes: Long
 ??? note "惰性值"
     `defaultPageSizeBytes` 是 Scala 的 **惰性值**，可以保证初始化代码只在首次访问时执行一次，计算出的值之后不再改变。
 
-    详见 [Scala 语言规范]({{ scala.spec }}/05-classes-and-objects.html#lazy)。
+    详见 [Scala Language Specification]({{ scala.spec }}/05-classes-and-objects.html#lazy)。

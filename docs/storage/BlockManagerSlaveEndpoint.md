@@ -1,18 +1,18 @@
-# BlockManagerSlaveEndpoint
+# BlockManagerSlaveEndpoint { #blockmanagerslaveendpoint }
 
-**BlockManagerSlaveEndpoint** is a [ThreadSafeRpcEndpoint](../rpc/RpcEndpoint.md#ThreadSafeRpcEndpoint) for [BlockManager](BlockManager.md#slaveEndpoint).
+**BlockManagerSlaveEndpoint** 是用于 [BlockManager](BlockManager.md#slaveEndpoint) 的 [ThreadSafeRpcEndpoint](../rpc/RpcEndpoint.md#ThreadSafeRpcEndpoint)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-BlockManagerSlaveEndpoint takes the following to be created:
+创建 BlockManagerSlaveEndpoint 需要以下参数：
 
 * [[rpcEnv]] rpc:RpcEnv.md[]
-* [[blockManager]] Parent BlockManager.md[]
+* [[blockManager]] 所属的 BlockManager.md[]
 * [[mapOutputTracker]] scheduler:MapOutputTracker.md[]
 
-BlockManagerSlaveEndpoint is created for BlockManager.md#slaveEndpoint[BlockManager] (and registered under the name *BlockManagerEndpoint[ID]*).
+BlockManagerSlaveEndpoint 是为 BlockManager.md#slaveEndpoint[BlockManager] 创建的，并以名称 *BlockManagerEndpoint[ID]* 注册。
 
-== [[messages]] Messages
+== [[messages]] 消息
 
 === [[GetBlockStatus]] GetBlockStatus
 
@@ -23,9 +23,9 @@ GetBlockStatus(
   askSlaves: Boolean = true)
 ----
 
-When received, BlockManagerSlaveEndpoint requests the <<blockManager, BlockManager>> for the BlockManager.md#getStatus[status of a given block] (by BlockId.md[]) and sends it back to a sender.
+收到该消息时，BlockManagerSlaveEndpoint 按 BlockId.md[] 从 <<blockManager, BlockManager>> 获取 BlockManager.md#getStatus[给定数据块的状态]，并把它发回给发送方。
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[GetMatchingBlockIds]] GetMatchingBlockIds
 
@@ -36,9 +36,9 @@ GetMatchingBlockIds(
   askSlaves: Boolean = true)
 ----
 
-When received, BlockManagerSlaveEndpoint requests the <<blockManager, BlockManager>> to storage:BlockManager.md#getMatchingBlockIds[find IDs of existing blocks for a given filter] and sends them back to a sender.
+收到该消息时，BlockManagerSlaveEndpoint 请求 <<blockManager, BlockManager>> storage:BlockManager.md#getMatchingBlockIds[按给定过滤器查找现有数据块的 ID]，并把它们发回给发送方。
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[RemoveBlock]] RemoveBlock
 
@@ -48,28 +48,28 @@ RemoveBlock(
   blockId: BlockId)
 ----
 
-When received, BlockManagerSlaveEndpoint prints out the following DEBUG message to the logs:
+收到该消息时，BlockManagerSlaveEndpoint 会记录如下 DEBUG 日志：
 
 [source,plaintext]
 ----
 removing block [blockId]
 ----
 
-BlockManagerSlaveEndpoint then <<removeBlock, BlockManager to remove `blockId` block>>.
+然后，BlockManagerSlaveEndpoint <<removeBlock, 请求 BlockManager 移除数据块 `blockId`>>。
 
-When the computation is successful, you should see the following DEBUG in the logs:
+计算成功时，会记录如下 DEBUG 日志：
 
 ```
 Done removing block [blockId], response is [response]
 ```
 
-And `true` response is sent back. You should see the following DEBUG in the logs:
+随后返回响应 `true`，并记录如下 DEBUG 日志：
 
 ```
 Sent response: true to [senderAddress]
 ```
 
-In case of failure, you should see the following ERROR in the logs and the stack trace.
+失败时，会记录如下 ERROR 日志及堆栈跟踪。
 
 ```
 Error in removing block [blockId]
@@ -84,28 +84,28 @@ RemoveBroadcast(
   removeFromDriver: Boolean = true)
 ----
 
-When received, BlockManagerSlaveEndpoint prints out the following DEBUG message to the logs:
+收到该消息时，BlockManagerSlaveEndpoint 会记录如下 DEBUG 日志：
 
 [source,plaintext]
 ----
 removing broadcast [broadcastId]
 ----
 
-It then calls <<removeBroadcast, BlockManager to remove the `broadcastId` broadcast>>.
+然后，它<<removeBroadcast, 请求 BlockManager 移除广播变量 `broadcastId`>>。
 
-When the computation is successful, you should see the following DEBUG in the logs:
+计算成功时，会记录如下 DEBUG 日志：
 
 ```
 Done removing broadcast [broadcastId], response is [response]
 ```
 
-And the result is sent back. You should see the following DEBUG in the logs:
+随后返回结果，并记录如下 DEBUG 日志：
 
 ```
 Sent response: [response] to [senderAddress]
 ```
 
-In case of failure, you should see the following ERROR in the logs and the stack trace.
+失败时，会记录如下 ERROR 日志及堆栈跟踪。
 
 ```
 Error in removing broadcast [broadcastId]
@@ -119,29 +119,29 @@ RemoveRdd(
   rddId: Int)
 ----
 
-When received, BlockManagerSlaveEndpoint prints out the following DEBUG message to the logs:
+收到该消息时，BlockManagerSlaveEndpoint 会记录如下 DEBUG 日志：
 
 ```
 removing RDD [rddId]
 ```
 
-It then calls <<removeRdd, BlockManager to remove `rddId` RDD>>.
+然后，它<<removeRdd, 请求 BlockManager 移除 RDD `rddId`>>。
 
-NOTE: Handling `RemoveRdd` messages happens on a separate thread. See <<asyncThreadPool, BlockManagerSlaveEndpoint Thread Pool>>.
+NOTE: `RemoveRdd` 消息在独立线程上处理。参见 <<asyncThreadPool, BlockManagerSlaveEndpoint 线程池>>。
 
-When the computation is successful, you should see the following DEBUG in the logs:
+计算成功时，会记录如下 DEBUG 日志：
 
 ```
 Done removing RDD [rddId], response is [response]
 ```
 
-And the number of blocks removed is sent back. You should see the following DEBUG in the logs:
+随后返回已移除的数据块数量，并记录如下 DEBUG 日志：
 
 ```
 Sent response: [#blocks] to [senderAddress]
 ```
 
-In case of failure, you should see the following ERROR in the logs and the stack trace.
+失败时，会记录如下 ERROR 日志及堆栈跟踪。
 
 ```
 Error in removing RDD [rddId]
@@ -155,37 +155,37 @@ RemoveShuffle(
   shuffleId: Int)
 ----
 
-When received, BlockManagerSlaveEndpoint prints out the following DEBUG message to the logs:
+收到该消息时，BlockManagerSlaveEndpoint 会记录如下 DEBUG 日志：
 
 ```
 removing shuffle [shuffleId]
 ```
 
-If scheduler:MapOutputTracker.md[MapOutputTracker] was given (when the RPC endpoint was created), it calls scheduler:MapOutputTracker.md#unregisterShuffle[MapOutputTracker to unregister the `shuffleId` shuffle].
+如果创建该 RPC 端点时传入了 scheduler:MapOutputTracker.md[MapOutputTracker]，BlockManagerSlaveEndpoint 会 scheduler:MapOutputTracker.md#unregisterShuffle[请求 MapOutputTracker 注销 shuffle `shuffleId`]。
 
-It then calls shuffle:ShuffleManager.md#unregisterShuffle[ShuffleManager to unregister the `shuffleId` shuffle].
+然后，它 shuffle:ShuffleManager.md#unregisterShuffle[请求 ShuffleManager 注销 shuffle `shuffleId`]。
 
-NOTE: Handling `RemoveShuffle` messages happens on a separate thread. See <<asyncThreadPool, BlockManagerSlaveEndpoint Thread Pool>>.
+NOTE: `RemoveShuffle` 消息在独立线程上处理。参见 <<asyncThreadPool, BlockManagerSlaveEndpoint 线程池>>。
 
-When the computation is successful, you should see the following DEBUG in the logs:
+计算成功时，会记录如下 DEBUG 日志：
 
 ```
 Done removing shuffle [shuffleId], response is [response]
 ```
 
-And the result is sent back. You should see the following DEBUG in the logs:
+随后返回结果，并记录如下 DEBUG 日志：
 
 ```
 Sent response: [response] to [senderAddress]
 ```
 
-In case of failure, you should see the following ERROR in the logs and the stack trace.
+失败时，会记录如下 ERROR 日志及堆栈跟踪。
 
 ```
 Error in removing shuffle [shuffleId]
 ```
 
-Posted when BlockManagerMaster.md#removeShuffle[BlockManagerMaster] and storage:BlockManagerMasterEndpoint.md#removeShuffle[BlockManagerMasterEndpoint] are requested to remove all blocks of a shuffle.
+请求 BlockManagerMaster.md#removeShuffle[BlockManagerMaster] 和 storage:BlockManagerMasterEndpoint.md#removeShuffle[BlockManagerMasterEndpoint] 移除某个 shuffle 的所有数据块时，会发送该消息。
 
 === [[ReplicateBlock]] ReplicateBlock
 
@@ -197,25 +197,25 @@ ReplicateBlock(
   maxReplicas: Int)
 ----
 
-When received, BlockManagerSlaveEndpoint...FIXME
+收到该消息时，BlockManagerSlaveEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[TriggerThreadDump]] TriggerThreadDump
 
-When received, BlockManagerSlaveEndpoint is requested for the thread info for all live threads with stack trace and synchronization information.
+收到该消息时，会从 BlockManagerSlaveEndpoint 获取所有存活线程的线程信息，包括堆栈跟踪和同步信息。
 
-== [[asyncThreadPool]][[asyncExecutionContext]] block-manager-slave-async-thread-pool Thread Pool
+== [[asyncThreadPool]][[asyncExecutionContext]] 线程池 block-manager-slave-async-thread-pool
 
-BlockManagerSlaveEndpoint creates a thread pool of maximum 100 daemon threads with *block-manager-slave-async-thread-pool* thread prefix (using {java-javadoc-url}/java/util/concurrent/ThreadPoolExecutor.html[java.util.concurrent.ThreadPoolExecutor]).
+BlockManagerSlaveEndpoint 使用 {java-javadoc-url}/java/util/concurrent/ThreadPoolExecutor.html[java.util.concurrent.ThreadPoolExecutor] 创建一个最多包含 100 个守护线程的线程池，线程名前缀为 *block-manager-slave-async-thread-pool*。
 
-BlockManagerSlaveEndpoint uses the thread pool (as a Scala implicit value) when requested to <<doAsync, doAsync>> to communicate in a non-blocking, asynchronous way.
+调用 <<doAsync, doAsync>> 时，BlockManagerSlaveEndpoint 会把该线程池作为 Scala 隐式值使用，以非阻塞的异步方式通信。
 
-The thread pool is shut down when BlockManagerSlaveEndpoint is requested to <<onStop, stop>>.
+请求 BlockManagerSlaveEndpoint <<onStop, 停止>>时，会关闭该线程池。
 
-The reason for the async thread pool is that the block-related operations might take quite some time and to release the main RPC thread other threads are spawned to talk to the external services and pass responses on to the clients.
+之所以使用异步线程池，是因为与数据块相关的操作可能耗时较长。为了避免占用 RPC 主线程，会另行创建线程与外部服务通信，并把响应传回客户端。
 
-== [[doAsync]] doAsync Internal Method
+== [[doAsync]] 内部方法 doAsync
 
 [source,scala]
 ----
@@ -225,13 +225,13 @@ doAsync[T](
   body: => T)
 ----
 
-doAsync creates a Scala Future to execute the following asynchronously (i.e. on a separate thread from the <<asyncThreadPool, Thread Pool>>):
+doAsync 创建一个 Scala Future，异步执行以下操作，即在 <<asyncThreadPool, 线程池>> 的独立线程上执行：
 
-. Prints out the given `actionMessage` as a DEBUG message to the logs
+. 把给定的 `actionMessage` 记录为 DEBUG 日志
 
-. Executes the given `body`
+. 执行给定的 `body`
 
-When completed successfully, doAsync prints out the following DEBUG messages to the logs and requests the given RpcCallContext to reply the response to the sender.
+成功完成时，doAsync 会记录如下 DEBUG 日志，并请求给定的 RpcCallContext 将响应返回给发送方。
 
 [source,plaintext]
 ----
@@ -239,24 +239,24 @@ Done [actionMessage], response is [response]
 Sent response: [response] to [senderAddress]
 ----
 
-In case of a failure, doAsync prints out the following ERROR message to the logs and requests the given RpcCallContext to send the failure to the sender.
+失败时，doAsync 会记录如下 ERROR 日志，并请求给定的 RpcCallContext 把失败信息发送给发送方。
 
 [source,plaintext]
 ----
 Error in [actionMessage]
 ----
 
-doAsync is used when BlockManagerSlaveEndpoint is requested to handle <<RemoveBlock, RemoveBlock>>, <<RemoveRdd, RemoveRdd>>, <<RemoveShuffle, RemoveShuffle>> and <<RemoveBroadcast, RemoveBroadcast>> messages.
+请求 BlockManagerSlaveEndpoint 处理 <<RemoveBlock, RemoveBlock>>、<<RemoveRdd, RemoveRdd>>、<<RemoveShuffle, RemoveShuffle>> 和 <<RemoveBroadcast, RemoveBroadcast>> 消息时，会使用 doAsync。
 
-== [[logging]] Logging
+== [[logging]] 日志
 
-Enable `ALL` logging level for `org.apache.spark.storage.BlockManagerSlaveEndpoint` logger to see what happens inside.
+为 `org.apache.spark.storage.BlockManagerSlaveEndpoint` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 [source]
 ----
 log4j.logger.org.apache.spark.storage.BlockManagerSlaveEndpoint=ALL
 ----
 
-Refer to spark-logging.md[Logging].
+参见 spark-logging.md[日志]。
