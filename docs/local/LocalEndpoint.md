@@ -1,35 +1,35 @@
-# LocalEndpoint
+# LocalEndpoint { #localendpoint }
 
-`LocalEndpoint` is the `ThreadSafeRpcEndpoint` for [LocalSchedulerBackend](#executorBackend) and is registered under the **LocalSchedulerBackendEndpoint** name.
+`LocalEndpoint` 是 [LocalSchedulerBackend](#executorBackend) 的 `ThreadSafeRpcEndpoint`，以名称 **LocalSchedulerBackendEndpoint** 注册。
 
-## Review Me
+## 待审校 { #review-me }
 
-`LocalEndpoint` is <<creating-instance, created>> exclusively when `LocalSchedulerBackend` is requested to <<spark-LocalSchedulerBackend.md#start, start>>.
+仅在调用 `LocalSchedulerBackend` 的 <<spark-LocalSchedulerBackend.md#start, start>> 时<<creating-instance, 创建>> `LocalEndpoint`。
 
-Put simply, `LocalEndpoint` is the communication channel between <<scheduler, TaskSchedulerImpl>> and <<executorBackend, LocalSchedulerBackend>>. `LocalEndpoint` is a (thread-safe) rpc:RpcEndpoint.md[RpcEndpoint] that hosts an <<executor, executor>> (with `driver` ID and `localhost` hostname) for Spark local mode.
+简单来说，`LocalEndpoint` 是 <<scheduler, TaskSchedulerImpl>> 与 <<executorBackend, LocalSchedulerBackend>> 之间的通信通道。`LocalEndpoint` 是一个（线程安全的）rpc:RpcEndpoint.md[RpcEndpoint]，在 Spark local 模式下托管一个 <<executor, executor>>（ID 为 `driver`，主机名为 `localhost`）。
 
 [[messages]]
-.LocalEndpoint's RPC Messages
+.LocalEndpoint 的 RPC 消息
 [cols="1,3",options="header",width="100%"]
 |===
-| Message
-| Description
+| 消息
+| 说明
 
 | <<KillTask, KillTask>>
-| Requests the <<executor, executor>> to executor:Executor.md#killTask[kill a given task]
+| 请求 <<executor, executor>> executor:Executor.md#killTask[杀死给定任务]
 
 | <<ReviveOffers, ReviveOffers>>
-| Calls <<reviveOffers, reviveOffers>>
+| 调用 <<reviveOffers, reviveOffers>>
 
 | <<StatusUpdate, StatusUpdate>>
 |
 
 | <<StopExecutor, StopExecutor>>
-| Requests the <<executor, executor>> to executor:Executor.md#stop[stop]
+| 调用 <<executor, executor>> 的 executor:Executor.md#stop[stop]
 
 |===
 
-When a `LocalEndpoint` starts up (as part of Spark local's initialization) it prints out the following INFO messages to the logs:
+`LocalEndpoint` 启动时（作为 Spark local 初始化的一部分），会记录如下 INFO 日志：
 
 ```
 INFO Executor: Starting executor ID driver on host localhost
@@ -37,89 +37,89 @@ INFO Executor: Using REPL class URI: http://192.168.1.4:56131
 ```
 
 [[executor]]
-`LocalEndpoint` creates a single executor:Executor.md[] with the following properties:
+`LocalEndpoint` 创建一个具有以下属性的 executor:Executor.md[]：
 
-* [[localExecutorId]] *driver* ID for the executor:Executor.md#executorId[executor ID]
+* [[localExecutorId]] executor:Executor.md#executorId[executor ID] 为 *driver*
 
-* [[localExecutorHostname]] *localhost* for the executor:Executor.md#executorHostname[hostname]
+* [[localExecutorHostname]] executor:Executor.md#executorHostname[主机名]为 *localhost*
 
-* <<userClassPath, User-defined CLASSPATH>> for the executor:Executor.md#userClassPath[user-defined CLASSPATH]
+* executor:Executor.md#userClassPath[用户自定义 CLASSPATH] 为 <<userClassPath, 用户自定义 CLASSPATH>>
 
-* executor:Executor.md#isLocal[isLocal] flag enabled
+* 启用 executor:Executor.md#isLocal[isLocal] 标志
 
-The <<executor, executor>> is then used when `LocalEndpoint` is requested to handle <<KillTask, KillTask>> and <<StopExecutor, StopExecutor>> RPC messages, and <<reviveOffers, reviveOffers>>.
+之后，请求 `LocalEndpoint` 处理 RPC 消息 <<KillTask, KillTask>> 和 <<StopExecutor, StopExecutor>>，以及调用其 <<reviveOffers, reviveOffers>> 时，会使用该 <<executor, executor>>。
 
 [[internal-registries]]
-.LocalEndpoint's Internal Properties (e.g. Registries, Counters and Flags)
+.LocalEndpoint 的内部属性（如注册表、计数器和标志）
 [cols="1m,3",options="header",width="100%"]
 |===
-| Name
-| Description
+| 名称
+| 说明
 
 | freeCores
-a| [[freeCores]] The number of CPU cores that are free to use (to schedule tasks)
+a| [[freeCores]] 可用于调度任务的空闲 CPU 核数
 
-Default: Initial <<totalCores, number of CPU cores>> (aka _totalCores_)
+默认值：初始的 <<totalCores, CPU 核数>>（即 _totalCores_）
 
-Increments when `LocalEndpoint` is requested to handle <<StatusUpdate, StatusUpdate>> RPC message with a finished state
+请求 `LocalEndpoint` 处理带有结束状态的 RPC 消息 <<StatusUpdate, StatusUpdate>> 时增加
 
-Decrements when `LocalEndpoint` is requested to <<reviveOffers, reviveOffers>> and there were tasks to execute
+调用 `LocalEndpoint` 的 <<reviveOffers, reviveOffers>> 且有任务要执行时减少
 
-NOTE: A single task to execute costs scheduler:TaskSchedulerImpl.md#CPUS_PER_TASK[spark.task.cpus] configuration (default: `1`).
+NOTE: 执行单个任务要占用配置 scheduler:TaskSchedulerImpl.md#CPUS_PER_TASK[spark.task.cpus] 指定的核数（默认值：`1`）。
 
-Used when `LocalEndpoint` is requested to <<reviveOffers, reviveOffers>>
+调用 `LocalEndpoint` 的 <<reviveOffers, reviveOffers>> 时使用
 
 |===
 
 [[logging]]
 [TIP]
 ====
-Enable `INFO` logging level for `org.apache.spark.scheduler.local.LocalEndpoint` logger to see what happens inside.
+为 `org.apache.spark.scheduler.local.LocalEndpoint` logger 启用 `INFO` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```
 log4j.logger.org.apache.spark.scheduler.local.LocalEndpoint=INFO
 ```
 
-Refer to <<../spark-logging.md#, Logging>>.
+参见<<../spark-logging.md#, 日志>>。 { #refer-to-spark-loggingmd-logging }
 ====
 
-=== [[creating-instance]] Creating LocalEndpoint Instance
+=== [[creating-instance]] 创建 LocalEndpoint 实例
 
-`LocalEndpoint` takes the following to be created:
+创建 `LocalEndpoint` 需要以下参数：
 
 * [[rpcEnv]] <<../index.md#, RpcEnv>>
-* [[userClassPath]] User-defined class path (`Seq[URL]`) that is the <<spark-LocalSchedulerBackend.md#userClassPath, spark.executor.extraClassPath>> configuration property and is used exclusively to create the <<executor, Executor>>
+* [[userClassPath]] 用户自定义类路径（`Seq[URL]`），即配置属性 <<spark-LocalSchedulerBackend.md#userClassPath, spark.executor.extraClassPath>>，仅用于创建 <<executor, Executor>>
 * [[scheduler]] scheduler:TaskSchedulerImpl.md[TaskSchedulerImpl]
 * [[executorBackend]] <<spark-LocalSchedulerBackend.md#, LocalSchedulerBackend>>
-* [[totalCores]] Number of CPU cores (aka _totalCores_)
+* [[totalCores]] CPU 核数（即 _totalCores_）
 
-`LocalEndpoint` initializes the <<internal-registries, internal registries and counters>>.
+`LocalEndpoint` 初始化<<internal-registries, 内部注册表和计数器>>。
 
-=== [[receive]] Processing Receive-Only RPC Messages -- `receive` Method
+=== [[receive]] 处理单向 RPC 消息：`receive` 方法
 
 [source, scala]
 ----
 receive: PartialFunction[Any, Unit]
 ----
 
-NOTE: `receive` is part of the rpc:RpcEndpoint.md#receive[RpcEndpoint] abstraction.
+NOTE: `receive` 是 rpc:RpcEndpoint.md#receive[RpcEndpoint] 抽象的一部分。
 
-`receive` handles (_processes_) <<ReviveOffers, ReviveOffers>>, <<StatusUpdate, StatusUpdate>>, and <<KillTask, KillTask>> RPC messages.
+`receive` 负责 *处理* RPC 消息 <<ReviveOffers, ReviveOffers>>、<<StatusUpdate, StatusUpdate>> 和 <<KillTask, KillTask>>。
 
-==== [[ReviveOffers]] `ReviveOffers` RPC Message
+==== [[ReviveOffers]] RPC 消息 `ReviveOffers`
 
 [source, scala]
 ----
 ReviveOffers()
 ----
 
-When <<receive, received>>, `LocalEndpoint` <<reviveOffers, reviveOffers>>.
+<<receive, 收到>>该消息时，`LocalEndpoint` 执行 <<reviveOffers, reviveOffers>>。
 
-NOTE: `ReviveOffers` RPC message is sent out exclusively when `LocalSchedulerBackend` is requested to <<spark-LocalSchedulerBackend.md#reviveOffers, reviveOffers>>.
+NOTE: 仅在调用 `LocalSchedulerBackend` 的 <<spark-LocalSchedulerBackend.md#reviveOffers, reviveOffers>> 时发送 RPC 消息 `ReviveOffers`。
 
-==== [[StatusUpdate]] `StatusUpdate` RPC Message
+==== [[StatusUpdate]] RPC 消息 `StatusUpdate`
 
 [source, scala]
 ----
@@ -129,13 +129,13 @@ StatusUpdate(
   serializedData: ByteBuffer)
 ----
 
-When <<receive, received>>, `LocalEndpoint` requests the <<scheduler, TaskSchedulerImpl>> to scheduler:TaskSchedulerImpl.md#statusUpdate[handle a task status update] (given the `taskId`, the task state and the data).
+<<receive, 收到>>该消息时，`LocalEndpoint` 用给定的 `taskId`、任务状态和数据，请求 <<scheduler, TaskSchedulerImpl>> scheduler:TaskSchedulerImpl.md#statusUpdate[处理任务状态更新]。
 
-If the given scheduler:Task.md#TaskState[TaskState] is a *finished state* (one of `FINISHED`, `FAILED`, `KILLED`, `LOST` states), `LocalEndpoint` adds scheduler:TaskSchedulerImpl.md#CPUS_PER_TASK[spark.task.cpus] configuration (default: `1`) to the <<freeCores, freeCores>> registry followed by <<reviveOffers, reviveOffers>>.
+如果给定的 scheduler:Task.md#TaskState[TaskState] 是 *结束状态*（`FINISHED`、`FAILED`、`KILLED`、`LOST` 之一），`LocalEndpoint` 会将字段 <<freeCores, freeCores>> 的值增加 scheduler:TaskSchedulerImpl.md#CPUS_PER_TASK[spark.task.cpus] 配置指定的核数（默认值：`1`），然后执行 <<reviveOffers, reviveOffers>>。
 
-NOTE: `StatusUpdate` RPC message is sent out exclusively when `LocalSchedulerBackend` is requested to <<spark-LocalSchedulerBackend.md#statusUpdate, statusUpdate>>.
+NOTE: 仅在调用 `LocalSchedulerBackend` 的 <<spark-LocalSchedulerBackend.md#statusUpdate, statusUpdate>> 时发送 RPC 消息 `StatusUpdate`。
 
-==== [[KillTask]] `KillTask` RPC Message
+==== [[KillTask]] RPC 消息 `KillTask`
 
 [source, scala]
 ----
@@ -145,39 +145,39 @@ KillTask(
   reason: String)
 ----
 
-When <<receive, received>>, `LocalEndpoint` requests the single <<executor, Executor>> to executor:Executor.md#killTask[kill a task] (given the `taskId`, the `interruptThread` flag and the reason).
+<<receive, 收到>>该消息时，`LocalEndpoint` 用给定的 `taskId`、`interruptThread` 标志和原因，请求唯一的 <<executor, Executor>> executor:Executor.md#killTask[杀死任务]。
 
-NOTE: `KillTask` RPC message is sent out exclusively when `LocalSchedulerBackend` is requested to <<spark-LocalSchedulerBackend.md#killTask, kill a task>>.
+NOTE: 仅在请求 `LocalSchedulerBackend` <<spark-LocalSchedulerBackend.md#killTask, 杀死任务>>时发送 RPC 消息 `KillTask`。
 
-=== [[reviveOffers]] Reviving Offers -- `reviveOffers` Method
+=== [[reviveOffers]] 重新发起资源 offer：`reviveOffers` 方法
 
 [source, scala]
 ----
 reviveOffers(): Unit
 ----
 
-`reviveOffers`...FIXME
+`reviveOffers`……FIXME
 
-NOTE: `reviveOffers` is used when `LocalEndpoint` is requested to <<receive, handle RPC messages>> (namely <<ReviveOffers, ReviveOffers>> and <<StatusUpdate, StatusUpdate>>).
+NOTE: 请求 `LocalEndpoint` <<receive, 处理 RPC 消息>>（即 <<ReviveOffers, ReviveOffers>> 和 <<StatusUpdate, StatusUpdate>>）时，会使用 `reviveOffers`。
 
-=== [[receiveAndReply]] Processing Receive-Reply RPC Messages -- `receiveAndReply` Method
+=== [[receiveAndReply]] 处理需回复的 RPC 消息：`receiveAndReply` 方法
 
 [source, scala]
 ----
 receiveAndReply(context: RpcCallContext): PartialFunction[Any, Unit]
 ----
 
-NOTE: `receiveAndReply` is part of the rpc:RpcEndpoint.md#receiveAndReply[RpcEndpoint] abstraction.
+NOTE: `receiveAndReply` 是 rpc:RpcEndpoint.md#receiveAndReply[RpcEndpoint] 抽象的一部分。
 
-`receiveAndReply` handles (_processes_) <<StopExecutor, StopExecutor>> RPC message exclusively.
+`receiveAndReply` 只负责 *处理* RPC 消息 <<StopExecutor, StopExecutor>>。
 
-==== [[StopExecutor]] `StopExecutor` RPC Message
+==== [[StopExecutor]] RPC 消息 `StopExecutor`
 
 [source, scala]
 ----
 StopExecutor()
 ----
 
-When <<receiveAndReply, received>>, `LocalEndpoint` requests the single <<executor, Executor>> to executor:Executor.md#stop[stop] and requests the given `RpcCallContext` to `reply` with `true` (as the response).
+<<receiveAndReply, 收到>>该消息时，`LocalEndpoint` 调用唯一的 <<executor, Executor>> 的 executor:Executor.md#stop[stop]，并请求给定的 `RpcCallContext` 以 `true` 作为响应执行 `reply`。
 
-NOTE: `StopExecutor` RPC message is sent out exclusively when `LocalSchedulerBackend` is requested to <<spark-LocalSchedulerBackend.md#stop, stop>>.
+NOTE: 仅在调用 `LocalSchedulerBackend` 的 <<spark-LocalSchedulerBackend.md#stop, stop>> 时发送 RPC 消息 `StopExecutor`。

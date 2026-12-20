@@ -1,72 +1,72 @@
-# Spark local
+# Spark local { #spark-local }
 
-*Spark local* is one of the available runtime environments in Apache Spark. It is the only available runtime with no need for a proper cluster manager (and hence many call it a *pseudo-cluster*, however such concept do exist in Spark and is a bit different).
+*Spark local* 是 Apache Spark 可用的运行环境之一。它是唯一不需要真正集群管理器的运行环境（因此很多人称之为 *伪集群*，不过 Spark 中确实存在伪集群这一概念，而且含义略有不同）。
 
-Spark local is used for the following *master URLs* (as specified using <<../SparkConf.md#, SparkConf.setMaster>> method or <<../configuration-properties.md#spark.master, spark.master>> configuration property):
+以下 *master URL*（通过 <<../SparkConf.md#, SparkConf.setMaster>> 方法或配置属性 <<../configuration-properties.md#spark.master, spark.master>> 指定）会使用 Spark local：
 
-* *local* (with exactly 1 CPU core)
+* *local*（恰好 1 个 CPU 核）
 
-* *local[n]* (with exactly `n` CPU cores)
+* *local[n]*（恰好 `n` 个 CPU 核）
 
-* *local[\*]* (with the total number of CPU cores that is the number of available CPU cores on the local machine)
+* *local[\*]*（CPU 核总数等于本机可用的 CPU 核数）
 
-* *local[n, m]* (with exactly `n` CPU cores and `m` retries when a task fails)
+* *local[n, m]*（恰好 `n` 个 CPU 核，任务失败时重试 `m` 次）
 
-* *local[\*, m]* (with the total number of CPU cores that is the number of available CPU cores on the local machine)
+* *local[\*, m]*（CPU 核总数等于本机可用的 CPU 核数）
 
-Internally, Spark local uses <<spark-LocalSchedulerBackend.md#, LocalSchedulerBackend>> as the <<../SchedulerBackend.md#, SchedulerBackend>> and executor:ExecutorBackend.md[].
+在内部，Spark local 使用 <<spark-LocalSchedulerBackend.md#, LocalSchedulerBackend>> 作为 <<../SchedulerBackend.md#, SchedulerBackend>> 和 executor:ExecutorBackend.md[]。
 
-![Architecture of Spark local](../images/diagrams/spark-local-architecture.png)
+![Spark local 的架构](../images/diagrams/spark-local-architecture.png)
 
-In this non-distributed multi-threaded runtime environment, Spark spawns all the main execution components - the spark-driver.md[driver] and an executor:Executor.md[] - in the same single JVM.
+在这种非分布式的多线程运行环境中，Spark 在同一个 JVM 中创建所有主要执行组件，即 spark-driver.md[driver] 和一个 executor:Executor.md[]。
 
-The default parallelism is the number of threads as specified in the <<masterURL, master URL>>. This is the only mode where a driver is used for execution (as it acts both as the driver and the only executor).
+默认并行度是 <<masterURL, master URL>> 中指定的线程数。这是唯一由 driver 执行任务的模式（driver 同时充当 driver 和唯一的 executor）。
 
-The local mode is very convenient for testing, debugging or demonstration purposes as it requires no earlier setup to launch Spark applications.
+local 模式无需事先做任何设置就能启动 Spark 应用程序，因此非常适合测试、调试或演示。
 
-This mode of operation is also called  http://spark.apache.org/docs/latest/programming-guide.html#initializing-spark[Spark in-process] or (less commonly) *a local version of Spark*.
+这种运行模式也称为 [Spark in-process](http://spark.apache.org/docs/latest/programming-guide.html#initializing-spark)（进程内 Spark），或者（较少见）*Spark 的本地版本*。
 
-`SparkContext.isLocal` returns `true` when Spark runs in local mode.
+Spark 以 local 模式运行时，`SparkContext.isLocal` 返回 `true`。
 
 ```text
 scala> sc.isLocal
 res0: Boolean = true
 ```
 
-[Spark shell](../tools/spark-shell.md) defaults to local mode with `local[*]` as the the master URL.
+[Spark shell](../tools/spark-shell.md) 默认使用 local 模式，master URL 为 `local[*]`。
 
 ```text
 scala> sc.master
 res0: String = local[*]
 ```
 
-Tasks are not re-executed on failure in local mode (unless <<masterURL, local-with-retries master URL>> is used).
+在 local 模式下，任务失败后不会重新执行（除非使用 <<masterURL, local-with-retries master URL>>）。
 
-The scheduler:TaskScheduler.md[task scheduler] in local mode works with local/spark-LocalSchedulerBackend.md[LocalSchedulerBackend] task scheduler backend.
+在 local 模式下，scheduler:TaskScheduler.md[任务调度器]与任务调度后端 local/spark-LocalSchedulerBackend.md[LocalSchedulerBackend] 配合工作。
 
-## Master URL
+## Master URL { #master-url }
 
-You can run Spark in local mode using `local`, `local[n]` or the most general `local[*]` for the master URL.
+把 master URL 设为 `local`、`local[n]` 或最通用的 `local[*]`，就能以 local 模式运行 Spark。
 
-The URL says how many threads can be used in total:
+URL 说明总共可以使用多少个线程：
 
-* `local` uses 1 thread only.
+* `local` 只使用 1 个线程。
 
-* `local[n]` uses `n` threads.
+* `local[n]` 使用 `n` 个线程。
 
-* `local[*]` uses as many threads as the number of processors available to the Java virtual machine (it uses https://docs.oracle.com/javase/8/docs/api/java/lang/Runtime.html#availableProcessors--[Runtime.getRuntime.availableProcessors()] to know the number).
+* `local[*]` 使用的线程数等于 Java 虚拟机可用的处理器数（通过 [Runtime.getRuntime.availableProcessors()](https://docs.oracle.com/javase/8/docs/api/java/lang/Runtime.html#availableProcessors--) 获取该数值）。
 
-NOTE: What happens when there are less cores than `n` in `local[n]` master URL? _"Breaks"_ scheduling as Spark assumes more CPU cores available to execute tasks.
+NOTE: 如果 CPU 核数少于 master URL `local[n]` 中的 `n`，会怎样？调度会被 *“打乱”*，因为 Spark 会以为有更多 CPU 核可以执行任务。
 
-* [[local-with-retries]] `local[N, maxFailures]` (called *local-with-retries*) with `N` being `*` or the number of threads to use (as explained above) and `maxFailures` being the value of <<../configuration-properties.md#spark.task.maxFailures, spark.task.maxFailures>> configuration property.
+* [[local-with-retries]] `local[N, maxFailures]`（称为 *local-with-retries*），其中 `N` 为 `*` 或要使用的线程数（如上所述），`maxFailures` 为配置属性 <<../configuration-properties.md#spark.task.maxFailures, spark.task.maxFailures>> 的值。
 
-== [[task-submission]] Task Submission a.k.a. reviveOffers
+== [[task-submission]] 任务提交（即 reviveOffers）
 
-.TaskSchedulerImpl.submitTasks in local mode
+.local 模式下的 TaskSchedulerImpl.submitTasks
 image::taskscheduler-submitTasks-local-mode.png[align="center"]
 
-When `ReviveOffers` or `StatusUpdate` messages are received, local/spark-LocalEndpoint.md[LocalEndpoint] places an offer to `TaskSchedulerImpl` (using `TaskSchedulerImpl.resourceOffers`).
+收到 `ReviveOffers` 或 `StatusUpdate` 消息时，local/spark-LocalEndpoint.md[LocalEndpoint] 通过 `TaskSchedulerImpl.resourceOffers` 向 `TaskSchedulerImpl` 提供资源 offer。
 
-If there is one or more tasks that match the offer, they are launched (using `executor.launchTask` method).
+如果有一个或多个任务与该 offer 匹配，就通过 `executor.launchTask` 方法启动它们。
 
-The number of tasks to be launched is controlled by the number of threads as specified in <<masterURL, master URL>>. The executor uses threads to spawn the tasks.
+要启动的任务数由 <<masterURL, master URL>> 中指定的线程数控制。executor 使用线程来运行这些任务。

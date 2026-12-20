@@ -1,31 +1,31 @@
-# LocalSchedulerBackend
+# LocalSchedulerBackend { #localschedulerbackend }
 
-`LocalSchedulerBackend` is a [SchedulerBackend](../scheduler/SchedulerBackend.md) and an [ExecutorBackend](../executor/ExecutorBackend.md) for [Spark local](index.md) deployment.
+`LocalSchedulerBackend` 是用于 [Spark local](index.md) 部署的 [SchedulerBackend](../scheduler/SchedulerBackend.md) 和 [ExecutorBackend](../executor/ExecutorBackend.md)。
 
-Master URL | Total CPU Cores
+Master URL | CPU 核总数
 -----------|----------------
  `local` | 1
  `local[n]` | `n`
- `local[*]` | The number of available CPU cores on the local machine
- `local[n, m]` | `n` CPU cores and `m` task retries
- `local[*, m]` | The number of available CPU cores on the local machine and `m` task retries
+ `local[*]` | 本机可用的 CPU 核数
+ `local[n, m]` | `n` 个 CPU 核，任务重试 `m` 次
+ `local[*, m]` | 本机可用的 CPU 核数，任务重试 `m` 次
 
-![Task status updates flow in local mode](../images/LocalSchedulerBackend-LocalEndpoint-Executor-task-status-updates.png)
+![local 模式下任务状态更新的流程](../images/LocalSchedulerBackend-LocalEndpoint-Executor-task-status-updates.png)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`LocalSchedulerBackend` takes the following to be created:
+创建 `LocalSchedulerBackend` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 * <span id="scheduler"> [TaskSchedulerImpl](../scheduler/TaskSchedulerImpl.md)
-* <span id="totalCores"> Total number of CPU cores
+* <span id="totalCores"> CPU 核总数
 
-`LocalSchedulerBackend` is created when:
+以下情况会创建 `LocalSchedulerBackend`：
 
-* `SparkContext` is requested to [create a Spark Scheduler](../SparkContext.md#createTaskScheduler) (for `local` master URL)
-* `KubernetesClusterManager` ([Spark on Kubernetes]({{ book.spark_k8s }}/KubernetesClusterManager)) is requested for a `SchedulerBackend`
+* 请求 `SparkContext` [创建 Spark 调度器](../SparkContext.md#createTaskScheduler)（针对 master URL `local`）时
+* 从 `KubernetesClusterManager`（[Spark on Kubernetes]({{ book.spark_k8s }}/KubernetesClusterManager)）获取 `SchedulerBackend` 时
 
-## Maximum Number of Concurrent Tasks { #maxNumConcurrentTasks }
+## 最大并发任务数 { #maxNumConcurrentTasks }
 
 ??? note "SchedulerBackend"
 
@@ -34,24 +34,24 @@ Master URL | Total CPU Cores
       rp: ResourceProfile): Int
     ```
 
-    `maxNumConcurrentTasks` is part of the [SchedulerBackend](../scheduler/SchedulerBackend.md#maxNumConcurrentTasks) abstraction.
+    `maxNumConcurrentTasks` 是 [SchedulerBackend](../scheduler/SchedulerBackend.md#maxNumConcurrentTasks) 抽象的一部分。
 
-`maxNumConcurrentTasks` [calculates the number of CPU cores per task](../stage-level-scheduling/ResourceProfile.md#getTaskCpusOrDefaultForProfile) for the given [ResourceProfile](../stage-level-scheduling/ResourceProfile.md) (and this [SparkConf](#conf)).
+`maxNumConcurrentTasks` 根据给定的 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md)（以及本 [SparkConf](#conf)）[计算每个任务的 CPU 核数](../stage-level-scheduling/ResourceProfile.md#getTaskCpusOrDefaultForProfile)。
 
-In the end, `maxNumConcurrentTasks` is the [total CPU cores](#totalCores) available divided by the number of CPU cores per task.
+最终，`maxNumConcurrentTasks` 等于可用的 [CPU 核总数](#totalCores)除以每个任务的 CPU 核数。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.scheduler.local.LocalSchedulerBackend` logger to see what happens inside.
+为 `org.apache.spark.scheduler.local.LocalSchedulerBackend` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j2.properties`:
+在 `conf/log4j2.properties` 中添加以下内容：
 
 ```text
 logger.LocalSchedulerBackend.name = org.apache.spark.scheduler.local.LocalSchedulerBackend
 logger.LocalSchedulerBackend.level = all
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
 
 <!---
 ## Review Me
