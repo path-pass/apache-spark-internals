@@ -1,10 +1,10 @@
-# SchedulerBackendUtils Utility
+# SchedulerBackendUtils 工具 { #schedulerbackendutils-utility }
 
-## <span id="DEFAULT_NUMBER_EXECUTORS"> Default Number of Executors
+## <span id="DEFAULT_NUMBER_EXECUTORS"> 默认 executor 数 { #default-number-of-executors }
 
-`SchedulerBackendUtils` defaults to `2` as the default number of executors.
+`SchedulerBackendUtils` 的默认 executor 数为 `2`。
 
-## <span id="getInitialTargetExecutorNumber"> getInitialTargetExecutorNumber
+## <span id="getInitialTargetExecutorNumber"> getInitialTargetExecutorNumber { #getinitialtargetexecutornumber }
 
 ```scala
 getInitialTargetExecutorNumber(
@@ -12,16 +12,16 @@ getInitialTargetExecutorNumber(
   numExecutors: Int = DEFAULT_NUMBER_EXECUTORS): Int
 ```
 
-`getInitialTargetExecutorNumber` branches off based on [whether Dynamic Allocation of Executors is enabled or not](../Utils.md#isDynamicAllocationEnabled).
+`getInitialTargetExecutorNumber` 根据[是否启用了 Executor 动态分配](../Utils.md#isDynamicAllocationEnabled)分别处理。
 
-With no [Dynamic Allocation of Executors](../dynamic-allocation/index.md), `getInitialTargetExecutorNumber` uses the [spark.executor.instances](../configuration-properties.md#spark.executor.instances) configuration property (if defined) or uses the given `numExecutors` (and the [DEFAULT_NUMBER_EXECUTORS](#DEFAULT_NUMBER_EXECUTORS)).
+未启用 [Executor 动态分配](../dynamic-allocation/index.md)时，如果定义了配置属性 [spark.executor.instances](../configuration-properties.md#spark.executor.instances)，`getInitialTargetExecutorNumber` 就使用它，否则使用给定的 `numExecutors`，其默认值为 [DEFAULT_NUMBER_EXECUTORS](#DEFAULT_NUMBER_EXECUTORS)。
 
-With [Dynamic Allocation of Executors](../dynamic-allocation/index.md) enabled, `getInitialTargetExecutorNumber` [getDynamicAllocationInitialExecutors](../Utils.md#getDynamicAllocationInitialExecutors) and makes sure that the value is between the following configuration properties:
+启用 [Executor 动态分配](../dynamic-allocation/index.md)时，`getInitialTargetExecutorNumber` 执行 [getDynamicAllocationInitialExecutors](../Utils.md#getDynamicAllocationInitialExecutors)，并确保返回值介于以下两个配置属性的值之间：
 
 * [spark.dynamicAllocation.minExecutors](../dynamic-allocation/configuration-properties.md#spark.dynamicAllocation.minExecutors)
 * [spark.dynamicAllocation.maxExecutors](../dynamic-allocation/configuration-properties.md#spark.dynamicAllocation.maxExecutors)
 
-`getInitialTargetExecutorNumber` is used when:
+以下情况会使用 `getInitialTargetExecutorNumber`：
 
-* `KubernetesClusterSchedulerBackend` ([Spark on Kubernetes]({{ book.spark_k8s }}/KubernetesClusterSchedulerBackend#initialExecutors)) is created
-* Spark on YARN's `YarnAllocator`, `YarnClientSchedulerBackend` and `YarnClusterSchedulerBackend` are used
+* 创建 `KubernetesClusterSchedulerBackend`（[Spark on Kubernetes]({{ book.spark_k8s }}/KubernetesClusterSchedulerBackend#initialExecutors)）时
+* 使用 Spark on YARN 的 `YarnAllocator`、`YarnClientSchedulerBackend` 和 `YarnClusterSchedulerBackend` 时

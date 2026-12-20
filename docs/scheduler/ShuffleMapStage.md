@@ -1,123 +1,123 @@
-# ShuffleMapStage
+# ShuffleMapStage { #shufflemapstage }
 
-`ShuffleMapStage` (_shuffle map stage_ or simply _map stage_) is a [Stage](Stage.md).
+`ShuffleMapStage`，即 *shuffle map 阶段*，简称 *map 阶段*，是一种 [Stage](Stage.md)。
 
-`ShuffleMapStage` corresponds to (and is associated with) a [ShuffleDependency](#shuffleDep).
+`ShuffleMapStage` 对应并关联一个 [ShuffleDependency](#shuffleDep)。
 
-`ShuffleMapStage` can be [submitted independently](DAGScheduler.md#submitMapStage) but it is usually an intermediate step in a physical execution plan (with the final step being a [ResultStage](ResultStage.md)).
+`ShuffleMapStage` 可以[单独提交](DAGScheduler.md#submitMapStage)，但它通常是物理执行计划中的一个中间步骤，最后一步则是 [ResultStage](ResultStage.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ShuffleMapStage` takes the following to be created:
+创建 `ShuffleMapStage` 需要以下参数：
 
-* <span id="id"> Stage ID
-* <span id="rdd"> [RDD](../rdd/ShuffleDependency.md#rdd) (of the [ShuffleDependency](#shuffleDep))
-* <span id="numTasks"> Number of tasks
-* <span id="parents"> Parent [Stage](Stage.md)s
-* <span id="firstJobId"> First Job ID (of the [ActiveJob](ActiveJob.md) that created it)
+* <span id="id"> 阶段 ID
+* <span id="rdd"> [ShuffleDependency](#shuffleDep) 的 [RDD](../rdd/ShuffleDependency.md#rdd)
+* <span id="numTasks"> 任务数
+* <span id="parents"> 父 [Stage](Stage.md)
+* <span id="firstJobId"> 第一个作业 ID，即创建它的 [ActiveJob](ActiveJob.md) 的 ID
 * <span id="callSite"> `CallSite`
 * <span id="shuffleDep"> [ShuffleDependency](../rdd/ShuffleDependency.md)
 * <span id="mapOutputTrackerMaster"> [MapOutputTrackerMaster](MapOutputTrackerMaster.md)
-* <span id="resourceProfileId"> Resource Profile ID
+* <span id="resourceProfileId"> 资源配置 ID
 
-`ShuffleMapStage` is created when:
+以下情况会创建 `ShuffleMapStage`：
 
-* `DAGScheduler` is requested to [plan a ShuffleDependency for execution](DAGScheduler.md#createShuffleMapStage)
+* 请求 `DAGScheduler` [为 ShuffleDependency 制订执行计划](DAGScheduler.md#createShuffleMapStage)时
 
-## <span id="findMissingPartitions"> Missing Partitions
+## <span id="findMissingPartitions"> 缺失的分区 { #missing-partitions }
 
 ```scala
 findMissingPartitions(): Seq[Int]
 ```
 
-`findMissingPartitions` requests the [MapOutputTrackerMaster](#mapOutputTrackerMaster) for the [missing partitions](MapOutputTrackerMaster.md#findMissingPartitions) (of the [ShuffleDependency](#shuffleDep)) and returns them.
+`findMissingPartitions` 从 [MapOutputTrackerMaster](#mapOutputTrackerMaster) 获取 [ShuffleDependency](#shuffleDep) [缺失的分区](MapOutputTrackerMaster.md#findMissingPartitions)并返回。
 
-If not available (`MapOutputTrackerMaster` does not track the `ShuffleDependency`), `findMissingPartitions` simply assumes that all the [partitions](Stage.md#numPartitions) are missing.
+如果获取不到，即 `MapOutputTrackerMaster` 没有跟踪该 `ShuffleDependency`，`findMissingPartitions` 就认为所有[分区](Stage.md#numPartitions)都缺失。
 
-`findMissingPartitions` is part of the [Stage](Stage.md#findMissingPartitions) abstraction.
+`findMissingPartitions` 是 [Stage](Stage.md#findMissingPartitions) 抽象的一部分。
 
-## ShuffleMapStage Ready
+## ShuffleMapStage 就绪 { #shufflemapstage-ready }
 
-When "executed", a `ShuffleMapStage` saves **map output files** (for reduce tasks).
+“执行”时，`ShuffleMapStage` 会为 reduce 任务保存 **map 输出文件**。
 
-When [all partitions have shuffle map outputs available](#isAvailable), `ShuffleMapStage` is considered **ready** (_done_ or _available_).
+当[所有分区的 shuffle map 输出都可用](#isAvailable)时，`ShuffleMapStage` 被视为 **就绪**，也称为 *已完成* 或 *可用*。
 
-### <span id="isAvailable"> isAvailable
+### <span id="isAvailable"> isAvailable { #isavailable }
 
 ```scala
 isAvailable: Boolean
 ```
 
-`isAvailable` is `true` when the `ShuffleMapStage` is ready and all partitions have shuffle outputs (i.e. the [numAvailableOutputs](#numAvailableOutputs) is exactly the [numPartitions](Stage.md#numPartitions)).
+当 `ShuffleMapStage` 已就绪且所有分区都有 shuffle 输出，即 [numAvailableOutputs](#numAvailableOutputs) 正好等于 [numPartitions](Stage.md#numPartitions) 时，`isAvailable` 为 `true`。
 
-`isAvailable` is used when:
+以下情况会使用 `isAvailable`：
 
-* `DAGScheduler` is requested to [getMissingParentStages](DAGScheduler.md#getMissingParentStages), [handleMapStageSubmitted](DAGScheduler.md#handleMapStageSubmitted), [submitMissingTasks](DAGScheduler.md#submitMissingTasks), [processShuffleMapStageCompletion](DAGScheduler.md#processShuffleMapStageCompletion), [markMapStageJobsAsFinished](DAGScheduler.md#markMapStageJobsAsFinished) and [stageDependsOn](DAGScheduler.md#stageDependsOn)
+* 调用 `DAGScheduler` 的 [getMissingParentStages](DAGScheduler.md#getMissingParentStages)、[handleMapStageSubmitted](DAGScheduler.md#handleMapStageSubmitted)、[submitMissingTasks](DAGScheduler.md#submitMissingTasks)、[processShuffleMapStageCompletion](DAGScheduler.md#processShuffleMapStageCompletion)、[markMapStageJobsAsFinished](DAGScheduler.md#markMapStageJobsAsFinished) 和 [stageDependsOn](DAGScheduler.md#stageDependsOn) 时
 
-### <span id="numAvailableOutputs"> Available Outputs
+### <span id="numAvailableOutputs"> 可用输出数 { #available-outputs }
 
 ```scala
 numAvailableOutputs: Int
 ```
 
-`numAvailableOutputs` requests the [MapOutputTrackerMaster](#mapOutputTrackerMaster) to [getNumAvailableOutputs](MapOutputTrackerMaster.md#getNumAvailableOutputs) (for the [shuffleId](../rdd/ShuffleDependency.md#shuffleId) of the [ShuffleDependency](#shuffleDep)).
+`numAvailableOutputs` 针对 [ShuffleDependency](#shuffleDep) 的 [shuffleId](../rdd/ShuffleDependency.md#shuffleId)，调用 [MapOutputTrackerMaster](#mapOutputTrackerMaster) 的 [getNumAvailableOutputs](MapOutputTrackerMaster.md#getNumAvailableOutputs)。
 
-`numAvailableOutputs` is used when:
+以下情况会使用 `numAvailableOutputs`：
 
-* `DAGScheduler` is requested to [submitMissingTasks](DAGScheduler.md#submitMissingTasks)
-* `ShuffleMapStage` is requested to [isAvailable](#isAvailable)
+* 调用 `DAGScheduler` 的 [submitMissingTasks](DAGScheduler.md#submitMissingTasks) 时
+* 调用 `ShuffleMapStage` 的 [isAvailable](#isAvailable) 时
 
-## <span id="_mapStageJobs"><span id="mapStageJobs"> Active Jobs
+## <span id="_mapStageJobs"><span id="mapStageJobs"> 活跃作业 { #active-jobs }
 
-`ShuffleMapStage` defines `_mapStageJobs` internal registry of [ActiveJob](ActiveJob.md)s to track jobs that were submitted to execute the stage independently.
+`ShuffleMapStage` 定义了 [ActiveJob](ActiveJob.md) 的内部注册表 `_mapStageJobs`，用来跟踪为单独执行该阶段而提交的作业。
 
-A new job is registered (_added_) in [addActiveJob](#addActiveJob).
+[addActiveJob](#addActiveJob) 会注册（即 *添加*）新作业。
 
-An active job is deregistered (_removed_) in [removeActiveJob](#removeActiveJob).
+[removeActiveJob](#removeActiveJob) 会注销（即 *移除*）活跃作业。
 
-### <span id="addActiveJob"> addActiveJob
+### <span id="addActiveJob"> addActiveJob { #addactivejob }
 
 ```scala
 addActiveJob(
   job: ActiveJob): Unit
 ```
 
-`addActiveJob` adds the given [ActiveJob](ActiveJob.md) to (the front of) the [_mapStageJobs](#_mapStageJobs) list.
+`addActiveJob` 把给定的 [ActiveJob](ActiveJob.md) 添加到 [_mapStageJobs](#_mapStageJobs) 列表的最前面。
 
-`addActiveJob` is used when:
+以下情况会使用 `addActiveJob`：
 
-* `DAGScheduler` is requested to [handleMapStageSubmitted](DAGScheduler.md#handleMapStageSubmitted)
+* 调用 `DAGScheduler` 的 [handleMapStageSubmitted](DAGScheduler.md#handleMapStageSubmitted) 时
 
-### <span id="removeActiveJob"> removeActiveJob
+### <span id="removeActiveJob"> removeActiveJob { #removeactivejob }
 
 ```scala
 removeActiveJob(
   job: ActiveJob): Unit
 ```
 
-`removeActiveJob` removes the [ActiveJob](ActiveJob.md) from the [_mapStageJobs](#_mapStageJobs) registry.
+`removeActiveJob` 从注册表 [_mapStageJobs](#_mapStageJobs) 中移除该 [ActiveJob](ActiveJob.md)。
 
-`removeActiveJob` is used when:
+以下情况会使用 `removeActiveJob`：
 
-* `DAGScheduler` is requested to [cleanupStateForJobAndIndependentStages](DAGScheduler.md#cleanupStateForJobAndIndependentStages)
+* 调用 `DAGScheduler` 的 [cleanupStateForJobAndIndependentStages](DAGScheduler.md#cleanupStateForJobAndIndependentStages) 时
 
-### <span id="mapStageJobs"> mapStageJobs
+### <span id="mapStageJobs"> mapStageJobs { #mapstagejobs }
 
 ```scala
 mapStageJobs: Seq[ActiveJob]
 ```
 
-`mapStageJobs` returns the [_mapStageJobs](#_mapStageJobs) list.
+`mapStageJobs` 返回 [_mapStageJobs](#_mapStageJobs) 列表。
 
-`mapStageJobs` is used when:
+以下情况会使用 `mapStageJobs`：
 
-* `DAGScheduler` is requested to [markMapStageJobsAsFinished](DAGScheduler.md#markMapStageJobsAsFinished)
+* 调用 `DAGScheduler` 的 [markMapStageJobsAsFinished](DAGScheduler.md#markMapStageJobsAsFinished) 时
 
-## Demo: ShuffleMapStage Sharing
+## 演示：共享 ShuffleMapStage { #demo-shufflemapstage-sharing }
 
-A `ShuffleMapStage` can be shared across multiple jobs (if these jobs reuse the same RDDs).
+如果多个作业复用相同的 RDD，`ShuffleMapStage` 就可以在这些作业之间共享。
 
-![Skipped Stages are already-computed ShuffleMapStages](../images/scheduler/dagscheduler-webui-skipped-stages.png)
+![跳过的阶段是已经计算过的 ShuffleMapStage](../images/scheduler/dagscheduler-webui-skipped-stages.png)
 
 ```scala
 val keyValuePairs = sc.parallelize(0 to 5).map((_, 1))
@@ -132,10 +132,10 @@ rdd.count  // (2)
 rdd.count  // (3)
 ```
 
-1. Shuffle at `sortByKey()`
-1. Submits a job with two stages (and two to be executed)
-1. Intentionally repeat the last action that submits a new job with two stages with one being shared as already-computed
+1. 在 `sortByKey()` 处发生 shuffle
+1. 提交一个包含两个阶段的作业，两个阶段都要执行
+1. 特意再次执行上一个行动操作，提交一个包含两个阶段的新作业。其中一个阶段已经计算过，因此可由两个作业共享
 
-## Map Output Files
+## Map 输出文件 { #map-output-files }
 
-`ShuffleMapStage` writes out **map output files** (for a shuffle).
+`ShuffleMapStage` 为 shuffle 写出 **map 输出文件**。
