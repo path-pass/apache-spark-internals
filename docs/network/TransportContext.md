@@ -1,23 +1,23 @@
-# TransportContext
+# TransportContext { #transportcontext }
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`TransportContext` takes the following to be created:
+创建 `TransportContext` 需要以下参数：
 
 * <span id="conf"> [TransportConf](TransportConf.md)
 * <span id="rpcHandler"> `RpcHandler`
-* <span id="closeIdleConnections"> `closeIdleConnections` flag
-* <span id="isClientOnly"> `isClientOnly` flag
+* <span id="closeIdleConnections"> `closeIdleConnections` 标志
+* <span id="isClientOnly"> `isClientOnly` 标志
 
-`TransportContext` is created when:
+以下情况会创建 `TransportContext`：
 
-* `ExternalBlockStoreClient` is requested to [init](../storage/ExternalBlockStoreClient.md#init)
-* `ExternalShuffleService` is requested to [start](../external-shuffle-service/ExternalShuffleService.md#start)
-* `NettyBlockTransferService` is requested to [init](../storage/NettyBlockTransferService.md#init)
-* `NettyRpcEnv` is [created](../rpc/NettyRpcEnv.md#transportContext) and requested to [downloadClient](../rpc/NettyRpcEnv.md#downloadClient)
-* `YarnShuffleService` (Spark on YARN) is requested to `serviceInit`
+* 调用 `ExternalBlockStoreClient` 的 [init](../storage/ExternalBlockStoreClient.md#init) 时
+* 调用 `ExternalShuffleService` 的 [start](../external-shuffle-service/ExternalShuffleService.md#start) 时
+* 调用 `NettyBlockTransferService` 的 [init](../storage/NettyBlockTransferService.md#init) 时
+* [创建](../rpc/NettyRpcEnv.md#transportContext) `NettyRpcEnv` 以及调用其 [downloadClient](../rpc/NettyRpcEnv.md#downloadClient) 时
+* 调用 `YarnShuffleService`（Spark on YARN）的 `serviceInit` 时
 
-## <span id="createServer"> Creating Server
+## <span id="createServer"> 创建服务器 { #creating-server }
 
 ```java
 TransportServer createServer(
@@ -29,16 +29,16 @@ TransportServer createServer(
   List<TransportServerBootstrap> bootstraps)
 ```
 
-`createServer` creates a `TransportServer` (with the [RpcHandler](#rpcHandler) and the input arguments).
+`createServer` 用 [RpcHandler](#rpcHandler) 和输入参数创建一个 `TransportServer`。
 
-`createServer` is used when:
+以下情况会使用 `createServer`：
 
-* `YarnShuffleService` (Spark on YARN) is requested to `serviceInit`
-* `ExternalShuffleService` is requested to [start](../external-shuffle-service/ExternalShuffleService.md#start)
-* `NettyBlockTransferService` is requested to [createServer](../storage/NettyBlockTransferService.md#createServer)
-* `NettyRpcEnv` is requested to [startServer](../rpc/NettyRpcEnv.md#startServer)
+* 调用 `YarnShuffleService`（Spark on YARN）的 `serviceInit` 时
+* 调用 `ExternalShuffleService` 的 [start](../external-shuffle-service/ExternalShuffleService.md#start) 时
+* 调用 `NettyBlockTransferService` 的 [createServer](../storage/NettyBlockTransferService.md#createServer) 时
+* 调用 `NettyRpcEnv` 的 [startServer](../rpc/NettyRpcEnv.md#startServer) 时
 
-## <span id="createClientFactory"> Creating TransportClientFactory
+## <span id="createClientFactory"> 创建 TransportClientFactory { #creating-transportclientfactory }
 
 ```java
 TransportClientFactory createClientFactory() // (1)
@@ -46,12 +46,12 @@ TransportClientFactory createClientFactory(
   List<TransportClientBootstrap> bootstraps)
 ```
 
-1. Uses empty `bootstraps`
+1. 使用空的 `bootstraps`
 
-`createClientFactory` creates a [TransportClientFactory](TransportClientFactory.md) (with itself and the given `TransportClientBootstrap`s).
+`createClientFactory` 用当前 `TransportContext` 实例和给定的 `TransportClientBootstrap` 列表创建一个 [TransportClientFactory](TransportClientFactory.md)。
 
-`createClientFactory` is used when:
+以下情况会使用 `createClientFactory`：
 
-* `ExternalBlockStoreClient` is requested to [init](../storage/ExternalBlockStoreClient.md#init)
-* `NettyBlockTransferService` is requested to [init](../storage/NettyBlockTransferService.md#init)
-* `NettyRpcEnv` is [created](../rpc/NettyRpcEnv.md#clientFactory) and requested to [downloadClient](../rpc/NettyRpcEnv.md#downloadClient)
+* 调用 `ExternalBlockStoreClient` 的 [init](../storage/ExternalBlockStoreClient.md#init) 时
+* 调用 `NettyBlockTransferService` 的 [init](../storage/NettyBlockTransferService.md#init) 时
+* [创建](../rpc/NettyRpcEnv.md#clientFactory) `NettyRpcEnv` 以及调用其 [downloadClient](../rpc/NettyRpcEnv.md#downloadClient) 时

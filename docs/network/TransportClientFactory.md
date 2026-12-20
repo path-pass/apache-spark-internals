@@ -1,19 +1,19 @@
-# TransportClientFactory
+# TransportClientFactory { #transportclientfactory }
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`TransportClientFactory` takes the following to be created:
+创建 `TransportClientFactory` 需要以下参数：
 
 * <span id="context"> [TransportContext](TransportContext.md)
 * <span id="clientBootstraps"> `TransportClientBootstrap`s
 
-`TransportClientFactory` is created when:
+以下情况会创建 `TransportClientFactory`：
 
-* `TransportContext` is requested for a [TransportClientFactory](TransportContext.md#createClientFactory)
+* 从 `TransportContext` 获取 [TransportClientFactory](TransportContext.md#createClientFactory) 时
 
-## Configuration Properties
+## 配置属性 { #configuration-properties }
 
-While being [created](#creating-instance), `TransportClientFactory` requests the given [TransportContext](#context) for the [TransportConf](TransportContext.md#getConf) that is used to access the values of the following (configuration) properties:
+[创建](#creating-instance)时，`TransportClientFactory` 从给定的 [TransportContext](#context) 获取 [TransportConf](TransportContext.md#getConf)，用于读取以下（配置）属性的值：
 
 * [io.numConnectionsPerPeer](TransportConf.md#numConnectionsPerPeer)
 * [io.mode](TransportConf.md#ioMode)
@@ -22,9 +22,9 @@ While being [created](#creating-instance), `TransportClientFactory` requests the
 * [io.retryWait](TransportConf.md#ioRetryWaitTimeMs)
 * [spark.network.sharedByteBufAllocators.enabled](TransportConf.md#sharedByteBufAllocators)
 * [spark.network.io.preferDirectBufs](TransportConf.md#preferDirectBufsForSharedByteBufAllocators)
-* [Module Name](TransportConf.md#getModuleName)
+* [模块名称](TransportConf.md#getModuleName)
 
-## <span id="createClient"> Creating TransportClient
+## <span id="createClient"> 创建 TransportClient { #creating-transportclient }
 
 ```java
 TransportClient createClient(
@@ -38,25 +38,25 @@ TransportClient createClient(
   InetSocketAddress address)
 ```
 
-1. Turns `fastFail` off
+1. 关闭 `fastFail`
 
-`createClient` prints out the following DEBUG message to the logs:
+`createClient` 会记录如下 DEBUG 日志：
 
 ```text
 Creating new connection to [address]
 ```
 
-`createClient` creates a Netty `Bootstrap` and initializes it.
+`createClient` 创建并初始化一个 Netty `Bootstrap`。
 
-`createClient` requests the Netty `Bootstrap` to connect.
+`createClient` 请求该 Netty `Bootstrap` 建立连接。
 
-If successful, `createClient` prints out the following DEBUG message and requests the [TransportClientBootstraps](#clientBootstraps) to `doBootstrap`.
+如果连接成功，`createClient` 会记录如下 DEBUG 日志，并调用 [TransportClientBootstrap](#clientBootstraps) 的 `doBootstrap`。
 
 ```text
 Connection to [address] successful, running bootstraps...
 ```
 
-In the end, `createClient` prints out the following INFO message:
+最后，`createClient` 会记录如下 INFO 日志：
 
 ```text
 Successfully created connection to [address] after [t] ms ([t] ms spent in bootstraps)

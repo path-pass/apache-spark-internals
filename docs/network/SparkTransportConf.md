@@ -1,6 +1,6 @@
-# SparkTransportConf Utility
+# SparkTransportConf 工具 { #sparktransportconf-utility }
 
-## <span id="fromSparkConf"> fromSparkConf
+## <span id="fromSparkConf"> fromSparkConf { #fromsparkconf }
 
 ```scala
 fromSparkConf(
@@ -10,33 +10,33 @@ fromSparkConf(
   role: Option[String] = None): TransportConf // (2)
 ```
 
-1. The given `module` is `shuffle` most of the time except:
-    * `rpc` for [NettyRpcEnv](../rpc/NettyRpcEnv.md#transportConf)
-    * `files` for [NettyRpcEnv](../rpc/NettyRpcEnv.md#downloadClient)
-2. Only defined in [NettyRpcEnv](../rpc/NettyRpcEnv.md#role) to be either `driver` or `executor`
+1. 给定的 `module` 大多数时候是 `shuffle`，但以下情况除外：
+    * 对于 [NettyRpcEnv](../rpc/NettyRpcEnv.md#transportConf)，为 `rpc`
+    * 对于 [NettyRpcEnv](../rpc/NettyRpcEnv.md#downloadClient)，为 `files`
+2. 只在 [NettyRpcEnv](../rpc/NettyRpcEnv.md#role) 中定义，取值为 `driver` 或 `executor`
 
-`fromSparkConf` makes a copy (_clones_) the given [SparkConf](../SparkConf.md).
+`fromSparkConf` 复制（_克隆_）给定的 [SparkConf](../SparkConf.md)。
 
-`fromSparkConf` sets the following configuration properties (for the given `module`):
+`fromSparkConf` 为给定的 `module` 设置以下配置属性：
 
 * `spark.[module].io.serverThreads`
 * `spark.[module].io.clientThreads`
 
-The values are taken using the following properties in the order and until one is found (with `suffix` being `serverThreads` or `clientThreads`, respectively):
+这些值按以下顺序从属性中查找，直到找到为止（`suffix` 分别为 `serverThreads` 或 `clientThreads`）：
 
 1. `spark.[role].[module].io.[suffix]`
 1. `spark.[module].io.[suffix]`
 
-Unless found, `fromSparkConf` defaults to the default number of threads (based on the given `numUsableCores` and not more than `8`).
+如果都没有找到，`fromSparkConf` 使用默认线程数，它根据给定的 `numUsableCores` 计算，且不超过 `8`。
 
-In the end, `fromSparkConf` creates a [TransportConf](TransportConf.md) (for the given `module` and the updated `SparkConf`).
+最后，`fromSparkConf` 用给定的 `module` 和更新后的 `SparkConf` 创建一个 [TransportConf](TransportConf.md)。
 
-`fromSparkConf` is used when:
+以下情况会使用 `fromSparkConf`：
 
-* `SparkEnv` utility is used to [create a SparkEnv](../SparkEnv.md#create) (with the [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) configuration property enabled)
-* `ExternalShuffleService` is [created](../external-shuffle-service/ExternalShuffleService.md#transportConf)
-* `NettyBlockTransferService` is requested to [init](../storage/NettyBlockTransferService.md#transportConf)
-* `NettyRpcEnv` is [created](../rpc/NettyRpcEnv.md#transportConf) and requested for a [downloadClient](../rpc/NettyRpcEnv.md#downloadClient)
-* `IndexShuffleBlockResolver` is [created](../shuffle/IndexShuffleBlockResolver.md#transportConf)
-* `ShuffleBlockPusher` is requested to [initiateBlockPush](../shuffle/ShuffleBlockPusher.md#initiateBlockPush)
-* `BlockManager` is requested to [readDiskBlockFromSameHostExecutor](../storage/BlockManager.md#readDiskBlockFromSameHostExecutor)
+* 在启用配置属性 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) 的情况下，使用 `SparkEnv` 工具[创建 SparkEnv](../SparkEnv.md#create) 时
+* [创建](../external-shuffle-service/ExternalShuffleService.md#transportConf) `ExternalShuffleService` 时
+* 调用 `NettyBlockTransferService` 的 [init](../storage/NettyBlockTransferService.md#transportConf) 时
+* [创建](../rpc/NettyRpcEnv.md#transportConf) `NettyRpcEnv` 以及从中获取 [downloadClient](../rpc/NettyRpcEnv.md#downloadClient) 时
+* [创建](../shuffle/IndexShuffleBlockResolver.md#transportConf) `IndexShuffleBlockResolver` 时
+* 调用 `ShuffleBlockPusher` 的 [initiateBlockPush](../shuffle/ShuffleBlockPusher.md#initiateBlockPush) 时
+* 调用 `BlockManager` 的 [readDiskBlockFromSameHostExecutor](../storage/BlockManager.md#readDiskBlockFromSameHostExecutor) 时
