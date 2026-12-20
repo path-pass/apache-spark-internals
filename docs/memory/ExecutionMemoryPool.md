@@ -1,19 +1,19 @@
-# ExecutionMemoryPool
+# ExecutionMemoryPool { #executionmemorypool }
 
-`ExecutionMemoryPool` is a [MemoryPool](MemoryPool.md).
+`ExecutionMemoryPool` 是一种 [MemoryPool](MemoryPool.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExecutionMemoryPool` takes the following to be created:
+创建 `ExecutionMemoryPool` 需要以下参数：
 
-* <span id="lock"> Lock Object
-* <span id="memoryMode"> `MemoryMode` (`ON_HEAP` or `OFF_HEAP`)
+* <span id="lock"> 锁对象
+* <span id="memoryMode"> `MemoryMode`（`ON_HEAP` 或 `OFF_HEAP`）
 
-`ExecutionMemoryPool` is created when:
+以下情况会创建 `ExecutionMemoryPool`：
 
-* `MemoryManager` is created (and initializes [on-heap](MemoryManager.md#onHeapExecutionMemoryPool) and [off-heap](MemoryManager.md#offHeapExecutionMemoryPool) execution memory pools)
+* 创建 `MemoryManager` 并初始化[堆内](MemoryManager.md#onHeapExecutionMemoryPool)和[堆外](MemoryManager.md#offHeapExecutionMemoryPool)执行内存池时
 
-## <span id="acquireMemory"> Acquiring Memory
+## <span id="acquireMemory"> 获取内存 { #acquiring-memory }
 
 ```scala
 acquireMemory(
@@ -23,8 +23,8 @@ acquireMemory(
   computeMaxPoolSize: () => Long = () => poolSize): Long
 ```
 
-`acquireMemory`...FIXME
+`acquireMemory`……FIXME
 
-`acquireMemory` is used when:
+以下情况会使用 `acquireMemory`：
 
-* `UnifiedMemoryManager` is requested to [acquire execution memory](UnifiedMemoryManager.md#acquireExecutionMemory)
+* 请求 `UnifiedMemoryManager` [获取执行内存](UnifiedMemoryManager.md#acquireExecutionMemory)时

@@ -1,56 +1,56 @@
-# MemoryPool
+# MemoryPool { #memorypool }
 
-`MemoryPool` is an [abstraction](#contract) of [memory pools](#implementations).
+`MemoryPool` 是[内存池](#implementations)的[抽象](#contract)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="memoryUsed"> Size of Memory Used
+### <span id="memoryUsed"> 已用内存大小 { #size-of-memory-used }
 
 ```scala
 memoryUsed: Long
 ```
 
-Used when:
+以下情况会使用：
 
-* `MemoryPool` is requested for the [amount of free memory](#memoryFree) and [decrementPoolSize](#decrementPoolSize)
+* 从 `MemoryPool` 获取[空闲内存量](#memoryFree)以及调用它的 [decrementPoolSize](#decrementPoolSize) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [ExecutionMemoryPool](ExecutionMemoryPool.md)
 * [StorageMemoryPool](StorageMemoryPool.md)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`MemoryPool` takes the following to be created:
+创建 `MemoryPool` 需要以下参数：
 
-* <span id="lock"> Lock Object
+* <span id="lock"> 锁对象
 
-??? note "Abstract Class"
-    `MemoryPool` is an abstract class and cannot be created directly. It is created indirectly for the [concrete MemoryPools](#implementations).
+??? note "抽象类"
+    `MemoryPool` 是抽象类，不能直接创建。创建 MemoryPool 的[具体实现](#implementations)时，会间接创建它。
 
-## <span id="memoryFree"> Free Memory
+## <span id="memoryFree"> 空闲内存 { #free-memory }
 
 ```scala
 memoryFree
 ```
 
-`memoryFree`...FIXME
+`memoryFree`……FIXME
 
-`memoryFree` is used when:
+以下情况会使用 `memoryFree`：
 
-* `ExecutionMemoryPool` is requested to [acquireMemory](ExecutionMemoryPool.md#acquireMemory)
-* `StorageMemoryPool` is requested to [acquireMemory](StorageMemoryPool.md#acquireMemory) and [freeSpaceToShrinkPool](StorageMemoryPool.md#freeSpaceToShrinkPool)
-* `UnifiedMemoryManager` is requested to acquire [execution](UnifiedMemoryManager.md#acquireExecutionMemory) and [storage](UnifiedMemoryManager.md#acquireStorageMemory) memory
+* 调用 `ExecutionMemoryPool` 的 [acquireMemory](ExecutionMemoryPool.md#acquireMemory) 时
+* 调用 `StorageMemoryPool` 的 [acquireMemory](StorageMemoryPool.md#acquireMemory) 和 [freeSpaceToShrinkPool](StorageMemoryPool.md#freeSpaceToShrinkPool) 时
+* 请求 `UnifiedMemoryManager` 获取[执行](UnifiedMemoryManager.md#acquireExecutionMemory)内存和[存储](UnifiedMemoryManager.md#acquireStorageMemory)内存时
 
-## <span id="decrementPoolSize"> decrementPoolSize
+## <span id="decrementPoolSize"> decrementPoolSize { #decrementpoolsize }
 
 ```scala
 decrementPoolSize(
   delta: Long): Unit
 ```
 
-`decrementPoolSize`...FIXME
+`decrementPoolSize`……FIXME
 
-`decrementPoolSize` is used when:
+以下情况会使用 `decrementPoolSize`：
 
-* `UnifiedMemoryManager` is requested to [acquireExecutionMemory](UnifiedMemoryManager.md#acquireExecutionMemory) and [acquireStorageMemory](UnifiedMemoryManager.md#acquireStorageMemory)
+* 调用 `UnifiedMemoryManager` 的 [acquireExecutionMemory](UnifiedMemoryManager.md#acquireExecutionMemory) 和 [acquireStorageMemory](UnifiedMemoryManager.md#acquireStorageMemory) 时

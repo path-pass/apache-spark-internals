@@ -1,36 +1,36 @@
-# StorageMemoryPool
+# StorageMemoryPool { #storagememorypool }
 
-`StorageMemoryPool` is a [MemoryPool](MemoryPool.md).
+`StorageMemoryPool` 是一种 [MemoryPool](MemoryPool.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`StorageMemoryPool` takes the following to be created:
+创建 `StorageMemoryPool` 需要以下参数：
 
-* <span id="lock"> Lock Object
-* <span id="memoryMode"> `MemoryMode` (`ON_HEAP` or `OFF_HEAP`)
+* <span id="lock"> 锁对象
+* <span id="memoryMode"> `MemoryMode`（`ON_HEAP` 或 `OFF_HEAP`）
 
-`StorageMemoryPool` is created when:
+以下情况会创建 `StorageMemoryPool`：
 
-* `MemoryManager` is created (and initializes [on-heap](MemoryManager.md#onHeapStorageMemoryPool) and [off-heap](MemoryManager.md#offHeapStorageMemoryPool) storage memory pools)
+* 创建 `MemoryManager` 并初始化[堆内](MemoryManager.md#onHeapStorageMemoryPool)和[堆外](MemoryManager.md#offHeapStorageMemoryPool)存储内存池时
 
-## <span id="_memoryStore"><span id="memoryStore"><span id="setMemoryStore"> MemoryStore
+## <span id="_memoryStore"><span id="memoryStore"><span id="setMemoryStore"> MemoryStore { #memorystore }
 
-`StorageMemoryPool` is given a [MemoryStore](../storage/MemoryStore.md) when `MemoryManager` is requested to [associate one with the on- and off-heap storage memory pools](MemoryManager.md#setMemoryStore).
+请求 `MemoryManager` [将 MemoryStore 与堆内和堆外存储内存池关联](MemoryManager.md#setMemoryStore)时，它会将该 [MemoryStore](../storage/MemoryStore.md) 传给 `StorageMemoryPool`。
 
-`StorageMemoryPool` uses the `MemoryStore` (to [evict blocks](../storage/MemoryStore.md#evictBlocksToFreeSpace)) when requested to:
+在执行以下操作时，`StorageMemoryPool` 会使用该 `MemoryStore` [驱逐数据块](../storage/MemoryStore.md#evictBlocksToFreeSpace)：
 
-* [Acquire Memory](#acquireMemory)
-* [Free Space to Shrink Pool](#freeSpaceToShrinkPool)
+* [获取内存](#acquireMemory)
+* [释放空间以缩小内存池](#freeSpaceToShrinkPool)
 
-## <span id="memoryUsed"><span id="_memoryUsed"> Size of Memory Used
+## <span id="memoryUsed"><span id="_memoryUsed"> 已用内存大小 { #size-of-memory-used }
 
-`StorageMemoryPool` keeps track of the size of the memory [acquired](#acquireMemory).
+`StorageMemoryPool` 跟踪已[获取](#acquireMemory)的内存大小。
 
-The size descreases when `StorageMemoryPool` is requested to [releaseMemory](#releaseMemory) or [releaseAllMemory](#releaseAllMemory).
+调用 `StorageMemoryPool` 的 [releaseMemory](#releaseMemory) 或 [releaseAllMemory](#releaseAllMemory) 时，已用内存量会减少。
 
-`memoryUsed` is part of the [MemoryPool](MemoryPool.md#memoryUsed) abstraction.
+`memoryUsed` 是 [MemoryPool](MemoryPool.md#memoryUsed) 抽象的一部分。
 
-## <span id="acquireMemory"> Acquiring Memory
+## <span id="acquireMemory"> 获取内存 { #acquiring-memory }
 
 ```scala
 acquireMemory(
@@ -42,21 +42,21 @@ acquireMemory(
   numBytesToFree: Long): Boolean
 ```
 
-`acquireMemory`...FIXME
+`acquireMemory`……FIXME
 
-`acquireMemory` is used when:
+以下情况会使用 `acquireMemory`：
 
-* `UnifiedMemoryManager` is requested to [acquire storage memory](UnifiedMemoryManager.md#acquireStorageMemory)
+* 请求 `UnifiedMemoryManager` [获取存储内存](UnifiedMemoryManager.md#acquireStorageMemory)时
 
-## <span id="freeSpaceToShrinkPool"> Freeing Space to Shrink Pool
+## <span id="freeSpaceToShrinkPool"> 释放空间以缩小内存池 { #freeing-space-to-shrink-pool }
 
 ```scala
 freeSpaceToShrinkPool(
   spaceToFree: Long): Long
 ```
 
-`freeSpaceToShrinkPool`...FIXME
+`freeSpaceToShrinkPool`……FIXME
 
-`freeSpaceToShrinkPool` is used when:
+以下情况会使用 `freeSpaceToShrinkPool`：
 
-* `UnifiedMemoryManager` is requested to [acquire execution memory](UnifiedMemoryManager.md#acquireExecutionMemory)
+* 请求 `UnifiedMemoryManager` [获取执行内存](UnifiedMemoryManager.md#acquireExecutionMemory)时

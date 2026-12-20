@@ -1,14 +1,14 @@
-# MemoryConsumer
+# MemoryConsumer { #memoryconsumer }
 
-`MemoryConsumer` is an [abstraction](#contract) of [memory consumers](#implementations) (of [TaskMemoryManager](TaskMemoryManager.md#consumers)) that support [spilling](#spill).
+`MemoryConsumer` 是对 [TaskMemoryManager](TaskMemoryManager.md#consumers) 所管理的、支持[溢写](#spill)的[内存消费者](#implementations)的[抽象](#contract)。
 
-`MemoryConsumer`s correspond to individual operators and data structures within a task. `TaskMemoryManager` receives memory allocation requests from `MemoryConsumer`s and issues callbacks to consumers in order to trigger [spilling](#spill) when running low on memory.
+`MemoryConsumer` 对应任务中的各个算子和数据结构。`TaskMemoryManager` 接收来自 `MemoryConsumer` 的内存分配请求，并在内存不足时回调这些消费者以触发[溢写](#spill)。
 
-A `MemoryConsumer` basically tracks [how much memory is allocated](#used).
+`MemoryConsumer` 的主要作用是跟踪[已分配的内存量](#used)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="spill"> Spilling
+### <span id="spill"> 溢写 { #spilling }
 
 ```java
 void spill() // (1)
@@ -17,29 +17,29 @@ long spill(
   MemoryConsumer trigger)
 ```
 
-1. Uses `MAX_VALUE` for the size and this `MemoryConsumer`
+1. 以 `MAX_VALUE` 作为大小，以当前 `MemoryConsumer` 作为溢写的触发者
 
-Used when:
+以下情况会使用：
 
-* `TaskMemoryManager` is requested to [acquire execution memory](TaskMemoryManager.md#acquireExecutionMemory) (and [trySpillAndAcquire](TaskMemoryManager.md#trySpillAndAcquire))
-* `ShuffleExternalSorter` is requested to [growPointerArrayIfNecessary](../shuffle/ShuffleExternalSorter.md#growPointerArrayIfNecessary), [insertRecord](../shuffle/ShuffleExternalSorter.md#insertRecord)
-* `UnsafeExternalSorter` is requested to [createWithExistingInMemorySorter](UnsafeExternalSorter.md#createWithExistingInMemorySorter),  [growPointerArrayIfNecessary](UnsafeExternalSorter.md#growPointerArrayIfNecessary), [insertRecord](UnsafeExternalSorter.md#insertRecord), [merge](UnsafeExternalSorter.md#merge)
+* 请求 `TaskMemoryManager` [获取执行内存](TaskMemoryManager.md#acquireExecutionMemory)，并执行 [trySpillAndAcquire](TaskMemoryManager.md#trySpillAndAcquire) 时
+* 调用 `ShuffleExternalSorter` 的 [growPointerArrayIfNecessary](../shuffle/ShuffleExternalSorter.md#growPointerArrayIfNecessary) 和 [insertRecord](../shuffle/ShuffleExternalSorter.md#insertRecord) 时
+* 调用 `UnsafeExternalSorter` 的 [createWithExistingInMemorySorter](UnsafeExternalSorter.md#createWithExistingInMemorySorter)、[growPointerArrayIfNecessary](UnsafeExternalSorter.md#growPointerArrayIfNecessary)、[insertRecord](UnsafeExternalSorter.md#insertRecord) 和 [merge](UnsafeExternalSorter.md#merge) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [BytesToBytesMap](../BytesToBytesMap.md)
 * [ShuffleExternalSorter](../shuffle/ShuffleExternalSorter.md)
 * [Spillable](../shuffle/Spillable.md)
 * [UnsafeExternalSorter](UnsafeExternalSorter.md)
-* _a few others_
+* _其他一些实现_
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`MemoryConsumer` takes the following to be created:
+创建 `MemoryConsumer` 需要以下参数：
 
 * <span id="taskMemoryManager"> [TaskMemoryManager](TaskMemoryManager.md)
-* <span id="pageSize"> Page Size
-* <span id="mode"> `MemoryMode` (`ON_HEAP` or `OFF_HEAP`)
+* <span id="pageSize"> 页大小
+* <span id="mode"> `MemoryMode`（`ON_HEAP` 或 `OFF_HEAP`）
 
-??? note "Abstract Class"
-    `MemoryConsumer` is an abstract class and cannot be created directly. It is created indirectly for the [concrete MemoryConsumers](#implementations).
+??? note "抽象类"
+    `MemoryConsumer` 是抽象类，不能直接创建。创建 MemoryConsumer 的[具体实现](#implementations)时，会间接创建它。

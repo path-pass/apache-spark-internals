@@ -1,28 +1,28 @@
-# UnsafeExternalSorter
+# UnsafeExternalSorter { #unsafeexternalsorter }
 
-`UnsafeExternalSorter` is a [MemoryConsumer](MemoryConsumer.md).
+`UnsafeExternalSorter` 是一种 [MemoryConsumer](MemoryConsumer.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`UnsafeExternalSorter` takes the following to be created:
+创建 `UnsafeExternalSorter` 需要以下参数：
 
 * <span id="taskMemoryManager"> [TaskMemoryManager](TaskMemoryManager.md)
 * <span id="blockManager"> [BlockManager](../storage/BlockManager.md)
 * <span id="serializerManager"> [SerializerManager](../serializer/SerializerManager.md)
 * <span id="taskContext"> [TaskContext](../scheduler/TaskContext.md)
-* <span id="recordComparatorSupplier"> RecordComparator Supplier
+* <span id="recordComparatorSupplier"> RecordComparator 的 Supplier
 * <span id="prefixComparator"> `PrefixComparator`
-* <span id="initialSize"> Initial Size
-* <span id="pageSizeBytes"> Page size (in bytes)
+* <span id="initialSize"> 初始大小
+* <span id="pageSizeBytes"> 页大小（字节）
 * <span id="numElementsForSpillThreshold"> numElementsForSpillThreshold
 * <span id="existingInMemorySorter"> [UnsafeInMemorySorter](UnsafeInMemorySorter.md)
-* <span id="canUseRadixSort"> `canUseRadixSort` flag
+* <span id="canUseRadixSort"> `canUseRadixSort` 标志
 
-`UnsafeExternalSorter` is created when:
+以下情况会创建 `UnsafeExternalSorter`：
 
-* `UnsafeExternalSorter` utility is used to [createWithExistingInMemorySorter](#createWithExistingInMemorySorter) and [create](#create)
+* 使用 `UnsafeExternalSorter` 工具执行 [createWithExistingInMemorySorter](#createWithExistingInMemorySorter) 和 [create](#create) 时
 
-## <span id="createWithExistingInMemorySorter"> createWithExistingInMemorySorter
+## <span id="createWithExistingInMemorySorter"> createWithExistingInMemorySorter { #createwithexistinginmemorysorter }
 
 ```java
 UnsafeExternalSorter createWithExistingInMemorySorter(
@@ -39,13 +39,13 @@ UnsafeExternalSorter createWithExistingInMemorySorter(
   long existingMemoryConsumption)
 ```
 
-`createWithExistingInMemorySorter`...FIXME
+`createWithExistingInMemorySorter`……FIXME
 
-`createWithExistingInMemorySorter` is used when:
+以下情况会使用 `createWithExistingInMemorySorter`：
 
-* `UnsafeKVExternalSorter` is created
+* 创建 `UnsafeKVExternalSorter` 时
 
-## <span id="create"> create
+## <span id="create"> create { #create }
 
 ```java
 UnsafeExternalSorter create(
@@ -61,8 +61,8 @@ UnsafeExternalSorter create(
   boolean canUseRadixSort)
 ```
 
-`create` creates a new [UnsafeExternalSorter](#creating-instance) with no [UnsafeInMemorySorter](#existingInMemorySorter) given (`null`).
+`create` 创建一个新的 [UnsafeExternalSorter](#creating-instance)，此时传入的 [UnsafeInMemorySorter](#existingInMemorySorter) 参数为 `null`。
 
-`create` is used when:
+以下情况会使用 `create`：
 
-* `UnsafeExternalRowSorter` and `UnsafeKVExternalSorter` are created
+* 创建 `UnsafeExternalRowSorter` 和 `UnsafeKVExternalSorter` 时
