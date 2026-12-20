@@ -3,13 +3,13 @@ tags:
   - DeveloperApi
 ---
 
-# PartitionEvaluator
+# PartitionEvaluator { #partitionevaluator }
 
-`PartitionEvaluator[T, U]` is an [abstraction](#contract) of [partition evaluators](#implementations) that can [compute (_evaluate_) one or more RDD partitions](#eval).
+`PartitionEvaluator[T, U]` 是[分区求值器](#implementations)的[抽象](#contract)，可以[计算（_求值_）一个或多个 RDD 分区](#eval)。
 
-## Contract
+## 契约 { #contract }
 
-### Evaluate Partitions { #eval }
+### 计算分区 { #eval }
 
 ```scala
 eval(
@@ -17,12 +17,12 @@ eval(
   inputs: Iterator[T]*): Iterator[U]
 ```
 
-Used when:
+以下情况会使用：
 
-* `MapPartitionsWithEvaluatorRDD` is requested to [compute a partition](rdd/MapPartitionsWithEvaluatorRDD.md#compute)
-* `ZippedPartitionsWithEvaluatorRDD` is requested to [compute a partition](rdd/ZippedPartitionsWithEvaluatorRDD.md#compute)
+* 请求 `MapPartitionsWithEvaluatorRDD` [计算分区](rdd/MapPartitionsWithEvaluatorRDD.md#compute)时
+* 请求 `ZippedPartitionsWithEvaluatorRDD` [计算分区](rdd/ZippedPartitionsWithEvaluatorRDD.md#compute)时
 
-## Implementations
+## 实现 { #implementations }
 
 !!! note
-    No built-in implementations available in Spark Core (but [Spark SQL]({{ book.spark_sql }})).
+    Spark Core 中没有内置实现，但 [Spark SQL]({{ book.spark_sql }}) 中有。

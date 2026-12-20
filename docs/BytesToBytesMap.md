@@ -1,61 +1,61 @@
-# BytesToBytesMap
+# BytesToBytesMap { #bytestobytesmap }
 
-`BytesToBytesMap` is a [memory consumer](memory/MemoryConsumer.md) that supports [spilling](#spill).
+`BytesToBytesMap` 是一种支持[溢写](#spill)的[内存消费者](memory/MemoryConsumer.md)。
 
 !!! note "Spark SQL"
-    `BytesToBytesMap` is used in [Spark SQL]({{ book.spark_sql }}) only in the following:
+    在 [Spark SQL]({{ book.spark_sql }}) 中，只有以下组件使用 `BytesToBytesMap`：
 
     * [UnsafeFixedWidthAggregationMap]({{ book.spark_sql }}/UnsafeFixedWidthAggregationMap)
     * [UnsafeHashedRelation]({{ book.spark_sql }}/UnsafeHashedRelation)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`BytesToBytesMap` takes the following to be created:
+创建 `BytesToBytesMap` 需要以下参数：
 
 * <span id="taskMemoryManager"> [TaskMemoryManager](memory/TaskMemoryManager.md)
 * <span id="blockManager"> [BlockManager](storage/BlockManager.md)
 * <span id="serializerManager"> [SerializerManager](serializer/SerializerManager.md)
-* <span id="initialCapacity"> Initial Capacity
-* <span id="loadFactor"> Load Factor (default: `0.5`)
-* <span id="pageSizeBytes"> Page Size (bytes)
+* <span id="initialCapacity"> 初始容量
+* <span id="loadFactor"> 负载因子（默认值：`0.5`）
+* <span id="pageSizeBytes"> 页大小（字节）
 
-`BytesToBytesMap` is created when:
+以下情况会创建 `BytesToBytesMap`：
 
-* `UnsafeFixedWidthAggregationMap` ([Spark SQL]({{ book.spark_sql }}/UnsafeFixedWidthAggregationMap)) is created
-* `UnsafeHashedRelation` ([Spark SQL]({{ book.spark_sql }}/UnsafeHashedRelation)) is created
+* 创建 `UnsafeFixedWidthAggregationMap`（[Spark SQL]({{ book.spark_sql }}/UnsafeFixedWidthAggregationMap)）时
+* 创建 `UnsafeHashedRelation`（[Spark SQL]({{ book.spark_sql }}/UnsafeHashedRelation)）时
 
-## <span id="destructiveIterator"> Destructive MapIterator
+## <span id="destructiveIterator"> 破坏性 MapIterator { #destructive-mapiterator }
 
 ```java
 MapIterator destructiveIterator
 ```
 
-`BytesToBytesMap` defines a reference to a "destructive" `MapIterator` (if ever created for `UnsafeFixedWidthAggregationMap` ([Spark SQL]({{ book.spark_sql }}/UnsafeFixedWidthAggregationMap#mapLocationIterator))).
+`BytesToBytesMap` 定义了一个指向“破坏性”`MapIterator` 的引用（如果曾为 `UnsafeFixedWidthAggregationMap`（[Spark SQL]({{ book.spark_sql }}/UnsafeFixedWidthAggregationMap#mapLocationIterator)）创建过）。
 
-The `destructiveIterator` reference is in two states:
+引用 `destructiveIterator` 有两种状态：
 
-* Undefined (`null`) initially when `BytesToBytesMap` is [created](#creating-instance)
-* The `MapIterator` if [created](#destructiveIterator)
+* [创建](#creating-instance) `BytesToBytesMap` 时，初始为未定义（`null`）
+* 如果已[创建](#destructiveIterator)，则为该 `MapIterator`
 
-### <span id="destructiveIterator"> Creating Destructive MapIterator
+### <span id="destructiveIterator"> 创建破坏性 MapIterator { #creating-destructive-mapiterator }
 
 ```scala
 MapIterator destructiveIterator()
 ```
 
-`destructiveIterator` [updatePeakMemoryUsed](#updatePeakMemoryUsed) and then creates a `MapIterator` with the following:
+`destructiveIterator` 执行 [updatePeakMemoryUsed](#updatePeakMemoryUsed)，然后用以下内容创建一个 `MapIterator`：
 
-* [numValues](#numValues) for the number of records
-* A new `Location`
-* Destructive flag enabled (`true`)
+* 记录数为 [numValues](#numValues)
+* 一个新的 `Location`
+* 启用破坏性标志（`true`）
 
 ---
 
-`destructiveIterator` is used when:
+以下情况会使用 `destructiveIterator`：
 
-* `UnsafeFixedWidthAggregationMap` ([Spark SQL]({{ book.spark_sql }}/UnsafeFixedWidthAggregationMap#mapLocationIterator)) is created
+* 创建 `UnsafeFixedWidthAggregationMap`（[Spark SQL]({{ book.spark_sql }}/UnsafeFixedWidthAggregationMap#mapLocationIterator)）时
 
-## <span id="spill"> Spilling
+## <span id="spill"> 溢写 { #spilling }
 
 ```java
 long spill(
@@ -63,56 +63,56 @@ long spill(
   MemoryConsumer trigger)
 ```
 
-`spill` is part of the [MemoryConsumer](memory/MemoryConsumer.md#spill) abstraction.
+`spill` 是 [MemoryConsumer](memory/MemoryConsumer.md#spill) 抽象的一部分。
 
 ---
 
-Only when the given [MemoryConsumer](memory/MemoryConsumer.md) is not this `BytesToBytesMap` and the [destructive MapIterator](#destructiveIterator) has been used, `spill` requests the destructive `MapIterator` to `spill` (the given `size` bytes).
+只有当给定的 [MemoryConsumer](memory/MemoryConsumer.md) 不是该 `BytesToBytesMap`，且已使用[破坏性 MapIterator](#destructiveIterator) 时，`spill` 才会调用该破坏性 `MapIterator` 的 `spill`，溢写给定的 `size` 字节。
 
-`spill` returns `0` when the `trigger` is this `BytesToBytesMap` or there is no [destructiveIterator](#destructiveIterator) in use. Otherwise, `spill` returns how much bytes the [destructiveIterator](#destructiveIterator) managed to release.
+如果 `trigger` 就是该 `BytesToBytesMap`，或者没有正在使用的 [destructiveIterator](#destructiveIterator)，`spill` 返回 `0`；否则返回 [destructiveIterator](#destructiveIterator) 实际释放的字节数。
 
-## <span id="numValues"> numValues
+## <span id="numValues"> numValues { #numvalues }
 
-`numValues` registry is `0` after [reset](#reset).
+调用 [reset](#reset) 后，计数器 `numValues` 为 `0`。
 
-`numValues` is incremented when `Location` is requested to `append`
+调用 `Location` 的 `append` 时，`numValues` 会加一
 
-`numValues` can never be bigger than maximum capacity of this `BytesToBytesMap` or [growthThreshold](#growthThreshold).
+`numValues` 永远不会大于该 `BytesToBytesMap` 的最大容量或 [growthThreshold](#growthThreshold)。
 
-## <span id="MAX_CAPACITY"> Maximum Capacity
+## <span id="MAX_CAPACITY"> 最大容量 { #maximum-capacity }
 
-`BytesToBytesMap` supports up to `1 << 29` keys.
+`BytesToBytesMap` 最多支持 `1 << 29` 个键。
 
-`BytesToBytesMap` makes sure that the [initialCapacity](#initialCapacity) is not bigger when [creted](#creating-instance).
+[创建](#creating-instance)时，`BytesToBytesMap` 会确保 [initialCapacity](#initialCapacity) 不超过该值。
 
-## <span id="allocate"> Allocating Memory
+## <span id="allocate"> 分配内存 { #allocating-memory }
 
 ```java
 void allocate(
   int capacity)
 ```
 
-`allocate`...FIXME
+`allocate`……FIXME
 
 ---
 
-`allocate` is used when:
+以下情况会使用 `allocate`：
 
-* `BytesToBytesMap` is [created](#creating-instance), [reset](#reset), [growAndRehash](#growAndRehash)
+* [创建](#creating-instance) `BytesToBytesMap`，以及调用其 [reset](#reset)、[growAndRehash](#growAndRehash) 时
 
-## <span id="growAndRehash"> Growing Memory And Rehashing
+## <span id="growAndRehash"> 扩容并重新哈希 { #growing-memory-and-rehashing }
 
 ```java
 void growAndRehash()
 ```
 
-`growAndRehash`...FIXME
+`growAndRehash`……FIXME
 
 ---
 
-`growAndRehash` is used when:
+以下情况会使用 `growAndRehash`：
 
-* `Location` is requested to `append` (a new value for a key)
+* 调用 `Location` 的 `append`（为某个键追加新值）时
 
 <!---
 ## Review Me

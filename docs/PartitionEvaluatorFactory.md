@@ -3,28 +3,28 @@ tags:
   - DeveloperApi
 ---
 
-# PartitionEvaluatorFactory
+# PartitionEvaluatorFactory { #partitionevaluatorfactory }
 
-`PartitionEvaluatorFactory[T, U]` is an [abstraction](#contract) of [PartitionEvaluator factories](#implementations).
+`PartitionEvaluatorFactory[T, U]` 是 [PartitionEvaluator 工厂](#implementations)的[抽象](#contract)。
 
-`PartitionEvaluatorFactory` is a `Serializable` ([Java]({{ java.api }}/java/io/Serializable.html)).
+`PartitionEvaluatorFactory` 是 `Serializable`（[Java]({{ java.api }}/java/io/Serializable.html)）。
 
-## Contract
+## 契约 { #contract }
 
-### Creating PartitionEvaluator { #createEvaluator }
+### 创建 PartitionEvaluator { #createEvaluator }
 
 ```scala
 createEvaluator(): PartitionEvaluator[T, U]
 ```
 
-Creates a [PartitionEvaluator](PartitionEvaluator.md)
+创建 [PartitionEvaluator](PartitionEvaluator.md)
 
-Used when:
+以下情况会使用：
 
-* `MapPartitionsWithEvaluatorRDD` is requested to [compute a partition](rdd/MapPartitionsWithEvaluatorRDD.md#compute)
-* `ZippedPartitionsWithEvaluatorRDD` is requested to [compute a partition](rdd/ZippedPartitionsWithEvaluatorRDD.md#compute)
+* 请求 `MapPartitionsWithEvaluatorRDD` [计算分区](rdd/MapPartitionsWithEvaluatorRDD.md#compute)时
+* 请求 `ZippedPartitionsWithEvaluatorRDD` [计算分区](rdd/ZippedPartitionsWithEvaluatorRDD.md#compute)时
 
-## Implementations
+## 实现 { #implementations }
 
 !!! note
-    No built-in implementations available in Spark Core (but [Spark SQL]({{ book.spark_sql }})).
+    Spark Core 中没有内置实现，但 [Spark SQL]({{ book.spark_sql }}) 中有。

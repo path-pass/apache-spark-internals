@@ -1,13 +1,13 @@
-# ExecutorDeadException
+# ExecutorDeadException { #executordeadexception }
 
-`ExecutorDeadException` is a `SparkException`.
+`ExecutorDeadException` 是一种 `SparkException`。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExecutorDeadException` takes the following to be created:
+创建 `ExecutorDeadException` 需要以下参数：
 
-* <span id="message"> Error message
+* <span id="message"> 错误消息
 
-`ExecutorDeadException` is created when:
+以下情况会创建 `ExecutorDeadException`：
 
-* `NettyBlockTransferService` is requested to [fetch blocks](storage/NettyBlockTransferService.md#fetchBlocks)
+* 请求 `NettyBlockTransferService` [拉取数据块](storage/NettyBlockTransferService.md#fetchBlocks)时

@@ -1,55 +1,57 @@
-== [[InterruptibleIterator]] InterruptibleIterator -- Iterator With Support For Task Cancellation
+== [[InterruptibleIterator]] InterruptibleIterator：支持任务取消的迭代器
 
-`InterruptibleIterator` is a custom Scala https://www.scala-lang.org/api/2.11.x/index.html#scala.collection.Iterator[Iterator] that supports task cancellation, i.e. <<hasNext, stops iteration when a task was interrupted (cancelled)>>.
+`InterruptibleIterator` 是一种支持任务取消的自定义 Scala [Iterator](https://www.scala-lang.org/api/2.11.x/index.html#scala.collection.Iterator)，即<<hasNext, 任务被中断（取消）时停止迭代>>。
 
-Quoting the official Scala https://www.scala-lang.org/api/2.11.x/index.html#scala.collection.Iterator[Iterator] documentation:
+引用 Scala [Iterator](https://www.scala-lang.org/api/2.11.x/index.html#scala.collection.Iterator) 的官方文档：
 
 > *Iterators* are data structures that allow to iterate over a sequence of elements. They have a `hasNext` method for checking if there is a next element available, and a `next` method which returns the next element and discards it from the iterator.
+>
+> （迭代器是可以遍历元素序列的数据结构。它有一个 `hasNext` 方法，用于检查是否还有下一个元素；还有一个 `next` 方法，返回下一个元素并将其从迭代器中丢弃。）
 
-`InterruptibleIterator` is <<creating-instance, created>> when:
+以下情况会<<creating-instance, 创建>> `InterruptibleIterator`：
 
-* `RDD` is requested to rdd:RDD.md#getOrCompute[get or compute a RDD partition]
+* 请求 `RDD` rdd:RDD.md#getOrCompute[获取或计算 RDD 分区]时
 
-* [CoGroupedRDD](rdd/CoGroupedRDD.md#compute), rdd:HadoopRDD.md#compute[HadoopRDD], rdd:NewHadoopRDD.md#compute[NewHadoopRDD], rdd:ParallelCollectionRDD.md#compute[ParallelCollectionRDD] are requested to `compute` a partition
+* 调用 [CoGroupedRDD](rdd/CoGroupedRDD.md#compute)、rdd:HadoopRDD.md#compute[HadoopRDD]、rdd:NewHadoopRDD.md#compute[NewHadoopRDD]、rdd:ParallelCollectionRDD.md#compute[ParallelCollectionRDD] 的 `compute` 计算分区时
 
-* `BlockStoreShuffleReader` is requested to shuffle:BlockStoreShuffleReader.md#read[read combined key-value records for a reduce task]
+* 请求 `BlockStoreShuffleReader` shuffle:BlockStoreShuffleReader.md#read[为 reduce 任务读取合并后的键值记录]时
 
-* `PairRDDFunctions` is requested to rdd:PairRDDFunctions.md#combineByKeyWithClassTag[combineByKeyWithClassTag]
+* 调用 `PairRDDFunctions` 的 rdd:PairRDDFunctions.md#combineByKeyWithClassTag[combineByKeyWithClassTag] 时
 
-* Spark SQL's `DataSourceRDD` and `JDBCRDD` are requested to `compute` a partition
+* 调用 Spark SQL 的 `DataSourceRDD` 和 `JDBCRDD` 的 `compute` 计算分区时
 
-* Spark SQL's `RangeExec` physical operator is requested to `doExecute`
+* 调用 Spark SQL 的物理算子 `RangeExec` 的 `doExecute` 时
 
-* PySpark's `BasePythonRunner` is requested to `compute`
+* 调用 PySpark 的 `BasePythonRunner` 的 `compute` 时
 
 [[creating-instance]]
-`InterruptibleIterator` takes the following when created:
+创建 `InterruptibleIterator` 需要以下参数：
 
 * [[context]] [TaskContext](scheduler/TaskContext.md)
 * [[delegate]] Scala `Iterator[T]`
 
-NOTE: `InterruptibleIterator` is a Developer API which is a lower-level, unstable API intended for Spark developers that may change or be removed in minor versions of Apache Spark.
+NOTE: `InterruptibleIterator` 是 Developer API，即面向 Spark 开发者的底层不稳定 API，可能会在 Apache Spark 的次要版本中变更或移除。
 
-=== [[hasNext]] `hasNext` Method
+=== [[hasNext]] `hasNext` 方法
 
 [source, scala]
 ----
 hasNext: Boolean
 ----
 
-NOTE: `hasNext` is part of ++https://www.scala-lang.org/api/2.11.x/index.html#scala.collection.Iterator@hasNext:Boolean++[Iterator Contract] to test whether this iterator can provide another element.
+NOTE: `hasNext` 是 [Iterator 契约](https://www.scala-lang.org/api/2.11.x/index.html#scala.collection.Iterator@hasNext:Boolean)的一部分，用于测试该迭代器能否再提供一个元素。
 
-`hasNext` requests the <<context, TaskContext>> to [kill the task if interrupted](scheduler/TaskContext.md#killTaskIfInterrupted) (that simply throws a `TaskKilledException` that in turn breaks the task execution).
+`hasNext` 请求 <<context, TaskContext>> [在任务被中断时杀死任务](scheduler/TaskContext.md#killTaskIfInterrupted)，即直接抛出 `TaskKilledException`，从而中断任务执行。
 
-In the end, `hasNext` requests the <<delegate, delegate Iterator>> to `hasNext`.
+最后，`hasNext` 调用<<delegate, 被委托迭代器>>的 `hasNext`。
 
-=== [[next]] `next` Method
+=== [[next]] `next` 方法
 
 [source, scala]
 ----
 next(): T
 ----
 
-NOTE: `next` is part of ++https://www.scala-lang.org/api/2.11.x/index.html#scala.collection.Iterator@next():A++[Iterator Contract] to produce the next element of this iterator.
+NOTE: `next` 是 [Iterator 契约](https://www.scala-lang.org/api/2.11.x/index.html#scala.collection.Iterator@next():A)的一部分，用于生成该迭代器的下一个元素。
 
-`next` simply requests the <<delegate, delegate Iterator>> to `next`.
+`next` 只是调用<<delegate, 被委托迭代器>>的 `next`。
