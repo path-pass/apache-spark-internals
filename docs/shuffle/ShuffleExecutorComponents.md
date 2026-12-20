@@ -1,10 +1,10 @@
-# ShuffleExecutorComponents
+# ShuffleExecutorComponents { #shuffleexecutorcomponents }
 
-`ShuffleExecutorComponents` is an [abstraction](#contract) of [executor shuffle builders](#implementations).
+`ShuffleExecutorComponents` 是对 [executor 端的 shuffle 构建器](#implementations)的[抽象](#contract)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="createMapOutputWriter"> createMapOutputWriter
+### <span id="createMapOutputWriter"> createMapOutputWriter { #createmapoutputwriter }
 
 ```java
 ShuffleMapOutputWriter createMapOutputWriter(
@@ -13,15 +13,15 @@ ShuffleMapOutputWriter createMapOutputWriter(
   int numPartitions) throws IOException
 ```
 
-Creates a [ShuffleMapOutputWriter](ShuffleMapOutputWriter.md)
+创建一个 [ShuffleMapOutputWriter](ShuffleMapOutputWriter.md)
 
-Used when:
+以下情况会使用：
 
-* `BypassMergeSortShuffleWriter` is requested to [write records](BypassMergeSortShuffleWriter.md#write)
-* `UnsafeShuffleWriter` is requested to [mergeSpills](UnsafeShuffleWriter.md#mergeSpills) and [mergeSpillsUsingStandardWriter](UnsafeShuffleWriter.md#mergeSpillsUsingStandardWriter)
-* `SortShuffleWriter` is requested to [write records](SortShuffleWriter.md#write)
+* 请求 `BypassMergeSortShuffleWriter` [写入记录](BypassMergeSortShuffleWriter.md#write)时
+* 调用 `UnsafeShuffleWriter` 的 [mergeSpills](UnsafeShuffleWriter.md#mergeSpills) 和 [mergeSpillsUsingStandardWriter](UnsafeShuffleWriter.md#mergeSpillsUsingStandardWriter) 时
+* 请求 `SortShuffleWriter` [写入记录](SortShuffleWriter.md#write)时
 
-### <span id="createSingleFileMapOutputWriter"> createSingleFileMapOutputWriter
+### <span id="createSingleFileMapOutputWriter"> createSingleFileMapOutputWriter { #createsinglefilemapoutputwriter }
 
 ```java
 Optional<SingleSpillShuffleMapOutputWriter> createSingleFileMapOutputWriter(
@@ -29,15 +29,15 @@ Optional<SingleSpillShuffleMapOutputWriter> createSingleFileMapOutputWriter(
   long mapId) throws IOException
 ```
 
-Creates a [SingleSpillShuffleMapOutputWriter](SingleSpillShuffleMapOutputWriter.md)
+创建一个 [SingleSpillShuffleMapOutputWriter](SingleSpillShuffleMapOutputWriter.md)
 
-Default: empty
+默认：空
 
-Used when:
+以下情况会使用：
 
-* `UnsafeShuffleWriter` is requested to [mergeSpills](UnsafeShuffleWriter.md#mergeSpills)
+* 调用 `UnsafeShuffleWriter` 的 [mergeSpills](UnsafeShuffleWriter.md#mergeSpills) 时
 
-### <span id="initializeExecutor"> initializeExecutor
+### <span id="initializeExecutor"> initializeExecutor { #initializeexecutor }
 
 ```java
 void initializeExecutor(
@@ -46,10 +46,10 @@ void initializeExecutor(
   Map<String, String> extraConfigs);
 ```
 
-Used when:
+以下情况会使用：
 
-* `SortShuffleManager` utility is used to [loadShuffleExecutorComponents](SortShuffleManager.md#loadShuffleExecutorComponents)
+* 使用 `SortShuffleManager` 工具执行 [loadShuffleExecutorComponents](SortShuffleManager.md#loadShuffleExecutorComponents) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [LocalDiskShuffleExecutorComponents](LocalDiskShuffleExecutorComponents.md)

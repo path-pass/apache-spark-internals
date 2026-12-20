@@ -1,15 +1,15 @@
-# ExecutorResourceInfo
+# ExecutorResourceInfo { #executorresourceinfo }
 
-`ExecutorResourceInfo` is a [ResourceAllocator](ResourceAllocator.md).
+`ExecutorResourceInfo` 是一种 [ResourceAllocator](ResourceAllocator.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExecutorResourceInfo` takes the following to be created:
+创建 `ExecutorResourceInfo` 需要以下参数：
 
-* <span id="name"> Resource Name
-* <span id="addresses"> Addresses
-* <span id="numParts"> Number of slots (per address)
+* <span id="name"> 资源名称
+* <span id="addresses"> 地址
+* <span id="numParts">（每个地址的）槽位数
 
-`ExecutorResourceInfo` is created when:
+以下情况会创建 `ExecutorResourceInfo`：
 
-* `DriverEndpoint` is requested to [handle a RegisterExecutor event](../scheduler/DriverEndpoint.md#RegisterExecutor)
+* 请求 `DriverEndpoint` [处理 RegisterExecutor 事件](../scheduler/DriverEndpoint.md#RegisterExecutor)时

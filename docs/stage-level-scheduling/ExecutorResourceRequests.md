@@ -1,27 +1,27 @@
-# ExecutorResourceRequests
+# ExecutorResourceRequests { #executorresourcerequests }
 
-`ExecutorResourceRequests` is a set of [ExecutorResourceRequest](ExecutorResourceRequest.md)s for Spark developers to (programmatically) specify resources for an RDD to be applied at stage level:
+`ExecutorResourceRequests` 是一组 [ExecutorResourceRequest](ExecutorResourceRequest.md)。Spark 开发者可以通过编程方式为 RDD 指定资源需求，这些需求在阶段级别生效：
 
 * `cores`
 * `memory`
 * `memoryOverhead`
 * `offHeap`
 * `pyspark.memory`
-* [custom resource](#resource)
+* [自定义资源](#resource)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExecutorResourceRequests` takes no arguments to be created.
+创建 `ExecutorResourceRequests` 不需要参数。
 
-`ExecutorResourceRequests` is created when:
+以下情况会创建 `ExecutorResourceRequests`：
 
-* `ResourceProfile` utility is used to [get the default executor resource requests (for tasks)](ResourceProfile.md#getDefaultExecutorResources)
+* 使用 `ResourceProfile` 工具[获取任务所需的默认 executor 资源请求](ResourceProfile.md#getDefaultExecutorResources)时
 
-## Serializable
+## Serializable { #serializable }
 
-`ExecutorResourceRequests` is a `Serializable` ([Java]({{ java.api }}/java/io/Serializable.html)).
+`ExecutorResourceRequests` 实现了 `Serializable` 接口（[Java]({{ java.api }}/java/io/Serializable.html)）。
 
-## <span id="resource"> resource
+## <span id="resource"> resource { #resource }
 
 ```scala
 resource(
@@ -31,21 +31,21 @@ resource(
   vendor: String = ""): this.type
 ```
 
-`resource` creates a [ExecutorResourceRequest](ExecutorResourceRequest.md) and registers it under `resourceName`.
+`resource` 创建一个 [ExecutorResourceRequest](ExecutorResourceRequest.md)，并以 `resourceName` 为名注册。
 
-`resource` is used when:
+以下情况会使用 `resource`：
 
-* `ResourceProfile` utility is used for the [default executor resources](ResourceProfile.md#getDefaultExecutorResources)
+* 使用 `ResourceProfile` 工具获取[默认 executor 资源](ResourceProfile.md#getDefaultExecutorResources)时
 
-## <span id="toString"> Text Representation
+## <span id="toString"> 文本表示 { #text-representation }
 
-`ExecutorResourceRequests` presents itself as:
+`ExecutorResourceRequests` 的文本表示如下：
 
 ```text
 Executor resource requests: [_executorResources]
 ```
 
-## Demo
+## 演示 { #demo }
 
 ```scala
 import org.apache.spark.resource.ExecutorResourceRequests

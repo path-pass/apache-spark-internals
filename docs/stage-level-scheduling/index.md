@@ -1,31 +1,31 @@
-# Stage-Level Scheduling
+# 阶段级调度 { #stage-level-scheduling }
 
-**Stage-Level Scheduling** uses [ResourceProfile](ResourceProfile.md)s for the following:
+**阶段级调度** 使用 [ResourceProfile](ResourceProfile.md) 实现以下目标：
 
-* Spark developers can specify task and executor resource requirements at stage level
-* Spark (Scheduler) uses the stage-level requirements to acquire the necessary resources and executors and schedule tasks based on the per-stage requirements
+* Spark 开发者可以在阶段级别指定任务和 executor 的资源需求
+* Spark（调度器）根据阶段级需求获取所需的资源和 executor，并按每个阶段的需求调度任务
 
 !!! note "Apache Spark 3.1.1"
-    Stage-Level Scheduling was introduced in Apache Spark 3.1.1 (cf. [SPARK-27495](https://issues.apache.org/jira/browse/SPARK-27495))
+    阶段级调度是在 Apache Spark 3.1.1 中引入的（参见 [SPARK-27495](https://issues.apache.org/jira/browse/SPARK-27495)）
 
-## Resource Profiles
+## 资源配置 { #resource-profiles }
 
-Resource Profiles are managed by [ResourceProfileManager](ResourceProfileManager.md).
+资源配置由 [ResourceProfileManager](ResourceProfileManager.md) 管理。
 
-The [Default ResourceProfile](ResourceProfileManager.md#defaultProfile) is known by ID `0`.
+[默认 ResourceProfile](ResourceProfileManager.md#defaultProfile) 的 ID 为 `0`。
 
-**Custom Resource Profiles** are [ResourceProfile](ResourceProfile.md)s with non-`0` IDs.
-Custom Resource Profiles are only supported on YARN, Kubernetes and Spark Standalone.
+**自定义资源配置** 是 ID 不为 `0` 的 [ResourceProfile](ResourceProfile.md)。
+只有 YARN、Kubernetes 和 Spark Standalone 支持自定义资源配置。
 
-`ResourceProfile`s are associated with an `RDD` using [withResources](../rdd/RDD.md#withResources) operator.
+`ResourceProfile` 通过 [withResources](../rdd/RDD.md#withResources) 算子与 `RDD` 关联。
 
-## Resource Requests
+## 资源请求 { #resource-requests }
 
-### Executor
+### Executor { #executor }
 
-Executor Resource Requests are specified using [executorResources](ResourceProfile.md#executorResources) of a `ResourceProfile`.
+executor 资源请求通过 `ResourceProfile` 的 [executorResources](ResourceProfile.md#executorResources) 指定。
 
-Executor Resource Requests can be the following [built-in resources](ResourceProfile.md#allSupportedExecutorResources):
+executor 可以请求以下[内置资源](ResourceProfile.md#allSupportedExecutorResources)：
 
 * `cores`
 * `memory`
@@ -33,34 +33,34 @@ Executor Resource Requests can be the following [built-in resources](ResourcePro
 * `pyspark.memory`
 * `offHeap`
 
-Other (deployment environment-specific) executor resource requests can be defined as [Custom Executor Resources](ResourceProfile.md#getCustomExecutorResources).
+对于特定部署环境下的其他 executor 资源需求，可以定义[自定义 executor 资源](ResourceProfile.md#getCustomExecutorResources)。
 
-### Task
+### 任务 { #task }
 
-[Default Task Resources](ResourceProfile.md#getDefaultTaskResources) are specified based on [spark.task.cpus](../configuration-properties.md#spark.task.cpus) and [spark.task.resource](ResourceUtils.md#addTaskResourceRequests)-prefixed configuration properties.
+[默认任务资源](ResourceProfile.md#getDefaultTaskResources)根据 [spark.task.cpus](../configuration-properties.md#spark.task.cpus) 和以 [spark.task.resource](ResourceUtils.md#addTaskResourceRequests) 为前缀的配置属性指定。
 
-## SparkListenerResourceProfileAdded
+## SparkListenerResourceProfileAdded { #sparklistenerresourceprofileadded }
 
-`ResourceProfile`s can be monitored using [SparkListenerResourceProfileAdded](SparkListenerResourceProfileAdded.md).
+可以通过 [SparkListenerResourceProfileAdded](SparkListenerResourceProfileAdded.md) 监控 `ResourceProfile`。
 
-## Dynamic Allocation
+## 动态分配 { #dynamic-allocation }
 
-[Dynamic Allocation of Executors](../dynamic-allocation/index.md) is not supported.
+不支持 [Executor 动态分配](../dynamic-allocation/index.md)。
 
-## Demo
+## 演示 { #demo }
 
-### Describe Distributed Computation
+### 描述分布式计算 { #describe-distributed-computation }
 
-Let's describe a distributed computation (using [RDD API](../rdd/index.md)) over a 10-record dataset.
+下面使用 [RDD API](../rdd/index.md) 描述如何对一个包含 10 条记录的数据集进行分布式计算。
 
 ```scala
 val rdd = sc.range(0, 9)
 ```
 
-### Describe Required Resources
+### 描述所需资源 { #describe-required-resources }
 
-!!! note "Optional Step"
-    This demo assumes to be executed in `local` deployment mode (that supports the [default ResourceProfile](#resource-profiles) only) and so the step is considered optional until a supported cluster manager is used.
+!!! note "可选步骤"
+    本演示假定在 `local` 部署模式下执行（该模式只支持[默认 ResourceProfile](#resource-profiles)），因此，只要尚未使用支持阶段级调度的集群管理器，就可以跳过这一步。
 
 ```scala
 import org.apache.spark.resource.ResourceProfileBuilder
@@ -73,12 +73,12 @@ scala> println(rp1.toString)
 Profile: id = 1, executor resources: , task resources:
 ```
 
-### Configure Default ResourceProfile
+### 配置默认 ResourceProfile { #configure-default-resourceprofile }
 
 !!! note "FIXME"
-    Use `spark.task.resource`-prefixed properties per [ResourceUtils](ResourceUtils.md#addTaskResourceRequests).
+    按照 [ResourceUtils](ResourceUtils.md#addTaskResourceRequests) 的说明，使用以 `spark.task.resource` 为前缀的属性。
 
-### Associate Required Resources to Distributed Computation
+### 把所需资源关联到分布式计算 { #associate-required-resources-to-distributed-computation }
 
 ```scala
 rdd.withResources(rp1)
@@ -94,9 +94,9 @@ org.apache.spark.SparkException: TaskResourceProfiles are only supported for Sta
 ```
 
 ??? note "SPARK-43912"
-    Reported as [SPARK-43912 Incorrect SparkException for Stage-Level Scheduling in local mode](https://issues.apache.org/jira/browse/SPARK-43912).
+    该问题已提交至 JIRA，参见 [SPARK-43912 Incorrect SparkException for Stage-Level Scheduling in local mode](https://issues.apache.org/jira/browse/SPARK-43912)。
 
-    Until it is fixed, enable [Dynamic Allocation](../dynamic-allocation/index.md).
+    在修复之前，请启用[动态分配](../dynamic-allocation/index.md)。
 
     ```shell
     $ ./bin/spark-shell -c spark.dynamicAllocation.enabled=true

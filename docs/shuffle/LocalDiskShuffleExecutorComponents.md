@@ -1,13 +1,13 @@
-# LocalDiskShuffleExecutorComponents
+# LocalDiskShuffleExecutorComponents { #localdiskshuffleexecutorcomponents }
 
-`LocalDiskShuffleExecutorComponents` is a [ShuffleExecutorComponents](ShuffleExecutorComponents.md).
+`LocalDiskShuffleExecutorComponents` 是一种 [ShuffleExecutorComponents](ShuffleExecutorComponents.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`LocalDiskShuffleExecutorComponents` takes the following to be created:
+创建 `LocalDiskShuffleExecutorComponents` 需要以下参数：
 
 * <span id="sparkConf"> [SparkConf](../SparkConf.md)
 
-`LocalDiskShuffleExecutorComponents` is created when:
+以下情况会创建 `LocalDiskShuffleExecutorComponents`：
 
-* `LocalDiskShuffleDataIO` is requested for a [ShuffleExecutorComponents](LocalDiskShuffleDataIO.md#executor)
+* 从 `LocalDiskShuffleDataIO` 获取 [ShuffleExecutorComponents](LocalDiskShuffleDataIO.md#executor) 时

@@ -102,6 +102,7 @@
 | shuffle / shuffle dependency | shuffle（不译）/ shuffle 依赖 |
 | signature | 签名 |
 | speculative execution | 推测执行 |
+| resource profile / ResourceProfile | 资源配置（类名 `ResourceProfile` 保留）；不译“配置文件” |
 | spill | 溢写 |
 | stage | 阶段 |
 | storage level | 存储级别 |

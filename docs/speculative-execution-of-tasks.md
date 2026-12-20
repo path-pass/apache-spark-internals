@@ -1,22 +1,22 @@
-# Speculative Execution of Tasks
+# 任务推测执行 { #speculative-execution-of-tasks }
 
-*Speculative tasks* (also *speculatable tasks* or *task strugglers*) are tasks that run slower than most (FIXME the setting) of the all tasks in a job.
+*推测任务*（也称 *可推测任务* 或 *掉队任务*）是指比作业中大多数任务（FIXME 具体设置）运行得更慢的任务。
 
-*Speculative execution of tasks* is a health-check procedure that checks for tasks to be *speculated*, i.e. running slower in a stage than the median of all successfully completed tasks in a taskset (FIXME the setting). Such slow tasks will be re-submitted to another worker. It will not stop the slow tasks, but run a new copy in parallel.
+*任务推测执行* 是一种健康检查流程，用于找出需要 *推测执行* 的任务，即在某个阶段中，运行时长超过该任务集中所有已成功完成的任务的运行时长中位数的任务（FIXME 具体设置）。Spark 会把这类慢任务重新提交给另一个 worker，同时保留原任务并并行运行一个新副本。
 
-The thread starts as `TaskSchedulerImpl` starts in spark-cluster.md[clustered deployment modes] with configuration-properties.md#spark.speculation[spark.speculation] enabled. It executes periodically every configuration-properties.md#spark.speculation.interval[spark.speculation.interval] after the initial `spark.speculation.interval` passes.
+在 spark-cluster.md[集群部署模式]下，如果启用了 configuration-properties.md#spark.speculation[spark.speculation]，这个线程会随 `TaskSchedulerImpl` 一起启动。等待一个 `spark.speculation.interval` 后，该线程每隔 configuration-properties.md#spark.speculation.interval[spark.speculation.interval] 执行一次。
 
-When enabled, you should see the following INFO message in the logs:
+启用后，日志中应能看到以下 INFO 消息：
 
 [source,plaintext]
 ----
 Starting speculative execution thread
 ----
 
-It works as scheduler:TaskSchedulerImpl.md#task-scheduler-speculation[`task-scheduler-speculation` daemon thread pool] (using `j.u.c.ScheduledThreadPoolExecutor` with core pool size of 1).
+推测执行使用 scheduler:TaskSchedulerImpl.md#task-scheduler-speculation[`task-scheduler-speculation` 守护线程池](使用核心线程数为 1 的 `j.u.c.ScheduledThreadPoolExecutor`）。
 
-The job with speculatable tasks should finish while speculative tasks are running, and it will leave these tasks running - no KILL command yet.
+含有可推测任务的作业应该会在推测任务仍在运行时完成，这些任务会继续运行，此时尚未发出 KILL 命令。
 
-It uses `checkSpeculatableTasks` method that asks `rootPool` to check for speculatable tasks. If there are any, `SchedulerBackend` is called for scheduler:SchedulerBackend.md#reviveOffers[reviveOffers].
+它使用 `checkSpeculatableTasks` 方法，请求 `rootPool` 检查是否有可推测任务。如果有，就调用 `SchedulerBackend` 的 scheduler:SchedulerBackend.md#reviveOffers[reviveOffers]。
 
-CAUTION: FIXME How does Spark handle repeated results of speculative tasks since there are copies launched?
+CAUTION: FIXME 既然会启动副本，Spark 如何处理推测任务的重复结果？

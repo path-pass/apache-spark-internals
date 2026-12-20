@@ -1,15 +1,15 @@
-# ShuffleDataIOUtils
+# ShuffleDataIOUtils { #shuffledataioutils }
 
-## <span id="loadShuffleDataIO"> Loading ShuffleDataIO
+## <span id="loadShuffleDataIO"> 加载 ShuffleDataIO { #loading-shuffledataio }
 
 ```scala
 loadShuffleDataIO(
   conf: SparkConf): ShuffleDataIO
 ```
 
-`loadShuffleDataIO` uses the [spark.shuffle.sort.io.plugin.class](../configuration-properties.md#spark.shuffle.sort.io.plugin.class) configuration property to load the [ShuffleDataIO](ShuffleDataIO.md).
+`loadShuffleDataIO` 根据配置属性 [spark.shuffle.sort.io.plugin.class](../configuration-properties.md#spark.shuffle.sort.io.plugin.class) 加载 [ShuffleDataIO](ShuffleDataIO.md)。
 
-`loadShuffleDataIO` is used when:
+以下情况会使用 `loadShuffleDataIO`：
 
-* `SparkContext` is [created](../SparkContext.md#shuffleDriverComponents)
-* `SortShuffleManager` utility is used to [loadShuffleExecutorComponents](SortShuffleManager.md#loadShuffleExecutorComponents)
+* [创建](../SparkContext.md#shuffleDriverComponents) `SparkContext` 时
+* 使用 `SortShuffleManager` 工具执行 [loadShuffleExecutorComponents](SortShuffleManager.md#loadShuffleExecutorComponents) 时

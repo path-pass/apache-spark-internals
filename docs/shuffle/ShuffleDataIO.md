@@ -1,29 +1,29 @@
-# ShuffleDataIO
+# ShuffleDataIO { #shuffledataio }
 
-`ShuffleDataIO` is an [abstraction](#contract) of pluggable [temporary shuffle block store plugins](#implementations) for storing shuffle blocks in arbitrary storage backends.
+`ShuffleDataIO` 是对可插拔的[临时 shuffle 数据块存储插件](#implementations)的[抽象](#contract)，这些插件可以把 shuffle 数据块存储到任意存储后端。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="driver"> ShuffleDriverComponents
+### <span id="driver"> ShuffleDriverComponents { #shuffledrivercomponents }
 
 ```java
 ShuffleDriverComponents driver()
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkContext` is [created](../SparkContext.md#shuffleDriverComponents)
+* [创建](../SparkContext.md#shuffleDriverComponents) `SparkContext` 时
 
-### <span id="executor"> ShuffleExecutorComponents
+### <span id="executor"> ShuffleExecutorComponents { #shuffleexecutorcomponents }
 
 ```java
 ShuffleExecutorComponents executor()
 ```
 
-Used when:
+以下情况会使用：
 
-* `SortShuffleManager` utility is used to [load the ShuffleExecutorComponents](SortShuffleManager.md#loadShuffleExecutorComponents)
+* 使用 `SortShuffleManager` 工具[加载 ShuffleExecutorComponents](SortShuffleManager.md#loadShuffleExecutorComponents) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [LocalDiskShuffleDataIO](LocalDiskShuffleDataIO.md)

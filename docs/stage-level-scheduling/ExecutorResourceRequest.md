@@ -1,19 +1,19 @@
-# ExecutorResourceRequest
+# ExecutorResourceRequest { #executorresourcerequest }
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExecutorResourceRequest` takes the following to be created:
+创建 `ExecutorResourceRequest` 需要以下参数：
 
-* <span id="resourceName"> Resource Name
-* <span id="amount"> Amount
-* <span id="discoveryScript"> Discovery Script
-* <span id="vendor"> Vendor
+* <span id="resourceName"> 资源名称
+* <span id="amount"> 数量
+* <span id="discoveryScript"> 资源发现脚本
+* <span id="vendor"> 供应商
 
-`ExecutorResourceRequest` is created when:
+以下情况会创建 `ExecutorResourceRequest`：
 
-* `ExecutorResourceRequests` is requested to [memory](ExecutorResourceRequests.md#memory), [offHeapMemory](ExecutorResourceRequests.md#offHeapMemory), [memoryOverhead](ExecutorResourceRequests.md#memoryOverhead), [pysparkMemory](ExecutorResourceRequests.md#pysparkMemory), [cores](ExecutorResourceRequests.md#cores) and [resource](ExecutorResourceRequests.md#resource)
-* `JsonProtocol` utility is used to [executorResourceRequestFromJson](../history-server/JsonProtocol.md#executorResourceRequestFromJson)
+* 调用 `ExecutorResourceRequests` 的 [memory](ExecutorResourceRequests.md#memory)、[offHeapMemory](ExecutorResourceRequests.md#offHeapMemory)、[memoryOverhead](ExecutorResourceRequests.md#memoryOverhead)、[pysparkMemory](ExecutorResourceRequests.md#pysparkMemory)、[cores](ExecutorResourceRequests.md#cores) 和 [resource](ExecutorResourceRequests.md#resource) 时
+* 使用 `JsonProtocol` 工具执行 [executorResourceRequestFromJson](../history-server/JsonProtocol.md#executorResourceRequestFromJson) 时
 
-## Serializable
+## Serializable { #serializable }
 
-`ExecutorResourceRequest` is a `Serializable` ([Java]({{ java.api }}/java/io/Serializable.html)).
+`ExecutorResourceRequest` 实现了 `Serializable` 接口（[Java]({{ java.api }}/java/io/Serializable.html)）。

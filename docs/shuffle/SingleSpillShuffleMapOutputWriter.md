@@ -1,3 +1,3 @@
-# SingleSpillShuffleMapOutputWriter
+# SingleSpillShuffleMapOutputWriter { #singlespillshufflemapoutputwriter }
 
-`SingleSpillShuffleMapOutputWriter` is...FIXME
+`SingleSpillShuffleMapOutputWriter` 是……FIXME
