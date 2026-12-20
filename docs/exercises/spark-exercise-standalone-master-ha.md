@@ -1,14 +1,14 @@
-== Spark Standalone - Using ZooKeeper for High-Availability of Master
+== Spark Standalone：用 ZooKeeper 实现 Master 高可用
 
-TIP: Read  ../spark-standalone-Master.md#recovery-mode[Recovery Mode] to know the theory.
+TIP: 阅读 ../spark-standalone-Master.md#recovery-mode[恢复模式]，了解相关原理。
 
-You're going to start two standalone Masters.
+你将启动两个 standalone Master。
 
-You'll need 4 terminals (adjust addresses as needed):
+你需要 4 个终端（根据需要调整地址）：
 
-Start ZooKeeper.
+启动 ZooKeeper。
 
-Create a configuration file `ha.conf` with the content as follows:
+创建配置文件 `ha.conf`，内容如下：
 
 ```
 spark.deploy.recoveryMode=ZOOKEEPER
@@ -16,15 +16,15 @@ spark.deploy.zookeeper.url=<zookeeper_host>:2181
 spark.deploy.zookeeper.dir=/spark
 ```
 
-Start the first standalone Master.
+启动第一个 standalone Master。
 
 ```
 ./sbin/start-master.sh -h localhost -p 7077 --webui-port 8080 --properties-file ha.conf
 ```
 
-Start the second standalone Master.
+启动第二个 standalone Master。
 
-NOTE: It is not possible to start another instance of standalone Master on the same machine using `./sbin/start-master.sh`. The reason is that the script assumes one instance per machine only. We're going to change the script to make it possible.
+NOTE: 无法用 `./sbin/start-master.sh` 在同一台机器上再启动一个 standalone Master 实例，因为该脚本假定每台机器只有一个实例。我们将修改脚本，使之成为可能。
 
 ```
 $ cp ./sbin/start-master{,-2}.sh
@@ -42,7 +42,7 @@ $ grep "CLASS 2" ./sbin/start-master-2.sh
 $ ./sbin/start-master-2.sh -h localhost -p 17077 --webui-port 18080 --properties-file ha.conf
 ```
 
-You can check how many instances you're currently running using `jps` command as follows:
+可以像下面这样用命令 `jps` 查看当前运行的实例数：
 
 ```
 $ jps -lm
@@ -52,20 +52,20 @@ $ jps -lm
 4778 org.apache.zookeeper.server.quorum.QuorumPeerMain config/zookeeper.properties
 ```
 
-Start a standalone Worker.
+启动一个 standalone Worker。
 
 ```
 ./sbin/start-slave.sh spark://localhost:7077,localhost:17077
 ```
 
-Start Spark shell.
+启动 Spark shell。
 
 ```
 ./bin/spark-shell --master spark://localhost:7077,localhost:17077
 ```
 
-Wait till the Spark shell connects to an active standalone Master.
+等待 Spark shell 连接到活跃的 standalone Master。
 
-Find out which standalone Master is active (there can only be one). Kill it. Observe how the other standalone Master takes over and lets the Spark shell register with itself. Check out the master's UI.
+找出哪个 standalone Master 处于活跃状态（只能有一个），杀死它。观察另一个 standalone Master 如何接管，并让 Spark shell 向该 Master 注册。查看该 master 的 UI。
 
-Optionally, kill the worker, make sure it goes away instantly in the active master's logs.
+还可以杀死 worker，并通过活跃 master 的日志确认该 worker 已立即退出。

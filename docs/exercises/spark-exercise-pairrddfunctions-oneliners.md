@@ -1,10 +1,10 @@
-== Exercise: One-liners using PairRDDFunctions
+== 练习：用 PairRDDFunctions 写单行代码
 
-This is a set of one-liners to give you a entry point into using rdd:PairRDDFunctions.md[PairRDDFunctions].
+这组单行代码可以帮助你初步掌握 rdd:PairRDDFunctions.md[PairRDDFunctions] 的用法。
 
-=== Exercise
+=== 练习
 
-How would you go about solving a requirement to pair elements of the same key and creating a new RDD out of the matched values?
+如果需求是把键相同的元素两两配对，并用配对后的值创建一个新的 RDD，你会怎么做？
 
 [source, scala]
 ----

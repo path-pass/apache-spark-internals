@@ -1,8 +1,8 @@
-== Exercise: Learning Jobs and Partitions Using take Action
+== 练习：通过行动操作 take 了解作业与分区
 
-The exercise aims for introducing `take` action and using `spark-shell` and web UI. It should introduce you to the concepts of partitions and jobs.
+本练习旨在介绍行动操作 `take`，以及 `spark-shell` 和 Web UI 的使用，带你了解分区和作业的概念。
 
-The following snippet creates an RDD of 16 elements with 16 partitions.
+下面的代码片段创建一个包含 16 个元素、16 个分区的 RDD。
 
 ```
 scala> val r1 = sc.parallelize(0 to 15, 16)
@@ -38,18 +38,18 @@ scala> r1.foreachPartition(it => println(">>> partition size: " + it.size))
 >>> partition size: 1
 ```
 
-All 16 partitions have one element.
+16 个分区各有一个元素。
 
-When you execute `r1.take(1)` only one job gets run since it is enough to compute one task on one partition.
+执行 `r1.take(1)` 时只会运行一个作业，因为只需在一个分区上执行一个任务。
 
-CAUTION: FIXME Snapshot from web UI - note the number of tasks
+CAUTION: FIXME Web UI 截图：注意任务数
 
-However, when you execute `r1.take(2)` two jobs get run as the implementation assumes one job with one partition, and if the elements didn't total to the number of elements requested in `take`, quadruple the partitions to work on in the following jobs.
+然而，执行 `r1.take(2)` 时会运行两个作业，因为 `take` 的实现假定第一个作业只需处理一个分区；如果得到的元素总数没有达到 `take` 请求的元素数，后续作业要处理的分区数就变为原来的 4 倍。
 
-CAUTION: FIXME Snapshot from web UI - note the number of tasks
+CAUTION: FIXME Web UI 截图：注意任务数
 
-Can you guess how many jobs are run for `r1.take(15)`? How many tasks per job?
+你能猜出 `r1.take(15)` 会运行多少个作业吗？每个作业有多少个任务？
 
-CAUTION: FIXME Snapshot from web UI - note the number of tasks
+CAUTION: FIXME Web UI 截图：注意任务数
 
-Answer: 3.
+答案：3。
