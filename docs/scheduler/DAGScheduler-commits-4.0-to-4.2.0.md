@@ -1,15 +1,15 @@
 ---
-title: DAGScheduler Commits
+title: DAGScheduler 提交记录
 subtitle: v4.0.0..v4.2.0
 ---
 
-# DAGScheduler Commits &mdash; v4.0.0..v4.2.0
+# DAGScheduler 提交记录：v4.0.0..v4.2.0 { #dagscheduler-commits-v400v420 }
 
-This page is a list of [DAGScheduler.scala]({{ spark.github }}/core/src/main/scala/org/apache/spark/scheduler/DAGScheduler.scala) commits between Spark v4.0.0 and v4.2.0 with JIRA links, newest first.
+本页按从新到旧的顺序，列出 Spark v4.0.0 到 v4.2.0 之间 [DAGScheduler.scala]({{ spark.github }}/core/src/main/scala/org/apache/spark/scheduler/DAGScheduler.scala) 的提交及其 JIRA 链接。
 
-Once reviewed, this page should be deleted.
+审阅完成后应删除本页。
 
-| Hash | Date | JIRA | Subject |
+| 哈希 | 日期 | JIRA | 主题 |
 |---|---|---|---|
 | [c9e2d65176e]({{ spark.commit }}/c9e2d65176e) | 2026-04-30 | [SPARK-56575](https://issues.apache.org/jira/browse/SPARK-56575) | Extract scheduleResubmit() helper to remove identical code blocks |
 | [34159e5a7bf]({{ spark.commit }}/34159e5a7bf) | 2026-04-28 | [SPARK-56509](https://issues.apache.org/jira/browse/SPARK-56509) | SparkSQL Last Attempt Metrics |
