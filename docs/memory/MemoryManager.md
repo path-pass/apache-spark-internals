@@ -1,20 +1,20 @@
-# MemoryManager
+# MemoryManager { #memorymanager }
 
-`MemoryManager` is an [abstraction](#contract) of [memory managers](#implementations) that can share available memory between tasks ([TaskMemoryManager](TaskMemoryManager.md#memoryManager)) and storage ([BlockManager](../storage/BlockManager.md#memoryManager)).
+`MemoryManager` 是[内存管理器](#implementations)的[抽象](#contract)，这些内存管理器可以在任务（[TaskMemoryManager](TaskMemoryManager.md#memoryManager)）与存储（[BlockManager](../storage/BlockManager.md#memoryManager)）之间共享可用内存。
 
-![MemoryManager and Core Services](../images/memory/MemoryManager.png)
+![MemoryManager 与核心服务](../images/memory/MemoryManager.png)
 
-`MemoryManager` splits assigned memory into two regions:
+`MemoryManager` 把分配到的内存划分为两个区域：
 
-* **Execution Memory** for shuffles, joins, sorts and aggregations
+* **执行内存**：用于 shuffle、join、排序和聚合
 
-* **Storage Memory** for caching and propagating internal data across Spark nodes (in [on](#onHeapStorageMemoryPool)- and [off-heap](#offHeapStorageMemoryPool) modes)
+* **存储内存**：用于缓存内部数据，并在 Spark 节点之间传递这些数据，有[堆内](#onHeapStorageMemoryPool)和[堆外](#offHeapStorageMemoryPool)两种模式
 
-`MemoryManager` is used to create [BlockManager](../storage/BlockManager.md#memoryManager) (and [MemoryStore](../storage/MemoryStore.md#memoryManager)) and [TaskMemoryManager](TaskMemoryManager.md#memoryManager).
+创建 [BlockManager](../storage/BlockManager.md#memoryManager)（以及 [MemoryStore](../storage/MemoryStore.md#memoryManager)）和 [TaskMemoryManager](TaskMemoryManager.md#memoryManager) 时会使用 `MemoryManager`。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="acquireExecutionMemory"> Acquiring Execution Memory for Task
+### <span id="acquireExecutionMemory"> 为任务获取执行内存 { #acquiring-execution-memory-for-task }
 
 ```scala
 acquireExecutionMemory(
@@ -23,11 +23,11 @@ acquireExecutionMemory(
   memoryMode: MemoryMode): Long
 ```
 
-Used when:
+以下情况会使用：
 
-* `TaskMemoryManager` is requested to [acquire execution memory](TaskMemoryManager.md#acquireExecutionMemory)
+* 请求 `TaskMemoryManager` [获取执行内存](TaskMemoryManager.md#acquireExecutionMemory)时
 
-### <span id="acquireStorageMemory"> Acquiring Storage Memory for Block
+### <span id="acquireStorageMemory"> 为数据块获取存储内存 { #acquiring-storage-memory-for-block }
 
 ```scala
 acquireStorageMemory(
@@ -36,11 +36,11 @@ acquireStorageMemory(
   memoryMode: MemoryMode): Boolean
 ```
 
-Used when:
+以下情况会使用：
 
-* `MemoryStore` is requested for the [putBytes](../storage/MemoryStore.md#putBytes) and [putIterator](../storage/MemoryStore.md#putIterator)
+* 调用 `MemoryStore` 的 [putBytes](../storage/MemoryStore.md#putBytes) 和 [putIterator](../storage/MemoryStore.md#putIterator) 时
 
-### <span id="acquireUnrollMemory"> Acquiring Unroll Memory for Block
+### <span id="acquireUnrollMemory"> 为数据块获取展开内存 { #acquiring-unroll-memory-for-block }
 
 ```scala
 acquireUnrollMemory(
@@ -49,55 +49,55 @@ acquireUnrollMemory(
   memoryMode: MemoryMode): Boolean
 ```
 
-Used when:
+以下情况会使用：
 
-* `MemoryStore` is requested for the [reserveUnrollMemoryForThisTask](../storage/MemoryStore.md#reserveUnrollMemoryForThisTask)
+* 调用 `MemoryStore` 的 [reserveUnrollMemoryForThisTask](../storage/MemoryStore.md#reserveUnrollMemoryForThisTask) 时
 
-### <span id="maxOffHeapStorageMemory"> Total Available Off-Heap Storage Memory
+### <span id="maxOffHeapStorageMemory"> 可用堆外存储内存总量 { #total-available-off-heap-storage-memory }
 
 ```scala
 maxOffHeapStorageMemory: Long
 ```
 
-May vary over time
+可能随时间变化
 
-Used when:
+以下情况会使用：
 
-* `BlockManager` is [created](../storage/BlockManager.md#maxOffHeapMemory)
-* `MemoryStore` is requested for the [maxMemory](../storage/MemoryStore.md#maxMemory)
+* [创建](../storage/BlockManager.md#maxOffHeapMemory) `BlockManager` 时
+* 从 `MemoryStore` 获取 [maxMemory](../storage/MemoryStore.md#maxMemory) 时
 
-### <span id="maxOnHeapStorageMemory"> Total Available On-Heap Storage Memory
+### <span id="maxOnHeapStorageMemory"> 可用堆内存储内存总量 { #total-available-on-heap-storage-memory }
 
 ```scala
 maxOnHeapStorageMemory: Long
 ```
 
-May vary over time
+可能随时间变化
 
-Used when:
+以下情况会使用：
 
-* `BlockManager` is [created](../storage/BlockManager.md#maxOnHeapMemory)
-* `MemoryStore` is requested for the [maxMemory](../storage/MemoryStore.md#maxMemory)
+* [创建](../storage/BlockManager.md#maxOnHeapMemory) `BlockManager` 时
+* 从 `MemoryStore` 获取 [maxMemory](../storage/MemoryStore.md#maxMemory) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [UnifiedMemoryManager](UnifiedMemoryManager.md)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`MemoryManager` takes the following to be created:
+创建 `MemoryManager` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
-* <span id="numCores"> Number of CPU Cores
-* <span id="onHeapStorageMemory"> Size of the On-Heap Storage Memory
-* <span id="onHeapExecutionMemory"> Size of the On-Heap Execution Memory
+* <span id="numCores"> CPU 核数
+* <span id="onHeapStorageMemory"> 堆内存储内存的大小
+* <span id="onHeapExecutionMemory"> 堆内执行内存的大小
 
-??? note "Abstract Class"
-    `MemoryManager` is an abstract class and cannot be created directly. It is created indirectly for the [concrete MemoryManagers](#implementations).
+??? note "抽象类"
+    `MemoryManager` 是抽象类，不能直接创建。创建 MemoryManager 的[具体实现](#implementations)时，会间接创建它。
 
-## Accessing MemoryManager { #SparkEnv }
+## 访问 MemoryManager { #SparkEnv }
 
-`MemoryManager` is available as [SparkEnv.memoryManager](../SparkEnv.md#memoryManager) on the driver and executors.
+在 driver 和 executor 上，都可以通过 [SparkEnv.memoryManager](../SparkEnv.md#memoryManager) 获取 `MemoryManager`。
 
 ```scala
 import org.apache.spark.SparkEnv
@@ -114,156 +114,156 @@ val mm = SparkEnv.get.memoryManager
 assert("UnifiedMemoryManager".equals(mm.getClass.getSimpleName))
 ```
 
-## <span id="setMemoryStore"> Associating MemoryStore with Storage Memory Pools
+## <span id="setMemoryStore"> 将 MemoryStore 与存储内存池关联 { #associating-memorystore-with-storage-memory-pools }
 
 ```scala
 setMemoryStore(
   store: MemoryStore): Unit
 ```
 
-`setMemoryStore` requests the [on-heap](#onHeapStorageMemoryPool) and [off-heap](#offHeapStorageMemoryPool) storage memory pools to [use](StorageMemoryPool.md#setMemoryStore) the given [MemoryStore](../storage/MemoryStore.md).
+`setMemoryStore` 请求[堆内](#onHeapStorageMemoryPool)和[堆外](#offHeapStorageMemoryPool)存储内存池[使用](StorageMemoryPool.md#setMemoryStore)给定的 [MemoryStore](../storage/MemoryStore.md)。
 
-`setMemoryStore` is used when:
+以下情况会使用 `setMemoryStore`：
 
-* `BlockManager` is [created](../storage/BlockManager.md#creating-instance)
+* [创建](../storage/BlockManager.md#creating-instance) `BlockManager` 时
 
-## Execution Memory Pools
+## 执行内存池 { #execution-memory-pools }
 
-### <span id="onHeapExecutionMemoryPool"> On-Heap
+### <span id="onHeapExecutionMemoryPool"> 堆内 { #on-heap }
 
 ```scala
 onHeapExecutionMemoryPool: ExecutionMemoryPool
 ```
 
-`MemoryManager` creates an [ExecutionMemoryPool](ExecutionMemoryPool.md) for `ON_HEAP` memory mode when [created](#creating-instance) and immediately requests it to [incrementPoolSize](MemoryPool.md#incrementPoolSize) to [onHeapExecutionMemory](#onHeapExecutionMemory).
+[创建](#creating-instance) `MemoryManager` 时，它会为 `ON_HEAP` 内存模式创建一个 [ExecutionMemoryPool](ExecutionMemoryPool.md)，并立即调用其 [incrementPoolSize](MemoryPool.md#incrementPoolSize)，把池大小增加 [onHeapExecutionMemory](#onHeapExecutionMemory)。
 
-### <span id="offHeapExecutionMemoryPool"> Off-Heap
+### <span id="offHeapExecutionMemoryPool"> 堆外 { #off-heap }
 
 ```scala
 offHeapExecutionMemoryPool: ExecutionMemoryPool
 ```
 
-`MemoryManager` creates an [ExecutionMemoryPool](ExecutionMemoryPool.md) for `OFF_HEAP` memory mode when [created](#creating-instance) and immediately requests it to [incrementPoolSize](MemoryPool.md#incrementPoolSize) to...FIXME
+[创建](#creating-instance) `MemoryManager` 时，它会为 `OFF_HEAP` 内存模式创建一个 [ExecutionMemoryPool](ExecutionMemoryPool.md)，并立即调用其 [incrementPoolSize](MemoryPool.md#incrementPoolSize)，把池大小增加……FIXME
 
-## Storage Memory Pools
+## 存储内存池 { #storage-memory-pools }
 
-### <span id="onHeapStorageMemoryPool"> On-Heap
+### <span id="onHeapStorageMemoryPool"> 堆内 { #on-heap_1 }
 
 ```scala
 onHeapStorageMemoryPool: StorageMemoryPool
 ```
 
-`MemoryManager` creates a [StorageMemoryPool](StorageMemoryPool.md) for `ON_HEAP` memory mode when [created](#creating-instance) and immediately requests it to [incrementPoolSize](MemoryPool.md#incrementPoolSize) to [onHeapExecutionMemory](#onHeapExecutionMemory).
+[创建](#creating-instance) `MemoryManager` 时，它会为 `ON_HEAP` 内存模式创建一个 [StorageMemoryPool](StorageMemoryPool.md)，并立即调用其 [incrementPoolSize](MemoryPool.md#incrementPoolSize)，把池大小增加 [onHeapExecutionMemory](#onHeapExecutionMemory)。
 
-`onHeapStorageMemoryPool` is requested to [setMemoryStore](StorageMemoryPool.md#setMemoryStore) when `MemoryManager` is requested to [setMemoryStore](#setMemoryStore).
+调用 `MemoryManager` 的 [setMemoryStore](#setMemoryStore) 时，会调用 `onHeapStorageMemoryPool` 的 [setMemoryStore](StorageMemoryPool.md#setMemoryStore)。
 
-`onHeapStorageMemoryPool` is requested to [release memory](StorageMemoryPool.md#releaseMemory) when `MemoryManager` is requested to [release on-heap storage memory](#releaseStorageMemory).
+请求 `MemoryManager` [释放堆内存储内存](#releaseStorageMemory)时，会请求 `onHeapStorageMemoryPool` [释放内存](StorageMemoryPool.md#releaseMemory)。
 
-`onHeapStorageMemoryPool` is requested to [release all memory](StorageMemoryPool.md#releaseAllMemory) when `MemoryManager` is requested to [release all storage memory](#releaseAllStorageMemory).
+请求 `MemoryManager` [释放全部存储内存](#releaseAllStorageMemory)时，会请求 `onHeapStorageMemoryPool` [释放全部内存](StorageMemoryPool.md#releaseAllMemory)。
 
-`onHeapStorageMemoryPool` is used when:
+以下情况会使用 `onHeapStorageMemoryPool`：
 
-* `MemoryManager` is requested for the [storageMemoryUsed](#storageMemoryUsed) and [onHeapStorageMemoryUsed](#onHeapStorageMemoryUsed)
-* `UnifiedMemoryManager` is requested to acquire on-heap [execution](UnifiedMemoryManager.md#acquireExecutionMemory) and [storage](UnifiedMemoryManager.md#acquireStorageMemory) memory
+* 从 `MemoryManager` 获取 [storageMemoryUsed](#storageMemoryUsed) 和 [onHeapStorageMemoryUsed](#onHeapStorageMemoryUsed) 时
+* 请求 `UnifiedMemoryManager` 获取堆内[执行](UnifiedMemoryManager.md#acquireExecutionMemory)内存和[存储](UnifiedMemoryManager.md#acquireStorageMemory)内存时
 
-### <span id="offHeapStorageMemoryPool"> Off-Heap
+### <span id="offHeapStorageMemoryPool"> 堆外 { #off-heap_1 }
 
 ```scala
 offHeapStorageMemoryPool: StorageMemoryPool
 ```
 
-`MemoryManager` creates a [StorageMemoryPool](StorageMemoryPool.md) for `OFF_HEAP` memory mode when [created](#creating-instance) and immediately requested it to [incrementPoolSize](MemoryPool.md#incrementPoolSize) to [offHeapStorageMemory](#offHeapStorageMemory).
+[创建](#creating-instance) `MemoryManager` 时，它会为 `OFF_HEAP` 内存模式创建一个 [StorageMemoryPool](StorageMemoryPool.md)，并立即调用其 [incrementPoolSize](MemoryPool.md#incrementPoolSize)，把池大小增加 [offHeapStorageMemory](#offHeapStorageMemory)。
 
-`MemoryManager` requests the `MemoryPool`s to [use a given MemoryStore](StorageMemoryPool.md#setMemoryStore) when requested to [setMemoryStore](#setMemoryStore).
+调用 [setMemoryStore](#setMemoryStore) 时，`MemoryManager` 会请求这些 `MemoryPool` [使用给定的 MemoryStore](StorageMemoryPool.md#setMemoryStore)。
 
-`MemoryManager` requests the `MemoryPool`s to [release memory](StorageMemoryPool.md#releaseMemory) when requested to [releaseStorageMemory](#releaseStorageMemory).
+调用 [releaseStorageMemory](#releaseStorageMemory) 时，`MemoryManager` 会请求这些 `MemoryPool` [释放内存](StorageMemoryPool.md#releaseMemory)。
 
-`MemoryManager` requests the `MemoryPool`s to [release all memory](StorageMemoryPool.md#releaseAllMemory) when requested to [release all storage memory](#releaseAllStorageMemory).
+请求 `MemoryManager` [释放全部存储内存](#releaseAllStorageMemory)时，它会请求这些 `MemoryPool` [释放全部内存](StorageMemoryPool.md#releaseAllMemory)。
 
-`MemoryManager` requests the `MemoryPool`s for the [memoryUsed](StorageMemoryPool.md#memoryUsed) when requested for [storageMemoryUsed](#storageMemoryUsed).
+获取 [storageMemoryUsed](#storageMemoryUsed) 时，`MemoryManager` 会从这些 `MemoryPool` 获取 [memoryUsed](StorageMemoryPool.md#memoryUsed)。
 
-`offHeapStorageMemoryPool` is used when:
+以下情况会使用 `offHeapStorageMemoryPool`：
 
-* `MemoryManager` is requested for the [offHeapStorageMemoryUsed](#offHeapStorageMemoryUsed)
-* `UnifiedMemoryManager` is requested to acquire off-heap [execution](UnifiedMemoryManager.md#acquireExecutionMemory) and [storage](UnifiedMemoryManager.md#acquireStorageMemory) memory
+* 从 `MemoryManager` 获取 [offHeapStorageMemoryUsed](#offHeapStorageMemoryUsed) 时
+* 请求 `UnifiedMemoryManager` 获取堆外[执行](UnifiedMemoryManager.md#acquireExecutionMemory)内存和[存储](UnifiedMemoryManager.md#acquireStorageMemory)内存时
 
-## <span id="storageMemoryUsed"> Total Storage Memory Used
+## <span id="storageMemoryUsed"> 已用存储内存总量 { #total-storage-memory-used }
 
 ```scala
 storageMemoryUsed: Long
 ```
 
-`storageMemoryUsed` is the sum of the [memory used](StorageMemoryPool.md#memoryUsed) of the [on-heap](#onHeapStorageMemoryPool) and [off-heap](#offHeapStorageMemoryPool) storage memory pools.
+`storageMemoryUsed` 是[堆内](#onHeapStorageMemoryPool)和[堆外](#offHeapStorageMemoryPool)存储内存池[已用内存](StorageMemoryPool.md#memoryUsed)之和。
 
-`storageMemoryUsed` is used when:
+以下情况会使用 `storageMemoryUsed`：
 
-* `TaskMemoryManager` is requested to [showMemoryUsage](TaskMemoryManager.md#showMemoryUsage)
-* `MemoryStore` is requested to [memoryUsed](../storage/MemoryStore.md#memoryUsed)
+* 调用 `TaskMemoryManager` 的 [showMemoryUsage](TaskMemoryManager.md#showMemoryUsage) 时
+* 调用 `MemoryStore` 的 [memoryUsed](../storage/MemoryStore.md#memoryUsed) 时
 
-## <span id="tungstenMemoryMode"> MemoryMode
+## <span id="tungstenMemoryMode"> MemoryMode { #memorymode }
 
 ```scala
 tungstenMemoryMode: MemoryMode
 ```
 
-`tungstenMemoryMode` tracks whether Tungsten memory will be allocated on the JVM heap or off-heap (using `sun.misc.Unsafe`).
+`tungstenMemoryMode` 记录 Tungsten 内存是分配在 JVM 堆上，还是通过 `sun.misc.Unsafe` 分配在堆外。
 
 !!! note "final val"
-    `tungstenMemoryMode` is a `final val`ue so initialized once when `MemoryManager` is [created](#creating-instance).
+    `tungstenMemoryMode` 是 `final val` 值，因此只在[创建](#creating-instance) `MemoryManager` 时初始化一次。
 
-`tungstenMemoryMode` is `OFF_HEAP` when the following are all met:
+满足以下所有条件时，`tungstenMemoryMode` 为 `OFF_HEAP`：
 
-* [spark.memory.offHeap.enabled](../configuration-properties.md#spark.memory.offHeap.enabled) configuration property is enabled
+* 启用了配置属性 [spark.memory.offHeap.enabled](../configuration-properties.md#spark.memory.offHeap.enabled)
 
-* [spark.memory.offHeap.size](../configuration-properties.md#spark.memory.offHeap.size) configuration property is greater than `0`
+* 配置属性 [spark.memory.offHeap.size](../configuration-properties.md#spark.memory.offHeap.size) 大于 `0`
 
-* JVM supports unaligned memory access (aka **unaligned Unsafe**, i.e. `sun.misc.Unsafe` package is available and the underlying system has unaligned-access capability)
+* JVM 支持非对齐内存访问，又称 **unaligned Unsafe**，即 `sun.misc.Unsafe` 包可用，且底层系统具备非对齐访问能力
 
-Otherwise, `tungstenMemoryMode` is `ON_HEAP`.
+否则，`tungstenMemoryMode` 为 `ON_HEAP`。
 
 !!! note
-    Given that [spark.memory.offHeap.enabled](../configuration-properties.md#spark.memory.offHeap.enabled) configuration property is turned off by default and [spark.memory.offHeap.size](../configuration-properties.md#spark.memory.offHeap.size) configuration property is `0` by default, Apache Spark seems to encourage using Tungsten memory allocated on the JVM heap (`ON_HEAP`).
+    由于配置属性 [spark.memory.offHeap.enabled](../configuration-properties.md#spark.memory.offHeap.enabled) 默认关闭，配置属性 [spark.memory.offHeap.size](../configuration-properties.md#spark.memory.offHeap.size) 默认为 `0`，Apache Spark 似乎鼓励使用分配在 JVM 堆上的 Tungsten 内存，即 `ON_HEAP`。
 
-`tungstenMemoryMode` is used when:
+以下情况会使用 `tungstenMemoryMode`：
 
-* `MemoryManager` is [created](#creating-instance) (and initializes the [pageSizeBytes](#pageSizeBytes) and [tungstenMemoryAllocator](#tungstenMemoryAllocator) internal properties)
-* `TaskMemoryManager` is [created](TaskMemoryManager.md#tungstenMemoryMode)
+* [创建](#creating-instance) `MemoryManager` 并初始化内部属性 [pageSizeBytes](#pageSizeBytes) 和 [tungstenMemoryAllocator](#tungstenMemoryAllocator) 时
+* [创建](TaskMemoryManager.md#tungstenMemoryMode) `TaskMemoryManager` 时
 
-## <span id="tungstenMemoryAllocator"> MemoryAllocator
+## <span id="tungstenMemoryAllocator"> MemoryAllocator { #memoryallocator }
 
 ```scala
 tungstenMemoryAllocator: MemoryAllocator
 ```
 
-`MemoryManager` selects the [MemoryAllocator](MemoryAllocator.md) to use based on the [MemoryMode](#tungstenMemoryMode).
+`MemoryManager` 根据 [MemoryMode](#tungstenMemoryMode) 选择要使用的 [MemoryAllocator](MemoryAllocator.md)。
 
 !!! note "final val"
-    `tungstenMemoryAllocator` is a `final val`ue so initialized once when `MemoryManager` is [created](#creating-instance).
+    `tungstenMemoryAllocator` 是 `final val` 值，因此只在[创建](#creating-instance) `MemoryManager` 时初始化一次。
 
 MemoryMode  | MemoryAllocator
 ------------|----------------
  `ON_HEAP`  | [HeapMemoryAllocator](MemoryAllocator.md#HEAP)
  `OFF_HEAP` | [UnsafeMemoryAllocator](MemoryAllocator.md#UNSAFE)
 
-`tungstenMemoryAllocator` is used when:
+以下情况会使用 `tungstenMemoryAllocator`：
 
-* `TaskMemoryManager` is requested to [allocate a memory page](TaskMemoryManager.md#allocatePage), [release a memory page](TaskMemoryManager.md#freePage) and [clean up all the allocated memory](TaskMemoryManager.md#cleanUpAllAllocatedMemory)
+* 请求 `TaskMemoryManager` [分配内存页](TaskMemoryManager.md#allocatePage)、[释放内存页](TaskMemoryManager.md#freePage)以及[清理所有已分配的内存](TaskMemoryManager.md#cleanUpAllAllocatedMemory)时
 
-## Page Size { #pageSizeBytes }
+## 页大小 { #pageSizeBytes }
 
-`pageSizeBytes` is either [spark.buffer.pageSize](../configuration-properties.md#spark.buffer.pageSize), if defined, or the [default page size](#defaultPageSizeBytes).
+如果定义了 [spark.buffer.pageSize](../configuration-properties.md#spark.buffer.pageSize)，`pageSizeBytes` 就取它的值，否则取[默认页大小](#defaultPageSizeBytes)。
 
-`pageSizeBytes` is used when:
+以下情况会使用 `pageSizeBytes`：
 
-* `TaskMemoryManager` is requested for the [page size](TaskMemoryManager.md#pageSizeBytes)
+* 从 `TaskMemoryManager` 获取[页大小](TaskMemoryManager.md#pageSizeBytes)时
 
-### Default Page Size { #defaultPageSizeBytes }
+### 默认页大小 { #defaultPageSizeBytes }
 
 ```scala
 defaultPageSizeBytes: Long
 ```
 
-??? note "Lazy Value"
-    `defaultPageSizeBytes` is a Scala **lazy value** to guarantee that the code to initialize it is executed once only (when accessed for the first time) and the computed value never changes afterwards.
+??? note "惰性值"
+    `defaultPageSizeBytes` 是 Scala 的 **惰性值**，可以保证初始化代码只在首次访问时执行一次，计算出的值之后不再改变。
 
-    Learn more in the [Scala Language Specification]({{ scala.spec }}/05-classes-and-objects.html#lazy).
+    详见 [Scala 语言规范]({{ scala.spec }}/05-classes-and-objects.html#lazy)。

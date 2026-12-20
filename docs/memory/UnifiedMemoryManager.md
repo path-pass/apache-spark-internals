@@ -1,49 +1,49 @@
-# UnifiedMemoryManager
+# UnifiedMemoryManager { #unifiedmemorymanager }
 
-`UnifiedMemoryManager` is a [MemoryManager](MemoryManager.md) (with the [onHeapExecutionMemory](MemoryManager.md#onHeapExecutionMemory) being the [Maximum Heap Memory](#maxHeapMemory) with the [onHeapStorageRegionSize](#onHeapStorageRegionSize) taken out).
+`UnifiedMemoryManager` 是一种 [MemoryManager](MemoryManager.md)，其 [onHeapExecutionMemory](MemoryManager.md#onHeapExecutionMemory) 等于[最大堆内存](#maxHeapMemory)减去 [onHeapStorageRegionSize](#onHeapStorageRegionSize)。
 
-`UnifiedMemoryManager` allows for soft boundaries between storage and execution memory (allowing requests for memory in one region to be fulfilled by borrowing memory from the other).
+`UnifiedMemoryManager` 在存储内存和执行内存之间采用软边界，允许一个区域向另一个区域借用内存，以满足自身的内存请求。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`UnifiedMemoryManager` takes the following to be created:
+创建 `UnifiedMemoryManager` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
-* [Maximum Heap Memory](#maxHeapMemory)
-* [Size of the On-Heap Storage Region](#onHeapStorageRegionSize)
-* <span id="numCores"> Number of CPU Cores
+* [最大堆内存](#maxHeapMemory)
+* [堆内存储区域的大小](#onHeapStorageRegionSize)
+* <span id="numCores"> CPU 核数
 
-While being created, `UnifiedMemoryManager` [asserts the invariants](#assertInvariants).
+创建过程中，`UnifiedMemoryManager` 会[通过断言检查不变量是否成立](#assertInvariants)。
 
-`UnifiedMemoryManager` is created using [apply](#apply) factory.
+`UnifiedMemoryManager` 通过工厂方法 [apply](#apply) 创建。
 
-### <span id="assertInvariants"> Invariants
+### <span id="assertInvariants"> 不变量 { #invariants }
 
-`UnifiedMemoryManager` asserts the following:
+`UnifiedMemoryManager` 断言以下条件成立：
 
-* Sum of the pool size of the [on-heap ExecutionMemoryPool](MemoryManager.md#onHeapExecutionMemoryPool) and [on-heap StorageMemoryPool](MemoryManager.md#onHeapStorageMemoryPool) is exactly the [maximum heap memory](#maxHeapMemory)
+* [堆内 ExecutionMemoryPool](MemoryManager.md#onHeapExecutionMemoryPool) 与[堆内 StorageMemoryPool](MemoryManager.md#onHeapStorageMemoryPool) 的池大小之和正好等于[最大堆内存](#maxHeapMemory)
 
-* Sum of the pool size of the [off-heap ExecutionMemoryPool](MemoryManager.md#offHeapExecutionMemoryPool) and [off-heap StorageMemoryPool](MemoryManager.md#offHeapStorageMemoryPool) is exactly the [maximum off-heap memory](MemoryManager.md#maxOffHeapMemory)
+* [堆外 ExecutionMemoryPool](MemoryManager.md#offHeapExecutionMemoryPool) 与[堆外 StorageMemoryPool](MemoryManager.md#offHeapStorageMemoryPool) 的池大小之和正好等于[最大堆外内存](MemoryManager.md#maxOffHeapMemory)
 
-## <span id="maxOnHeapStorageMemory"> Total Available On-Heap Memory for Storage
+## <span id="maxOnHeapStorageMemory"> 可用堆内存储内存总量 { #total-available-on-heap-memory-for-storage }
 
 ```scala
 maxOnHeapStorageMemory: Long
 ```
 
-`maxOnHeapStorageMemory` is part of the [MemoryManager](MemoryManager.md#maxOnHeapStorageMemory) abstraction.
+`maxOnHeapStorageMemory` 是 [MemoryManager](MemoryManager.md#maxOnHeapStorageMemory) 抽象的一部分。
 
-`maxOnHeapStorageMemory` is the difference between [Maximum Heap Memory](#maxHeapMemory) and the [memory used](ExecutionMemoryPool.md#memoryUsed) in the [on-heap execution memory pool](MemoryManager.md#onHeapExecutionMemoryPool).
+`maxOnHeapStorageMemory` 等于[最大堆内存](#maxHeapMemory)减去[堆内执行内存池](MemoryManager.md#onHeapExecutionMemoryPool)的[已用内存](ExecutionMemoryPool.md#memoryUsed)。
 
-## <span id="onHeapStorageRegionSize"> Size of the On-Heap Storage Memory
+## <span id="onHeapStorageRegionSize"> 堆内存储内存的大小 { #size-of-the-on-heap-storage-memory }
 
-`UnifiedMemoryManager` is given the size of the on-heap storage memory (region) when [created](#creating-instance).
+[创建](#creating-instance) `UnifiedMemoryManager` 时会传入堆内存储区域的大小。
 
-The size is the fraction (based on [spark.memory.storageFraction](../configuration-properties.md#spark.memory.storageFraction) configuration property) of the [maximum heap memory](#getMaxMemory).
+该大小等于[最大堆内存](#getMaxMemory)乘以配置属性 [spark.memory.storageFraction](../configuration-properties.md#spark.memory.storageFraction) 指定的比例。
 
-The remaining memory space (of the [maximum heap memory](#maxHeapMemory)) is used for the [on-heap execution memory](MemoryManager.md#onHeapExecutionMemory).
+[最大堆内存](#maxHeapMemory)中余下的内存空间用作[堆内执行内存](MemoryManager.md#onHeapExecutionMemory)。
 
-## <span id="apply"> Creating UnifiedMemoryManager
+## <span id="apply"> 创建 UnifiedMemoryManager { #creating-unifiedmemorymanager }
 
 ```scala
 apply(
@@ -51,35 +51,35 @@ apply(
   numCores: Int): UnifiedMemoryManager
 ```
 
-`apply` creates a [UnifiedMemoryManager](#creating-instance) with the [Maximum Heap Memory](#maxHeapMemory) and the [size of the on-heap storage region](#onHeapStorageRegionSize) as [spark.memory.storageFraction](../configuration-properties.md#spark.memory.storageFraction) of the [Maximum Memory](#getMaxMemory).
+`apply` 用[最大堆内存](#maxHeapMemory)创建一个 [UnifiedMemoryManager](#creating-instance)，并把[堆内存储区域的大小](#onHeapStorageRegionSize)设为[最大内存](#getMaxMemory)乘以 [spark.memory.storageFraction](../configuration-properties.md#spark.memory.storageFraction)。
 
-`apply` is used when:
+以下情况会使用 `apply`：
 
-* `SparkEnv` utility is used to [create a base SparkEnv](../SparkEnv.md#create) (for the driver and executors)
+* 使用 `SparkEnv` 工具为 driver 和 executor [创建基础 SparkEnv](../SparkEnv.md#create) 时
 
-## <span id="getMaxMemory"><span id="maxHeapMemory"> Maximum Heap Memory
+## <span id="getMaxMemory"><span id="maxHeapMemory"> 最大堆内存 { #maximum-heap-memory }
 
-`UnifiedMemoryManager` is given the maximum heap memory to use (for execution and storage) when [created](#creating-instance) (that uses [apply](#apply) factory method which uses `getMaxMemory`).
+[创建](#creating-instance) `UnifiedMemoryManager` 时，会传入可用于执行和存储的最大堆内存。创建时使用工厂方法 [apply](#apply)，该方法会调用 `getMaxMemory`。
 
-`UnifiedMemoryManager` makes sure that the driver's system memory is at least `1.5` of the [Reserved System Memory](#RESERVED_SYSTEM_MEMORY_BYTES). Otherwise, `getMaxMemory` throws an `IllegalArgumentException`:
+`UnifiedMemoryManager` 确保 driver 的系统内存至少是[预留系统内存](#RESERVED_SYSTEM_MEMORY_BYTES)的 `1.5` 倍。否则，`getMaxMemory` 会抛出 `IllegalArgumentException`：
 
 ```text
 System memory [systemMemory] must be at least [minSystemMemory].
 Please increase heap size using the --driver-memory option or spark.driver.memory in Spark configuration.
 ```
 
-`UnifiedMemoryManager` makes sure that the executor memory ([spark.executor.memory](../configuration-properties.md#spark.executor.memory)) is at least the [Reserved System Memory](#RESERVED_SYSTEM_MEMORY_BYTES). Otherwise, `getMaxMemory` throws an `IllegalArgumentException`:
+`UnifiedMemoryManager` 确保 executor 内存，即 [spark.executor.memory](../configuration-properties.md#spark.executor.memory)，不小于[预留系统内存](#RESERVED_SYSTEM_MEMORY_BYTES)。否则，`getMaxMemory` 会抛出 `IllegalArgumentException`：
 
 ```text
 Executor memory [executorMemory] must be at least [minSystemMemory].
 Please increase executor memory using the --executor-memory option or spark.executor.memory in Spark configuration.
 ```
 
-`UnifiedMemoryManager` considers "usable" memory to be the system memory without the [reserved memory](#RESERVED_SYSTEM_MEMORY_BYTES).
+`UnifiedMemoryManager` 把系统内存减去[预留内存](#RESERVED_SYSTEM_MEMORY_BYTES)后的部分视为“可用”内存。
 
-`UnifiedMemoryManager` uses the fraction (based on [spark.memory.fraction](../configuration-properties.md#spark.memory.fraction) configuration property) of the "usable" memory for the maximum heap memory.
+`UnifiedMemoryManager` 按配置属性 [spark.memory.fraction](../configuration-properties.md#spark.memory.fraction) 取“可用”内存的一部分作为最大堆内存。
 
-### Demo
+### 演示 { #demo }
 
 ```text
 // local mode with --conf spark.driver.memory=2g
@@ -106,11 +106,11 @@ scala> JavaUtils.byteStringAsMb(maxMemory + "b")
 res1: Long = 912
 ```
 
-## <span id="RESERVED_SYSTEM_MEMORY_BYTES"> Reserved System Memory
+## <span id="RESERVED_SYSTEM_MEMORY_BYTES"> 预留系统内存 { #reserved-system-memory }
 
-`UnifiedMemoryManager` considers `300MB` (`300 * 1024 * 1024` bytes) as a reserved system memory while [calculating the maximum heap memory](#getMaxMemory).
+[计算最大堆内存](#getMaxMemory)时，`UnifiedMemoryManager` 把 `300MB`，即 `300 * 1024 * 1024` 字节，作为预留系统内存。
 
-## <span id="acquireExecutionMemory"> Acquiring Execution Memory for Task
+## <span id="acquireExecutionMemory"> 为任务获取执行内存 { #acquiring-execution-memory-for-task }
 
 ```scala
 acquireExecutionMemory(
@@ -119,9 +119,9 @@ acquireExecutionMemory(
   memoryMode: MemoryMode): Long
 ```
 
-`acquireExecutionMemory` [asserts the invariants](#assertInvariants).
+`acquireExecutionMemory` [通过断言检查不变量是否成立](#assertInvariants)。
 
-`acquireExecutionMemory` selects the execution and storage pools, the storage region size and the maximum memory for the given `MemoryMode`.
+`acquireExecutionMemory` 根据给定的 `MemoryMode` 选择执行内存池、存储内存池、存储区域大小和最大内存。
 
 MemoryMode | ON_HEAP | OFF_HEAP
 -----------|---------|---------
@@ -130,30 +130,30 @@ storagePool   | [onHeapStorageMemoryPool](MemoryManager.md#onHeapStorageMemoryPo
 storageRegionSize | [onHeapStorageRegionSize](#onHeapStorageRegionSize) | [offHeapStorageMemory](MemoryManager.md#offHeapStorageMemory)
 maxMemory     | [maxHeapMemory](#maxHeapMemory) | [maxOffHeapMemory](MemoryManager.md#maxOffHeapMemory)
 
-In the end, `acquireExecutionMemory` requests the [ExecutionMemoryPool](ExecutionMemoryPool.md) to [acquire memory](ExecutionMemoryPool.md#acquireMemory) of `numBytes` bytes (with the [maybeGrowExecutionPool](#maybeGrowExecutionPool) and the [maximum size of execution pool](#computeMaxExecutionPoolSize) functions).
+最后，`acquireExecutionMemory` 传入 [maybeGrowExecutionPool](#maybeGrowExecutionPool) 函数和[用于计算执行内存池最大容量的函数](#computeMaxExecutionPoolSize)，请求 [ExecutionMemoryPool](ExecutionMemoryPool.md) [获取](ExecutionMemoryPool.md#acquireMemory) `numBytes` 字节的内存。
 
 ---
 
-`acquireExecutionMemory` is part of the [MemoryManager](MemoryManager.md#acquireExecutionMemory) abstraction.
+`acquireExecutionMemory` 是 [MemoryManager](MemoryManager.md#acquireExecutionMemory) 抽象的一部分。
 
-### <span id="maybeGrowExecutionPool"> maybeGrowExecutionPool
+### <span id="maybeGrowExecutionPool"> maybeGrowExecutionPool { #maybegrowexecutionpool }
 
 ```scala
 maybeGrowExecutionPool(
   extraMemoryNeeded: Long): Unit
 ```
 
-`maybeGrowExecutionPool`...FIXME
+`maybeGrowExecutionPool`……FIXME
 
-### <span id="computeMaxExecutionPoolSize"> Maximum Size of Execution Pool
+### <span id="computeMaxExecutionPoolSize"> 执行内存池的最大容量 { #maximum-size-of-execution-pool }
 
 ```scala
 computeMaxExecutionPoolSize(): Long
 ```
 
-`computeMaxExecutionPoolSize` takes the minimum size of the storage memory regions (based on the memory mode, `ON_HEAP` or `OFF_HEAP`, respectively):
+`computeMaxExecutionPoolSize` 根据当前内存模式（`ON_HEAP` 或 `OFF_HEAP`），取以下两个值中的较小值：
 
-* [Memory used](StorageMemoryPool.md#memoryUsed) of the [on-heap](MemoryManager.md#onHeapStorageMemoryPool) or the [off-heap](MemoryManager.md#offHeapStorageMemoryPool) storage memory pool
-* [On-heap](#onHeapStorageRegionSize) or the [off-heap](MemoryManager.md#offHeapStorageMemory) storage memory size
+* [堆内](MemoryManager.md#onHeapStorageMemoryPool)或[堆外](MemoryManager.md#offHeapStorageMemoryPool)存储内存池的[已用内存](StorageMemoryPool.md#memoryUsed)
+* [堆内](#onHeapStorageRegionSize)或[堆外](MemoryManager.md#offHeapStorageMemory)存储内存大小
 
-In the end, `computeMaxExecutionPoolSize` returns the size of the remaining memory space of the maximum memory (the [maxHeapMemory](#maxHeapMemory) or the [maxOffHeapMemory](MemoryManager.md#maxOffHeapMemory) for `ON_HEAP` or `OFF_HEAP` memory mode, respectively) without (the minimum size of) the storage memory region.
+最后，`computeMaxExecutionPoolSize` 返回最大内存减去上述较小值后的剩余内存量。对于 `ON_HEAP` 和 `OFF_HEAP` 内存模式，最大内存分别是 [maxHeapMemory](#maxHeapMemory) 和 [maxOffHeapMemory](MemoryManager.md#maxOffHeapMemory)。
