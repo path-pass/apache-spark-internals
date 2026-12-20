@@ -1,15 +1,15 @@
-== [[SchedulableBuilder]] SchedulableBuilder Contract -- Builders of Schedulable Pools
+== [[SchedulableBuilder]] SchedulableBuilder 契约：可调度池的构建器
 
-`SchedulableBuilder` is the <<contract, abstraction>> of <<implementations, schedulable builders>> that manage a <<rootPool, root pool (of Schedulables)>>, which is to <<buildPools, build a pool>> and <<addTaskSetManager, register a new Schedulable (with the pool)>>.
+`SchedulableBuilder` 是 <<implementations, 可调度实体构建器>> 的 <<contract, 抽象>>。这些构建器管理一个 <<rootPool, 由 Schedulable 组成的根池>>，负责 <<buildPools, 构建池>> 以及 <<addTaskSetManager, 向池注册新的 Schedulable>>。
 
-`SchedulableBuilder` is a `private[spark]` Scala trait that is used exclusively by scheduler:TaskSchedulerImpl.md[TaskSchedulerImpl] (the default Spark scheduler). When requested to scheduler:TaskSchedulerImpl.md#initialize[initialize], `TaskSchedulerImpl` uses the configuration-properties.md#spark.scheduler.mode[spark.scheduler.mode] configuration property (default: `FIFO`) to select one of the <<implementations, available schedulable builders>>.
+`SchedulableBuilder` 是一个 `private[spark]` 的 Scala 特质，只由 Spark 的默认调度器 scheduler:TaskSchedulerImpl.md[TaskSchedulerImpl] 使用。调用 `TaskSchedulerImpl` 的 scheduler:TaskSchedulerImpl.md#initialize[initialize] 时，它会根据配置属性 configuration-properties.md#spark.scheduler.mode[spark.scheduler.mode]（默认值：`FIFO`）选择一个 <<implementations, 可用的可调度实体构建器>>。
 
 [[contract]]
-.SchedulableBuilder Contract
+.SchedulableBuilder 契约
 [cols="1m,3",options="header",width="100%"]
 |===
-| Method
-| Description
+| 方法
+| 说明
 
 | addTaskSetManager
 a| [[addTaskSetManager]]
@@ -19,9 +19,9 @@ a| [[addTaskSetManager]]
 addTaskSetManager(manager: Schedulable, properties: Properties): Unit
 ----
 
-Registers a new <<spark-scheduler-Schedulable.md#, Schedulable>> with the <<rootPool, rootPool>>
+向 <<rootPool, rootPool>> 注册一个新的 <<spark-scheduler-Schedulable.md#, Schedulable>>
 
-Used exclusively when `TaskSchedulerImpl` is requested to scheduler:TaskSchedulerImpl.md#submitTasks[submit tasks (of TaskSet) for execution] (and registers a new scheduler:TaskSetManager.md[TaskSetManager] for the `TaskSet`)
+仅在请求 `TaskSchedulerImpl` scheduler:TaskSchedulerImpl.md#submitTasks[提交 TaskSet 中的任务以供执行] 时使用。此时，`TaskSchedulerImpl` 会为该 `TaskSet` 注册一个新的 scheduler:TaskSetManager.md[TaskSetManager]。
 
 | buildPools
 a| [[buildPools]]
@@ -31,9 +31,9 @@ a| [[buildPools]]
 buildPools(): Unit
 ----
 
-Builds a tree of <<spark-scheduler-Pool.md#, pools (of Schedulables)>>
+构建一棵由 <<spark-scheduler-Pool.md#, Schedulable 池>> 组成的树
 
-Used exclusively when `TaskSchedulerImpl` is requested to scheduler:TaskSchedulerImpl.md#initialize[initialize] (and creates a scheduler:TaskSchedulerImpl.md#schedulableBuilder[SchedulableBuilder] per configuration-properties.md#spark.scheduler.mode[spark.scheduler.mode] configuration property)
+仅在调用 `TaskSchedulerImpl` 的 scheduler:TaskSchedulerImpl.md#initialize[initialize] 时使用。初始化过程中，`TaskSchedulerImpl` 会根据配置属性 configuration-properties.md#spark.scheduler.mode[spark.scheduler.mode] 创建 scheduler:TaskSchedulerImpl.md#schedulableBuilder[SchedulableBuilder]。
 
 | rootPool
 a| [[rootPool]]
@@ -43,13 +43,13 @@ a| [[rootPool]]
 rootPool: Pool
 ----
 
-Root (top-level) <<spark-scheduler-Pool.md#, pool (of Schedulables)>>
+由 Schedulable 组成的根 <<spark-scheduler-Pool.md#, 池>>，即顶层池
 
-Used when:
+以下情况会使用：
 
-* `FIFOSchedulableBuilder` is requested to <<spark-scheduler-FIFOSchedulableBuilder.md#addTaskSetManager, addTaskSetManager>>
+* 调用 `FIFOSchedulableBuilder` 的 <<spark-scheduler-FIFOSchedulableBuilder.md#addTaskSetManager, addTaskSetManager>> 时
 
-* `FairSchedulableBuilder` is requested to <<spark-scheduler-FairSchedulableBuilder.md#buildDefaultPool, buildDefaultPool>>, <<spark-scheduler-FairSchedulableBuilder.md#buildFairSchedulerPool, buildFairSchedulerPool>>, and <<spark-scheduler-FairSchedulableBuilder.md#addTaskSetManager, addTaskSetManager>>
+* 调用 `FairSchedulableBuilder` 的 <<spark-scheduler-FairSchedulableBuilder.md#buildDefaultPool, buildDefaultPool>>、<<spark-scheduler-FairSchedulableBuilder.md#buildFairSchedulerPool, buildFairSchedulerPool>> 和 <<spark-scheduler-FairSchedulableBuilder.md#addTaskSetManager, addTaskSetManager>> 时
 
 |===
 
@@ -58,12 +58,12 @@ Used when:
 [cols="1,3",options="header",width="100%"]
 |===
 | SchedulableBuilder
-| Description
+| 说明
 
 | <<spark-scheduler-FairSchedulableBuilder.md#, FairSchedulableBuilder>>
-| [[FairSchedulableBuilder]] Used when the configuration-properties.md#spark.scheduler.mode[spark.scheduler.mode] configuration property is `FAIR`
+| [[FairSchedulableBuilder]] 配置属性 configuration-properties.md#spark.scheduler.mode[spark.scheduler.mode] 为 `FAIR` 时使用
 
 | <<spark-scheduler-FIFOSchedulableBuilder.md#, FIFOSchedulableBuilder>>
-| [[FIFOSchedulableBuilder]] Default `SchedulableBuilder` that is used when the configuration-properties.md#spark.scheduler.mode[spark.scheduler.mode] configuration property is `FIFO` (default)
+| [[FIFOSchedulableBuilder]] 默认的 `SchedulableBuilder`，在配置属性 configuration-properties.md#spark.scheduler.mode[spark.scheduler.mode] 为 `FIFO`（默认值）时使用
 
 |===
