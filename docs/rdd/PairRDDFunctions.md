@@ -1,12 +1,12 @@
-# PairRDDFunctions
+# PairRDDFunctions { #pairrddfunctions }
 
-`PairRDDFunctions` is an extension of [RDD](RDD.md) API for additional high-level operators to work with key-value RDDs (`RDD[(K, V)]`).
+`PairRDDFunctions` 是 [RDD](RDD.md) API 的扩展，提供额外的高层算子来处理键值对 RDD（`RDD[(K, V)]`）。
 
-`PairRDDFunctions` is available in RDDs of key-value pairs via Scala implicit conversion.
+通过 Scala 隐式转换，键值对 RDD 可以使用 `PairRDDFunctions`。
 
-The gist of `PairRDDFunctions` is [combineByKeyWithClassTag](#combineByKeyWithClassTag).
+`PairRDDFunctions` 的核心是 [combineByKeyWithClassTag](#combineByKeyWithClassTag)。
 
-## <span id="aggregateByKey"> aggregateByKey
+## <span id="aggregateByKey"> aggregateByKey { #aggregatebykey }
 
 ```scala
 aggregateByKey[U: ClassTag](
@@ -24,12 +24,12 @@ aggregateByKey[U: ClassTag](
   combOp: (U, U) => U): RDD[(K, U)]
 ```
 
-1. Uses the [default Partitioner](Partitioner.md#defaultPartitioner)
-2. Creates a [HashPartitioner](HashPartitioner.md) with the given `numPartitions` partitions
+1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+2. 创建一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
-`aggregateByKey`...FIXME
+`aggregateByKey`……FIXME
 
-## <span id="combineByKey"> combineByKey
+## <span id="combineByKey"> combineByKey { #combinebykey }
 
 ```scala
 combineByKey[C](
@@ -50,12 +50,12 @@ combineByKey[C](
   serializer: Serializer = null): RDD[(K, C)]
 ```
 
-1. Uses the [default Partitioner](Partitioner.md#defaultPartitioner)
-2. Creates a [HashPartitioner](HashPartitioner.md) with the given `numPartitions` partitions
+1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+2. 创建一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
-`combineByKey`...FIXME
+`combineByKey`……FIXME
 
-## <span id="combineByKeyWithClassTag"> combineByKeyWithClassTag
+## <span id="combineByKeyWithClassTag"> combineByKeyWithClassTag { #combinebykeywithclasstag }
 
 ```scala
 combineByKeyWithClassTag[C](
@@ -76,24 +76,24 @@ combineByKeyWithClassTag[C](
   serializer: Serializer = null)(implicit ct: ClassTag[C]): RDD[(K, C)]
 ```
 
-1. Uses the [default Partitioner](Partitioner.md#defaultPartitioner)
-2. Uses a [HashPartitioner](HashPartitioner.md) (with the given `numPartitions`)
+1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+2. 使用（分区数为给定 `numPartitions` 的）[HashPartitioner](HashPartitioner.md)
 
-`combineByKeyWithClassTag` creates an [Aggregator](Aggregator.md) for the given aggregation functions.
+`combineByKeyWithClassTag` 为给定的聚合函数创建一个 [Aggregator](Aggregator.md)。
 
-`combineByKeyWithClassTag` branches off per the given [Partitioner](Partitioner.md).
+`combineByKeyWithClassTag` 根据给定的 [Partitioner](Partitioner.md) 走不同分支。
 
-If the input partitioner and the RDD's are the same, `combineByKeyWithClassTag` simply [mapPartitions](spark-rdd-transformations.md#mapPartitions) on the RDD with the following arguments:
+如果输入的分区器与 RDD 的分区器相同，`combineByKeyWithClassTag` 只需以如下参数在该 RDD 上调用 [mapPartitions](spark-rdd-transformations.md#mapPartitions)：
 
-* Iterator of the [Aggregator](Aggregator.md#combineValuesByKey)
+* [Aggregator](Aggregator.md#combineValuesByKey) 的迭代器
 
-* `preservesPartitioning` flag turned on
+* 打开标志 `preservesPartitioning`
 
-If the input partitioner is different than the RDD's, `combineByKeyWithClassTag` creates a [ShuffledRDD](ShuffledRDD.md) (with the `Serializer`, the `Aggregator`, and the `mapSideCombine` flag).
+如果输入的分区器与 RDD 的分区器不同，`combineByKeyWithClassTag` 会（用 `Serializer`、`Aggregator` 和标志 `mapSideCombine`）创建一个 [ShuffledRDD](ShuffledRDD.md)。
 
-### <span id="combineByKeyWithClassTag-usage"> Usage
+### <span id="combineByKeyWithClassTag-usage"> 用途 { #usage }
 
-`combineByKeyWithClassTag` lays the foundation for the following high-level RDD key-value pair transformations:
+`combineByKeyWithClassTag` 是以下高层 RDD 键值对转换操作的基础：
 
 * [aggregateByKey](#aggregateByKey)
 * [combineByKey](#combineByKey)
@@ -102,27 +102,27 @@ If the input partitioner is different than the RDD's, `combineByKeyWithClassTag`
 * [groupByKey](#groupByKey)
 * [reduceByKey](#reduceByKey)
 
-### <span id="combineByKeyWithClassTag-requirements"> Requirements
+### <span id="combineByKeyWithClassTag-requirements"> 要求 { #requirements }
 
-`combineByKeyWithClassTag` requires that the `mergeCombiners` is defined (not-``null``) or throws an `IllegalArgumentException`:
+`combineByKeyWithClassTag` 要求 `mergeCombiners` 已定义（不为 ``null``），否则抛出 `IllegalArgumentException`：
 
 ```text
 mergeCombiners must be defined
 ```
 
-`combineByKeyWithClassTag` throws a `SparkException` for the keys being of type array with the `mapSideCombine` flag enabled:
+如果键是数组类型，且打开了标志 `mapSideCombine`，`combineByKeyWithClassTag` 会抛出 `SparkException`：
 
 ```text
 Cannot use map-side combining with array keys.
 ```
 
-`combineByKeyWithClassTag` throws a `SparkException` for the keys being of type `array` with the partitioner being a [HashPartitioner](HashPartitioner.md):
+如果键是 `array` 类型，且分区器是 [HashPartitioner](HashPartitioner.md)，`combineByKeyWithClassTag` 会抛出 `SparkException`：
 
 ```text
 HashPartitioner cannot partition array keys.
 ```
 
-### <span id="combineByKeyWithClassTag-example"> Example
+### <span id="combineByKeyWithClassTag-example"> 示例 { #example }
 
 ```text
 val nums = sc.parallelize(0 to 9, numSlices = 4)
@@ -151,7 +151,7 @@ println(countByGroup.toDebugString)
 */
 ```
 
-## <span id="countApproxDistinctByKey"> countApproxDistinctByKey
+## <span id="countApproxDistinctByKey"> countApproxDistinctByKey { #countapproxdistinctbykey }
 
 ```scala
 countApproxDistinctByKey(
@@ -168,12 +168,12 @@ countApproxDistinctByKey(
   partitioner: Partitioner): RDD[(K, Long)]
 ```
 
-1. Uses the [default Partitioner](Partitioner.md#defaultPartitioner)
-2. Creates a [HashPartitioner](HashPartitioner.md) with the given `numPartitions` partitions
+1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+2. 创建一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
-`countApproxDistinctByKey`...FIXME
+`countApproxDistinctByKey`……FIXME
 
-## <span id="foldByKey"> foldByKey
+## <span id="foldByKey"> foldByKey { #foldbykey }
 
 ```scala
 foldByKey(
@@ -189,18 +189,18 @@ foldByKey(
   func: (V, V) => V): RDD[(K, V)]
 ```
 
-1. Uses the [default Partitioner](Partitioner.md#defaultPartitioner)
-2. Creates a [HashPartitioner](HashPartitioner.md) with the given `numPartitions` partitions
+1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+2. 创建一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
-`foldByKey`...FIXME
+`foldByKey`……FIXME
 
 ---
 
-`foldByKey` is used when:
+以下情况会使用 `foldByKey`：
 
-* [RDD.treeAggregate](RDD.md#treeAggregate) high-level operator is used
+* 使用高层算子 [RDD.treeAggregate](RDD.md#treeAggregate) 时
 
-## <span id="groupByKey"> groupByKey
+## <span id="groupByKey"> groupByKey { #groupbykey }
 
 ```scala
 groupByKey(): RDD[(K, Iterable[V])] // (1)!
@@ -210,27 +210,27 @@ groupByKey(
   partitioner: Partitioner): RDD[(K, Iterable[V])]
 ```
 
-1. Uses the [default Partitioner](Partitioner.md#defaultPartitioner)
-2. Creates a [HashPartitioner](HashPartitioner.md) with the given `numPartitions` partitions
+1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+2. 创建一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
-`groupByKey`...FIXME
+`groupByKey`……FIXME
 
 ---
 
-`groupByKey` is used when:
+以下情况会使用 `groupByKey`：
 
-* [RDD.groupBy](RDD.md#groupBy) high-level operator is used
+* 使用高层算子 [RDD.groupBy](RDD.md#groupBy) 时
 
-## <span id="partitionBy"> partitionBy
+## <span id="partitionBy"> partitionBy { #partitionby }
 
 ```scala
 partitionBy(
   partitioner: Partitioner): RDD[(K, V)]
 ```
 
-`partitionBy`...FIXME
+`partitionBy`……FIXME
 
-## <span id="reduceByKey"> reduceByKey
+## <span id="reduceByKey"> reduceByKey { #reducebykey }
 
 ```scala
 reduceByKey(
@@ -243,18 +243,18 @@ reduceByKey(
   func: (V, V) => V): RDD[(K, V)]
 ```
 
-1. Uses the [default Partitioner](Partitioner.md#defaultPartitioner)
-2. Creates a [HashPartitioner](HashPartitioner.md) with the given `numPartitions` partitions
+1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
+2. 创建一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
-`reduceByKey` is sort of a particular case of [aggregateByKey](#aggregateByKey).
+`reduceByKey` 在某种程度上是 [aggregateByKey](#aggregateByKey) 的特例。
 
 ---
 
-`reduceByKey` is used when:
+以下情况会使用 `reduceByKey`：
 
-* [RDD.distinct](RDD.md#distinct) high-level operator is used
+* 使用高层算子 [RDD.distinct](RDD.md#distinct) 时
 
-## <span id="saveAsNewAPIHadoopFile"> saveAsNewAPIHadoopFile
+## <span id="saveAsNewAPIHadoopFile"> saveAsNewAPIHadoopFile { #saveasnewapihadoopfile }
 
 ```scala
 saveAsNewAPIHadoopFile(
@@ -267,19 +267,19 @@ saveAsNewAPIHadoopFile[F <: NewOutputFormat[K, V]](
   path: String)(implicit fm: ClassTag[F]): Unit
 ```
 
-`saveAsNewAPIHadoopFile` creates a new `Job` ([Hadoop MapReduce]({{ hadoop.api }}/org/apache/hadoop/mapreduce/Job.html)) for the given `Configuration` ([Hadoop]({{ hadoop.api }}/org/apache/hadoop/conf/Configuration.html)).
+`saveAsNewAPIHadoopFile` 为给定的 `Configuration`（[Hadoop]({{ hadoop.api }}/org/apache/hadoop/conf/Configuration.html)）创建一个新的 `Job`（[Hadoop MapReduce]({{ hadoop.api }}/org/apache/hadoop/mapreduce/Job.html)）。
 
-`saveAsNewAPIHadoopFile` configures the `Job` (with the given `keyClass`, `valueClass` and `outputFormatClass`).
+`saveAsNewAPIHadoopFile`（用给定的 `keyClass`、`valueClass` 和 `outputFormatClass`）配置该 `Job`。
 
-`saveAsNewAPIHadoopFile` sets `mapreduce.output.fileoutputformat.outputdir` configuration property to be the given `path` and [saveAsNewAPIHadoopDataset](#saveAsNewAPIHadoopDataset).
+`saveAsNewAPIHadoopFile` 把配置属性 `mapreduce.output.fileoutputformat.outputdir` 设为给定的 `path`，然后调用 [saveAsNewAPIHadoopDataset](#saveAsNewAPIHadoopDataset)。
 
-## <span id="saveAsNewAPIHadoopDataset"> saveAsNewAPIHadoopDataset
+## <span id="saveAsNewAPIHadoopDataset"> saveAsNewAPIHadoopDataset { #saveasnewapihadoopdataset }
 
 ```scala
 saveAsNewAPIHadoopDataset(
   conf: Configuration): Unit
 ```
 
-`saveAsNewAPIHadoopDataset` creates a new [HadoopMapReduceWriteConfigUtil](../HadoopMapReduceWriteConfigUtil.md) (with the given `Configuration`) and [writes the RDD out](../SparkHadoopWriter.md#write).
+`saveAsNewAPIHadoopDataset`（用给定的 `Configuration`）创建一个新的 [HadoopMapReduceWriteConfigUtil](../HadoopMapReduceWriteConfigUtil.md)，并[写出该 RDD](../SparkHadoopWriter.md#write)。
 
-`Configuration` should have all the relevant output params set (an [output format]({{ hadoop.api }}/org/apache/hadoop/mapreduce/OutputFormat.html), output paths, e.g. a table name to write to) in the same way as it would be configured for a Hadoop MapReduce job.
+`Configuration` 应当像为 Hadoop MapReduce 作业配置时那样，设置好所有相关的输出参数（[输出格式]({{ hadoop.api }}/org/apache/hadoop/mapreduce/OutputFormat.html)、输出路径，例如要写入的表名）。
