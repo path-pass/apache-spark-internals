@@ -1,77 +1,77 @@
-# TaskResultGetter
+# TaskResultGetter { #taskresultgetter }
 
-`TaskResultGetter` is a helper class of scheduler:TaskSchedulerImpl.md#statusUpdate[TaskSchedulerImpl] for _asynchronous_ deserialization of <<enqueueSuccessfulTask, task results of tasks that have finished successfully>> (possibly fetching remote blocks) or <<enqueueFailedTask, the failures for failed tasks>>.
+`TaskResultGetter` 是 scheduler:TaskSchedulerImpl.md#statusUpdate[TaskSchedulerImpl] 的辅助类，用于 _异步_ 反序列化 <<enqueueSuccessfulTask, 成功任务的结果>>（可能需要拉取远程数据块）或 <<enqueueFailedTask, 任务失败的原因>>。
 
-CAUTION: FIXME Image with the dependencies
+CAUTION: FIXME 补一张依赖关系图
 
-TIP: Consult scheduler:Task.md#states[Task States] in Tasks to learn about the different task states.
+TIP: 参见 Task 中的 scheduler:Task.md#states[任务状态]，了解不同的任务状态。
 
-NOTE: The only instance of `TaskResultGetter` is created while scheduler:TaskSchedulerImpl.md#creating-instance[`TaskSchedulerImpl` is created].
+NOTE: scheduler:TaskSchedulerImpl.md#creating-instance[创建 `TaskSchedulerImpl`] 时，会同时创建唯一的 `TaskResultGetter` 实例。
 
-`TaskResultGetter` requires a core:SparkEnv.md[SparkEnv] and scheduler:TaskSchedulerImpl.md[TaskSchedulerImpl] to be created and is stopped when scheduler:TaskSchedulerImpl.md#stop[`TaskSchedulerImpl` stops].
+创建 `TaskResultGetter` 需要一个 core:SparkEnv.md[SparkEnv] 和一个 scheduler:TaskSchedulerImpl.md[TaskSchedulerImpl]；scheduler:TaskSchedulerImpl.md#stop[`TaskSchedulerImpl` 停止] 时，它也随之停止。
 
-`TaskResultGetter` uses <<task-result-getter, `task-result-getter` asynchronous task executor>> for operation.
+`TaskResultGetter` 借助 <<task-result-getter, 异步任务执行器 `task-result-getter`>> 工作。
 
 [TIP]
 ====
-Enable `DEBUG` logging level for `org.apache.spark.scheduler.TaskResultGetter` logger to see what happens inside.
+为 `org.apache.spark.scheduler.TaskResultGetter` logger 启用 `DEBUG` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```
 log4j.logger.org.apache.spark.scheduler.TaskResultGetter=DEBUG
 ```
 
-Refer to spark-logging.md[Logging].
+参见 spark-logging.md[日志]。
 ====
 
-=== [[getTaskResultExecutor]][[task-result-getter]] `task-result-getter` Asynchronous Task Executor
+=== [[getTaskResultExecutor]][[task-result-getter]] 异步任务执行器 `task-result-getter`
 
 [source, scala]
 ----
 getTaskResultExecutor: ExecutorService
 ----
 
-`getTaskResultExecutor` creates a daemon thread pool with <<spark_resultGetter_threads, spark.resultGetter.threads>> threads and `task-result-getter` prefix.
+`getTaskResultExecutor` 创建一个守护线程池，线程数为 <<spark_resultGetter_threads, spark.resultGetter.threads>>，线程名前缀为 `task-result-getter`。
 
-TIP: Read up on https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ThreadPoolExecutor.html[java.util.concurrent.ThreadPoolExecutor] that `getTaskResultExecutor` uses under the covers.
+TIP: 参阅 `getTaskResultExecutor` 底层使用的 [java.util.concurrent.ThreadPoolExecutor](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ThreadPoolExecutor.html)。
 
-=== [[stop]] `stop` Method
+=== [[stop]] `stop` 方法
 
 [source, scala]
 ----
 stop(): Unit
 ----
 
-`stop` stops the internal <<task-result-getter, `task-result-getter` asynchronous task executor>>.
+`stop` 停止内部的 <<task-result-getter, 异步任务执行器 `task-result-getter`>>。
 
-=== [[serializer]] `serializer` Attribute
+=== [[serializer]] `serializer` 属性
 
 [source, scala]
 ----
 serializer: ThreadLocal[SerializerInstance]
 ----
 
-`serializer` is a thread-local serializer:SerializerInstance.md[SerializerInstance] that `TaskResultGetter` uses to deserialize byte buffers (with ``TaskResult``s or a `TaskEndReason`).
+`serializer` 是线程本地的 serializer:SerializerInstance.md[SerializerInstance]，`TaskResultGetter` 用它反序列化包含 ``TaskResult`` 或 `TaskEndReason` 的字节缓冲区。
 
-When created for a new thread, `serializer` is initialized with a new instance of `Serializer` (using core:SparkEnv.md#closureSerializer[SparkEnv.closureSerializer]).
+为新线程创建时，`serializer` 会用 core:SparkEnv.md#closureSerializer[SparkEnv.closureSerializer] 的新 `Serializer` 实例初始化。
 
-NOTE: `TaskResultGetter` uses https://docs.oracle.com/javase/8/docs/api/java/lang/ThreadLocal.html[java.lang.ThreadLocal] for the thread-local `SerializerInstance` variable.
+NOTE: `TaskResultGetter` 使用 [java.lang.ThreadLocal](https://docs.oracle.com/javase/8/docs/api/java/lang/ThreadLocal.html) 来保存线程本地变量 `SerializerInstance`。
 
-=== [[taskResultSerializer]] `taskResultSerializer` Attribute
+=== [[taskResultSerializer]] `taskResultSerializer` 属性
 
 [source, scala]
 ----
 taskResultSerializer: ThreadLocal[SerializerInstance]
 ----
 
-`taskResultSerializer` is a thread-local serializer:SerializerInstance.md[SerializerInstance] that `TaskResultGetter` uses to...
+`taskResultSerializer` 是线程本地的 serializer:SerializerInstance.md[SerializerInstance]，`TaskResultGetter` 用它来……
 
-When created for a new thread, `taskResultSerializer` is initialized with a new instance of `Serializer` (using core:SparkEnv.md#serializer[SparkEnv.serializer]).
+为新线程创建时，`taskResultSerializer` 会用 core:SparkEnv.md#serializer[SparkEnv.serializer] 的新 `Serializer` 实例初始化。
 
-NOTE: `TaskResultGetter` uses https://docs.oracle.com/javase/8/docs/api/java/lang/ThreadLocal.html[java.lang.ThreadLocal] for the thread-local `SerializerInstance` variable.
+NOTE: `TaskResultGetter` 使用 [java.lang.ThreadLocal](https://docs.oracle.com/javase/8/docs/api/java/lang/ThreadLocal.html) 来保存线程本地变量 `SerializerInstance`。
 
-## <span id="enqueueSuccessfulTask"> Enqueuing Successful Task
+## <span id="enqueueSuccessfulTask"> 把成功的任务加入队列 { #enqueuing-successful-task }
 
 ```scala
 enqueueSuccessfulTask(
@@ -80,49 +80,49 @@ enqueueSuccessfulTask(
   serializedData: ByteBuffer): Unit
 ```
 
-`enqueueSuccessfulTask` submits an asynchronous task (to <<getTaskResultExecutor, task-result-getter>> asynchronous task executor) that first deserializes `serializedData` to a `DirectTaskResult`, then updates the internal accumulator (with the size of the `DirectTaskResult`) and ultimately notifies the `TaskSchedulerImpl` that the `tid` task was completed and scheduler:TaskSchedulerImpl.md#handleSuccessfulTask[the task result was received successfully] or scheduler:TaskSchedulerImpl.md#handleFailedTask[not].
+`enqueueSuccessfulTask` 向异步任务执行器 <<getTaskResultExecutor, task-result-getter>> 提交一个异步任务。该任务先把 `serializedData` 反序列化为 `DirectTaskResult`，再用 `DirectTaskResult` 的大小更新内部累加器，最后通知 `TaskSchedulerImpl` 任务 `tid` 已完成，以及任务结果 scheduler:TaskSchedulerImpl.md#handleSuccessfulTask[已成功接收] 或 scheduler:TaskSchedulerImpl.md#handleFailedTask[未成功接收]。
 
-NOTE: `enqueueSuccessfulTask` is just the asynchronous task enqueued for execution by <<getTaskResultExecutor, task-result-getter>> asynchronous task executor at some point in the future.
+NOTE: `enqueueSuccessfulTask` 只是一个加入队列的异步任务，会在将来某个时刻由异步任务执行器 <<getTaskResultExecutor, task-result-getter>> 执行。
 
-Internally, the enqueued task first deserializes `serializedData` to a `TaskResult` (using the internal thread-local <<serializer, serializer>>).
+入队的任务首先使用内部的线程本地变量 <<serializer, serializer>> 把 `serializedData` 反序列化为 `TaskResult`。
 
-For a [DirectTaskResult](TaskResult.md#DirectTaskResult), the task scheduler:TaskSetManager.md#canFetchMoreResults[checks the available memory for the task result] and, when the size overflows configuration-properties.md#spark.driver.maxResultSize[spark.driver.maxResultSize], it simply returns.
+对于 [DirectTaskResult](TaskResult.md#DirectTaskResult)，该任务会 scheduler:TaskSetManager.md#canFetchMoreResults[检查可用于任务结果的内存]；如果任务结果的总大小超过 configuration-properties.md#spark.driver.maxResultSize[spark.driver.maxResultSize]，就直接返回。
 
 !!! note
-    `enqueueSuccessfulTask` is a mere thread so returning from a thread is to do nothing else. That is why the [check for quota does abort](TaskSetManager.md#canFetchMoreResults) when there is not enough memory.
+    `enqueueSuccessfulTask` 只是一个线程，从线程返回就意味着不再做其他事情。正因如此，内存不足时，[配额检查会中止任务集](TaskSetManager.md#canFetchMoreResults)。
 
-Otherwise, when there _is_ enough memory to hold the task result, it deserializes the `DirectTaskResult` (using the internal thread-local <<taskResultSerializer, taskResultSerializer>>).
+否则，当 _确实_ 有足够的内存容纳任务结果时，它会使用内部的线程本地变量 <<taskResultSerializer, taskResultSerializer>> 反序列化该 `DirectTaskResult`。
 
-For an [IndirectTaskResult](TaskResult.md#IndirectTaskResult), the task checks the available memory for the task result and, when the size could overflow the maximum result size, it storage:BlockManagerMaster.md#removeBlock[removes the block] and simply returns.
+对于 [IndirectTaskResult](TaskResult.md#IndirectTaskResult)，该任务会检查可用于任务结果的内存；如果任务结果的总大小可能超过上限，就 storage:BlockManagerMaster.md#removeBlock[移除该数据块] 并直接返回。
 
-Otherwise, when there _is_ enough memory to hold the task result, you should see the following DEBUG message in the logs:
+否则，当 _确实_ 有足够的内存容纳任务结果时，会记录如下 DEBUG 日志：
 
 ```text
 Fetching indirect task result for TID [tid]
 ```
 
-The task scheduler:TaskSchedulerImpl.md#handleTaskGettingResult[notifies `TaskSchedulerImpl` that it is about to fetch a remote block for a task result]. It then storage:BlockManager.md#getRemoteBytes[gets the block from remote block managers (as serialized bytes)].
+该任务 scheduler:TaskSchedulerImpl.md#handleTaskGettingResult[通知 `TaskSchedulerImpl` 即将拉取存放任务结果的远程数据块]，然后 storage:BlockManager.md#getRemoteBytes[以序列化字节的形式从远程 block manager 获取该数据块]。
 
-When the block could not be fetched, scheduler:TaskSchedulerImpl.md#handleFailedTask[`TaskSchedulerImpl` is informed] (with `TaskResultLost` task failure reason) and the task simply returns.
+如果无法拉取该数据块，该任务就会 scheduler:TaskSchedulerImpl.md#handleFailedTask[通知 `TaskSchedulerImpl`]，并将失败原因指定为 `TaskResultLost`，然后直接返回。
 
-NOTE: `enqueueSuccessfulTask` is a mere thread so returning from a thread is to do nothing else and so the real handling is when scheduler:TaskSchedulerImpl.md#handleFailedTask[`TaskSchedulerImpl` is informed].
+NOTE: `enqueueSuccessfulTask` 只是一个线程，从线程返回就意味着不再做其他事情，因此真正的处理发生在 scheduler:TaskSchedulerImpl.md#handleFailedTask[通知 `TaskSchedulerImpl`] 时。
 
-The task result (as a serialized byte buffer) is then deserialized to a [DirectTaskResult](TaskResult.md#DirectTaskResult) (using the internal thread-local <<serializer, serializer>>) and deserialized again using the internal thread-local <<taskResultSerializer, taskResultSerializer>> (just like for the `DirectTaskResult` case). The  storage:BlockManagerMaster.md#removeBlock[block is removed from `BlockManagerMaster`] and simply returns.
+接着，该任务使用内部的线程本地变量 <<serializer, serializer>>，将以序列化字节缓冲区形式保存的任务结果反序列化为 [DirectTaskResult](TaskResult.md#DirectTaskResult)。然后，与处理 `DirectTaskResult` 时一样，再使用内部的线程本地变量 <<taskResultSerializer, taskResultSerializer>> 进行第二次反序列化。随后 storage:BlockManagerMaster.md#removeBlock[从 `BlockManagerMaster` 中移除该数据块]，并直接返回。
 
 !!! note
-    A [IndirectTaskResult](TaskResult.md#IndirectTaskResult) is deserialized twice to become the final deserialized task result (using <<serializer, serializer>> for a `DirectTaskResult`). Compare it to a `DirectTaskResult` task result that is deserialized once only.
+    [IndirectTaskResult](TaskResult.md#IndirectTaskResult) 需要经过两次反序列化才能得到最终的任务结果，其中第一次使用 <<serializer, serializer>> 得到 `DirectTaskResult`。相比之下，`DirectTaskResult` 任务结果只需反序列化一次。
 
-With no exceptions thrown, `enqueueSuccessfulTask` scheduler:TaskSchedulerImpl.md#handleSuccessfulTask[informs the `TaskSchedulerImpl` that the `tid` task was completed and the task result was received].
+如果没有抛出异常，`enqueueSuccessfulTask` 会 scheduler:TaskSchedulerImpl.md#handleSuccessfulTask[通知 `TaskSchedulerImpl` 任务 `tid` 已完成且已收到任务结果]。
 
-A `ClassNotFoundException` leads to scheduler:TaskSetManager.md#abort[aborting the `TaskSet`] (with `ClassNotFound with classloader: [loader]` error message) while any non-fatal exception shows the following ERROR message in the logs followed by scheduler:TaskSetManager.md#abort[aborting the `TaskSet`].
+出现 `ClassNotFoundException` 时，会 scheduler:TaskSetManager.md#abort[中止 `TaskSet`]，并给出错误消息 `ClassNotFound with classloader: [loader]`；出现其他非致命异常时，会记录如下 ERROR 日志，然后 scheduler:TaskSetManager.md#abort[中止 `TaskSet`]。
 
 ```text
 Exception while getting task result
 ```
 
-`enqueueSuccessfulTask` is used when `TaskSchedulerImpl` is requested to [handle task status update](TaskSchedulerImpl.md#statusUpdate) (and the task has finished successfully).
+请求 `TaskSchedulerImpl` [处理任务状态更新](TaskSchedulerImpl.md#statusUpdate)且任务已成功完成时，会使用 `enqueueSuccessfulTask`。
 
-=== [[enqueueFailedTask]] Deserializing TaskFailedReason and Notifying TaskSchedulerImpl -- `enqueueFailedTask` Method
+=== [[enqueueFailedTask]] 反序列化 TaskFailedReason 并通知 TaskSchedulerImpl：`enqueueFailedTask` 方法
 
 [source, scala]
 ----
@@ -133,21 +133,21 @@ enqueueFailedTask(
   serializedData: ByteBuffer): Unit
 ----
 
-`enqueueFailedTask` submits an asynchronous task (to <<getTaskResultExecutor, `task-result-getter` asynchronous task executor>>) that first attempts to deserialize a `TaskFailedReason` from `serializedData` (using the internal thread-local <<serializer, serializer>>) and then scheduler:TaskSchedulerImpl.md#handleFailedTask[notifies `TaskSchedulerImpl` that the task has failed].
+`enqueueFailedTask` 向 <<getTaskResultExecutor, 异步任务执行器 `task-result-getter`>> 提交一个异步任务。该任务先尝试使用内部的线程本地变量 <<serializer, serializer>> 从 `serializedData` 中反序列化出 `TaskFailedReason`，然后 scheduler:TaskSchedulerImpl.md#handleFailedTask[通知 `TaskSchedulerImpl` 原任务已失败]。
 
-Any `ClassNotFoundException` leads to the following ERROR message in the logs (without breaking the flow of `enqueueFailedTask`):
+出现任何 `ClassNotFoundException` 时，都会记录如下 ERROR 日志，但不会中断 `enqueueFailedTask` 的流程：
 
 ```
 ERROR Could not deserialize TaskEndReason: ClassNotFound with classloader [loader]
 ```
 
-NOTE: `enqueueFailedTask` is called when scheduler:TaskSchedulerImpl.md#statusUpdate[`TaskSchedulerImpl` is notified about a task that has failed (and is in `FAILED`, `KILLED` or `LOST` state)].
+NOTE: scheduler:TaskSchedulerImpl.md#statusUpdate[`TaskSchedulerImpl` 收到任务失败的通知，即任务处于 `FAILED`、`KILLED` 或 `LOST` 状态] 时，会调用 `enqueueFailedTask`。
 
-=== [[settings]] Settings
+=== [[settings]] 设置
 
-.Spark Properties
+.Spark 属性
 [cols="1,1,2",options="header",width="100%"]
 |===
-| Spark Property | Default Value | Description
-| [[spark_resultGetter_threads]] `spark.resultGetter.threads` | `4` | The number of threads for `TaskResultGetter`.
+| Spark 属性 | 默认值 | 说明
+| [[spark_resultGetter_threads]] `spark.resultGetter.threads` | `4` | `TaskResultGetter` 的线程数。
 |===

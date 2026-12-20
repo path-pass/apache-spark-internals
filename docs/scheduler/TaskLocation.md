@@ -1,31 +1,31 @@
-# TaskLocation
+# TaskLocation { #tasklocation }
 
-TaskLocation represents a placement preference of an RDD partition, i.e. a hint of the location to submit scheduler:Task.md[tasks] for execution.
+TaskLocation 表示 RDD 分区的放置偏好，即提示应把 scheduler:Task.md[任务] 提交到哪个位置执行。
 
-TaskLocations are tracked by scheduler:DAGScheduler.md#cacheLocs[DAGScheduler] for scheduler:DAGScheduler.md#submitMissingTasks[submitting missing tasks of a stage].
+scheduler:DAGScheduler.md#cacheLocs[DAGScheduler] 跟踪 TaskLocation，用于 scheduler:DAGScheduler.md#submitMissingTasks[提交阶段中缺失的任务]。
 
-TaskLocation is available as scheduler:Task.md#preferredLocations[preferredLocations] of a task.
+可以通过任务的 scheduler:Task.md#preferredLocations[preferredLocations] 获取 TaskLocation。
 
 [[host]]
-Every TaskLocation describes the location by host name, but could also use other location-related metadata.
+每个 TaskLocation 都用主机名描述位置，但也可以使用其他与位置相关的元数据。
 
-TaskLocations of an RDD and a partition is available using SparkContext.md#getPreferredLocs[SparkContext.getPreferredLocs] method.
+可以通过 SparkContext.md#getPreferredLocs[SparkContext.getPreferredLocs] 方法获取某个 RDD 中指定分区的 TaskLocation。
 
-??? note "Sealed"
-    `TaskLocation` is a Scala `private[spark] sealed` trait so all the available implementations of TaskLocation trait are in a single Scala file.
+??? note "密封"
+    `TaskLocation` 是 Scala 中的 `private[spark] sealed` 特质，因此 TaskLocation 特质的所有实现都在同一个 Scala 文件中。
 
 == [[ExecutorCacheTaskLocation]] ExecutorCacheTaskLocation
 
-ExecutorCacheTaskLocation describes a <<host, host>> and an executor.
+ExecutorCacheTaskLocation 描述一个 <<host, 主机>> 和一个 executor。
 
-ExecutorCacheTaskLocation informs the Scheduler to prefer a given executor, but the next level of preference is any executor on the same host if this is not possible.
+ExecutorCacheTaskLocation 告诉调度器优先选择给定的 executor；如果无法选择该 executor，则优先考虑同一主机上的其他 executor。
 
 == [[HDFSCacheTaskLocation]] HDFSCacheTaskLocation
 
-HDFSCacheTaskLocation describes a <<host, host>> that is cached by HDFS.
+HDFSCacheTaskLocation 描述一个由 HDFS 缓存的 <<host, 主机>>。
 
-Used exclusively when rdd:HadoopRDD.md#getPreferredLocations[HadoopRDD] and rdd:NewHadoopRDD.md#getPreferredLocations[NewHadoopRDD] are requested for their placement preferences (aka _preferred locations_).
+仅在获取 rdd:HadoopRDD.md#getPreferredLocations[HadoopRDD] 和 rdd:NewHadoopRDD.md#getPreferredLocations[NewHadoopRDD] 的放置偏好，即 _首选位置_ 时使用。
 
 == [[HostTaskLocation]] HostTaskLocation
 
-HostTaskLocation describes a <<host, host>> only.
+HostTaskLocation 只描述一个 <<host, 主机>>。

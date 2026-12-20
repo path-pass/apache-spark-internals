@@ -1,56 +1,56 @@
-# TaskSet
+# TaskSet { #taskset }
 
-`TaskSet` is a [collection of independent tasks](#tasks) of a [stage](#stageId) (and a [stage execution attempt](#stageAttemptId)) that are **missing** (_uncomputed_), i.e. for which computation results are unavailable (as RDD blocks on [BlockManagers](../storage/BlockManager.md) on executors).
+`TaskSet` 是某个[阶段](#stageId)的某次[执行尝试](#stageAttemptId)中所有 **缺失**（即 *尚未计算*）的独立任务组成的[集合](#tasks)。所谓缺失，是指这些任务的计算结果不可用，即没有以 RDD 数据块的形式存在于 executor 上的 [BlockManager](../storage/BlockManager.md) 中。
 
-In other words, a `TaskSet` represents the missing partitions of a stage that (as tasks) can be run right away based on the data that is already on the cluster, e.g. map output files from previous stages, though they may fail if this data becomes unavailable.
+换句话说，`TaskSet` 代表阶段中缺失的分区。这些分区对应的任务可以利用集群上已有的数据（例如先前阶段的 map 输出文件）立即运行；不过，如果这些数据变得不可用，任务就可能失败。
 
-Since the [tasks](#tasks) are only the missing tasks, their number does not necessarily have to be the number of all the tasks of a [stage](#stageId). For a brand new stage (that has never been attempted to compute) their numbers are exactly the same.
+由于这些[任务](#tasks)只是缺失的任务，其数量不一定等于[阶段](#stageId)的全部任务数。对于全新的、从未尝试计算过的阶段，两者正好相等。
 
-Once `DAGScheduler` [submits the missing tasks](DAGScheduler.md#submitMissingTasks) for execution (to the [TaskScheduler](TaskScheduler.md)), the execution of the `TaskSet` is managed by a [TaskSetManager](TaskSetManager.md) that allows for [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures).
+一旦 `DAGScheduler` 把缺失的任务[提交](DAGScheduler.md#submitMissingTasks)给 [TaskScheduler](TaskScheduler.md) 执行，`TaskSet` 的执行就由 [TaskSetManager](TaskSetManager.md) 管理，它根据 [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures) 限制单个任务的失败次数。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`TaskSet` takes the following to be created:
+创建 `TaskSet` 需要以下参数：
 
-* <span id="tasks"> [Task](Task.md)s
-* <span id="stageId"> Stage ID
-* <span id="stageAttemptId"> Stage (Execution) Attempt ID
-* [FIFO Priority](#priority)
-* <span id="properties"> [Local Properties](../SparkContext.md#localProperties)
-* <span id="resourceProfileId"> Resource Profile ID
+* <span id="tasks"> [Task](Task.md)
+* <span id="stageId"> 阶段 ID
+* <span id="stageAttemptId"> 阶段执行尝试 ID
+* [FIFO 优先级](#priority)
+* <span id="properties"> [本地属性](../SparkContext.md#localProperties)
+* <span id="resourceProfileId"> 资源配置 ID
 
-`TaskSet` is created when:
+以下情况会创建 `TaskSet`：
 
-* `DAGScheduler` is requested to [submit the missing tasks of a stage](DAGScheduler.md#submitMissingTasks)
+* 请求 `DAGScheduler` [提交阶段中缺失的任务](DAGScheduler.md#submitMissingTasks)时
 
-## <span id="id"> ID
+## <span id="id"> ID { #id }
 
 ```scala
 id: String
 ```
 
-`TaskSet` is uniquely identified by an `id` that uses the [stageId](#stageId) followed by the [stageAttemptId](#stageAttemptId) with the comma (`.`) in-between:
+`TaskSet` 由 `id` 唯一标识，其格式为 [stageId](#stageId) 后接 [stageAttemptId](#stageAttemptId)，中间用句点（`.`）分隔：
 
 ```text
 [stageId].[stageAttemptId]
 ```
 
-## <span id="toString"> Textual Representation
+## <span id="toString"> 文本表示 { #textual-representation }
 
 ```scala
 toString: String
 ```
 
-`toString` follows the pattern:
+`toString` 遵循以下格式：
 
 ```text
 TaskSet [stageId].[stageAttemptId]
 ```
 
-## <span id="priority"><span id="fifo-scheduling"> Task Scheduling Prioritization (FIFO Scheduling)
+## <span id="priority"><span id="fifo-scheduling"> 任务调度优先级（FIFO 调度） { #task-scheduling-prioritization-fifo-scheduling }
 
-`TaskSet` is given a `priority` when [created](#creating-instance).
+[创建](#creating-instance) `TaskSet` 时会传入一个 `priority`。
 
-The priority is the ID of the earliest-created active job that needs the stage (that is given when `DAGScheduler` is requested to [submit the missing tasks of a stage](DAGScheduler.md#submitMissingTasks)).
+优先级是在所有需要该阶段的活跃作业中，创建时间最早的那个作业的 ID，在请求 `DAGScheduler` [提交阶段中缺失的任务](DAGScheduler.md#submitMissingTasks)时传入。
 
-Once submitted for execution, the priority is the [priority](TaskSetManager.md#priority) of the `TaskSetManager` (which is a [Schedulable](Schedulable.md)) that is used for **task prioritization** (_prioritizing scheduling of tasks_) in the [FIFO](Pool.md#FIFOSchedulingAlgorithm) scheduling mode.
+提交执行后，该优先级就成为 `TaskSetManager`（一种 [Schedulable](Schedulable.md)）的[优先级](TaskSetManager.md#priority)，在 [FIFO](Pool.md#FIFOSchedulingAlgorithm) 调度模式下用于 **任务优先级排序**，即 *确定任务调度的先后*。
