@@ -1,5 +1,5 @@
-# Web UIs
+# Web UI { #web-uis }
 
-**web UI** is the web interface of Spark applications or infrastructure for monitoring and inspection.
+**Web UI** 是用于监控和检查 Spark 应用程序或基础设施的 Web 界面。
 
-The main abstraction is [WebUI](WebUI.md).
+主要抽象是 [WebUI](WebUI.md)。

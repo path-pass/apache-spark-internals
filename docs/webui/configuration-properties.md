@@ -1,66 +1,66 @@
-# web UI Configuration Properties
+# Web UI 配置属性 { #web-ui-configuration-properties }
 
-## <span id="CUSTOM_EXECUTOR_LOG_URL"><span id="spark.ui.custom.executor.log.url"> spark.ui.custom.executor.log.url
+## <span id="CUSTOM_EXECUTOR_LOG_URL"><span id="spark.ui.custom.executor.log.url"> spark.ui.custom.executor.log.url { #sparkuicustomexecutorlogurl }
 
-Specifies custom spark executor log url for supporting external log service instead of using cluster managers' application log urls in the Spark UI. Spark will support some path variables via patterns which can vary on cluster manager. Please check the documentation for your cluster manager to see which patterns are supported, if any. This configuration replaces original log urls in event log, which will be also effective when accessing the application on history server. The new log urls must be permanent, otherwise you might have dead link for executor log urls.
+指定自定义的 Spark executor 日志 URL，以支持外部日志服务，而不是在 Spark UI 中使用集群管理器的应用程序日志 URL。Spark 会通过模式支持一些路径变量，具体模式因集群管理器而异。请查阅所用集群管理器的文档，了解支持哪些模式（如果有的话）。该配置会替换事件日志中原有的日志 URL，通过 Spark 历史服务器访问该应用程序时也同样生效。新的日志 URL 必须是永久性的，否则 executor 日志 URL 可能成为死链。
 
-Used when:
+以下情况会使用：
 
-* `DriverEndpoint` is created (and initializes an [ExecutorLogUrlHandler](../scheduler/DriverEndpoint.md#logUrlHandler))
+* 创建 `DriverEndpoint`（并初始化 [ExecutorLogUrlHandler](../scheduler/DriverEndpoint.md#logUrlHandler)）时
 
-## <span id="spark.ui.enabled"> spark.ui.enabled
+## <span id="spark.ui.enabled"> spark.ui.enabled { #sparkuienabled }
 
-Controls whether the web UI is started for the Spark application
+控制是否为 Spark 应用程序启动 Web UI
 
-Default: `true`
+默认值：`true`
 
-## <span id="spark.ui.port"><span id="UI_PORT"> spark.ui.port
+## <span id="spark.ui.port"><span id="UI_PORT"> spark.ui.port { #sparkuiport }
 
-The port the [web UI](index.md) of a Spark application binds to
+Spark 应用程序的 [Web UI](index.md) 绑定的端口
 
-Default: `4040`
+默认值：`4040`
 
-If multiple `SparkContext`s attempt to run on the same host (as different Spark applications), they will bind to successive ports beginning with `spark.ui.port` (until `spark.port.maxRetries`).
+如果多个 `SparkContext`（作为不同的 Spark 应用程序）尝试在同一主机上运行，它们会从 `spark.ui.port` 指定的端口开始，依次尝试绑定后续端口，直到达到 `spark.port.maxRetries` 指定的最大重试次数。
 
-Used when:
+以下情况会使用：
 
-* `SparkUI` utility is used to [get the UI port](SparkUI.md#getUIPort)
+* 使用工具 `SparkUI` [获取 UI 端口](SparkUI.md#getUIPort)时
 
-## <span id="spark.ui.prometheus.enabled"><span id="UI_PROMETHEUS_ENABLED"> spark.ui.prometheus.enabled
+## <span id="spark.ui.prometheus.enabled"><span id="UI_PROMETHEUS_ENABLED"> spark.ui.prometheus.enabled { #sparkuiprometheusenabled }
 
-**internal** Expose executor metrics at `/metrics/executors/prometheus`
+**（内部）** 控制是否在 `/metrics/executors/prometheus` 暴露 executor 指标
 
-Default: `false`
+默认值：`false`
 
-Used when:
+以下情况会使用：
 
-* `SparkUI` is requested to [initialize](SparkUI.md#initialize)
+* 调用 `SparkUI` 的 [initialize](SparkUI.md#initialize) 时
 
-## Review Me
+## 待审校 { #review-me }
 
 [[properties]]
-.web UI Configuration Properties
+.Web UI 配置属性
 [cols="1,1,2",options="header",width="100%"]
 |===
-| Name
-| Default Value
-| Description
+| 名称
+| 默认值
+| 描述
 
 | [[spark.ui.allowFramingFrom]] `spark.ui.allowFramingFrom`
 |
-| Defines the URL to use in `ALLOW-FROM` in `X-Frame-Options` header (as described in http://tools.ietf.org/html/rfc7034).
+| 定义响应头 `X-Frame-Options` 中 `ALLOW-FROM` 使用的 URL（参见 <http://tools.ietf.org/html/rfc7034>）。
 
-Used exclusively when `JettyUtils` is requested to spark-webui-JettyUtils.md#createServlet[create an HttpServlet].
+仅在请求 `JettyUtils` spark-webui-JettyUtils.md#createServlet[创建 HttpServlet] 时使用。
 
 | [[spark.ui.consoleProgress.update.interval]] `spark.ui.consoleProgress.update.interval`
 | `200` (ms)
-| Update interval, i.e. how often to show the progress.
+| 更新间隔，即多久显示一次进度。
 
 | [[spark.ui.killEnabled]] `spark.ui.killEnabled`
 | `true`
-| Enables jobs and stages to be killed from the web UI (`true`) or not (`false`).
+| 控制是否允许从 Web UI 杀死作业和阶段（`true` 为允许，`false` 为不允许）。
 
-Used exclusively when `SparkUI` is requested to spark-webui-SparkUI.md#initialize[initialize] (and registers the redirect handlers for `/jobs/job/kill` and `/stages/stage/kill` URIs)
+仅在调用 `SparkUI` 的 spark-webui-SparkUI.md#initialize[initialize]（并为 URI `/jobs/job/kill` 和 `/stages/stage/kill` 注册重定向处理器）时使用
 
 | [[spark.ui.retainedDeadExecutors]] `spark.ui.retainedDeadExecutors`
 | `100`
@@ -68,7 +68,7 @@ Used exclusively when `SparkUI` is requested to spark-webui-SparkUI.md#initializ
 
 | [[spark.ui.timeline.executors.maximum]] `spark.ui.timeline.executors.maximum`
 | `1000`
-| The maximum number of entries in <<executorEvents, executorEvents>> registry.
+| 注册表 <<executorEvents, executorEvents>> 中的最大条目数。
 
 | [[spark.ui.timeline.tasks.maximum]] `spark.ui.timeline.tasks.maximum`
 | `1000`
