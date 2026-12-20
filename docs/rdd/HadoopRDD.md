@@ -1,16 +1,16 @@
-# HadoopRDD
+# HadoopRDD { #hadooprdd }
 
-https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.HadoopRDD[HadoopRDD] is an RDD that provides core functionality for reading data stored in HDFS, a local file system (available on all nodes), or any Hadoop-supported file system URI using the older MapReduce API (https://hadoop.apache.org/docs/current/api/org/apache/hadoop/mapred/package-summary.html[org.apache.hadoop.mapred]).
+[HadoopRDD](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.rdd.HadoopRDD) 是一种 RDD，提供核心功能，用旧版 MapReduce API（[org.apache.hadoop.mapred](https://hadoop.apache.org/docs/current/api/org/apache/hadoop/mapred/package-summary.html)）读取存储在 HDFS、本地文件系统（所有节点都可访问）或任何 Hadoop 支持的文件系统 URI 中的数据。
 
-HadoopRDD is created as a result of calling the following methods in SparkContext.md[]:
+调用 SparkContext.md[] 的以下方法会创建 HadoopRDD：
 
 * `hadoopFile`
-* `textFile` (the most often used in examples!)
+* `textFile`（示例中最常用！）
 * `sequenceFile`
 
-Partitions are of type `HadoopPartition`.
+分区的类型为 `HadoopPartition`。
 
-When an HadoopRDD is computed, i.e. an action is called, you should see the INFO message `Input split:` in the logs.
+计算 HadoopRDD（即调用行动操作）时，日志中会出现 INFO 消息 `Input split:`。
 
 ```
 scala> sc.textFile("README.md").count
@@ -20,45 +20,47 @@ scala> sc.textFile("README.md").count
 ...
 ```
 
-The following properties are set upon partition execution:
+执行分区时会设置以下属性：
 
-* *mapred.tip.id* - task id of this task's attempt
-* *mapred.task.id* - task attempt's id
-* *mapred.task.is.map* as `true`
-* *mapred.task.partition* - split id
+* *mapred.tip.id*：本次任务尝试所属任务的 ID
+* *mapred.task.id*：任务尝试的 ID
+* *mapred.task.is.map*：设为 `true`
+* *mapred.task.partition*：分片 ID
 * *mapred.job.id*
 
-Spark settings for `HadoopRDD`:
+`HadoopRDD` 的 Spark 设置：
 
-* *spark.hadoop.cloneConf* (default: `false`) - shouldCloneJobConf - should a Hadoop job configuration `JobConf` object be cloned before spawning a Hadoop job. Refer to https://issues.apache.org/jira/browse/SPARK-2546[[SPARK-2546\] Configuration object thread safety issue]. When `true`, you should see a DEBUG message `Cloning Hadoop Configuration`.
+* *spark.hadoop.cloneConf*（默认值：`false`）：shouldCloneJobConf，即启动 Hadoop 作业前是否克隆 Hadoop 作业配置对象 `JobConf`。参见 [\[SPARK-2546\] Configuration object thread safety issue](https://issues.apache.org/jira/browse/SPARK-2546)。为 `true` 时，日志中会出现 DEBUG 消息 `Cloning Hadoop Configuration`。
 
-You can register callbacks on [TaskContext](../scheduler/TaskContext.md).
+可以在 [TaskContext](../scheduler/TaskContext.md) 上注册回调。
 
-HadoopRDDs are not checkpointed. They do nothing when `checkpoint()` is called.
+HadoopRDD 不会设置检查点，调用 `checkpoint()` 时什么也不做。
 
 [CAUTION]
 ====
 FIXME
 
-* What are `InputMetrics`?
-* What is `JobConf`?
-* What are the InputSplits: `FileSplit` and `CombineFileSplit`? * What are `InputFormat` and `Configurable` subtypes?
-* What's InputFormat's RecordReader? It creates a key and a value. What are they?
-* What's Hadoop Split? input splits for Hadoop reads? See `InputFormat.getSplits`
+* `InputMetrics` 是什么？
+* `JobConf` 是什么？
+* InputSplit `FileSplit` 和 `CombineFileSplit` 是什么？ * `InputFormat` 和 `Configurable` 的子类型有哪些？
+* InputFormat 的 RecordReader 是什么？它会创建键和值，它们是什么？
+* Hadoop Split 是什么？是 Hadoop 读取时的输入分片吗？参见 `InputFormat.getSplits` { #whats-hadoop-split-input-splits-for-hadoop-reads-see-inputformatgetsplits }
 ====
 
-=== [[getPreferredLocations]] `getPreferredLocations` Method
+=== [[getPreferredLocations]] `getPreferredLocations` 方法
 
 CAUTION: FIXME
 
-=== [[getPartitions]] `getPartitions` Method
+=== [[getPartitions]] `getPartitions` 方法
 
-The number of partition for HadoopRDD, i.e. the return value of `getPartitions`, is calculated using `InputFormat.getSplits(jobConf, minPartitions)` where `minPartitions` is only a hint of how many partitions one may want at minimum. As a hint it does not mean the number of partitions will be exactly the number given.
+HadoopRDD 的分区数（即 `getPartitions` 的返回值）用 `InputFormat.getSplits(jobConf, minPartitions)` 计算，其中 `minPartitions` 只是一个提示，表示至少想要多少个分区。既然只是提示，实际分区数不一定恰好等于给定的数目。
 
-For `SparkContext.textFile` the input format class is https://hadoop.apache.org/docs/current/api/org/apache/hadoop/mapred/TextInputFormat.html[org.apache.hadoop.mapred.TextInputFormat].
+对于 `SparkContext.textFile`，输入格式类是 [org.apache.hadoop.mapred.TextInputFormat](https://hadoop.apache.org/docs/current/api/org/apache/hadoop/mapred/TextInputFormat.html)。
 
-The https://hadoop.apache.org/docs/current/api/org/apache/hadoop/mapred/FileInputFormat.html[javadoc of org.apache.hadoop.mapred.FileInputFormat] says:
+[org.apache.hadoop.mapred.FileInputFormat 的 javadoc](https://hadoop.apache.org/docs/current/api/org/apache/hadoop/mapred/FileInputFormat.html) 写道：
 
 > FileInputFormat is the base class for all file-based InputFormats. This provides a generic implementation of getSplits(JobConf, int). Subclasses of FileInputFormat can also override the isSplitable(FileSystem, Path) method to ensure input-files are not split-up and are processed as a whole by Mappers.
+>
+> （FileInputFormat 是所有基于文件的 InputFormat 的基类，它提供了 getSplits(JobConf, int) 的通用实现。FileInputFormat 的子类还可以覆盖方法 isSplitable（FileSystem, Path），确保输入文件不被拆分，而是由 Mapper 整体处理。）
 
-TIP: You may find https://github.com/apache/hadoop/blob/trunk/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/FileInputFormat.java#L319[the sources of org.apache.hadoop.mapred.FileInputFormat.getSplits] enlightening.
+TIP: 阅读 [org.apache.hadoop.mapred.FileInputFormat.getSplits 的源码](https://github.com/apache/hadoop/blob/trunk/hadoop-mapreduce-project/hadoop-mapreduce-client/hadoop-mapreduce-client-core/src/main/java/org/apache/hadoop/mapred/FileInputFormat.java#L319)可能会有所启发。

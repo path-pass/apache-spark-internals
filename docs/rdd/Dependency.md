@@ -3,33 +3,33 @@ tags:
   - DeveloperApi
 ---
 
-# Dependency
+# Dependency { #dependency }
 
-`Dependency[T]` is an [abstraction](#contract) of [dependencies](#implementations) between `RDD`s.
+`Dependency[T]` 是 `RDD` 之间[依赖](#implementations)的[抽象](#contract)。
 
-Any time an RDD transformation (e.g. `map`, `flatMap`) is used (and [RDD lineage graph](lineage.md) is built), `Dependency`ies are the edges.
+每当使用 `map`、`flatMap` 等 RDD 转换操作构建 [RDD 血缘图](lineage.md)时，`Dependency` 就是图中的边。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="rdd"> RDD
+### <span id="rdd"> RDD { #rdd }
 
 ```scala
 rdd: RDD[T]
 ```
 
-Used when:
+以下情况会使用：
 
-* `DAGScheduler` is requested for the [shuffle dependencies and ResourceProfiles](../scheduler/DAGScheduler.md#getShuffleDependenciesAndResourceProfiles) (of an `RDD`)
-* `RDD` is requested to [getNarrowAncestors](RDD.md#getNarrowAncestors), [cleanShuffleDependencies](RDD.md#cleanShuffleDependencies), [firstParent](RDD.md#firstParent), [parent](RDD.md#parent), [toDebugString](RDD.md#toDebugString), [getOutputDeterministicLevel](RDD.md#getOutputDeterministicLevel)
+* 从 `DAGScheduler` 获取（某个 `RDD` 的）[shuffle 依赖和 ResourceProfile](../scheduler/DAGScheduler.md#getShuffleDependenciesAndResourceProfiles) 时
+* 调用 `RDD` 的 [getNarrowAncestors](RDD.md#getNarrowAncestors)、[cleanShuffleDependencies](RDD.md#cleanShuffleDependencies)、[firstParent](RDD.md#firstParent)、[parent](RDD.md#parent)、[toDebugString](RDD.md#toDebugString)、[getOutputDeterministicLevel](RDD.md#getOutputDeterministicLevel) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [NarrowDependency](NarrowDependency.md)
 * [ShuffleDependency](ShuffleDependency.md)
 
-## Demo
+## 演示 { #demo }
 
-The dependencies of an `RDD` are available using `RDD.dependencies` method.
+可以通过方法 `RDD.dependencies` 获取 `RDD` 的依赖。
 
 ```scala
 val myRdd = sc.parallelize(0 to 9).groupBy(_ % 2)
@@ -45,7 +45,7 @@ scala> myRdd.dependencies.map(_.rdd).foreach(println)
 MapPartitionsRDD[6] at groupBy at <console>:39
 ```
 
-[RDD.toDebugString](RDD.md#toDebugString) is used to print out the RDD lineage in a developer-friendly way.
+[RDD.toDebugString](RDD.md#toDebugString) 以便于开发者阅读的方式打印 RDD 血缘关系。
 
 ```text
 scala> println(myRdd.toDebugString)

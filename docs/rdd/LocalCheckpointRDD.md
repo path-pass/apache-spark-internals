@@ -1,31 +1,31 @@
-# LocalCheckpointRDD
+# LocalCheckpointRDD { #localcheckpointrdd }
 
-`LocalCheckpointRDD[T]` is a [CheckpointRDD](CheckpointRDD.md).
+`LocalCheckpointRDD[T]` 是一种 [CheckpointRDD](CheckpointRDD.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`LocalCheckpointRDD` takes the following to be created:
+创建 `LocalCheckpointRDD` 需要以下参数：
 
 * <span id="rdd"> [RDD](RDD.md)
 * <span id="sc"> [SparkContext](../SparkContext.md)
 * <span id="rddId"> RDD ID
-* <span id="numPartitions"> Number of Partitions
+* <span id="numPartitions"> 分区数
 
-`LocalCheckpointRDD` is created when:
+以下情况会创建 `LocalCheckpointRDD`：
 
-* `LocalRDDCheckpointData` is requested to [doCheckpoint](LocalRDDCheckpointData.md#doCheckpoint)
+* 调用 `LocalRDDCheckpointData` 的 [doCheckpoint](LocalRDDCheckpointData.md#doCheckpoint) 时
 
-## <span id="getPartitions"> Partitions
+## <span id="getPartitions"> 分区 { #partitions }
 
 ```scala
 getPartitions: Array[Partition]
 ```
 
-`getPartitions` is part of the [RDD](RDD.md#getPartitions) abstraction.
+`getPartitions` 是 [RDD](RDD.md#getPartitions) 抽象的一部分。
 
-`getPartitions` creates a `CheckpointRDDPartition` for every input partition (index).
+`getPartitions` 为每个输入分区（索引）创建一个 `CheckpointRDDPartition`。
 
-## <span id="compute"> Computing Partition
+## <span id="compute"> 计算分区 { #computing-partition }
 
 ```scala
 compute(
@@ -33,9 +33,9 @@ compute(
   context: TaskContext): Iterator[T]
 ```
 
-`compute` is part of the [RDD](RDD.md#compute) abstraction.
+`compute` 是 [RDD](RDD.md#compute) 抽象的一部分。
 
-`compute` merely throws an `SparkException` (that explains the reason):
+`compute` 只是抛出一个 `SparkException`（其中说明了原因）：
 
 ```text
 Checkpoint block [RDDBlockId] not found! Either the executor
