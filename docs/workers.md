@@ -44,7 +44,7 @@ executor 反序列化命令（之所以能做到，是因为它已经加载了�
 
 在 WordCount 示例中，窄转换在“逐词计数”处结束。因此会得到两个阶段：
 
-* 文件 -> 行 -> 单词 -> 单词计数
+* 文件 -> 行 -> 单词 -> 逐词计数
 * 按单词全局汇总 -> 输出
 
 阶段确定之后，Spark 会从[阶段](scheduler/Stage.md)生成[任务](scheduler/Task.md)。第一个阶段会创建 [ShuffleMapTask](scheduler/ShuffleMapTask.md)，最后一个阶段则创建 [ResultTask](scheduler/ResultTask.md)，因为最后一个阶段包含一个用来产生结果的行动操作。
