@@ -1,28 +1,28 @@
 == [[JettyUtils]] JettyUtils
 
-`JettyUtils` is a set of <<utility-methods, utility methods>> for creating Jetty HTTP Server-specific components.
+`JettyUtils` 是一组<<utility-methods, 工具方法>>，用于创建 Jetty HTTP 服务器专用的组件。
 
 [[utility-methods]]
-.JettyUtils's Utility Methods
+.JettyUtils 的工具方法
 [cols="1,2",options="header",width="100%"]
 |===
-| Name
-| Description
+| 名称
+| 描述
 
 | <<createServlet, createServlet>>
-| Creates an HttpServlet
+| 创建一个 HttpServlet
 
 | <<createStaticHandler, createStaticHandler>>
-| Creates a Handler for a static content
+| 创建一个用于静态内容的 Handler
 
 | <<createServletHandler, createServletHandler>>
-| Creates a ServletContextHandler for a path
+| 为某个路径创建一个 ServletContextHandler
 
 | <<createRedirectHandler, createRedirectHandler>>
 |
 |===
 
-=== [[createServletHandler]] Creating ServletContextHandler for Path -- `createServletHandler` Method
+=== [[createServletHandler]] 为路径创建 ServletContextHandler：方法 `createServletHandler`
 
 [source, scala]
 ----
@@ -37,22 +37,22 @@ createServletHandler[T <: AnyRef](
   conf: SparkConf,
   basePath: String = ""): ServletContextHandler // <1>
 ----
-<1> Uses the first three-argument `createServletHandler`
+<1> 调用上面第一个 `createServletHandler` 重载方法，该方法接受三个参数。
 
-`createServletHandler`...FIXME
+`createServletHandler`……FIXME
 
 [NOTE]
 ====
-`createServletHandler` is used when:
+以下情况会使用 `createServletHandler`：
 
-* `WebUI` is requested to spark-webui-WebUI.md#attachPage[attachPage]
+* 调用 `WebUI` 的 spark-webui-WebUI.md#attachPage[attachPage] 时
 
-* `MetricsServlet` is requested to `getHandlers`
+* 调用 `MetricsServlet` 的 `getHandlers` 时
 
-* Spark Standalone's `WorkerWebUI` is requested to `initialize`
+* 调用 Spark Standalone 的 `WorkerWebUI` 的 `initialize` 时 { #spark-standalones-workerwebui-is-requested-to-initialize }
 ====
 
-=== [[createServlet]] Creating HttpServlet -- `createServlet` Method
+=== [[createServlet]] 创建 HttpServlet：方法 `createServlet`
 
 [source, scala]
 ----
@@ -62,83 +62,87 @@ createServlet[T <: AnyRef](
   conf: SparkConf): HttpServlet
 ----
 
-`createServlet` creates the `X-Frame-Options` header that can be either `ALLOW-FROM` with the value of spark-webui-properties.md#spark.ui.allowFramingFrom[spark.ui.allowFramingFrom] configuration property if defined or `SAMEORIGIN`.
+`createServlet` 创建响应头 `X-Frame-Options`。如果定义了配置属性 spark-webui-properties.md#spark.ui.allowFramingFrom[spark.ui.allowFramingFrom]，则响应头的值为 `ALLOW-FROM` 后接该属性的值，否则为 `SAMEORIGIN`。
 
-`createServlet` creates a Java Servlets `HttpServlet` with support for `GET` requests.
+`createServlet` 创建一个支持 `GET` 请求的 Java Servlet `HttpServlet`。
 
-When handling `GET` requests, the `HttpServlet` first checks view permissions of the remote user (by requesting the `SecurityManager` to `checkUIViewPermissions` of the remote user).
+处理 `GET` 请求时，该 `HttpServlet` 首先调用 `SecurityManager` 的 `checkUIViewPermissions`，检查远程用户是否有查看权限。
 
 [TIP]
 ====
-Enable `DEBUG` logging level for `org.apache.spark.SecurityManager` logger to see what happens when `SecurityManager` does the security check.
+为 `org.apache.spark.SecurityManager` logger 启用 `DEBUG` 日志级别，即可查看 `SecurityManager` 执行安全检查时的情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```
 log4j.logger.org.apache.spark.SecurityManager=DEBUG
 ```
 
-You should see the following DEBUG message in the logs:
+日志中会出现如下 DEBUG 消息：
 
 ```
 DEBUG SecurityManager: user=[user] aclsEnabled=[aclsEnabled] viewAcls=[viewAcls] viewAclsGroups=[viewAclsGroups]
 ```
 ====
 
-With view permissions check passed, the `HttpServlet` sends a response with the following:
+查看权限检查通过后，该 `HttpServlet` 发送包含以下内容的响应：
 
 * FIXME
 
-In case the view permissions didn't allow to view the page, the `HttpServlet` sends an error response with the following:
+如果远程用户无权查看该页面，该 `HttpServlet` 会发送包含以下内容的错误响应：
 
-* Status `403`
+* 状态码 `403`
 
-* `Cache-Control` header with "no-cache, no-store, must-revalidate"
+* 值为“no-cache, no-store, must-revalidate”的响应头 `Cache-Control`
 
-* Error message: "User is not authorized to access this page."
+* 错误消息：“User is not authorized to access this page.”
 
-NOTE: `createServlet` is used exclusively when `JettyUtils` is requested to <<createServletHandler, createServletHandler>>.
+NOTE: 只有调用 `JettyUtils` 的 <<createServletHandler, createServletHandler>> 时，才会使用 `createServlet`。
 
-=== [[createStaticHandler]] Creating Handler For Static Content -- `createStaticHandler` Method
+=== [[createStaticHandler]] 创建用于静态内容的 Handler：方法 `createStaticHandler`
 
 [source, scala]
 ----
 createStaticHandler(resourceBase: String, path: String): ServletContextHandler
 ----
 
-`createStaticHandler` creates a handler for serving files from a static directory
+`createStaticHandler` 创建一个处理器，用于提供静态目录中的文件
 
-Internally, `createStaticHandler` creates a Jetty `ServletContextHandler` and sets `org.eclipse.jetty.servlet.Default.gzip` init parameter to `false`.
+在内部，`createStaticHandler` 创建一个 Jetty `ServletContextHandler`，并把初始化参数 `org.eclipse.jetty.servlet.Default.gzip` 设为 `false`。
 
-`createRedirectHandler` creates a Jetty https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/servlet/DefaultServlet.html[DefaultServlet].
+`createRedirectHandler` 创建一个 Jetty [DefaultServlet](https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/servlet/DefaultServlet.html)。
 
 [NOTE]
 ====
-Quoting the official documentation of Jetty's https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/servlet/DefaultServlet.html[DefaultServlet]:
+引用 Jetty 官方文档中关于 [DefaultServlet](https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/servlet/DefaultServlet.html) 的说明：
 
 > *DefaultServlet* The default servlet. This servlet, normally mapped to `/`, provides the handling for static content, OPTION and TRACE methods for the context. The following initParameters are supported, these can be set either on the servlet itself or as ServletContext initParameters with a prefix of `org.eclipse.jetty.servlet.Default.`
 
-With that, `org.eclipse.jetty.servlet.Default.gzip` is to configure https://www.eclipse.org/jetty/documentation/current/advanced-extras.html#default-servlet-init[gzip] init parameter for Jetty's `DefaultServlet`.
+（DefaultServlet：默认 servlet。该 servlet 通常映射到 `/`，负责处理该上下文中的静态内容以及 OPTION 和 TRACE 请求。支持以下 initParameters，它们既可以在 servlet 本身上设置，也可以作为带前缀 `org.eclipse.jetty.servlet.Default.` 的 ServletContext initParameters 设置。）
+
+因此，`org.eclipse.jetty.servlet.Default.gzip` 用于为 Jetty 的 `DefaultServlet` 配置初始化参数 [gzip](https://www.eclipse.org/jetty/documentation/current/advanced-extras.html#default-servlet-init)。
 
 > *gzip* If set to true, then static content will be served as gzip content encoded if a matching resource is found ending with ".gz" (default `false`) (deprecated: use precompressed)
 
+（gzip：如果设为 true，且找到以“.gz”结尾的匹配资源，静态内容会以 gzip 内容编码提供（默认值 `false`）（已弃用：请使用 precompressed）。）
+
 ====
 
-`createRedirectHandler` resolves the `resourceBase` in the Spark classloader and, if successful, sets `resourceBase` init parameter of the Jetty `DefaultServlet` to the URL.
+`createRedirectHandler` 在 Spark 类加载器中解析 `resourceBase`，如果成功，就把 Jetty `DefaultServlet` 的初始化参数 `resourceBase` 设为该 URL。
 
-NOTE: https://www.eclipse.org/jetty/documentation/current/advanced-extras.html#default-servlet-init[resourceBase] init parameter is used to replace the context resource base.
+NOTE: 初始化参数 [resourceBase](https://www.eclipse.org/jetty/documentation/current/advanced-extras.html#default-servlet-init) 用于替换上下文的资源根目录。
 
-`createRedirectHandler` requests the `ServletContextHandler` to use the `path` as the context path and register the `DefaultServlet` to serve it.
+`createRedirectHandler` 请求 `ServletContextHandler` 将 `path` 设为上下文路径，并注册 `DefaultServlet` 来处理该路径下的请求。
 
-`createRedirectHandler` throws an `Exception` if the input `resourceBase` could not be resolved.
+如果无法解析输入的 `resourceBase`，`createRedirectHandler` 会抛出 `Exception`。
 
 ```
 Could not find resource path for Web UI: [resourceBase]
 ```
 
-NOTE: `createStaticHandler` is used when spark-webui-SparkUI.md#initialize[SparkUI], spark-history-server:HistoryServer.md#initialize[HistoryServer], Spark Standalone's `MasterWebUI` and `WorkerWebUI`, Spark on Mesos' `MesosClusterUI` are requested to initialize.
+NOTE: 请求 spark-webui-SparkUI.md#initialize[SparkUI]、spark-history-server:HistoryServer.md#initialize[HistoryServer]、Spark Standalone 的 `MasterWebUI` 和 `WorkerWebUI`、Spark on Mesos 的 `MesosClusterUI` 初始化时，会使用 `createStaticHandler`。
 
-=== [[createRedirectHandler]] `createRedirectHandler` Method
+=== [[createRedirectHandler]] 方法 `createRedirectHandler`
 
 [source, scala]
 ----
@@ -150,6 +154,6 @@ createRedirectHandler(
   httpMethods: Set[String] = Set("GET")): ServletContextHandler
 ----
 
-`createRedirectHandler`...FIXME
+`createRedirectHandler`……FIXME
 
-NOTE: `createRedirectHandler` is used when spark-webui-SparkUI.md#initialize[SparkUI] and Spark Standalone's `MasterWebUI` are requested to initialize.
+NOTE: 请求 spark-webui-SparkUI.md#initialize[SparkUI] 和 Spark Standalone 的 `MasterWebUI` 初始化时，会使用 `createRedirectHandler`。
