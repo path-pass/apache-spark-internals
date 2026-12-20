@@ -1,6 +1,6 @@
 == [[ApplicationCacheOperations]] ApplicationCacheOperations
 
-`ApplicationCacheOperations` is the <<contract, contract>> of...FIXME
+`ApplicationCacheOperations` 是……FIXME 的<<contract, 契约>>
 
 [[contract]]
 [source, scala]
@@ -20,18 +20,18 @@ trait ApplicationCacheOperations {
 }
 ----
 
-NOTE: `ApplicationCacheOperations` is a `private[history]` contract.
+NOTE: `ApplicationCacheOperations` 是一个 `private[history]` 契约。
 
-.(Subset of) ApplicationCacheOperations Contract
+.ApplicationCacheOperations 契约（部分）
 [cols="1,2",options="header",width="100%"]
 |===
-| Method
-| Description
+| 方法
+| 说明
 
 | `getAppUI`
-| [[getAppUI]] spark-webui-SparkUI.md[SparkUI] (the UI of a Spark application)
+| [[getAppUI]] spark-webui-SparkUI.md[SparkUI]（Spark 应用程序的 UI）
 
-Used exclusively when `ApplicationCache` is requested for ApplicationCache.md#loadApplicationEntry[loadApplicationEntry]
+仅在调用 `ApplicationCache` 的 ApplicationCache.md#loadApplicationEntry[loadApplicationEntry] 时使用
 
 | `attachSparkUI`
 | [[attachSparkUI]]
@@ -41,4 +41,4 @@ Used exclusively when `ApplicationCache` is requested for ApplicationCache.md#lo
 |===
 
 [[implementations]]
-NOTE: HistoryServer.md[HistoryServer] is the one and only known implementation of <<contract, ApplicationCacheOperations contract>> in Apache Spark.
+NOTE: HistoryServer.md[HistoryServer] 是 Apache Spark 中 <<contract, ApplicationCacheOperations 契约>>唯一已知的实现。

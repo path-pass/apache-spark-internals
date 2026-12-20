@@ -1,3 +1,3 @@
-# EventLogFileWriter
+# EventLogFileWriter { #eventlogfilewriter }
 
-`EventLogFileWriter` is...FIXME
+`EventLogFileWriter` 是……FIXME

@@ -1,89 +1,89 @@
 == [[ApplicationCache]] ApplicationCache
 
-`ApplicationCache` is...FIXME
+`ApplicationCache` 是……FIXME
 
-`ApplicationCache` is <<creating-instance, created>> exclusively when `HistoryServer` is HistoryServer.md#appCache[created].
+仅在 HistoryServer.md#appCache[创建] `HistoryServer` 时<<creating-instance, 创建>> `ApplicationCache`。
 
-`ApplicationCache` uses https://github.com/google/guava/wiki/Release14[Google Guava 14.0.1] library for the internal <<appLoader, appLoader>>.
+`ApplicationCache` 使用 [Google Guava 14.0.1](https://github.com/google/guava/wiki/Release14) 库实现内部的 <<appLoader, appLoader>>。
 
 [[internal-registries]]
-.ApplicationCache's Internal Properties (e.g. Registries, Counters and Flags)
+.ApplicationCache 的内部属性（如注册表、计数器和标志）
 [cols="1,2",options="header",width="100%"]
 |===
-| Name
-| Description
+| 名称
+| 说明
 
 | `appLoader`
-| [[appLoader]] Google Guava's https://google.github.io/guava/releases/14.0/api/docs/com/google/common/cache/CacheLoader.html[CacheLoader] with a custom ++https://google.github.io/guava/releases/14.0/api/docs/com/google/common/cache/CacheLoader.html#load(K)++[load] which is simply <<loadApplicationEntry, loadApplicationEntry>>.
+| [[appLoader]] Google Guava 的 [CacheLoader](https://google.github.io/guava/releases/14.0/api/docs/com/google/common/cache/CacheLoader.html)，带有自定义的 ++https://google.github.io/guava/releases/14.0/api/docs/com/google/common/cache/CacheLoader.html#load(K)++[load]，即 <<loadApplicationEntry, loadApplicationEntry>>。
 
-Used when...FIXME
+以下情况会使用：……FIXME
 
 | `removalListener`
 | [[removalListener]]
 
 | `appCache`
-a| [[appCache]] Google Guava's https://google.github.io/guava/releases/14.0/api/docs/com/google/common/cache/LoadingCache.html[LoadingCache] of `CacheKey` keys and `CacheEntry` entries
+a| [[appCache]] Google Guava 的 [LoadingCache](https://google.github.io/guava/releases/14.0/api/docs/com/google/common/cache/LoadingCache.html)，键为 `CacheKey`，条目为 `CacheEntry`
 
-Used when `ApplicationCache` is requested for the following:
+请求 `ApplicationCache` 执行以下操作时使用：
 
-* <<get, Cached UI of a Spark application>> given `appId` and `attemptId` IDs
+* 根据 `appId` 和 `attemptId` 获取<<get, 某个 Spark 应用程序已缓存的 UI>>
 
-* FIXME (other uses)
+* FIXME（其他用途）
 
 | `metrics`
 | [[metrics]]
 |===
 
-=== [[creating-instance]] Creating ApplicationCache Instance
+=== [[creating-instance]] 创建 ApplicationCache 实例
 
-`ApplicationCache` takes the following when created:
+创建 `ApplicationCache` 需要以下参数：
 
 * [[operations]] ApplicationCacheOperations.md[ApplicationCacheOperations]
 * [[retainedApplications]] `retainedApplications`
 * [[clock]] `Clock`
 
-`ApplicationCache` initializes the <<internal-registries, internal registries and counters>>.
+`ApplicationCache` 初始化<<internal-registries, 内部注册表和计数器>>。
 
-=== [[loadApplicationEntry]] `loadApplicationEntry` Internal Method
+=== [[loadApplicationEntry]] `loadApplicationEntry` 内部方法
 
 [source, scala]
 ----
 loadApplicationEntry(appId: String, attemptId: Option[String]): CacheEntry
 ----
 
-`loadApplicationEntry`...FIXME
+`loadApplicationEntry`……FIXME
 
-NOTE: `loadApplicationEntry` is used exclusively when `ApplicationCache` is requested to <<load, load a cached entry>>.
+NOTE: 仅在请求 `ApplicationCache` <<load, 加载缓存条目>>时使用 `loadApplicationEntry`。
 
-=== [[load]] Loading Cached Spark Application UI -- `load` Method
+=== [[load]] 加载已缓存的 Spark 应用程序 UI：`load` 方法
 
 [source, scala]
 ----
 load(key: CacheKey): CacheEntry
 ----
 
-NOTE: `load` is part of Google Guava's https://google.github.io/guava/releases/14.0/api/docs/com/google/common/cache/CacheLoader.html[CacheLoader] to retrieve a `CacheEntry`, based on a `CacheKey`, for <<appCache, LoadingCache>>.
+NOTE: `load` 是 Google Guava [CacheLoader](https://google.github.io/guava/releases/14.0/api/docs/com/google/common/cache/CacheLoader.html) 的一部分，用于根据 `CacheKey` 为 <<appCache, LoadingCache>> 获取 `CacheEntry`。
 
-`load` simply relays to <<loadApplicationEntry, loadApplicationEntry>> with the `appId` and `attemptId` of the input `CacheKey`.
+`load` 只是用输入 `CacheKey` 的 `appId` 和 `attemptId` 转调 <<loadApplicationEntry, loadApplicationEntry>>。
 
-=== [[get]] Requesting Cached UI of Spark Application (CacheEntry) -- `get` Method
+=== [[get]] 获取 Spark 应用程序已缓存的 UI（CacheEntry）：`get` 方法
 
 [source, scala]
 ----
 get(appId: String, attemptId: Option[String] = None): CacheEntry
 ----
 
-`get`...FIXME
+`get`……FIXME
 
-NOTE: `get` is used exclusively when `ApplicationCache` is requested to <<withSparkUI, execute a closure while holding an application's UI read lock>>.
+NOTE: 仅在请求 `ApplicationCache` <<withSparkUI, 在持有应用程序 UI 读锁的情况下执行闭包>>时使用 `get`。
 
-=== [[withSparkUI]] Executing Closure While Holding Application's UI Read Lock -- `withSparkUI` Method
+=== [[withSparkUI]] 持有应用程序 UI 读锁时执行闭包：`withSparkUI` 方法
 
 [source, scala]
 ----
 withSparkUI[T](appId: String, attemptId: Option[String])(fn: SparkUI => T): T
 ----
 
-`withSparkUI`...FIXME
+`withSparkUI`……FIXME
 
-NOTE: `withSparkUI` is used when `HistoryServer` is requested to HistoryServer.md#withSparkUI[withSparkUI] and HistoryServer.md#loadAppUi[loadAppUi].
+NOTE: 调用 `HistoryServer` 的 HistoryServer.md#withSparkUI[withSparkUI] 和 HistoryServer.md#loadAppUi[loadAppUi] 时，会使用 `withSparkUI`。

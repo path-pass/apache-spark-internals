@@ -1,19 +1,19 @@
-# ApplicationHistoryProvider
+# ApplicationHistoryProvider { #applicationhistoryprovider }
 
-`ApplicationHistoryProvider` is an [abstraction](#contract) of [history providers](#implementations).
+`ApplicationHistoryProvider` 是[历史数据提供者](#implementations)的[抽象](#contract)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="getApplicationInfo"> getApplicationInfo
+### <span id="getApplicationInfo"> getApplicationInfo { #getapplicationinfo }
 
 ```scala
 getApplicationInfo(
   appId: String): Option[ApplicationInfo]
 ```
 
-Used when...FIXME
+以下情况会使用：……FIXME
 
-### <span id="getAppUI"> getAppUI
+### <span id="getAppUI"> getAppUI { #getappui }
 
 ```scala
 getAppUI(
@@ -21,19 +21,19 @@ getAppUI(
   attemptId: Option[String]): Option[LoadedAppUI]
 ```
 
-[SparkUI](../webui/SparkUI.md) for a given application (by `appId`)
+与指定的应用程序 ID（`appId`）对应的 [SparkUI](../webui/SparkUI.md)
 
-Used when `HistoryServer` is requested for the [UI of a Spark application](HistoryServer.md#getAppUI)
+从 `HistoryServer` 获取 [Spark 应用程序的 UI](HistoryServer.md#getAppUI) 时使用
 
-### <span id="getListing"> getListing
+### <span id="getListing"> getListing { #getlisting }
 
 ```scala
 getListing(): Iterator[ApplicationInfo]
 ```
 
-Used when...FIXME
+以下情况会使用：……FIXME
 
-### <span id="onUIDetached"> onUIDetached
+### <span id="onUIDetached"> onUIDetached { #onuidetached }
 
 ```scala
 onUIDetached(
@@ -42,9 +42,9 @@ onUIDetached(
   ui: SparkUI): Unit
 ```
 
-Used when...FIXME
+以下情况会使用：……FIXME
 
-### <span id="writeEventLogs"> writeEventLogs
+### <span id="writeEventLogs"> writeEventLogs { #writeeventlogs }
 
 ```scala
 writeEventLogs(
@@ -53,10 +53,10 @@ writeEventLogs(
   zipStream: ZipOutputStream): Unit
 ```
 
-Writes events to a stream
+把事件写入流
 
-Used when...FIXME
+以下情况会使用：……FIXME
 
-## Implementations
+## 实现 { #implementations }
 
 * [FsHistoryProvider](FsHistoryProvider.md)
