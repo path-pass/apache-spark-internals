@@ -1,10 +1,10 @@
-# HadoopWriteConfigUtil
+# HadoopWriteConfigUtil { #hadoopwriteconfigutil }
 
-`HadoopWriteConfigUtil[K, V]` is an [abstraction](#contract) of [writer configurers](#implementations) for [SparkHadoopWriter](SparkHadoopWriter.md) to [write a key-value RDD](SparkHadoopWriter.md#write) (for [RDD.saveAsNewAPIHadoopDataset](rdd/PairRDDFunctions.md#saveAsNewAPIHadoopDataset) and [RDD.saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset) operators).
+`HadoopWriteConfigUtil[K, V]` 是[写入配置器](#implementations)的[抽象](#contract)，供 [SparkHadoopWriter](SparkHadoopWriter.md) [写出键值 RDD](SparkHadoopWriter.md#write) 时使用，服务于算子 [RDD.saveAsNewAPIHadoopDataset](rdd/PairRDDFunctions.md#saveAsNewAPIHadoopDataset) 和 [RDD.saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="assertConf"> assertConf
+### <span id="assertConf"> assertConf { #assertconf }
 
 ```scala
 assertConf(
@@ -12,27 +12,27 @@ assertConf(
   conf: SparkConf): Unit
 ```
 
-### <span id="closeWriter"> closeWriter
+### <span id="closeWriter"> closeWriter { #closewriter }
 
 ```scala
 closeWriter(
   taskContext: TaskAttemptContext): Unit
 ```
 
-### <span id="createCommitter"> createCommitter
+### <span id="createCommitter"> createCommitter { #createcommitter }
 
 ```scala
 createCommitter(
   jobId: Int): HadoopMapReduceCommitProtocol
 ```
 
-Creates a [HadoopMapReduceCommitProtocol](HadoopMapReduceCommitProtocol.md) committer
+创建 [HadoopMapReduceCommitProtocol](HadoopMapReduceCommitProtocol.md) 提交器
 
-Used when:
+以下情况会使用：
 
-* `SparkHadoopWriter` is requested to [write data out](SparkHadoopWriter.md#write)
+* 请求 `SparkHadoopWriter` [写出数据](SparkHadoopWriter.md#write)时
 
-### <span id="createJobContext"> createJobContext
+### <span id="createJobContext"> createJobContext { #createjobcontext }
 
 ```scala
 createJobContext(
@@ -40,7 +40,7 @@ createJobContext(
   jobId: Int): JobContext
 ```
 
-### <span id="createTaskAttemptContext"> createTaskAttemptContext
+### <span id="createTaskAttemptContext"> createTaskAttemptContext { #createtaskattemptcontext }
 
 ```scala
 createTaskAttemptContext(
@@ -50,16 +50,16 @@ createTaskAttemptContext(
   taskAttemptId: Int): TaskAttemptContext
 ```
 
-Creates a Hadoop [TaskAttemptContext]({{ hadoop.api }}/org/apache/hadoop/mapreduce/TaskAttemptContext.html)
+创建 Hadoop [TaskAttemptContext]({{ hadoop.api }}/org/apache/hadoop/mapreduce/TaskAttemptContext.html)
 
-### <span id="initOutputFormat"> initOutputFormat
+### <span id="initOutputFormat"> initOutputFormat { #initoutputformat }
 
 ```scala
 initOutputFormat(
   jobContext: JobContext): Unit
 ```
 
-### <span id="initWriter"> initWriter
+### <span id="initWriter"> initWriter { #initwriter }
 
 ```scala
 initWriter(
@@ -67,20 +67,20 @@ initWriter(
   splitId: Int): Unit
 ```
 
-### <span id="write"> write
+### <span id="write"> write { #write }
 
 ```scala
 write(
   pair: (K, V)): Unit
 ```
 
-Writes out the key-value pair
+写出键值对
 
-Used when:
+以下情况会使用：
 
-* `SparkHadoopWriter` is requested to [executeTask](SparkHadoopWriter.md#executeTask)
+* 调用 `SparkHadoopWriter` 的 [executeTask](SparkHadoopWriter.md#executeTask) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [HadoopMapReduceWriteConfigUtil](HadoopMapReduceWriteConfigUtil.md)
 * [HadoopMapRedWriteConfigUtil](HadoopMapRedWriteConfigUtil.md)

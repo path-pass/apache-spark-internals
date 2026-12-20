@@ -1,26 +1,26 @@
-# HadoopMapRedWriteConfigUtil
+# HadoopMapRedWriteConfigUtil { #hadoopmapredwriteconfigutil }
 
-`HadoopMapRedWriteConfigUtil` is a [HadoopWriteConfigUtil](HadoopWriteConfigUtil.md) for [RDD.saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset) operator.
+`HadoopMapRedWriteConfigUtil` 是用于算子 [RDD.saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset) 的 [HadoopWriteConfigUtil](HadoopWriteConfigUtil.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`HadoopMapRedWriteConfigUtil` takes the following to be created:
+创建 `HadoopMapRedWriteConfigUtil` 需要以下参数：
 
 * <span id="conf"> `SerializableJobConf`
 
-`HadoopMapRedWriteConfigUtil` is created when:
+以下情况会创建 `HadoopMapRedWriteConfigUtil`：
 
-* `PairRDDFunctions` is requested to [saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset)
+* 调用 `PairRDDFunctions` 的 [saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset) 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.internal.io.HadoopMapRedWriteConfigUtil` logger to see what happens inside.
+为 `org.apache.spark.internal.io.HadoopMapRedWriteConfigUtil` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j2.properties`:
+在 `conf/log4j2.properties` 中添加以下内容：
 
 ```text
 logger.HadoopMapRedWriteConfigUtil.name = org.apache.spark.internal.io.HadoopMapRedWriteConfigUtil
 logger.HadoopMapRedWriteConfigUtil.level = all
 ```
 
-Refer to [Logging](spark-logging.md).
+参见[日志](spark-logging.md)。

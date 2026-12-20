@@ -1,3 +1,3 @@
-# HadoopMapRedCommitProtocol
+# HadoopMapRedCommitProtocol { #hadoopmapredcommitprotocol }
 
-`HadoopMapRedCommitProtocol` is...FIXME
+`HadoopMapRedCommitProtocol` 是……FIXME

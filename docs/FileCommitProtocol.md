@@ -1,43 +1,43 @@
-# FileCommitProtocol
+# FileCommitProtocol { #filecommitprotocol }
 
-`FileCommitProtocol` is an [abstraction](#contract) of [file committers](#implementations) that can setup, commit or abort a Spark job or task (while writing out a pair RDD and partitions).
+`FileCommitProtocol` 是[文件提交器](#implementations)的[抽象](#contract)，可以在写出键值对 RDD 及其分区时，设置、提交或中止 Spark 作业或任务。
 
-`FileCommitProtocol` is used for [RDD.saveAsNewAPIHadoopDataset](rdd/PairRDDFunctions.md#saveAsNewAPIHadoopDataset) and [RDD.saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset) transformations (that use `SparkHadoopWriter` utility to [write a key-value RDD out](SparkHadoopWriter.md#write)).
+[RDD.saveAsNewAPIHadoopDataset](rdd/PairRDDFunctions.md#saveAsNewAPIHadoopDataset) 和 [RDD.saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset) 这两个转换操作都会使用 `FileCommitProtocol`，它们使用 `SparkHadoopWriter` 工具[写出键值 RDD](SparkHadoopWriter.md#write)。
 
-`FileCommitProtocol` is created using [FileCommitProtocol.instantiate](#instantiate) utility.
+`FileCommitProtocol` 由工具方法 [FileCommitProtocol.instantiate](#instantiate) 创建。
 
-## Contract
+## 契约 { #contract }
 
-### Aborting Job { #abortJob }
+### 中止作业 { #abortJob }
 
 ```scala
 abortJob(
   jobContext: JobContext): Unit
 ```
 
-Aborts a job
+中止作业
 
-Used when:
+以下情况会使用：
 
-* `SparkHadoopWriter` utility is used to [write a key-value RDD](SparkHadoopWriter.md#write) (and writing fails)
-* (Spark SQL) `FileFormatWriter` utility is used to write a result of a structured query (and writing fails)
-* (Spark SQL) `FileBatchWrite` is requested to `abort`
+* 使用 `SparkHadoopWriter` 工具[写出键值 RDD](SparkHadoopWriter.md#write) 且写出失败时
+* （Spark SQL）使用 `FileFormatWriter` 工具写出结构化查询的结果且写出失败时
+* （Spark SQL）调用 `FileBatchWrite` 的 `abort` 时
 
-### Aborting Task { #abortTask }
+### 中止任务 { #abortTask }
 
 ```scala
 abortTask(
   taskContext: TaskAttemptContext): Unit
 ```
 
-Abort a task
+中止任务
 
-Used when:
+以下情况会使用：
 
-* `SparkHadoopWriter` utility is used to [write an RDD partition](SparkHadoopWriter.md#executeTask)
-* (Spark SQL) `FileFormatDataWriter` is requested to `abort`
+* 使用 `SparkHadoopWriter` 工具[写出 RDD 分区](SparkHadoopWriter.md#executeTask)时
+* （Spark SQL）调用 `FileFormatDataWriter` 的 `abort` 时
 
-### Committing Job { #commitJob }
+### 提交作业 { #commitJob }
 
 ```scala
 commitJob(
@@ -45,27 +45,27 @@ commitJob(
   taskCommits: Seq[TaskCommitMessage]): Unit
 ```
 
-Commits a job after the writes succeed
+写出成功后提交作业
 
-Used when:
+以下情况会使用：
 
-* `SparkHadoopWriter` utility is used to [write a key-value RDD](SparkHadoopWriter.md#write)
-* (Spark SQL) `FileFormatWriter` utility is used to write a result of a structured query
-* (Spark SQL) `FileBatchWrite` is requested to `commit`
+* 使用 `SparkHadoopWriter` 工具[写出键值 RDD](SparkHadoopWriter.md#write) 时
+* （Spark SQL）使用 `FileFormatWriter` 工具写出结构化查询的结果时
+* （Spark SQL）调用 `FileBatchWrite` 的 `commit` 时
 
-### Committing Task { #commitTask }
+### 提交任务 { #commitTask }
 
 ```scala
 commitTask(
   taskContext: TaskAttemptContext): TaskCommitMessage
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkHadoopWriter` utility is used to [write an RDD partition](SparkHadoopWriter.md#executeTask)
-* (Spark SQL) `FileFormatDataWriter` is requested to `commit`
+* 使用 `SparkHadoopWriter` 工具[写出 RDD 分区](SparkHadoopWriter.md#executeTask)时
+* （Spark SQL）调用 `FileFormatDataWriter` 的 `commit` 时
 
-### Deleting Path with Job { #deleteWithJob }
+### 随作业删除路径 { #deleteWithJob }
 
 ```scala
 deleteWithJob(
@@ -74,11 +74,11 @@ deleteWithJob(
   recursive: Boolean): Boolean
 ```
 
-`deleteWithJob` requests the given Hadoop [FileSystem]({{ hadoop.api }}/org/apache/hadoop/fs/FileSystem.html) to delete a `path` directory.
+`deleteWithJob` 请求给定的 Hadoop [FileSystem]({{ hadoop.api }}/org/apache/hadoop/fs/FileSystem.html) 删除目录 `path`。
 
-Used when `InsertIntoHadoopFsRelationCommand` logical command (Spark SQL) is executed
+执行（Spark SQL 的）逻辑命令 `InsertIntoHadoopFsRelationCommand` 时使用
 
-### New Task Temp File { #newTaskTempFile }
+### 新建任务临时文件 { #newTaskTempFile }
 
 ```scala
 newTaskTempFile(
@@ -91,19 +91,19 @@ newTaskTempFile(
   ext: String): String // @deprecated
 ```
 
-Builds a path of a temporary file (for a task to write data to)
+构建一个临时文件的路径，供任务写入数据
 
-See:
+参见：
 
 * [HadoopMapReduceCommitProtocol](HadoopMapReduceCommitProtocol.md#newTaskTempFile)
 * `DelayedCommitProtocol` ([Delta Lake]({{ book.delta }}/DelayedCommitProtocol#newTaskTempFile))
 
-Used when:
+以下情况会使用：
 
-* ([Spark SQL]({{ book.spark_sql }}/connectors/SingleDirectoryDataWriter/#write)) `SingleDirectoryDataWriter` is requested to `write` a record out
-* ([Spark SQL]({{ book.spark_sql }}/connectors/BaseDynamicPartitionDataWriter/#write)) `BaseDynamicPartitionDataWriter` is requested to `renewCurrentWriter`
+* （[Spark SQL]({{ book.spark_sql }}/connectors/SingleDirectoryDataWriter/#write)）调用 `SingleDirectoryDataWriter` 的 `write` 写出一条记录时
+* （[Spark SQL]({{ book.spark_sql }}/connectors/BaseDynamicPartitionDataWriter/#write)）调用 `BaseDynamicPartitionDataWriter` 的 `renewCurrentWriter` 时
 
-### newTaskTempFileAbsPath { #newTaskTempFileAbsPath }
+### newTaskTempFileAbsPath { #newTaskTempFileAbsPath }
 
 ```scala
 newTaskTempFileAbsPath(
@@ -112,55 +112,55 @@ newTaskTempFileAbsPath(
   ext: String): String
 ```
 
-Used when:
+以下情况会使用：
 
-* (Spark SQL) `DynamicPartitionDataWriter` is requested to `write`
+* （Spark SQL）调用 `DynamicPartitionDataWriter` 的 `write` 时
 
-### On Task Committed { #onTaskCommit }
+### 任务提交后 { #onTaskCommit }
 
 ```scala
 onTaskCommit(
   taskCommit: TaskCommitMessage): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* (Spark SQL) `FileFormatWriter` is requested to `write`
+* （Spark SQL）调用 `FileFormatWriter` 的 `write` 时
 
-### Setting Up Job { #setupJob }
+### 设置作业 { #setupJob }
 
 ```scala
 setupJob(
   jobContext: JobContext): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkHadoopWriter` utility is used to [write an RDD partition](SparkHadoopWriter.md#executeTask) (while [writing out a key-value RDD](SparkHadoopWriter.md#write))
-* (Spark SQL) `FileFormatWriter` utility is used to write a result of a structured query
-* (Spark SQL) `FileWriteBuilder` is requested to `buildForBatch`
+* 在[写出键值 RDD](SparkHadoopWriter.md#write) 的过程中，使用 `SparkHadoopWriter` 工具[写出 RDD 分区](SparkHadoopWriter.md#executeTask)时
+* （Spark SQL）使用 `FileFormatWriter` 工具写出结构化查询的结果时
+* （Spark SQL）调用 `FileWriteBuilder` 的 `buildForBatch` 时
 
-### Setting Up Task { #setupTask }
+### 设置任务 { #setupTask }
 
 ```scala
 setupTask(
   taskContext: TaskAttemptContext): Unit
 ```
 
-Sets up the task with the Hadoop [TaskAttemptContext]({{ hadoop.api }}/org/apache/hadoop/mapreduce/TaskAttemptContext.html)
+用 Hadoop [TaskAttemptContext]({{ hadoop.api }}/org/apache/hadoop/mapreduce/TaskAttemptContext.html) 设置任务
 
-Used when:
+以下情况会使用：
 
-* `SparkHadoopWriter` is requested to [write an RDD partition](SparkHadoopWriter.md#executeTask) (while [writing out a key-value RDD](SparkHadoopWriter.md#write))
-* (Spark SQL) `FileFormatWriter` utility is used to write out a RDD partition (while writing out a result of a structured query)
-* (Spark SQL) `FileWriterFactory` is requested to `createWriter`
+* 在[写出键值 RDD](SparkHadoopWriter.md#write) 的过程中，请求 `SparkHadoopWriter` [写出 RDD 分区](SparkHadoopWriter.md#executeTask)时
+* （Spark SQL）在写出结构化查询结果的过程中，使用 `FileFormatWriter` 工具写出 RDD 分区时
+* （Spark SQL）调用 `FileWriterFactory` 的 `createWriter` 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [HadoopMapReduceCommitProtocol](HadoopMapReduceCommitProtocol.md)
-* `ManifestFileCommitProtocol` (qv. [Spark Structured Streaming]({{ book.structured_streaming }}/datasources/file/ManifestFileCommitProtocol))
+* `ManifestFileCommitProtocol`（参见 [Spark Structured Streaming]({{ book.structured_streaming }}/datasources/file/ManifestFileCommitProtocol)）
 
-## <span id="instantiate"> Instantiating FileCommitProtocol Committer
+## <span id="instantiate"> 实例化 FileCommitProtocol 提交器 { #instantiating-filecommitprotocol-committer }
 
 ```scala
 instantiate(
@@ -170,46 +170,46 @@ instantiate(
   dynamicPartitionOverwrite: Boolean = false): FileCommitProtocol
 ```
 
-`instantiate` prints out the following DEBUG message to the logs:
+`instantiate` 会记录如下 DEBUG 日志：
 
 ```text
 Creating committer [className]; job [jobId]; output=[outputPath]; dynamic=[dynamicPartitionOverwrite]
 ```
 
-`instantiate` tries to find a constructor method that takes three arguments (two of type `String` and one `Boolean`) for the given `jobId`, `outputPath` and `dynamicPartitionOverwrite` flag. If found, `instantiate` prints out the following DEBUG message to the logs:
+`instantiate` 尝试查找一个接收三个参数（两个 `String` 类型和一个 `Boolean` 类型）的构造方法，分别对应给定的 `jobId`、`outputPath` 和 `dynamicPartitionOverwrite` 标志。如果找到，`instantiate` 会记录如下 DEBUG 日志：
 
 ```text
 Using (String, String, Boolean) constructor
 ```
 
-In case of `NoSuchMethodException`, `instantiate` prints out the following DEBUG message to the logs:
+如果出现 `NoSuchMethodException`，`instantiate` 会记录如下 DEBUG 日志：
 
 ```text
 Falling back to (String, String) constructor
 ```
 
-`instantiate` tries to find a constructor method that takes two arguments (two of type `String`) for the given `jobId` and `outputPath`.
+`instantiate` 尝试查找一个接收两个参数（都是 `String` 类型）的构造方法，分别对应给定的 `jobId` 和 `outputPath`。
 
-With two `String` arguments, `instantiate` requires that the given `dynamicPartitionOverwrite` flag is disabled (`false`) or throws an `IllegalArgumentException`:
+使用两个 `String` 参数时，`instantiate` 要求给定的 `dynamicPartitionOverwrite` 标志处于禁用状态（`false`），否则抛出 `IllegalArgumentException`：
 
 ```text
 requirement failed: Dynamic Partition Overwrite is enabled but the committer [className] does not have the appropriate constructor
 ```
 
-`instantiate` is used when:
+以下情况会使用 `instantiate`：
 
-* [HadoopMapRedWriteConfigUtil](HadoopMapRedWriteConfigUtil.md#createCommitter) and [HadoopMapReduceWriteConfigUtil](HadoopMapReduceWriteConfigUtil.md#createCommitter) are requested to create a [HadoopMapReduceCommitProtocol](HadoopMapReduceCommitProtocol.md) committer
-* (Spark SQL) `InsertIntoHadoopFsRelationCommand`, `InsertIntoHiveDirCommand`, and `InsertIntoHiveTable` logical commands are executed
-* ([Spark Structured Streaming]({{ book.structured_streaming }}/datasources/file/FileStreamSink/#addBatch)) `FileStreamSink` is requested to write out a micro-batch data
+* 请求 [HadoopMapRedWriteConfigUtil](HadoopMapRedWriteConfigUtil.md#createCommitter) 和 [HadoopMapReduceWriteConfigUtil](HadoopMapReduceWriteConfigUtil.md#createCommitter) 创建 [HadoopMapReduceCommitProtocol](HadoopMapReduceCommitProtocol.md) 提交器时
+* （Spark SQL）执行逻辑命令 `InsertIntoHadoopFsRelationCommand`、`InsertIntoHiveDirCommand` 和 `InsertIntoHiveTable` 时
+* （[Spark Structured Streaming]({{ book.structured_streaming }}/datasources/file/FileStreamSink/#addBatch)）请求 `FileStreamSink` 写出一个微批次的数据时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.internal.io.FileCommitProtocol` logger to see what happens inside.
+为 `org.apache.spark.internal.io.FileCommitProtocol` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.internal.io.FileCommitProtocol=ALL
 ```
 
-Refer to [Logging](spark-logging.md).
+参见[日志](spark-logging.md)。

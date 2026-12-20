@@ -1,6 +1,6 @@
-# SparkHadoopWriter Utility
+# SparkHadoopWriter 工具 { #sparkhadoopwriter-utility }
 
-## <span id="write"> Writing Key-Value RDD Out (As Hadoop OutputFormat)
+## <span id="write">（以 Hadoop OutputFormat 形式）写出键值 RDD { #writing-key-value-rdd-out-as-hadoop-outputformat }
 
 ```scala
 write[K, V: ClassTag](
@@ -8,62 +8,62 @@ write[K, V: ClassTag](
   config: HadoopWriteConfigUtil[K, V]): Unit
 ```
 
-`write` [runs a Spark job](SparkContext.md#runJob) to [write out partition records](#executeTask) (for all partitions of the given key-value `RDD`) with the given [HadoopWriteConfigUtil](HadoopWriteConfigUtil.md) and a [HadoopMapReduceCommitProtocol](HadoopMapReduceCommitProtocol.md) committer.
+`write` 使用给定的 [HadoopWriteConfigUtil](HadoopWriteConfigUtil.md) 和一个 [HadoopMapReduceCommitProtocol](HadoopMapReduceCommitProtocol.md) 提交器，[运行一个 Spark 作业](SparkContext.md#runJob)，为给定键值 `RDD` 的所有分区[写出分区记录](#executeTask)。
 
-The number of writer tasks (_parallelism_) is the number of the partitions in the given key-value `RDD`.
+写入任务的数量（_并行度_）等于给定键值 `RDD` 的分区数。
 
-### <span id="write-internals"> Internals
+### <span id="write-internals"> 内部实现 { #internals }
 
 <span id="write-commitJobId">
-Internally, `write` uses the id of the given RDD as the `commitJobId`.
+在内部，`write` 把给定 RDD 的 id 用作 `commitJobId`。
 
 <span id="write-jobTrackerId">
-`write` creates a `jobTrackerId` with the current date.
+`write` 用当前日期创建 `jobTrackerId`。
 
 <span id="write-jobContext">
-`write` requests the given `HadoopWriteConfigUtil` to [create a Hadoop JobContext](HadoopWriteConfigUtil.md#createJobContext) (for the [jobTrackerId](#write-jobTrackerId) and [commitJobId](#write-commitJobId)).
+`write` 请求给定的 `HadoopWriteConfigUtil` 针对 [jobTrackerId](#write-jobTrackerId) 和 [commitJobId](#write-commitJobId) [创建 Hadoop JobContext](HadoopWriteConfigUtil.md#createJobContext)。
 
-`write` requests the given `HadoopWriteConfigUtil` to [initOutputFormat](HadoopWriteConfigUtil.md#initOutputFormat) with the Hadoop [JobContext]({{ hadoop.api }}/api/org/apache/hadoop/mapreduce/JobContext.html).
+`write` 以 Hadoop [JobContext]({{ hadoop.api }}/api/org/apache/hadoop/mapreduce/JobContext.html) 为参数，调用给定 `HadoopWriteConfigUtil` 的 [initOutputFormat](HadoopWriteConfigUtil.md#initOutputFormat)。
 
-`write` requests the given `HadoopWriteConfigUtil` to [assertConf](HadoopWriteConfigUtil.md#assertConf).
+`write` 调用给定 `HadoopWriteConfigUtil` 的 [assertConf](HadoopWriteConfigUtil.md#assertConf)。
 
-`write` requests the given `HadoopWriteConfigUtil` to [create a HadoopMapReduceCommitProtocol committer](HadoopWriteConfigUtil.md#createCommitter) for the [commitJobId](#write-commitJobId).
+`write` 请求给定的 `HadoopWriteConfigUtil` 针对 [commitJobId](#write-commitJobId) [创建 HadoopMapReduceCommitProtocol 提交器](HadoopWriteConfigUtil.md#createCommitter)。
 
-`write` requests the `HadoopMapReduceCommitProtocol` to [setupJob](HadoopMapReduceCommitProtocol.md#setupJob) (with the [jobContext](#write-jobContext)).
+`write` 以 [jobContext](#write-jobContext) 为参数，调用 `HadoopMapReduceCommitProtocol` 的 [setupJob](HadoopMapReduceCommitProtocol.md#setupJob)。
 
 <span id="write-runJob"><span id="write-executeTask">
-`write` uses the `SparkContext` (of the given RDD) to [run a Spark job asynchronously](SparkContext.md#runJob) for the given RDD with the [executeTask](#executeTask) partition function.
+`write` 使用（给定 RDD 的）`SparkContext`，以 [executeTask](#executeTask) 作为分区函数，为给定的 RDD [异步运行一个 Spark 作业](SparkContext.md#runJob)。
 
 <span id="write-commitJob">
-In the end, `write` requests the [HadoopMapReduceCommitProtocol](#write-committer) to [commit the job](HadoopMapReduceCommitProtocol.md#commitJob) and prints out the following INFO message to the logs:
+最后，`write` 请求 [HadoopMapReduceCommitProtocol](#write-committer) [提交作业](HadoopMapReduceCommitProtocol.md#commitJob)，并记录如下 INFO 日志：
 
 ```text
 Job [getJobID] committed.
 ```
 
-### <span id="write-Throwable"> Throwables
+### <span id="write-Throwable"> Throwable { #throwables }
 
-In case of any `Throwable`, `write` prints out the following ERROR message to the logs:
+如果出现任何 `Throwable`，`write` 会记录如下 ERROR 日志：
 
 ```text
 Aborting job [getJobID].
 ```
 
 <span id="write-abortJob">
-`write` requests the [HadoopMapReduceCommitProtocol](#write-committer) to [abort the job](HadoopMapReduceCommitProtocol.md#abortJob) and throws a `SparkException`:
+`write` 请求 [HadoopMapReduceCommitProtocol](#write-committer) [中止作业](HadoopMapReduceCommitProtocol.md#abortJob)，并抛出 `SparkException`：
 
 ```text
 Job aborted.
 ```
 
-### <span id="write-usage"> Usage
+### <span id="write-usage"> 用法 { #usage }
 
-`write` is used when:
+以下情况会使用 `write`：
 
 * [PairRDDFunctions.saveAsNewAPIHadoopDataset](rdd/PairRDDFunctions.md#saveAsNewAPIHadoopDataset)
 * [PairRDDFunctions.saveAsHadoopDataset](rdd/PairRDDFunctions.md#saveAsHadoopDataset)
 
-### <span id="executeTask"> Writing RDD Partition
+### <span id="executeTask"> 写出 RDD 分区 { #writing-rdd-partition }
 
 ```scala
 executeTask[K, V: ClassTag](
@@ -78,38 +78,38 @@ executeTask[K, V: ClassTag](
 ```
 
 !!! FIXME
-    Review Me
+    待审校
 
-`executeTask` requests the given `HadoopWriteConfigUtil` to [create a TaskAttemptContext](HadoopWriteConfigUtil.md#createTaskAttemptContext).
+`executeTask` 请求给定的 `HadoopWriteConfigUtil` [创建 TaskAttemptContext](HadoopWriteConfigUtil.md#createTaskAttemptContext)。
 
-`executeTask` requests the given `FileCommitProtocol` to [set up a task](FileCommitProtocol.md#setupTask) with the `TaskAttemptContext`.
+`executeTask` 请求给定的 `FileCommitProtocol` 用该 `TaskAttemptContext` [设置任务](FileCommitProtocol.md#setupTask)。
 
-`executeTask` requests the given `HadoopWriteConfigUtil` to [initWriter](HadoopWriteConfigUtil.md#initWriter) (with the `TaskAttemptContext` and the given `sparkPartitionId`).
+`executeTask` 以该 `TaskAttemptContext` 和给定的 `sparkPartitionId` 为参数，调用给定 `HadoopWriteConfigUtil` 的 [initWriter](HadoopWriteConfigUtil.md#initWriter)。
 
-`executeTask` [initHadoopOutputMetrics](#initHadoopOutputMetrics).
+`executeTask` 执行 [initHadoopOutputMetrics](#initHadoopOutputMetrics)。
 
-`executeTask` writes all rows of the RDD partition (from the given `Iterator[(K, V)]`). `executeTask` requests the given `HadoopWriteConfigUtil` to [write](HadoopWriteConfigUtil.md#write). In the end, `executeTask` requests the given `HadoopWriteConfigUtil` to [closeWriter](HadoopWriteConfigUtil.md#closeWriter) and the given `FileCommitProtocol` to [commit the task](FileCommitProtocol.md#commitTask).
+`executeTask` 写出 RDD 分区的所有行（来自给定的 `Iterator[(K, V)]`），即调用给定 `HadoopWriteConfigUtil` 的 [write](HadoopWriteConfigUtil.md#write)。最后，`executeTask` 调用给定 `HadoopWriteConfigUtil` 的 [closeWriter](HadoopWriteConfigUtil.md#closeWriter)，并请求给定的 `FileCommitProtocol` [提交任务](FileCommitProtocol.md#commitTask)。
 
-`executeTask` updates metrics about writing data to external systems (*bytesWritten* and *recordsWritten*) every few records and at the end.
+每写出若干条记录后以及写出结束时，`executeTask` 都会更新向外部系统写出数据的指标（*bytesWritten* 和 *recordsWritten*）。
 
-In case of any errors, `executeTask` requests the given `HadoopWriteConfigUtil` to [closeWriter](HadoopWriteConfigUtil.md#closeWriter) and the given `FileCommitProtocol` to [abort the task](FileCommitProtocol.md#abortTask). In the end, `executeTask` prints out the following ERROR message to the logs:
+如果出现任何错误，`executeTask` 会调用给定 `HadoopWriteConfigUtil` 的 [closeWriter](HadoopWriteConfigUtil.md#closeWriter)，并请求给定的 `FileCommitProtocol` [中止任务](FileCommitProtocol.md#abortTask)。最后，`executeTask` 会记录如下 ERROR 日志：
 
 ```text
 Task [taskAttemptID] aborted.
 ```
 
-`executeTask` is used when:
+以下情况会使用 `executeTask`：
 
-* `SparkHadoopWriter` utility is used to [write](#write)
+* 使用 `SparkHadoopWriter` 工具执行 [write](#write) 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.internal.io.SparkHadoopWriter` logger to see what happens inside.
+为 `org.apache.spark.internal.io.SparkHadoopWriter` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.internal.io.SparkHadoopWriter=ALL
 ```
 
-Refer to [Logging](spark-logging.md).
+参见[日志](spark-logging.md)。
