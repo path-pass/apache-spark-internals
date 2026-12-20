@@ -1,27 +1,27 @@
-# JobWaiter
+# JobWaiter { #jobwaiter }
 
-`JobWaiter` is a [JobListener](JobListener.md) to listen to task events and to know when [all have finished successfully or not](#jobPromise).
+`JobWaiter` 是一个 [JobListener](JobListener.md)，监听任务事件，以便获知[所有任务何时都已成功完成，或作业何时失败](#jobPromise)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`JobWaiter` takes the following to be created:
+创建 `JobWaiter` 需要以下参数：
 
 * <span id="dagScheduler"> [DAGScheduler](DAGScheduler.md)
-* <span id="jobId"> Job ID
-* <span id="totalTasks"> Total number of tasks
-* <span id="resultHandler"> Result Handler Function (`(Int, T) => Unit`)
+* <span id="jobId"> 作业 ID
+* <span id="totalTasks"> 任务总数
+* <span id="resultHandler"> 结果处理函数（`(Int, T) => Unit`）
 
-`JobWaiter` is created when `DAGScheduler` is requested to submit a [job](DAGScheduler.md#submitJob) or a [map stage](DAGScheduler.md#submitMapStage).
+请求 `DAGScheduler` 提交[作业](DAGScheduler.md#submitJob)或 [map 阶段](DAGScheduler.md#submitMapStage)时会创建 `JobWaiter`。
 
-## <span id="jobPromise"> Scala Promise
+## <span id="jobPromise"> Scala Promise { #scala-promise }
 
 ```scala
 jobPromise: Promise[Unit]
 ```
 
-`jobPromise` is a Scala [Promise]({{ scala.api }}/scala/concurrent/Promise.html) that is completed when [all tasks have finished successfully](#taskSucceeded) or [failed with an exception](#jobFailed).
+`jobPromise` 是一个 Scala [Promise]({{ scala.api }}/scala/concurrent/Promise.html)，当[所有任务都成功完成](#taskSucceeded)或作业[因异常而失败](#jobFailed)时，该 Promise 就会完成。
 
-## <span id="taskSucceeded"> taskSucceeded
+## <span id="taskSucceeded"> taskSucceeded { #tasksucceeded }
 
 ```scala
 taskSucceeded(
@@ -29,19 +29,19 @@ taskSucceeded(
   result: Any): Unit
 ```
 
-`taskSucceeded` executes the [Result Handler Function](#resultHandler) with the given `index` and `result`.
+`taskSucceeded` 以给定的 `index` 和 `result` 为参数，调用[结果处理函数](#resultHandler)。
 
-`taskSucceeded` marks the waiter finished successfully when all [tasks](#totalTasks) have finished.
+所有[任务](#totalTasks)都完成后，`taskSucceeded` 把该 JobWaiter 标记为已成功完成。
 
-`taskSucceeded` is part of the [JobListener](JobListener.md#taskSucceeded) abstraction.
+`taskSucceeded` 是 [JobListener](JobListener.md#taskSucceeded) 抽象的一部分。
 
-## <span id="jobFailed"> jobFailed
+## <span id="jobFailed"> jobFailed { #jobfailed }
 
 ```scala
 jobFailed(
   exception: Exception): Unit
 ```
 
-`jobFailed` marks the waiter failed.
+`jobFailed` 把该 JobWaiter 标记为失败。
 
-`jobFailed` is part of the [JobListener](JobListener.md#jobFailed) abstraction.
+`jobFailed` 是 [JobListener](JobListener.md#jobFailed) 抽象的一部分。

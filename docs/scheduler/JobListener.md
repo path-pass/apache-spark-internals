@@ -1,10 +1,10 @@
-# JobListener
+# JobListener { #joblistener }
 
-`JobListener` is an [abstraction](#contract) of [listeners](#implementations) that listen for [job completion](#taskSucceeded) or [failure](#jobFailed) events (after submitting a job to the [DAGScheduler](DAGScheduler.md)).
+`JobListener` 是[监听器](#implementations)的[抽象](#contract)。作业提交给 [DAGScheduler](DAGScheduler.md) 后，这些监听器监听作业的[完成](#taskSucceeded)或[失败](#jobFailed)事件。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="taskSucceeded"> taskSucceeded
+### <span id="taskSucceeded"> taskSucceeded { #tasksucceeded }
 
 ```scala
 taskSucceeded(
@@ -12,18 +12,18 @@ taskSucceeded(
   result: Any): Unit
 ```
 
-Used when `DAGScheduler` is requested to [handleTaskCompletion](DAGScheduler.md#handleTaskCompletion) or [markMapStageJobAsFinished](DAGScheduler.md#markMapStageJobAsFinished)
+调用 `DAGScheduler` 的 [handleTaskCompletion](DAGScheduler.md#handleTaskCompletion) 或 [markMapStageJobAsFinished](DAGScheduler.md#markMapStageJobAsFinished) 时使用。
 
-### <span id="jobFailed"> jobFailed
+### <span id="jobFailed"> jobFailed { #jobfailed }
 
 ```scala
 jobFailed(
   exception: Exception): Unit
 ```
 
-Used when `DAGScheduler` is requested to [cleanUpAfterSchedulerStop](DAGScheduler.md#cleanUpAfterSchedulerStop), [handleJobSubmitted](DAGScheduler.md#handleJobSubmitted), [handleMapStageSubmitted](DAGScheduler.md#handleMapStageSubmitted), [handleTaskCompletion](DAGScheduler.md#handleTaskCompletion) or [failJobAndIndependentStages](DAGScheduler.md#failJobAndIndependentStages)
+调用 `DAGScheduler` 的 [cleanUpAfterSchedulerStop](DAGScheduler.md#cleanUpAfterSchedulerStop)、[handleJobSubmitted](DAGScheduler.md#handleJobSubmitted)、[handleMapStageSubmitted](DAGScheduler.md#handleMapStageSubmitted)、[handleTaskCompletion](DAGScheduler.md#handleTaskCompletion) 或 [failJobAndIndependentStages](DAGScheduler.md#failJobAndIndependentStages) 时使用。
 
-## Implementations
+## 实现 { #implementations }
 
 * ApproximateActionListener
 * [JobWaiter](JobWaiter.md)

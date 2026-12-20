@@ -1,68 +1,68 @@
-# MapStatus
+# MapStatus { #mapstatus }
 
-`MapStatus` is an [abstraction](#contract) of [shuffle map output statuses](#implementations) with an [estimated size](#getSizeForBlock), [location](#location) and [map Id](#mapId).
+`MapStatus` 是 [shuffle map 输出状态](#implementations)的[抽象](#contract)，包含[估计大小](#getSizeForBlock)、[位置](#location)和 [map ID](#mapId)。
 
-`MapStatus` is a result of [executing a ShuffleMapTask](ShuffleMapTask.md#runTask).
+`MapStatus` 是[执行 ShuffleMapTask](ShuffleMapTask.md#runTask) 的结果。
 
-After a [ShuffleMapTask has finished execution successfully](ShuffleMapTask.md#runTask), `DAGScheduler` is requested to [handle a ShuffleMapTask completion](DAGScheduler.md#handleTaskCompletion) that in turn requests the [MapOutputTrackerMaster](DAGScheduler.md#mapOutputTracker) to [register the MapStatus](MapOutputTrackerMaster.md#registerMapOutput).
+[ShuffleMapTask 成功执行完毕](ShuffleMapTask.md#runTask)后，会请求 `DAGScheduler` [处理 ShuffleMapTask 完成事件](DAGScheduler.md#handleTaskCompletion)，`DAGScheduler` 再请求 [MapOutputTrackerMaster](DAGScheduler.md#mapOutputTracker) [注册该 MapStatus](MapOutputTrackerMaster.md#registerMapOutput)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="getSizeForBlock"> Estimated Size
+### <span id="getSizeForBlock"> 估计大小 { #estimated-size }
 
 ```scala
 getSizeForBlock(
   reduceId: Int): Long
 ```
 
-Estimated size (in bytes)
+估计大小，单位为字节。
 
-Used when:
+以下情况会使用：
 
-* `MapOutputTrackerMaster` is requested for a [MapOutputStatistics](MapOutputTrackerMaster.md#getStatistics) and [locations with the largest number of shuffle map outputs](MapOutputTrackerMaster.md#getLocationsWithLargestOutputs)
-* `MapOutputTracker` utility is used to [convert MapStatuses](MapOutputTracker.md#convertMapStatuses)
-* `OptimizeSkewedJoin` ([Spark SQL]({{ book.spark_sql }}/physical-optimizations/OptimizeSkewedJoin/)) physical optimization is executed
+* 从 `MapOutputTrackerMaster` 获取 [MapOutputStatistics](MapOutputTrackerMaster.md#getStatistics) 以及 [shuffle map 输出最多的位置](MapOutputTrackerMaster.md#getLocationsWithLargestOutputs)时
+* 使用 `MapOutputTracker` 工具[转换 MapStatus](MapOutputTracker.md#convertMapStatuses) 时
+* 执行 `OptimizeSkewedJoin`（[Spark SQL]({{ book.spark_sql }}/physical-optimizations/OptimizeSkewedJoin/)）物理优化时
 
-### <span id="location"> Location
+### <span id="location"> 位置 { #location }
 
 ```scala
 location: BlockManagerId
 ```
 
-[BlockManagerId](../storage/BlockManagerId.md) of the shuffle map output (i.e. the [BlockManager](../storage/BlockManager.md) where a `ShuffleMapTask` ran and the result is stored)
+shuffle map 输出的 [BlockManagerId](../storage/BlockManagerId.md)，即 `ShuffleMapTask` 运行所在的 [BlockManager](../storage/BlockManager.md)，任务结果也保存在该处。
 
-Used when:
+以下情况会使用：
 
-* `ShuffleStatus` is requested to [removeMapOutput](ShuffleStatus.md#removeMapOutput) and [removeOutputsByFilter](ShuffleStatus.md#removeOutputsByFilter)
-* `MapOutputTrackerMaster` is requested for [locations with the largest number of shuffle map outputs](MapOutputTrackerMaster.md#getLocationsWithLargestOutputs) and [getMapLocation](MapOutputTrackerMaster.md#getMapLocation)
-* `MapOutputTracker` utility is used to [convert MapStatuses](MapOutputTracker.md#convertMapStatuses)
-* `DAGScheduler` is requested to [handle a ShuffleMapTask completion](DAGScheduler.md#handleTaskCompletion)
+* 调用 `ShuffleStatus` 的 [removeMapOutput](ShuffleStatus.md#removeMapOutput) 和 [removeOutputsByFilter](ShuffleStatus.md#removeOutputsByFilter) 时
+* 从 `MapOutputTrackerMaster` 获取 [shuffle map 输出最多的位置](MapOutputTrackerMaster.md#getLocationsWithLargestOutputs)以及调用其 [getMapLocation](MapOutputTrackerMaster.md#getMapLocation) 时
+* 使用 `MapOutputTracker` 工具[转换 MapStatus](MapOutputTracker.md#convertMapStatuses) 时
+* 请求 `DAGScheduler` [处理 ShuffleMapTask 完成事件](DAGScheduler.md#handleTaskCompletion)时
 
-### <span id="mapId"> Map Id
+### <span id="mapId"> Map ID { #map-id }
 
 ```scala
 mapId: Long
 ```
 
-Map Id of the shuffle map output
+shuffle map 输出的 map ID。
 
-Used when:
+以下情况会使用：
 
-* `MapOutputTracker` utility is used to [convert MapStatuses](MapOutputTracker.md#convertMapStatuses)
+* 使用 `MapOutputTracker` 工具[转换 MapStatus](MapOutputTracker.md#convertMapStatuses) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [CompressedMapStatus](CompressedMapStatus.md)
 * [HighlyCompressedMapStatus](HighlyCompressedMapStatus.md)
 
-??? note "Sealed Trait"
-    `MapStatus` is a Scala **sealed trait** which means that all of the implementations are in the same compilation unit (a single file).
+??? note "密封特质"
+    `MapStatus` 是一个 Scala **密封特质**（sealed trait），这意味着它的所有实现都位于同一个编译单元，即同一个文件中。
 
-## <span id="minPartitionsToUseHighlyCompressMapStatus"> spark.shuffle.minNumPartitionsToHighlyCompress
+## <span id="minPartitionsToUseHighlyCompressMapStatus"> spark.shuffle.minNumPartitionsToHighlyCompress { #sparkshuffleminnumpartitionstohighlycompress }
 
-`MapStatus` utility uses [spark.shuffle.minNumPartitionsToHighlyCompress](../configuration-properties.md#spark.shuffle.minNumPartitionsToHighlyCompress) internal configuration property for the **minimum number of partitions** to [prefer a HighlyCompressedMapStatus](#apply).
+`MapStatus` 工具通过内部配置属性 [spark.shuffle.minNumPartitionsToHighlyCompress](../configuration-properties.md#spark.shuffle.minNumPartitionsToHighlyCompress) 指定[优先使用 HighlyCompressedMapStatus](#apply) 所需的 **最小分区数**。
 
-## <span id="apply"> Creating MapStatus
+## <span id="apply"> 创建 MapStatus { #creating-mapstatus }
 
 ```scala
 apply(
@@ -71,10 +71,10 @@ apply(
   mapTaskId: Long): MapStatus
 ```
 
-`apply` creates a [HighlyCompressedMapStatus](HighlyCompressedMapStatus.md) when the number of `uncompressedSizes` is above [minPartitionsToUseHighlyCompressMapStatus](#minPartitionsToUseHighlyCompressMapStatus) threshold. Otherwise, `apply` creates a [CompressedMapStatus](CompressedMapStatus.md).
+如果数组 `uncompressedSizes` 的长度超过阈值 [minPartitionsToUseHighlyCompressMapStatus](#minPartitionsToUseHighlyCompressMapStatus)，`apply` 创建 [HighlyCompressedMapStatus](HighlyCompressedMapStatus.md)；否则创建 [CompressedMapStatus](CompressedMapStatus.md)。
 
-`apply` is used when:
+以下情况会使用 `apply`：
 
-* `SortShuffleWriter` is requested to [write records](../shuffle/SortShuffleWriter.md#write)
-* `BypassMergeSortShuffleWriter` is requested to [write records](../shuffle/BypassMergeSortShuffleWriter.md#write)
-* `UnsafeShuffleWriter` is requested to [close resources and write out merged spill files](../shuffle/UnsafeShuffleWriter.md#closeAndWriteOutput)
+* 请求 `SortShuffleWriter` [写入记录](../shuffle/SortShuffleWriter.md#write)时
+* 请求 `BypassMergeSortShuffleWriter` [写入记录](../shuffle/BypassMergeSortShuffleWriter.md#write)时
+* 请求 `UnsafeShuffleWriter` [关闭资源并写出合并后的溢写文件](../shuffle/UnsafeShuffleWriter.md#closeAndWriteOutput)时
