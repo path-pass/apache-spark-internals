@@ -1,48 +1,48 @@
-# BroadcastManager
+# BroadcastManager { #broadcastmanager }
 
-`BroadcastManager` manages a [TorrentBroadcastFactory](#broadcastFactory).
+`BroadcastManager` 管理一个 [TorrentBroadcastFactory](#broadcastFactory)。
 
-![BroadcastManager, SparkEnv and BroadcastFactory](../images/core/BroadcastManager.png)
+![BroadcastManager、SparkEnv 和 BroadcastFactory](../images/core/BroadcastManager.png)
 
 !!! note
-    As of [Spark 2.0](https://issues.apache.org/jira/browse/SPARK-12588), it is no longer possible to plug a custom [BroadcastFactory](BroadcastFactory.md) in, and [TorrentBroadcastFactory](TorrentBroadcastFactory.md) is the only known implementation.
+    从 [Spark 2.0](https://issues.apache.org/jira/browse/SPARK-12588) 起，不能再接入自定义的 [BroadcastFactory](BroadcastFactory.md)，[TorrentBroadcastFactory](TorrentBroadcastFactory.md) 是唯一已知的实现。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`BroadcastManager` takes the following to be created:
+创建 `BroadcastManager` 需要以下参数：
 
-* <span id="isDriver"> `isDriver` flag
+* <span id="isDriver"> `isDriver` 标志
 * <span id="conf"> [SparkConf](../SparkConf.md)
 * <span id="securityManager"> `SecurityManager`
 
-While being created, `BroadcastManager` is requested to [initialize](#initialize).
+创建过程中，会调用 `BroadcastManager` 的 [initialize](#initialize)。
 
-`BroadcastManager` is created when:
+以下情况会创建 `BroadcastManager`：
 
-* `SparkEnv` utility is used to [create a base SparkEnv](../SparkEnv.md#create) (for the driver and executors)
+* 使用 `SparkEnv` 工具（为 driver 和 executor）[创建基础 SparkEnv](../SparkEnv.md#create) 时
 
-### <span id="initialize"> Initializing
+### <span id="initialize"> 初始化 { #initializing }
 
 ```scala
 initialize(): Unit
 ```
 
-Unless initialized already, `initialize` creates a [TorrentBroadcastFactory](#broadcastFactory) and requests it to [initialize itself](TorrentBroadcastFactory.md#initialize).
+如果尚未初始化，`initialize` 会创建一个 [TorrentBroadcastFactory](#broadcastFactory)，并请求它[初始化自身](TorrentBroadcastFactory.md#initialize)。
 
-## <span id="broadcastFactory"> TorrentBroadcastFactory
+## <span id="broadcastFactory"> TorrentBroadcastFactory { #torrentbroadcastfactory }
 
-`BroadcastManager` manages a [BroadcastFactory](BroadcastFactory.md):
+`BroadcastManager` 管理一个 [BroadcastFactory](BroadcastFactory.md)：
 
-* Creates and initializes it when [created](#creating-instance) (and requested to [initialize](#initialize))
+* [创建](#creating-instance) `BroadcastManager` 并调用其 [initialize](#initialize) 方法时，创建并初始化 `BroadcastFactory`
 
-* Stops it when stopped
+* `BroadcastManager` 停止时，也停止 `BroadcastFactory`
 
-`BroadcastManager` uses the `BroadcastFactory` when requested for the following:
+在被请求执行以下操作时，`BroadcastManager` 会使用该 `BroadcastFactory`：
 
-* [Creating a new broadcast variable](#newBroadcast)
-* [Deleting a broadcast variable](#unbroadcast)
+* [创建新的广播变量](#newBroadcast)
+* [删除广播变量](#unbroadcast)
 
-## <span id="newBroadcast"> Creating Broadcast Variable
+## <span id="newBroadcast"> 创建广播变量 { #creating-broadcast-variable }
 
 ```scala
 newBroadcast(
@@ -50,22 +50,22 @@ newBroadcast(
   isLocal: Boolean): Broadcast[T]
 ```
 
-`newBroadcast` requests the [BroadcastFactory](#broadcastFactory) for a [new broadcast variable](BroadcastFactory.md#newBroadcast) (with the [next available broadcast ID](#nextBroadcastId)).
+`newBroadcast` 使用[下一个可用的广播 ID](#nextBroadcastId)，向 [BroadcastFactory](#broadcastFactory) 请求一个[新的广播变量](BroadcastFactory.md#newBroadcast)。
 
-`newBroadcast` is used when:
+以下情况会使用 `newBroadcast`：
 
-* `SparkContext` is requested for a [new broadcast variable](../SparkContext.md#broadcast)
-* `MapOutputTracker` utility is used to [serializeMapStatuses](../scheduler/MapOutputTracker.md#serializeMapStatuses)
+* 向 `SparkContext` 请求[新的广播变量](../SparkContext.md#broadcast)时
+* 使用 `MapOutputTracker` 工具执行 [serializeMapStatuses](../scheduler/MapOutputTracker.md#serializeMapStatuses) 时
 
-## <span id="nextBroadcastId"> Unique Identifiers of Broadcast Variables
+## <span id="nextBroadcastId"> 广播变量的唯一标识符 { #unique-identifiers-of-broadcast-variables }
 
-`BroadcastManager` tracks [broadcast variables](#newBroadcast) and assigns unique and continuous identifiers.
+`BroadcastManager` 跟踪[广播变量](#newBroadcast)，并为它们分配唯一且连续的标识符。
 
-## <span id="MapOutputTrackerMaster"> MapOutputTrackerMaster
+## <span id="MapOutputTrackerMaster"> MapOutputTrackerMaster { #mapoutputtrackermaster }
 
-`BroadcastManager` is used to create a [MapOutputTrackerMaster](../scheduler/MapOutputTrackerMaster.md#BroadcastManager)
+`BroadcastManager` 用于创建 [MapOutputTrackerMaster](../scheduler/MapOutputTrackerMaster.md#BroadcastManager)
 
-## <span id="unbroadcast"> Deleting Broadcast Variable
+## <span id="unbroadcast"> 删除广播变量 { #deleting-broadcast-variable }
 
 ```scala
 unbroadcast(
@@ -74,8 +74,8 @@ unbroadcast(
   blocking: Boolean): Unit
 ```
 
-`unbroadcast` requests the [BroadcastFactory](#broadcastFactory) to [delete a broadcast variable](BroadcastFactory.md#unbroadcast) (by `id`).
+`unbroadcast` 请求 [BroadcastFactory](#broadcastFactory) 按 `id` [删除广播变量](BroadcastFactory.md#unbroadcast)。
 
-`unbroadcast` is used when:
+以下情况会使用 `unbroadcast`：
 
-* `ContextCleaner` is requested to [clean up a broadcast variable](../core/ContextCleaner.md#doCleanupBroadcast)
+* 请求 `ContextCleaner` [清理广播变量](../core/ContextCleaner.md#doCleanupBroadcast)时

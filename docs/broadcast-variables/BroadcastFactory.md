@@ -1,10 +1,10 @@
-# BroadcastFactory
+# BroadcastFactory { #broadcastfactory }
 
-`BroadcastFactory` is an [abstraction](#contract) of [broadcast variable factories](#implementations) that [BroadcastManager](BroadcastManager.md) uses to [create](#newBroadcast) or [delete](#unbroadcast) (_unbroadcast_) broadcast variables.
+`BroadcastFactory` 是[广播变量工厂](#implementations)的[抽象](#contract)，[BroadcastManager](BroadcastManager.md) 用它[创建](#newBroadcast)或[删除](#unbroadcast)（_unbroadcast_）广播变量。
 
-## Contract
+## 契约 { #contract }
 
-### Initializing { #initialize }
+### 初始化 { #initialize }
 
 ```scala
 initialize(
@@ -12,18 +12,18 @@ initialize(
   conf: SparkConf): Unit
 ```
 
-??? warning "Procedure"
-    `initialize` is a procedure (returns `Unit`) so _what happens inside stays inside_ (paraphrasing the [former advertising slogan of Las Vegas, Nevada](https://idioms.thefreedictionary.com/what+happens+in+Vegas+stays+in+Vegas)).
+??? warning "过程"
+    `initialize` 是一个过程（返回 `Unit`），所以 *过程里发生的事，就留在过程里*（化用[内华达州拉斯维加斯以前的广告语](https://idioms.thefreedictionary.com/what+happens+in+Vegas+stays+in+Vegas)）。
 
-See:
+参见：
 
 * [TorrentBroadcastFactory](TorrentBroadcastFactory.md#initialize)
 
-Used when:
+以下情况会使用：
 
-* `BroadcastManager` is requested to [initialize](BroadcastManager.md#initialize)
+* 调用 `BroadcastManager` 的 [initialize](BroadcastManager.md#initialize) 时
 
-### Creating Broadcast Variable { #newBroadcast }
+### 创建广播变量 { #newBroadcast }
 
 ```scala
 newBroadcast[T: ClassTag](
@@ -33,32 +33,32 @@ newBroadcast[T: ClassTag](
   serializedOnly: Boolean = false): Broadcast[T]
 ```
 
-See:
+参见：
 
 * [TorrentBroadcastFactory](TorrentBroadcastFactory.md#newBroadcast)
 
-Used when:
+以下情况会使用：
 
-* `BroadcastManager` is requested for a [new broadcast variable](BroadcastManager.md#newBroadcast)
+* 向 `BroadcastManager` 请求[新的广播变量](BroadcastManager.md#newBroadcast)时
 
-### Stopping { #stop }
+### 停止 { #stop }
 
 ```scala
 stop(): Unit
 ```
 
-??? warning "Procedure"
-    `stop` is a procedure (returns `Unit`) so _what happens inside stays inside_ (paraphrasing the [former advertising slogan of Las Vegas, Nevada](https://idioms.thefreedictionary.com/what+happens+in+Vegas+stays+in+Vegas)).
+??? warning "过程"
+    `stop` 是一个过程（返回 `Unit`），所以 *过程里发生的事，就留在过程里*（化用[内华达州拉斯维加斯以前的广告语](https://idioms.thefreedictionary.com/what+happens+in+Vegas+stays+in+Vegas)）。
 
-See:
+参见：
 
 * [TorrentBroadcastFactory](TorrentBroadcastFactory.md#stop)
 
-Used when:
+以下情况会使用：
 
-* `BroadcastManager` is requested to [stop](BroadcastManager.md#stop)
+* 调用 `BroadcastManager` 的 [stop](BroadcastManager.md#stop) 时
 
-### Deleting Broadcast Variable { #unbroadcast }
+### 删除广播变量 { #unbroadcast }
 
 ```scala
 unbroadcast(
@@ -67,17 +67,17 @@ unbroadcast(
   blocking: Boolean): Unit
 ```
 
-??? warning "Procedure"
-    `unbroadcast` is a procedure (returns `Unit`) so _what happens inside stays inside_ (paraphrasing the [former advertising slogan of Las Vegas, Nevada](https://idioms.thefreedictionary.com/what+happens+in+Vegas+stays+in+Vegas)).
+??? warning "过程"
+    `unbroadcast` 是一个过程（返回 `Unit`），所以 *过程里发生的事，就留在过程里*（化用[内华达州拉斯维加斯以前的广告语](https://idioms.thefreedictionary.com/what+happens+in+Vegas+stays+in+Vegas)）。
 
-See:
+参见：
 
 * [TorrentBroadcastFactory](TorrentBroadcastFactory.md#unbroadcast)
 
-Used when:
+以下情况会使用：
 
-* `BroadcastManager` is requested to [delete a broadcast variable](BroadcastManager.md#unbroadcast) (_unbroadcast_)
+* 请求 `BroadcastManager` [删除广播变量](BroadcastManager.md#unbroadcast)（_unbroadcast_）时
 
-## Implementations
+## 实现 { #implementations }
 
 * [TorrentBroadcastFactory](TorrentBroadcastFactory.md)
