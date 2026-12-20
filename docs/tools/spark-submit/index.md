@@ -2,90 +2,90 @@
 title: spark-submit
 ---
 
-# spark-submit Shell Script
+# Shell 脚本 spark-submit { #spark-submit-shell-script }
 
-`spark-submit` shell script allows managing Spark applications.
+shell 脚本 `spark-submit` 用于管理 Spark 应用程序。
 
-`spark-submit` is a command-line frontend to [SparkSubmit](SparkSubmit.md).
+`spark-submit` 是 [SparkSubmit](SparkSubmit.md) 的命令行前端。
 
-## Command-Line Options { #options }
+## 命令行选项 { #options }
 
-### archives
+### archives { #archives }
 
-* Command-Line Option: `--archives`
-* Internal Property: `archives`
+* 命令行选项：`--archives`
+* 内部属性：`archives`
 
-### deploy-mode
+### deploy-mode { #deploy-mode }
 
-Deploy mode
+部署模式
 
-* Command-Line Option: `--deploy-mode`
-* Spark Property: `spark.submit.deployMode`
-* Environment Variable: `DEPLOY_MODE`
-* Internal Property: `deployMode`
+* 命令行选项：`--deploy-mode`
+* Spark 属性：`spark.submit.deployMode`
+* 环境变量：`DEPLOY_MODE`
+* 内部属性：`deployMode`
 
-### driver-class-path
+### driver-class-path { #driver-class-path }
 
 ```text
 --driver-class-path
 ```
 
-Extra class path entries (e.g. jars and directories) to pass to a driver's JVM.
+传给 driver JVM 的额外类路径条目（例如 jar 和目录）。
 
-`--driver-class-path` command-line option sets the extra class path entries (e.g. jars and directories) that should be added to a driver's JVM.
+命令行选项 `--driver-class-path` 设置要添加到 driver JVM 的额外类路径条目（例如 jar 和目录）。
 
 !!! tip
-    Use `--driver-class-path` in `client` deploy mode (not [SparkConf](../../SparkConf.md)) to ensure that the CLASSPATH is set up with the entries.
+    在 `client` 部署模式下，请使用 `--driver-class-path`（而不是 [SparkConf](../../SparkConf.md)），以确保这些条目被设置到 CLASSPATH 中。
     
-    `client` deploy mode uses the same JVM for the driver as `spark-submit`'s.
+    `client` 部署模式下，driver 与 `spark-submit` 使用同一个 JVM。
 
-Internal Property: `driverExtraClassPath`
+内部属性：`driverExtraClassPath`
 
-Spark Property: [spark.driver.extraClassPath](../../driver.md#spark_driver_extraClassPath)
+Spark 属性：[spark.driver.extraClassPath](../../driver.md#spark_driver_extraClassPath)
 
 !!! note
-    Command-line options (e.g. `--driver-class-path`) have higher precedence than their corresponding Spark settings in a Spark properties file (e.g. `spark.driver.extraClassPath`). You can therefore control the final settings by overriding Spark settings on command line using the command-line options.
+    命令行选项（例如 `--driver-class-path`）的优先级高于 Spark 属性文件中对应的 Spark 设置（例如 `spark.driver.extraClassPath`）。因此，可以在命令行上用命令行选项覆盖 Spark 设置，从而控制最终的设置。
 
-### driver-cores
+### driver-cores { #driver-cores }
 
 ```text
 --driver-cores NUM
 ```
 
-`--driver-cores` command-line option sets the number of cores to `NUM` for the [driver](../../driver.md) in the `cluster` deploy mode.
+命令行选项 `--driver-cores` 在 `cluster` 部署模式下把 [driver](../../driver.md) 的核数设为 `NUM`。
 
-Spark Property: [spark.driver.cores](../../driver.md#spark_driver_cores)
+Spark 属性：[spark.driver.cores](../../driver.md#spark_driver_cores)
 
 !!! note
-    Only available for `cluster` deploy mode (when the driver is executed outside `spark-submit`).
+    只适用于 `cluster` 部署模式（即 driver 在 `spark-submit` 之外运行时）。
 
-Internal Property: `driverCores`
+内部属性：`driverCores`
 
-### properties-file
+### properties-file { #properties-file }
 
 ```text
 --properties-file [FILE]
 ```
 
-`--properties-file` command-line option sets the path to a file `FILE` from which Spark loads extra [Spark properties](../../spark-properties.md).
+命令行选项 `--properties-file` 设置文件 `FILE` 的路径，Spark 会从该文件加载额外的 [Spark 属性](../../spark-properties.md)。
 
 !!! note
-    Spark uses [conf/spark-defaults.conf](../../spark-properties.md#spark-defaults-conf) by default.
+    Spark 默认使用 [conf/spark-defaults.conf](../../spark-properties.md#spark-defaults-conf)。
 
-### queue
+### queue { #queue }
 
 ```text
 --queue QUEUE_NAME
 ```
 
-YARN resource queue
+YARN 资源队列
 
-* Spark Property: `spark.yarn.queue`
-* Internal Property: `queue`
+* Spark 属性：`spark.yarn.queue`
+* 内部属性：`queue`
 
-### version
+### version { #version }
 
-Command-Line Option: `--version`
+命令行选项：`--version`
 
 ```text
 $ ./bin/spark-submit --version
@@ -105,7 +105,7 @@ Type --help for more information.
 
 ## SPARK_PRINT_LAUNCH_COMMAND { #SPARK_PRINT_LAUNCH_COMMAND }
 
-[SPARK_PRINT_LAUNCH_COMMAND](../../tips-and-tricks/index.md#SPARK_PRINT_LAUNCH_COMMAND) environment variable allows to have the complete Spark command printed out to the standard output.
+环境变量 [SPARK_PRINT_LAUNCH_COMMAND](../../tips-and-tricks/index.md#SPARK_PRINT_LAUNCH_COMMAND) 可以把完整的 Spark 命令打印到标准输出。
 
 ```text
 $ SPARK_PRINT_LAUNCH_COMMAND=1 ./bin/spark-shell

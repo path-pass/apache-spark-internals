@@ -1,66 +1,66 @@
-# SparkSubmit
+# SparkSubmit { #sparksubmit }
 
-`SparkSubmit` is the [entry point](#main) to [spark-submit](index.md) shell script.
+`SparkSubmit` 是 shell 脚本 [spark-submit](index.md) 的[入口点](#main)。
 
-## <span id="shells"><span id="SPARK_SHELL"><span id="SPARKR_SHELL"> Special Primary Resource Names
+## <span id="shells"><span id="SPARK_SHELL"><span id="SPARKR_SHELL"> 特殊的主资源名称 { #special-primary-resource-names }
 
-`SparkSubmit` uses the following special primary resource names to represent Spark shells rather than application jars:
+`SparkSubmit` 用以下特殊的主资源名称表示 Spark shell，而不是应用程序 jar：
 
 * `spark-shell`
 * [pyspark-shell](#PYSPARK_SHELL)
 * `sparkr-shell`
 
-### <span id="PYSPARK_SHELL"> pyspark-shell
+### <span id="PYSPARK_SHELL"> pyspark-shell { #pyspark-shell }
 
-`SparkSubmit` uses `pyspark-shell` when:
+以下情况 `SparkSubmit` 会使用 `pyspark-shell`：
 
-* `SparkSubmit` is requested to [prepareSubmitEnvironment](#prepareSubmitEnvironment) for `.py` scripts or `pyspark`, [isShell](#isShell) and [isPython](#isPython)
+* 针对 `.py` 脚本或 `pyspark` 调用 `SparkSubmit` 的 [prepareSubmitEnvironment](#prepareSubmitEnvironment) 时，以及调用它的 [isShell](#isShell) 和 [isPython](#isPython) 时
 
-## <span id="isShell"> isShell
+## <span id="isShell"> isShell { #isshell }
 
 ```scala
 isShell(
   res: String): Boolean
 ```
 
-`isShell` is `true` when the given `res` primary resource represents a [Spark shell](#shells).
+给定的主资源 `res` 表示 [Spark shell](#shells) 时，`isShell` 为 `true`。
 
-`isShell` is used when:
+以下情况会使用 `isShell`：
 
-* `SparkSubmit` is requested to [prepareSubmitEnvironment](#prepareSubmitEnvironment) and [isUserJar](#isUserJar)
-* `SparkSubmitArguments` is requested to [handleUnknown](SparkSubmitArguments.md#handleUnknown) (and determine a primary application resource)
+* 调用 `SparkSubmit` 的 [prepareSubmitEnvironment](#prepareSubmitEnvironment) 和 [isUserJar](#isUserJar) 时
+* 调用 `SparkSubmitArguments` 的 [handleUnknown](SparkSubmitArguments.md#handleUnknown)（并确定应用程序主资源）时
 
-## <span id="actions"> Actions
+## <span id="actions"> 操作 { #actions }
 
-`SparkSubmit` [executes actions](#doSubmit) (based on the [action](SparkSubmitArguments.md#action) argument).
+`SparkSubmit` 根据参数 [action](SparkSubmitArguments.md#action) [执行操作](#doSubmit)。
 
-### <span id="kill"><span id="KILL"> Killing Submission
+### <span id="kill"><span id="KILL"> 杀死提交 { #killing-submission }
 
 ```scala
 kill(
   args: SparkSubmitArguments): Unit
 ```
 
-`kill`...FIXME
+`kill`……FIXME
 
-### <span id="printVersion"><span id="PRINT_VERSION"> Displaying Version
+### <span id="printVersion"><span id="PRINT_VERSION"> 显示版本 { #displaying-version }
 
 ```scala
 printVersion(): Unit
 ```
 
-`printVersion`...FIXME
+`printVersion`……FIXME
 
-### <span id="requestStatus"><span id="REQUEST_STATUS"> Submission Status
+### <span id="requestStatus"><span id="REQUEST_STATUS"> 提交状态 { #submission-status }
 
 ```scala
 requestStatus(
   args: SparkSubmitArguments): Unit
 ```
 
-`requestStatus`...FIXME
+`requestStatus`……FIXME
 
-### <span id="SUBMIT"> Application Submission { #submit }
+### <span id="SUBMIT"> 提交应用程序 { #submit }
 
 ```scala
 submit(
@@ -68,9 +68,9 @@ submit(
   uninitLog: Boolean): Unit
 ```
 
-`submit` [doRunMain](#doRunMain) unless [isStandaloneCluster](SparkSubmitArguments.md#isStandaloneCluster) and [useRest](SparkSubmitArguments.md#useRest).
+除非 [isStandaloneCluster](SparkSubmitArguments.md#isStandaloneCluster) 且 [useRest](SparkSubmitArguments.md#useRest)，否则 `submit` 执行 [doRunMain](#doRunMain)。
 
-For [isStandaloneCluster](SparkSubmitArguments.md#isStandaloneCluster) with [useRest](SparkSubmitArguments.md#useRest) requested, `submit`...FIXME
+当 [isStandaloneCluster](SparkSubmitArguments.md#isStandaloneCluster) 为真且请求使用 REST 提交（[useRest](SparkSubmitArguments.md#useRest)）时，`submit`……FIXME
 
 #### doRunMain { #doRunMain }
 
@@ -78,11 +78,11 @@ For [isStandaloneCluster](SparkSubmitArguments.md#isStandaloneCluster) with [use
 doRunMain(): Unit
 ```
 
-`doRunMain` [runMain](#runMain) unless [proxyUser](SparkSubmitArguments.md#proxyUser) is specified.
+除非指定了 [proxyUser](SparkSubmitArguments.md#proxyUser)，否则 `doRunMain` 执行 [runMain](#runMain)。
 
-With [proxyUser](SparkSubmitArguments.md#proxyUser) specified, `doRunMain`...FIXME
+指定了 [proxyUser](SparkSubmitArguments.md#proxyUser) 时，`doRunMain`……FIXME
 
-#### Running Main Class { #runMain }
+#### 运行主类 { #runMain }
 
 ```scala
 runMain(
@@ -90,9 +90,9 @@ runMain(
   uninitLog: Boolean): Unit
 ```
 
-`runMain` [prepares submit environment](#prepareSubmitEnvironment) for the given [SparkSubmitArguments](SparkSubmitArguments.md) (that gives `childArgs`, `childClasspath`, `sparkConf` and [childMainClass](#childMainClass)).
+`runMain` 为给定的 [SparkSubmitArguments](SparkSubmitArguments.md) [准备提交环境](#prepareSubmitEnvironment)（得到 `childArgs`、`childClasspath`、`sparkConf` 和 [childMainClass](#childMainClass)）。
 
-With [verbose](SparkSubmitArguments.md#verbose) enabled, `runMain` prints out the following INFO messages to the logs:
+启用 [verbose](SparkSubmitArguments.md#verbose) 时，`runMain` 会记录如下 INFO 日志：
 
 ```text
 Main class:
@@ -106,35 +106,35 @@ Classpath elements:
 ```
 
 <span id="runMain-getSubmitClassLoader">
-`runMain` creates and sets a context classloader (based on `spark.driver.userClassPathFirst` configuration property) and adds the jars (from `childClasspath`).
+`runMain` 根据配置属性 `spark.driver.userClassPathFirst` 创建并设置上下文类加载器，并添加（`childClasspath` 中的）jar。
 
 <span id="runMain-mainClass">
-`runMain` loads the main class (`childMainClass`).
+`runMain` 加载主类（`childMainClass`）。
 
-`runMain` creates a [SparkApplication](../SparkApplication.md) (if the main class is a subtype of) or creates a [JavaMainApplication](../JavaMainApplication.md) (with the main class).
+如果主类是 [SparkApplication](../SparkApplication.md) 的子类型，`runMain` 就创建一个 `SparkApplication`；否则用该主类创建一个 [JavaMainApplication](../JavaMainApplication.md)。
 
-In the end, `runMain` requests the `SparkApplication` to [start](../SparkApplication.md#start) (with the `childArgs` and `sparkConf`).
+最后，`runMain` 用 `childArgs` 和 `sparkConf` 调用该 `SparkApplication` 的 [start](../SparkApplication.md#start)。
 
-## <span id="clusterManager"> Cluster Managers
+## <span id="clusterManager"> 集群管理器 { #cluster-managers }
 
-`SparkSubmit` has a built-in support for some cluster managers (that are selected based on the [master](SparkSubmitArguments.md#master) argument).
+`SparkSubmit` 内置支持一些集群管理器（根据参数 [master](SparkSubmitArguments.md#master) 选择）。
 
-Nickname | Master URL
+别名 | Master URL
 ---------|------------
-<span id="KUBERNETES"> KUBERNETES | `k8s://`-prefix
-<span id="LOCAL"> LOCAL | `local`-prefix
-<span id="MESOS"> MESOS | `mesos`-prefix
-<span id="STANDALONE"> STANDALONE | `spark`-prefix
+<span id="KUBERNETES"> KUBERNETES | 前缀 `k8s://`
+<span id="LOCAL"> LOCAL | 前缀 `local`
+<span id="MESOS"> MESOS | 前缀 `mesos`
+<span id="STANDALONE"> STANDALONE | 前缀 `spark`
 <span id="YARN"> YARN | `yarn`
 
-## Launching Standalone Application { #main }
+## 启动独立应用程序 { #main }
 
 ```scala
 main(
   args: Array[String]): Unit
 ```
 
-`main` creates a `SparkSubmit` to [doSubmit](#doSubmit) (with the given `args`).
+`main` 创建一个 `SparkSubmit`，并用给定的 `args` 调用它的 [doSubmit](#doSubmit)。
 
 ## doSubmit { #doSubmit }
 
@@ -143,15 +143,15 @@ doSubmit(
   args: Array[String]): Unit
 ```
 
-`doSubmit` [initializeLogIfNecessary](#initializeLogIfNecessary).
+`doSubmit` 执行 [initializeLogIfNecessary](#initializeLogIfNecessary)。
 
-`doSubmit` [parses the arguments](#parseArguments) in the given `args` (that gives a [SparkSubmitArguments](SparkSubmitArguments.md)).
+`doSubmit` [解析](#parseArguments)给定的 `args` 中的参数（得到一个 [SparkSubmitArguments](SparkSubmitArguments.md)）。
 
-With [verbose](SparkSubmitArguments.md#verbose) option on, `doSubmit` prints out the `appArgs` to standard output.
+打开选项 [verbose](SparkSubmitArguments.md#verbose) 时，`doSubmit` 会把 `appArgs` 打印到标准输出。
 
-`doSubmit` branches off based on [action](SparkSubmitArguments.md#action).
+`doSubmit` 根据 [action](SparkSubmitArguments.md#action) 分支处理。
 
-Action | Handler
+操作 | 处理方法
 -------|--------
  `SUBMIT` | [submit](#submit)
  `KILL` | [kill](#kill)
@@ -160,19 +160,19 @@ Action | Handler
 
 ---
 
-`doSubmit` is used when:
+以下情况会使用 `doSubmit`：
 
-* `InProcessSparkSubmit` standalone application is started
-* `SparkSubmit` standalone application is [started](#main)
+* 启动独立应用程序 `InProcessSparkSubmit` 时
+* [启动](#main)独立应用程序 `SparkSubmit` 时
 
-### Parsing Arguments { #parseArguments }
+### 解析参数 { #parseArguments }
 
 ```scala
 parseArguments(
   args: Array[String]): SparkSubmitArguments
 ```
 
-`parseArguments` creates a [SparkSubmitArguments](SparkSubmitArguments.md) (with the given `args`).
+`parseArguments` 用给定的 `args` 创建一个 [SparkSubmitArguments](SparkSubmitArguments.md)。
 
 ### prepareSubmitEnvironment { #prepareSubmitEnvironment }
 
@@ -182,69 +182,69 @@ prepareSubmitEnvironment(
   conf: Option[HadoopConfiguration] = None): (Seq[String], Seq[String], SparkConf, String)
 ```
 
-`prepareSubmitEnvironment` creates a 4-element tuple made up of the following:
+`prepareSubmitEnvironment` 创建一个由以下内容组成的四元组：
 
-1. `childArgs` for arguments
-1. `childClasspath` for Classpath elements
-1. `sysProps` for [Spark properties](../../spark-properties.md)
+1. `childArgs`：参数
+1. `childClasspath`：类路径元素
+1. `sysProps`：[Spark 属性](../../spark-properties.md)
 1. [childMainClass](#childMainClass)
 
 !!! tip
-    Use `--verbose` command-line option to have the elements of the tuple printed out to the standard output.
+    使用命令行选项 `--verbose`，可以把元组的元素打印到标准输出。
 
-`prepareSubmitEnvironment`...FIXME
+`prepareSubmitEnvironment`……FIXME
 
-For [isPython](SparkSubmitArguments.md#isPython) in `CLIENT` deploy mode, `prepareSubmitEnvironment` sets the following based on [primaryResource](SparkSubmitArguments.md#primaryResource):
+在 `CLIENT` 部署模式下，如果 [isPython](SparkSubmitArguments.md#isPython) 为真，`prepareSubmitEnvironment` 会根据 [primaryResource](SparkSubmitArguments.md#primaryResource) 设置以下内容：
 
-* For [pyspark-shell](#PYSPARK_SHELL) the [mainClass](SparkSubmitArguments.md#mainClass) is `org.apache.spark.api.python.PythonGatewayServer`
+* 对于 [pyspark-shell](#PYSPARK_SHELL)，[mainClass](SparkSubmitArguments.md#mainClass) 为 `org.apache.spark.api.python.PythonGatewayServer`
 
-* Otherwise, the [mainClass](SparkSubmitArguments.md#mainClass) is `org.apache.spark.deploy.PythonRunner` and the main python file, extra python files and the [childArgs](SparkSubmitArguments.md#childArgs)
+* 否则，[mainClass](SparkSubmitArguments.md#mainClass) 为 `org.apache.spark.deploy.PythonRunner`，并设置 Python 主文件、额外的 Python 文件和 [childArgs](SparkSubmitArguments.md#childArgs)
 
-`prepareSubmitEnvironment`...FIXME
+`prepareSubmitEnvironment`……FIXME
 
-`prepareSubmitEnvironment` determines the cluster manager based on [master](#clusterManager) argument.
+`prepareSubmitEnvironment` 根据参数 [master](#clusterManager) 确定集群管理器。
 
-For [KUBERNETES](#KUBERNETES), `prepareSubmitEnvironment` [checkAndGetK8sMasterUrl](../../Utils.md#checkAndGetK8sMasterUrl).
+对于 [KUBERNETES](#KUBERNETES)，`prepareSubmitEnvironment` 执行 [checkAndGetK8sMasterUrl](../../Utils.md#checkAndGetK8sMasterUrl)。
 
-`prepareSubmitEnvironment`...FIXME
+`prepareSubmitEnvironment`……FIXME
 
-`prepareSubmitEnvironment` is used when...FIXME
+以下情况会使用 `prepareSubmitEnvironment`：……FIXME
 
 ### childMainClass { #childMainClass }
 
-`childMainClass` is the last 4th argument in the result tuple of [prepareSubmitEnvironment](#prepareSubmitEnvironment).
+`childMainClass` 是 [prepareSubmitEnvironment](#prepareSubmitEnvironment) 结果元组中的第 4 个（也是最后一个）元素。
 
 ```scala
 // (childArgs, childClasspath, sparkConf, childMainClass)
 (Seq[String], Seq[String], SparkConf, String)
 ```
 
-`childMainClass` can be as follows (based on the [deployMode](SparkSubmitArguments.md#deployMode)):
+根据 [deployMode](SparkSubmitArguments.md#deployMode)，`childMainClass` 可以是：
 
-Deploy Mode | Master URL | childMainClass
+部署模式 | Master URL | childMainClass
 ---------|----------|---------
- `client` | any | [mainClass](SparkSubmitArguments.md#mainClass)
+ `client` | 任意 | [mainClass](SparkSubmitArguments.md#mainClass)
  `cluster` | [KUBERNETES](#KUBERNETES) | <span id="KUBERNETES_CLUSTER_SUBMIT_CLASS"><span id="KubernetesClientApplication"> `KubernetesClientApplication`
- `cluster` | [MESOS](#MESOS) | [RestSubmissionClientApp](#REST_CLUSTER_SUBMIT_CLASS) (for [REST submission API](SparkSubmitArguments.md#useRest))
- `cluster` | [STANDALONE](#STANDALONE) | <span id="REST_CLUSTER_SUBMIT_CLASS"> `RestSubmissionClientApp` (for [REST submission API](SparkSubmitArguments.md#useRest))
+ `cluster` | [MESOS](#MESOS) | [RestSubmissionClientApp](#REST_CLUSTER_SUBMIT_CLASS)（用于 [REST 提交 API](SparkSubmitArguments.md#useRest)）
+ `cluster` | [STANDALONE](#STANDALONE) | <span id="REST_CLUSTER_SUBMIT_CLASS"> `RestSubmissionClientApp`（用于 [REST 提交 API](SparkSubmitArguments.md#useRest)）
  `cluster` | [STANDALONE](#STANDALONE) | <span id="STANDALONE_CLUSTER_SUBMIT_CLASS"> `ClientApp`
  `cluster` | [YARN](#YARN) | <span id="YARN_CLUSTER_SUBMIT_CLASS"> `YarnClusterApplication`
 
-### <span id="isKubernetesClient"> isKubernetesClient
+### <span id="isKubernetesClient"> isKubernetesClient { #iskubernetesclient }
 
-`prepareSubmitEnvironment` uses `isKubernetesClient` flag to indicate that:
+`prepareSubmitEnvironment` 用标志 `isKubernetesClient` 表示：
 
-* [Cluster manager](#clusterManager) is [Kubernetes](#KUBERNETES)
-* [Deploy mode](#deployMode) is [client](#CLIENT)
+* [集群管理器](#clusterManager)是 [Kubernetes](#KUBERNETES)
+* [部署模式](#deployMode)是 [client](#CLIENT)
 
-### <span id="isKubernetesClusterModeDriver"> isKubernetesClusterModeDriver
+### <span id="isKubernetesClusterModeDriver"> isKubernetesClusterModeDriver { #iskubernetesclustermodedriver }
 
-`prepareSubmitEnvironment` uses `isKubernetesClusterModeDriver` flag to indicate that:
+`prepareSubmitEnvironment` 用标志 `isKubernetesClusterModeDriver` 表示：
 
 * [isKubernetesClient](#isKubernetesClient)
-* `spark.kubernetes.submitInDriver` configuration property is enabled ([Spark on Kubernetes]({{ book.spark_k8s }}/configuration-properties/#spark.kubernetes.submitInDriver))
+* 启用了配置属性 `spark.kubernetes.submitInDriver`（[Spark on Kubernetes]({{ book.spark_k8s }}/configuration-properties/#spark.kubernetes.submitInDriver)）
 
-### <span id="renameResourcesToLocalFS"> renameResourcesToLocalFS
+### <span id="renameResourcesToLocalFS"> renameResourcesToLocalFS { #renameresourcestolocalfs }
 
 ```scala
 renameResourcesToLocalFS(
@@ -252,48 +252,48 @@ renameResourcesToLocalFS(
   localResources: String): String
 ```
 
-`renameResourcesToLocalFS`...FIXME
+`renameResourcesToLocalFS`……FIXME
 
-`renameResourcesToLocalFS` is used for [isKubernetesClusterModeDriver](#isKubernetesClusterModeDriver) mode.
+`renameResourcesToLocalFS` 用于 [isKubernetesClusterModeDriver](#isKubernetesClusterModeDriver) 模式。
 
-### <span id="downloadResource"> downloadResource
+### <span id="downloadResource"> downloadResource { #downloadresource }
 
 ```scala
 downloadResource(
   resource: String): String
 ```
 
-`downloadResource`...FIXME
+`downloadResource`……FIXME
 
-## <span id="isInternal"> Checking Whether Resource is Internal
+## <span id="isInternal"> 检查资源是否为内部资源 { #checking-whether-resource-is-internal }
 
 ```scala
 isInternal(
   res: String): Boolean
 ```
 
-`isInternal` is `true` when the given `res` is [spark-internal](../SparkLauncher.md#NO_RESOURCE).
+给定的 `res` 为 [spark-internal](../SparkLauncher.md#NO_RESOURCE) 时，`isInternal` 为 `true`。
 
-`isInternal` is used when:
+以下情况会使用 `isInternal`：
 
-* `SparkSubmit` is requested to [isUserJar](#isUserJar)
-* `SparkSubmitArguments` is requested to [handleUnknown](SparkSubmitArguments.md#handleUnknown)
+* 调用 `SparkSubmit` 的 [isUserJar](#isUserJar) 时
+* 调用 `SparkSubmitArguments` 的 [handleUnknown](SparkSubmitArguments.md#handleUnknown) 时
 
-## <span id="isUserJar"> isUserJar
+## <span id="isUserJar"> isUserJar { #isuserjar }
 
 ```scala
 isUserJar(
   res: String): Boolean
 ```
 
-`isUserJar` is `true` when the given `res` is none of the following:
+给定的 `res` 不属于以下任何一种时，`isUserJar` 为 `true`：
 
 * `isShell`
 * [isPython](#isPython)
 * [isInternal](#isInternal)
 * `isR`
 
-`isUserJar` is used when:
+以下情况会使用 `isUserJar`：
 
 * FIXME
 
@@ -304,14 +304,14 @@ isPython(
   res: String): Boolean
 ```
 
-`isPython` is positive (`true`) when the given `res` primary resource represents a PySpark application:
+给定的主资源 `res` 表示 PySpark 应用程序时，`isPython` 为真（`true`）：
 
-* `.py` script
+* `.py` 脚本
 * [pyspark-shell](#PYSPARK_SHELL)
 
 ---
 
-`isPython` is used when:
+以下情况会使用 `isPython`：
 
-* `SparkSubmit` is requested to [isUserJar](#isUserJar)
-* `SparkSubmitArguments` is requested to [handle an unknown option](SparkSubmitArguments.md#handleUnknown)
+* 调用 `SparkSubmit` 的 [isUserJar](#isUserJar) 时
+* 请求 `SparkSubmitArguments` [处理未知选项](SparkSubmitArguments.md#handleUnknown)时
