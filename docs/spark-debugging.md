@@ -1,18 +1,18 @@
-# Debugging Spark
+# 调试 Spark { #debugging-spark }
 
-## Using spark-shell and IntelliJ IDEA
+## 使用 spark-shell 和 IntelliJ IDEA { #using-spark-shell-and-intellij-idea }
 
-Start `spark-shell` with `SPARK_SUBMIT_OPTS` environment variable that configures the JVM's JDWP.
+设置用于配置 JVM JDWP 的环境变量 `SPARK_SUBMIT_OPTS`，然后启动 `spark-shell`。
 
 ```text
 SPARK_SUBMIT_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=5005" ./bin/spark-shell
 ```
 
-Attach IntelliJ IDEA to the JVM process using **Run > Attach to Local Process** menu.
+通过菜单 **Run > Attach to Local Process**，把 IntelliJ IDEA 附加到该 JVM 进程。
 
-## Using sbt
+## 使用 sbt { #using-sbt }
 
-Use `sbt -jvm-debug 5005`, connect to the remote JVM at the port `5005` using IntelliJ IDEA, place breakpoints on the desired lines of the source code of Spark.
+执行 `sbt -jvm-debug 5005`，用 IntelliJ IDEA 连接到端口 `5005` 上的远程 JVM，并在 Spark 源代码中需要的行上设置断点。
 
 ```text
 $ sbt -jvm-debug 5005
@@ -20,7 +20,7 @@ Listening for transport dt_socket at address: 5005
 ...
 ```
 
-Run Spark context and the breakpoints get triggered.
+启动 Spark 上下文，就会触发断点。
 
 ```text
 scala> val sc = new SparkContext(conf)
@@ -28,4 +28,4 @@ scala> val sc = new SparkContext(conf)
 ```
 
 !!! tip
-    Read [Debugging](https://www.jetbrains.com/help/idea/debugging-code.html) chapter in IntelliJ IDEA's Help.
+    请阅读 IntelliJ IDEA 帮助中的 [Debugging](https://www.jetbrains.com/help/idea/debugging-code.html) 一章。

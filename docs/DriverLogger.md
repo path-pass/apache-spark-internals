@@ -1,47 +1,47 @@
-# DriverLogger
+# DriverLogger { #driverlogger }
 
-`DriverLogger` runs on the driver (in `client` deploy mode) to copy driver logs to Hadoop DFS periodically.
+`DriverLogger`（在 `client` 部署模式下）运行在 driver 上，定期把 driver 日志复制到 Hadoop DFS。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`DriverLogger` takes the following to be created:
+创建 `DriverLogger` 需要以下参数：
 
 * <span id="conf"> [SparkConf](SparkConf.md)
 
-`DriverLogger` is created using [apply](#apply) utility.
+`DriverLogger` 通过工具方法 [apply](#apply) 创建。
 
-## <span id="apply"> Creating DriverLogger
+## <span id="apply"> 创建 DriverLogger { #creating-driverlogger }
 
 ```scala
 apply(
   conf: SparkConf): Option[DriverLogger]
 ```
 
-`apply` creates a [DriverLogger](#creating-instance) when the following hold:
+满足以下条件时，`apply` 会创建一个 [DriverLogger](#creating-instance)：
 
-1. [spark.driver.log.persistToDfs.enabled](configuration-properties.md#spark.driver.log.persistToDfs.enabled) configuration property is enabled
-1. The Spark application runs in `client` deploy mode (and [spark.submit.deployMode](configuration-properties.md#spark.submit.deployMode) is `client`)
-1. [spark.driver.log.dfsDir](configuration-properties.md#spark.driver.log.dfsDir) is specified
+1. 启用了配置属性 [spark.driver.log.persistToDfs.enabled](configuration-properties.md#spark.driver.log.persistToDfs.enabled)
+1. Spark 应用程序以 `client` 部署模式运行（即 [spark.submit.deployMode](configuration-properties.md#spark.submit.deployMode) 为 `client`）
+1. 指定了 [spark.driver.log.dfsDir](configuration-properties.md#spark.driver.log.dfsDir)
 
-`apply` prints out the following WARN message to the logs with no [spark.driver.log.dfsDir](configuration-properties.md#spark.driver.log.dfsDir) specified:
+如果没有指定 [spark.driver.log.dfsDir](configuration-properties.md#spark.driver.log.dfsDir)，`apply` 会记录如下 WARN 日志：
 
 ```text
 Driver logs are not persisted because spark.driver.log.dfsDir is not configured
 ```
 
-`apply` is used when:
+以下情况会使用 `apply`：
 
-* `SparkContext` is [created](SparkContext.md#_driverLogger)
+* [创建](SparkContext.md#_driverLogger) `SparkContext` 时
 
-## <span id="startSync"> Starting DfsAsyncWriter
+## <span id="startSync"> 启动 DfsAsyncWriter { #starting-dfsasyncwriter }
 
 ```scala
 startSync(
   hadoopConf: Configuration): Unit
 ```
 
-`startSync` creates and starts a `DfsAsyncWriter` (with the [spark.app.id](configuration-properties.md#spark.app.id) configuration property).
+`startSync` 用配置属性 [spark.app.id](configuration-properties.md#spark.app.id) 创建并启动一个 `DfsAsyncWriter`。
 
-`startSync` is used when:
+以下情况会使用 `startSync`：
 
-* `SparkContext` is requested to [postApplicationStart](SparkContext.md#postApplicationStart)
+* 调用 `SparkContext` 的 [postApplicationStart](SparkContext.md#postApplicationStart) 时

@@ -1,17 +1,17 @@
-# TorrentBroadcastFactory
+# TorrentBroadcastFactory { #torrentbroadcastfactory }
 
-`TorrentBroadcastFactory` is a [BroadcastFactory](BroadcastFactory.md) of [TorrentBroadcast](TorrentBroadcast.md)s.
+`TorrentBroadcastFactory` 是创建 [TorrentBroadcast](TorrentBroadcast.md) 的 [BroadcastFactory](BroadcastFactory.md)。
 
 !!! note
-    As of [Spark 2.0](https://issues.apache.org/jira/browse/SPARK-12588) `TorrentBroadcastFactory` is the only known [BroadcastFactory](BroadcastFactory.md).
+    从 [Spark 2.0](https://issues.apache.org/jira/browse/SPARK-12588) 起，`TorrentBroadcastFactory` 是唯一已知的 [BroadcastFactory](BroadcastFactory.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`TorrentBroadcastFactory` takes no arguments to be created.
+创建 `TorrentBroadcastFactory` 不需要任何参数。
 
-`TorrentBroadcastFactory` is created for [BroadcastManager](BroadcastManager.md#broadcastFactory).
+`TorrentBroadcastFactory` 是为 [BroadcastManager](BroadcastManager.md#broadcastFactory) 创建的。
 
-## Creating Broadcast Variable { #newBroadcast }
+## 创建广播变量 { #newBroadcast }
 
 ??? note "BroadcastFactory"
 
@@ -23,11 +23,11 @@
       serializedOnly: Boolean = false): Broadcast[T]
     ```
 
-    `newBroadcast` is part of the [BroadcastFactory](BroadcastFactory.md#newBroadcast) abstraction.
+    `newBroadcast` 是 [BroadcastFactory](BroadcastFactory.md#newBroadcast) 抽象的一部分。
 
-`newBroadcast` creates a new [TorrentBroadcast](TorrentBroadcast.md) with the given `value_` and `id` (and ignoring `isLocal`).
+`newBroadcast` 用给定的 `value_` 和 `id` 创建一个新的 [TorrentBroadcast](TorrentBroadcast.md)（忽略 `isLocal`）。
 
-## Deleting Broadcast Variable { #unbroadcast }
+## 删除广播变量 { #unbroadcast }
 
 ??? note "BroadcastFactory"
 
@@ -38,11 +38,11 @@
       blocking: Boolean): Unit
     ```
 
-    `unbroadcast` is part of the [BroadcastFactory](BroadcastFactory.md#unbroadcast) abstraction.
+    `unbroadcast` 是 [BroadcastFactory](BroadcastFactory.md#unbroadcast) 抽象的一部分。
 
-`unbroadcast` [removes all persisted state associated with the broadcast variable](TorrentBroadcast.md#unpersist) (identified by `id`).
+`unbroadcast` [移除与该广播变量（由 `id` 标识）关联的所有持久化状态](TorrentBroadcast.md#unpersist)。
 
-## Initializing { #initialize }
+## 初始化 { #initialize }
 
 ??? note "BroadcastFactory"
 
@@ -52,11 +52,11 @@
       conf: SparkConf): Unit
     ```
 
-    `initialize` is part of the [BroadcastFactory](BroadcastFactory.md#initialize) abstraction.
+    `initialize` 是 [BroadcastFactory](BroadcastFactory.md#initialize) 抽象的一部分。
 
-`initialize` does nothing (_noop_).
+`initialize` 什么也不做（*noop*）。
 
-## Stopping { #stop }
+## 停止 { #stop }
 
 ??? note "BroadcastFactory"
 
@@ -64,6 +64,6 @@
     stop(): Unit
     ```
 
-    `stop` is part of the [BroadcastFactory](BroadcastFactory.md#stop) abstraction.
+    `stop` 是 [BroadcastFactory](BroadcastFactory.md#stop) 抽象的一部分。
 
-`stop` does nothing (_noop_).
+`stop` 什么也不做（*noop*）。
