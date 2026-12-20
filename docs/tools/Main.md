@@ -1,8 +1,8 @@
-# Main
+# Main { #main_1 }
 
-`Main` is the [standalone application](#main) that is launched from [spark-class](spark-class.md) shell script.
+`Main` 是由 shell 脚本 [spark-class](spark-class.md) 启动的[独立应用程序](#main)。
 
-## Launching Application { #main }
+## 启动应用程序 { #main }
 
 ```java
 void main(
@@ -10,20 +10,20 @@ void main(
 ```
 
 !!! note
-    `main` requires that at least the class name (`className`) is given as the first argument in the given `argsArray`.
+    `main` 要求给定的 `argsArray` 至少包含一个参数，且第一个参数必须是类名（`className`）。
 
-For `org.apache.spark.deploy.SparkSubmit` class name, `main` creates a [SparkSubmitCommandBuilder](spark-submit/SparkSubmitCommandBuilder.md) and [builds a command](#buildCommand) (with the `SparkSubmitCommandBuilder`).
+类名为 `org.apache.spark.deploy.SparkSubmit` 时，`main` 创建一个 [SparkSubmitCommandBuilder](spark-submit/SparkSubmitCommandBuilder.md)，并用该 `SparkSubmitCommandBuilder` [构建命令](#buildCommand)。
 
-Otherwise, `main` creates a [SparkClassCommandBuilder](SparkClassCommandBuilder.md) and [builds a command](#buildCommand) (with the `SparkClassCommandBuilder`).
+否则，`main` 创建一个 [SparkClassCommandBuilder](SparkClassCommandBuilder.md)，并用该 `SparkClassCommandBuilder` [构建命令](#buildCommand)。
 
-Class Name | AbstractCommandBuilder
+类名 | AbstractCommandBuilder
 -----------|-----------------------
  `org.apache.spark.deploy.SparkSubmit` | [SparkSubmitCommandBuilder](spark-submit/SparkSubmitCommandBuilder.md)
- _anything else_ | [SparkClassCommandBuilder](SparkClassCommandBuilder.md)
+ *其他任何类名* | [SparkClassCommandBuilder](SparkClassCommandBuilder.md)
 
-In the end, `main` `prepareWindowsCommand` or [prepareBashCommand](#prepareBashCommand) based on the operating system it runs on, MS Windows or non-Windows, respectively.
+最后，`main` 根据所运行的操作系统，在 MS Windows 上调用 `prepareWindowsCommand`，在非 Windows 上调用 [prepareBashCommand](#prepareBashCommand)。
 
-### Building Command { #buildCommand }
+### 构建命令 { #buildCommand }
 
 ```java
 List<String> buildCommand(
@@ -32,9 +32,9 @@ List<String> buildCommand(
   boolean printLaunchCommand)
 ```
 
-`buildCommand` requests the given [AbstractCommandBuilder](AbstractCommandBuilder.md) to [build a command](AbstractCommandBuilder.md#buildCommand).
+`buildCommand` 请求给定的 [AbstractCommandBuilder](AbstractCommandBuilder.md) [构建命令](AbstractCommandBuilder.md#buildCommand)。
 
-With `printLaunchCommand` enabled, `buildCommand` prints out the command to standard error:
+启用 `printLaunchCommand` 时，`buildCommand` 会把命令打印到标准错误输出：
 
 ```text
 Spark Command: [cmd]
@@ -42,4 +42,4 @@ Spark Command: [cmd]
 ```
 
 !!! note "SPARK_PRINT_LAUNCH_COMMAND"
-    `printLaunchCommand` is controlled by `SPARK_PRINT_LAUNCH_COMMAND` environment variable.
+    `printLaunchCommand` 由环境变量 `SPARK_PRINT_LAUNCH_COMMAND` 控制。
