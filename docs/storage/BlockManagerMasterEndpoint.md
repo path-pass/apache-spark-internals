@@ -1,32 +1,32 @@
-# BlockManagerMasterEndpoint
+# BlockManagerMasterEndpoint { #blockmanagermasterendpoint }
 
-*BlockManagerMasterEndpoint* is a rpc:RpcEndpoint.md#ThreadSafeRpcEndpoint[ThreadSafeRpcEndpoint] for storage:BlockManagerMaster.md[BlockManagerMaster].
+*BlockManagerMasterEndpoint* 是用于 storage:BlockManagerMaster.md[BlockManagerMaster] 的 rpc:RpcEndpoint.md#ThreadSafeRpcEndpoint[ThreadSafeRpcEndpoint]。
 
-BlockManagerMasterEndpoint is registered under *BlockManagerMaster* name.
+BlockManagerMasterEndpoint 以名称 *BlockManagerMaster* 注册。
 
-BlockManagerMasterEndpoint tracks status of the storage:BlockManager.md[BlockManagers] (on the executors) in a Spark application.
+BlockManagerMasterEndpoint 跟踪 Spark 应用程序中各 executor 上 storage:BlockManager.md[BlockManager] 的状态。
 
-== [[creating-instance]] Creating Instance
+== [[creating-instance]] 创建实例
 
-BlockManagerMasterEndpoint takes the following to be created:
+创建 BlockManagerMasterEndpoint 需要以下参数：
 
 * [[rpcEnv]] rpc:RpcEnv.md[]
-* [[isLocal]] Flag whether BlockManagerMasterEndpoint works in local or cluster mode
+* [[isLocal]] 标志，表示 BlockManagerMasterEndpoint 是以本地模式还是集群模式运行
 * [[conf]] SparkConf.md[]
 * [[listenerBus]] scheduler:LiveListenerBus.md[]
 
-BlockManagerMasterEndpoint is created for the core:SparkEnv.md#create[SparkEnv] on the driver (to create a storage:BlockManagerMaster.md[] for a storage:BlockManager.md#master[BlockManager]).
+创建 driver 上的 core:SparkEnv.md#create[SparkEnv] 时，会创建 BlockManagerMasterEndpoint，以便为 storage:BlockManager.md#master[BlockManager] 创建 storage:BlockManagerMaster.md[]。
 
-When created, BlockManagerMasterEndpoint prints out the following INFO message to the logs:
+创建时，BlockManagerMasterEndpoint 会记录如下 INFO 日志：
 
 [source,plaintext]
 ----
 BlockManagerMasterEndpoint up
 ----
 
-== [[messages]][[receiveAndReply]] Messages
+== [[messages]][[receiveAndReply]] 消息
 
-As an rpc:RpcEndpoint.md[], BlockManagerMasterEndpoint handles RPC messages.
+作为一种 rpc:RpcEndpoint.md[]，BlockManagerMasterEndpoint 会处理 RPC 消息。
 
 === [[BlockManagerHeartbeat]] BlockManagerHeartbeat
 
@@ -36,9 +36,9 @@ BlockManagerHeartbeat(
   blockManagerId: BlockManagerId)
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[GetLocations]] GetLocations
 
@@ -48,9 +48,9 @@ GetLocations(
   blockId: BlockId)
 ----
 
-When received, BlockManagerMasterEndpoint replies with the <<getLocations, locations>> of `blockId`.
+收到该消息时，BlockManagerMasterEndpoint 返回 `blockId` 对应的数据块的<<getLocations, 位置>>。
 
-Posted when BlockManagerMaster.md#getLocations-block[`BlockManagerMaster` requests the block locations of a single block].
+BlockManagerMaster.md#getLocations-block[`BlockManagerMaster` 请求单个数据块的位置]时，会发送该消息。
 
 === [[GetLocationsAndStatus]] GetLocationsAndStatus
 
@@ -60,9 +60,9 @@ GetLocationsAndStatus(
   blockId: BlockId)
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[GetLocationsMultipleBlockIds]] GetLocationsMultipleBlockIds
 
@@ -72,9 +72,9 @@ GetLocationsMultipleBlockIds(
   blockIds: Array[BlockId])
 ----
 
-When received, BlockManagerMasterEndpoint replies with the <<getLocationsMultipleBlockIds, getLocationsMultipleBlockIds>> for the given storage:BlockId.md[].
+收到该消息时，BlockManagerMasterEndpoint 返回 <<getLocationsMultipleBlockIds, getLocationsMultipleBlockIds>> 根据给定的 storage:BlockId.md[] 查询到的结果。
 
-Posted when BlockManagerMaster.md#getLocations[`BlockManagerMaster` requests the block locations for multiple blocks].
+BlockManagerMaster.md#getLocations[`BlockManagerMaster` 请求多个数据块的位置]时，会发送该消息。
 
 === [[GetPeers]] GetPeers
 
@@ -84,11 +84,11 @@ GetPeers(
   blockManagerId: BlockManagerId)
 ----
 
-When received, BlockManagerMasterEndpoint replies with the <<getPeers, peers>> of `blockManagerId`.
+收到该消息时，BlockManagerMasterEndpoint 返回 `blockManagerId` 对应的 BlockManager 的<<getPeers, 对等节点>>。
 
-*Peers* of a storage:BlockManager.md[BlockManager] are the other BlockManagers in a cluster (except the driver's BlockManager). Peers are used to know the available executors in a Spark application.
+storage:BlockManager.md[BlockManager] 的 *对等节点* 是集群中的其他 BlockManager，不包括 driver 的 BlockManager。通过对等节点，可以了解 Spark 应用程序中有哪些可用的 executor。
 
-Posted when BlockManagerMaster.md#getPeers[`BlockManagerMaster` requests the peers of a `BlockManager`].
+BlockManagerMaster.md#getPeers[`BlockManagerMaster` 请求某个 `BlockManager` 的对等节点]时，会发送该消息。
 
 === [[GetExecutorEndpointRef]] GetExecutorEndpointRef
 
@@ -98,9 +98,9 @@ GetExecutorEndpointRef(
   executorId: String)
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[GetMemoryStatus]] GetMemoryStatus
 
@@ -109,9 +109,9 @@ Posted when...FIXME
 GetMemoryStatus
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[GetStorageStatus]] GetStorageStatus
 
@@ -120,9 +120,9 @@ Posted when...FIXME
 GetStorageStatus
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[GetBlockStatus]] GetBlockStatus
 
@@ -133,9 +133,9 @@ GetBlockStatus(
   askSlaves: Boolean = true)
 ----
 
-When received, BlockManagerMasterEndpoint is requested to <<blockStatus, blockStatus>>.
+收到该消息时，会调用 BlockManagerMasterEndpoint 的 <<blockStatus, blockStatus>>。
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[GetMatchingBlockIds]] GetMatchingBlockIds
 
@@ -146,9 +146,9 @@ GetMatchingBlockIds(
   askSlaves: Boolean = true)
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[HasCachedBlocks]] HasCachedBlocks
 
@@ -158,9 +158,9 @@ HasCachedBlocks(
   executorId: String)
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[RegisterBlockManager]] RegisterBlockManager
 
@@ -173,9 +173,9 @@ RegisterBlockManager(
   sender: RpcEndpointRef)
 ----
 
-When received, BlockManagerMasterEndpoint is requested to <<register, register the BlockManager>> (by the given storage:BlockManagerId.md[]).
+收到该消息时，会请求 BlockManagerMasterEndpoint 根据给定的 storage:BlockManagerId.md[] <<register, 注册该 BlockManager>>。
 
-Posted when BlockManagerMaster is requested to storage:BlockManagerMaster.md#registerBlockManager[register a BlockManager]
+请求 BlockManagerMaster storage:BlockManagerMaster.md#registerBlockManager[注册 BlockManager]时，会发送该消息
 
 === [[RemoveRdd]] RemoveRdd
 
@@ -185,9 +185,9 @@ RemoveRdd(
   rddId: Int)
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[RemoveShuffle]] RemoveShuffle
 
@@ -197,9 +197,9 @@ RemoveShuffle(
   shuffleId: Int)
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[RemoveBroadcast]] RemoveBroadcast
 
@@ -210,9 +210,9 @@ RemoveBroadcast(
   removeFromDriver: Boolean = true)
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[RemoveBlock]] RemoveBlock
 
@@ -222,9 +222,9 @@ RemoveBlock(
   blockId: BlockId)
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[RemoveExecutor]] RemoveExecutor
 
@@ -234,9 +234,9 @@ RemoveExecutor(
   execId: String)
 ----
 
-When received, BlockManagerMasterEndpoint <<removeExecutor, executor `execId` is removed>> and the response `true` sent back.
+收到该消息时，BlockManagerMasterEndpoint <<removeExecutor, 移除 executor `execId`>>，并发回响应 `true`。
 
-Posted when BlockManagerMaster.md#removeExecutor[`BlockManagerMaster` removes an executor].
+BlockManagerMaster.md#removeExecutor[`BlockManagerMaster` 移除 executor]时，会发送该消息。
 
 === [[StopBlockManagerMaster]] StopBlockManagerMaster
 
@@ -245,9 +245,9 @@ Posted when BlockManagerMaster.md#removeExecutor[`BlockManagerMaster` removes an
 StopBlockManagerMaster
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when...FIXME
+以下情况会发送该消息……FIXME
 
 === [[UpdateBlockInfo]] UpdateBlockInfo
 
@@ -261,22 +261,22 @@ UpdateBlockInfo(
   diskSize: Long)
 ----
 
-When received, BlockManagerMasterEndpoint...FIXME
+收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-Posted when BlockManagerMaster is requested to storage:BlockManagerMaster.md#updateBlockInfo[handle a block status update (from BlockManager on an executor)].
+请求 BlockManagerMaster storage:BlockManagerMaster.md#updateBlockInfo[处理来自 executor 上的 BlockManager 的数据块状态更新]时，会发送该消息。
 
-== [[storageStatus]] storageStatus Internal Method
+== [[storageStatus]] 内部方法 storageStatus
 
 [source,scala]
 ----
 storageStatus: Array[StorageStatus]
 ----
 
-storageStatus...FIXME
+storageStatus……FIXME
 
-storageStatus is used when BlockManagerMasterEndpoint is requested to handle <<GetStorageStatus, GetStorageStatus>> message.
+请求 BlockManagerMasterEndpoint 处理 <<GetStorageStatus, GetStorageStatus>> 消息时，会使用 storageStatus。
 
-== [[getLocationsMultipleBlockIds]] getLocationsMultipleBlockIds Internal Method
+== [[getLocationsMultipleBlockIds]] 内部方法 getLocationsMultipleBlockIds
 
 [source,scala]
 ----
@@ -284,11 +284,11 @@ getLocationsMultipleBlockIds(
   blockIds: Array[BlockId]): IndexedSeq[Seq[BlockManagerId]]
 ----
 
-getLocationsMultipleBlockIds...FIXME
+getLocationsMultipleBlockIds……FIXME
 
-getLocationsMultipleBlockIds is used when BlockManagerMasterEndpoint is requested to handle <<GetLocationsMultipleBlockIds, GetLocationsMultipleBlockIds>> message.
+请求 BlockManagerMasterEndpoint 处理 <<GetLocationsMultipleBlockIds, GetLocationsMultipleBlockIds>> 消息时，会使用 getLocationsMultipleBlockIds。
 
-== [[removeShuffle]] removeShuffle Internal Method
+== [[removeShuffle]] 内部方法 removeShuffle
 
 [source,scala]
 ----
@@ -296,11 +296,11 @@ removeShuffle(
   shuffleId: Int): Future[Seq[Boolean]]
 ----
 
-removeShuffle...FIXME
+removeShuffle……FIXME
 
-removeShuffle is used when BlockManagerMasterEndpoint is requested to handle <<RemoveShuffle, RemoveShuffle>> message.
+请求 BlockManagerMasterEndpoint 处理 <<RemoveShuffle, RemoveShuffle>> 消息时，会使用 removeShuffle。
 
-== [[getPeers]] getPeers Internal Method
+== [[getPeers]] 内部方法 getPeers
 
 [source, scala]
 ----
@@ -308,17 +308,17 @@ getPeers(
   blockManagerId: BlockManagerId): Seq[BlockManagerId]
 ----
 
-getPeers finds all the registered `BlockManagers` (using <<blockManagerInfo, blockManagerInfo>> internal registry) and checks if the input `blockManagerId` is amongst them.
+getPeers 借助内部注册表 <<blockManagerInfo, blockManagerInfo>> 找出所有已注册的 `BlockManagers`，并检查输入的 `blockManagerId` 是否在其中。
 
-If the input `blockManagerId` is registered, getPeers returns all the registered `BlockManagers` but the one on the driver and `blockManagerId`.
+如果输入的 `blockManagerId` 已注册，getPeers 返回所有已注册的 `BlockManagers`，但不包括 driver 上的 BlockManager 和 `blockManagerId` 对应的 BlockManager。
 
-Otherwise, getPeers returns no `BlockManagers`.
+否则，getPeers 不返回任何 `BlockManagers`。
 
-NOTE: *Peers* of a storage:BlockManager.md[BlockManager] are the other BlockManagers in a cluster (except the driver's BlockManager). Peers are used to know the available executors in a Spark application.
+NOTE: storage:BlockManager.md[BlockManager] 的 *对等节点* 是集群中的其他 BlockManager，不包括 driver 的 BlockManager。通过对等节点，可以了解 Spark 应用程序中有哪些可用的 executor。
 
-getPeers is used when BlockManagerMasterEndpoint is requested to handle <<GetPeers, GetPeers>> message.
+请求 BlockManagerMasterEndpoint 处理 <<GetPeers, GetPeers>> 消息时，会使用 getPeers。
 
-== [[register]] register Internal Method
+== [[register]] 内部方法 register
 
 [source, scala]
 ----
@@ -329,38 +329,38 @@ register(
   slaveEndpoint: RpcEndpointRef): BlockManagerId
 ----
 
-register registers a storage:BlockManager.md[] (based on the given storage:BlockManagerId.md[]) in the <<blockManagerIdByExecutor, blockManagerIdByExecutor>> and <<blockManagerInfo, blockManagerInfo>> registries and posts a SparkListenerBlockManagerAdded message (to the <<listenerBus, LiveListenerBus>>).
+register 根据给定的 storage:BlockManagerId.md[]，在注册表 <<blockManagerIdByExecutor, blockManagerIdByExecutor>> 和 <<blockManagerInfo, blockManagerInfo>> 中注册 storage:BlockManager.md[]，并向 <<listenerBus, LiveListenerBus>> 发布 SparkListenerBlockManagerAdded 消息。
 
-NOTE: The input `maxMemSize` is the storage:BlockManager.md#maxMemory[total available on-heap and off-heap memory for storage on a `BlockManager`].
+NOTE: 输入参数 `maxMemSize` 是 storage:BlockManager.md#maxMemory[`BlockManager` 上可用于存储的堆内和堆外内存总量]。
 
-NOTE: Registering a `BlockManager` can only happen once for an executor (identified by `BlockManagerId.executorId` in <<blockManagerIdByExecutor, blockManagerIdByExecutor>> internal registry).
+NOTE: 每个 executor 只能注册一次 `BlockManager`。executor 由内部注册表 <<blockManagerIdByExecutor, blockManagerIdByExecutor>> 中的 `BlockManagerId.executorId` 标识。
 
-If another `BlockManager` has earlier been registered for the executor, you should see the following ERROR message in the logs:
+如果之前已为该 executor 注册过另一个 `BlockManager`，会记录如下 ERROR 日志：
 
 [source,plaintext]
 ----
 Got two different block manager registrations on same executor - will replace old one [oldId] with new one [id]
 ----
 
-And then <<removeExecutor, executor is removed>>.
+然后<<removeExecutor, 移除该 executor>>。
 
-register prints out the following INFO message to the logs:
+register 会记录如下 INFO 日志：
 
 [source,plaintext]
 ----
 Registering block manager [hostPort] with [bytes] RAM, [id]
 ----
 
-The `BlockManager` is recorded in the internal registries:
+该 `BlockManager` 会被记录到以下内部注册表中：
 
 * <<blockManagerIdByExecutor, blockManagerIdByExecutor>>
 * <<blockManagerInfo, blockManagerInfo>>
 
-In the end, register requests the <<listenerBus, LiveListenerBus>> to scheduler:LiveListenerBus.md#post[post] a SparkListener.md#SparkListenerBlockManagerAdded[SparkListenerBlockManagerAdded] message.
+最后，register 调用 <<listenerBus, LiveListenerBus>> 的 scheduler:LiveListenerBus.md#post[post]，发布 SparkListener.md#SparkListenerBlockManagerAdded[SparkListenerBlockManagerAdded] 消息。
 
-register is used when BlockManagerMasterEndpoint is requested to handle <<RegisterBlockManager, RegisterBlockManager>> message.
+请求 BlockManagerMasterEndpoint 处理 <<RegisterBlockManager, RegisterBlockManager>> 消息时，会使用 register。
 
-== [[removeExecutor]] removeExecutor Internal Method
+== [[removeExecutor]] 内部方法 removeExecutor
 
 [source, scala]
 ----
@@ -368,18 +368,18 @@ removeExecutor(
   execId: String): Unit
 ----
 
-removeExecutor prints the following INFO message to the logs:
+removeExecutor 会记录如下 INFO 日志：
 
 [source,plaintext]
 ----
 Trying to remove executor [execId] from BlockManagerMaster.
 ----
 
-If the `execId` executor is registered (in the internal <<blockManagerIdByExecutor, blockManagerIdByExecutor>> internal registry), removeExecutor <<removeBlockManager, removes the corresponding `BlockManager`>>.
+如果 executor `execId` 已在内部注册表 <<blockManagerIdByExecutor, blockManagerIdByExecutor>> 中注册，removeExecutor 会<<removeBlockManager, 移除对应的 `BlockManager`>>。
 
-removeExecutor is used when BlockManagerMasterEndpoint is requested to handle <<RemoveExecutor, RemoveExecutor>> or <<RegisterBlockManager, RegisterBlockManager>> messages.
+请求 BlockManagerMasterEndpoint 处理 <<RemoveExecutor, RemoveExecutor>> 或 <<RegisterBlockManager, RegisterBlockManager>> 消息时，会使用 removeExecutor。
 
-== [[removeBlockManager]] removeBlockManager Internal Method
+== [[removeBlockManager]] 内部方法 removeBlockManager
 
 [source, scala]
 ----
@@ -387,25 +387,25 @@ removeBlockManager(
   blockManagerId: BlockManagerId): Unit
 ----
 
-removeBlockManager looks up `blockManagerId` and removes the executor it was working on from the internal registries:
+removeBlockManager 查找 `blockManagerId`，并从以下内部注册表中移除对应的 BlockManager 所在的 executor：
 
 * <<blockManagerIdByExecutor, blockManagerIdByExecutor>>
 * <<blockManagerInfo, blockManagerInfo>>
 
-It then goes over all the blocks for the `BlockManager`, and removes the executor for each block from `blockLocations` registry.
+然后，它遍历该 `BlockManager` 的所有数据块，从注册表 `blockLocations` 中每个数据块对应的位置集合里移除该 executor。
 
-SparkListener.md#SparkListenerBlockManagerRemoved[SparkListenerBlockManagerRemoved(System.currentTimeMillis(), blockManagerId)] is posted to SparkContext.md#listenerBus[listenerBus].
+向 SparkContext.md#listenerBus[listenerBus] 发布 SparkListener.md#SparkListenerBlockManagerRemoved[SparkListenerBlockManagerRemoved(System.currentTimeMillis(), blockManagerId)]。
 
-You should then see the following INFO message in the logs:
+然后会记录如下 INFO 日志：
 
 [source,plaintext]
 ----
 Removing block manager [blockManagerId]
 ----
 
-removeBlockManager is used when BlockManagerMasterEndpoint is requested to <<removeExecutor, removeExecutor>> (to handle <<RemoveExecutor, RemoveExecutor>> or <<RegisterBlockManager, RegisterBlockManager>> messages).
+为处理 <<RemoveExecutor, RemoveExecutor>> 或 <<RegisterBlockManager, RegisterBlockManager>> 消息而调用 BlockManagerMasterEndpoint 的 <<removeExecutor, removeExecutor>> 时，会使用 removeBlockManager。
 
-== [[getLocations]] getLocations Internal Method
+== [[getLocations]] 内部方法 getLocations
 
 [source, scala]
 ----
@@ -413,52 +413,52 @@ getLocations(
   blockId: BlockId): Seq[BlockManagerId]
 ----
 
-getLocations looks up the given storage:BlockId.md[] in the `blockLocations` internal registry and returns the locations (as a collection of `BlockManagerId`) or an empty collection.
+getLocations 在内部注册表 `blockLocations` 中查找给定的 storage:BlockId.md[]，返回其位置（`BlockManagerId` 集合）或空集合。
 
-getLocations is used when BlockManagerMasterEndpoint is requested to handle <<GetLocations, GetLocations>> and <<GetLocationsMultipleBlockIds, GetLocationsMultipleBlockIds>> messages.
+请求 BlockManagerMasterEndpoint 处理 <<GetLocations, GetLocations>> 和 <<GetLocationsMultipleBlockIds, GetLocationsMultipleBlockIds>> 消息时，会使用 getLocations。
 
-== [[logging]] Logging
+== [[logging]] 日志
 
-Enable `ALL` logging level for `org.apache.spark.storage.BlockManagerMasterEndpoint` logger to see what happens inside.
+为 `org.apache.spark.storage.BlockManagerMasterEndpoint` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 [source]
 ----
 log4j.logger.org.apache.spark.storage.BlockManagerMasterEndpoint=ALL
 ----
 
-Refer to spark-logging.md[Logging].
+参见 spark-logging.md[日志]。
 
-== [[internal-properties]] Internal Properties
+== [[internal-properties]] 内部属性
 
-=== [[blockManagerIdByExecutor]] blockManagerIdByExecutor Lookup Table
-
-[source,scala]
-----
-blockManagerIdByExecutor: Map[String, BlockManagerId]
-----
-
-Lookup table of storage:BlockManagerId.md[]s by executor ID
-
-A new executor is added when BlockManagerMasterEndpoint is requested to handle a <<RegisterBlockManager, RegisterBlockManager>> message (and <<register, registers a new BlockManager>>).
-
-An executor is removed when BlockManagerMasterEndpoint is requested to handle a <<RemoveExecutor, RemoveExecutor>> and a <<RegisterBlockManager, RegisterBlockManager>> messages (via <<removeBlockManager, removeBlockManager>>)
-
-Used when BlockManagerMasterEndpoint is requested to handle <<HasCachedBlocks, HasCachedBlocks>> message, <<removeExecutor, removeExecutor>>, <<register, register>> and <<getExecutorEndpointRef, getExecutorEndpointRef>>.
-
-=== [[blockManagerInfo]] blockManagerInfo Lookup Table
+=== [[blockManagerIdByExecutor]] 查找表 blockManagerIdByExecutor
 
 [source,scala]
 ----
 blockManagerIdByExecutor: Map[String, BlockManagerId]
 ----
 
-Lookup table of storage:BlockManagerInfo.md[] by storage:BlockManagerId.md[]
+以 executor ID 为键、storage:BlockManagerId.md[] 为值的查找表
 
-A new BlockManagerInfo is added when BlockManagerMasterEndpoint is requested to handle a <<RegisterBlockManager, RegisterBlockManager>> message (and <<register, registers a new BlockManager>>).
+请求 BlockManagerMasterEndpoint 处理 <<RegisterBlockManager, RegisterBlockManager>> 消息（并<<register, 注册新的 BlockManager>>）时，会添加新的 executor。
 
-A BlockManagerInfo is removed when BlockManagerMasterEndpoint is requested to <<removeBlockManager, remove a BlockManager>> (to handle <<RemoveExecutor, RemoveExecutor>> and <<RegisterBlockManager, RegisterBlockManager>> messages).
+请求 BlockManagerMasterEndpoint 处理 <<RemoveExecutor, RemoveExecutor>> 和 <<RegisterBlockManager, RegisterBlockManager>> 消息时，会通过 <<removeBlockManager, removeBlockManager>> 移除 executor
+
+请求 BlockManagerMasterEndpoint 处理 <<HasCachedBlocks, HasCachedBlocks>> 消息，或调用其 <<removeExecutor, removeExecutor>>、<<register, register>> 和 <<getExecutorEndpointRef, getExecutorEndpointRef>> 时，会使用该查找表。
+
+=== [[blockManagerInfo]] 查找表 blockManagerInfo
+
+[source,scala]
+----
+blockManagerIdByExecutor: Map[String, BlockManagerId]
+----
+
+以 storage:BlockManagerId.md[] 为键、storage:BlockManagerInfo.md[] 为值的查找表
+
+请求 BlockManagerMasterEndpoint 处理 <<RegisterBlockManager, RegisterBlockManager>> 消息（并<<register, 注册新的 BlockManager>>）时，会添加新的 BlockManagerInfo。
+
+为处理 <<RemoveExecutor, RemoveExecutor>> 和 <<RegisterBlockManager, RegisterBlockManager>> 消息而请求 BlockManagerMasterEndpoint <<removeBlockManager, 移除 BlockManager>> 时，会移除对应的 BlockManagerInfo。
 
 === [[blockLocations]] blockLocations
 
@@ -467,6 +467,6 @@ A BlockManagerInfo is removed when BlockManagerMasterEndpoint is requested to <<
 blockLocations: Map[BlockId, Set[BlockManagerId]]
 ----
 
-Collection of storage:BlockId.md[] and their locations (as `BlockManagerId`).
+storage:BlockId.md[] 及其位置（`BlockManagerId`）的集合。
 
-Used in `removeRdd` to remove blocks for a RDD, removeBlockManager to remove blocks after a BlockManager gets removed, `removeBlockFromWorkers`, `updateBlockInfo`, and <<getLocations, getLocations>>.
+`removeRdd` 使用该集合移除某个 RDD 的数据块，removeBlockManager 使用该集合在移除 BlockManager 后移除其数据块。`removeBlockFromWorkers`、`updateBlockInfo` 和 <<getLocations, getLocations>> 也会使用该集合。
