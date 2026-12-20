@@ -1,3 +1,3 @@
-# JavaMainApplication
+# JavaMainApplication { #javamainapplication }
 
-`JavaMainApplication` is...FIXME
+`JavaMainApplication` 是……FIXME

@@ -1,14 +1,14 @@
-# SparkClassCommandBuilder
+# SparkClassCommandBuilder { #sparkclasscommandbuilder }
 
-`SparkClassCommandBuilder` is an [AbstractCommandBuilder](AbstractCommandBuilder.md).
+`SparkClassCommandBuilder` 是一种 [AbstractCommandBuilder](AbstractCommandBuilder.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`SparkClassCommandBuilder` takes the following to be created:
+创建 `SparkClassCommandBuilder` 需要以下参数：
 
-* <span id="className"> Class Name
-* <span id="classArgs"> Class Arguments (`List<String>`)
+* <span id="className"> 类名
+* <span id="classArgs"> 类参数（`List<String>`）
 
-`SparkClassCommandBuilder` is created when:
+以下情况会创建 `SparkClassCommandBuilder`：
 
-* `Main` standalone application is [launched](Main.md#main)
+* [启动](Main.md#main)独立应用程序 `Main` 时

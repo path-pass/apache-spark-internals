@@ -1,22 +1,22 @@
-# spark-shell shell script
+# Shell 脚本 spark-shell { #spark-shell-shell-script }
 
-**Spark shell** is an interactive environment where you can learn how to make the most out of Apache Spark quickly and conveniently.
+**Spark shell** 是一个交互式环境，你可以在其中快速、方便地学会如何充分发挥 Apache Spark 的作用。
 
 !!! tip
-    Spark shell is particularly helpful for fast interactive prototyping.
+    Spark shell 特别适合快速的交互式原型开发。
 
-Under the covers, Spark shell is a standalone Spark application written in Scala that offers environment with auto-completion (using `TAB` key) where you can run ad-hoc queries and get familiar with the features of Spark (that help you in developing your own standalone Spark applications). It is a very convenient tool to explore the many things available in Spark with immediate feedback. It is one of the many reasons why spark-overview.md#why-spark[Spark is so helpful for tasks to process datasets of any size].
+Spark shell 底层是一个用 Scala 编写的独立 Spark 应用程序，提供带自动补全（按 `TAB` 键）的环境，你可以在其中运行即席查询，熟悉 Spark 的各项特性（这有助于开发自己的独立 Spark 应用程序）。它能即时给出反馈，是探索 Spark 众多功能的非常方便的工具。这也是 spark-overview.md#why-spark[Spark 非常适合处理任意规模数据集]的众多原因之一。
 
-There are variants of Spark shell for different languages: `spark-shell` for Scala, `pyspark` for Python and `sparkR` for R.
+Spark shell 针对不同语言有不同的变体：Scala 用 `spark-shell`，Python 用 `pyspark`，R 用 `sparkR`。
 
-You can start Spark shell using `spark-shell` script.
+可以用脚本 `spark-shell` 启动 Spark shell。
 
 ```text
 $ ./bin/spark-shell
 scala>
 ```
 
-`spark-shell` is an extension of Scala REPL with automatic instantiation of spark-sql-SparkSession.md[SparkSession] as `spark` (and SparkContext.md[] as `sc`).
+`spark-shell` 是 Scala REPL 的扩展，会自动把 spark-sql-SparkSession.md[SparkSession] 实例化为 `spark`（并把 SparkContext.md[] 实例化为 `sc`）。
 
 ```text
 scala> :type spark
@@ -27,7 +27,7 @@ scala> spark.version
 res0: String = 2.1.0-SNAPSHOT
 ```
 
-`spark-shell` imports Scala SQL's implicits and `sql` method.
+`spark-shell` 会导入 Scala SQL 的隐式定义和 `sql` 方法。
 
 ```text
 scala> :imports
@@ -36,18 +36,18 @@ scala> :imports
 ```
 
 !!! note
-    When you execute `spark-shell` you actually execute spark-submit/index.md[Spark submit] as follows:
+    执行 `spark-shell` 时，实际上是按如下方式执行 spark-submit/index.md[Spark submit]：
 
     ```text
     org.apache.spark.deploy.SparkSubmit --class org.apache.spark.repl.Main --name Spark shell spark-shell
     ```
     
-    Set `SPARK_PRINT_LAUNCH_COMMAND` to see the entire command to be executed.
-    Refer to [Print Launch Command of Spark Scripts](../tips-and-tricks/index.md#SPARK_PRINT_LAUNCH_COMMAND)
+    设置 `SPARK_PRINT_LAUNCH_COMMAND` 即可看到要执行的完整命令。
+    参见[打印 Spark 脚本的启动命令](../tips-and-tricks/index.md#SPARK_PRINT_LAUNCH_COMMAND)
 
-## Using Spark shell
+## 使用 Spark shell { #using-spark-shell }
 
-You start Spark shell using `spark-shell` script (available in `bin` directory).
+用脚本 `spark-shell`（位于目录 `bin` 中）启动 Spark shell。
 
 ```text
 $ ./bin/spark-shell
@@ -72,21 +72,21 @@ Type :help for more information.
 scala>
 ```
 
-Spark shell creates an instance of spark-sql-SparkSession.md[SparkSession] under the name `spark` for you (so you don't have to know the details how to do it yourself on day 1).
+Spark shell 会替你创建一个名为 `spark` 的 spark-sql-SparkSession.md[SparkSession] 实例（这样第一天上手时，你不必了解自己动手创建的细节）。
 
 ```text
 scala> :type spark
 org.apache.spark.sql.SparkSession
 ```
 
-Besides, there is also `sc` value created which is an instance of [SparkContext](../SparkContext.md).
+此外，还会创建值 `sc`，它是 [SparkContext](../SparkContext.md) 的实例。
 
 ```text
 scala> :type sc
 org.apache.spark.SparkContext
 ```
 
-To close Spark shell, you press `Ctrl+D` or type in `:q` (or any subset of `:quit`).
+要关闭 Spark shell，按 `Ctrl+D`，或者输入 `:q`（或 `:quit` 的任意前缀）。
 
 ```text
 scala> :q

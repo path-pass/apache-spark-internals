@@ -1,21 +1,21 @@
-# SparkApplication
+# SparkApplication { #sparkapplication }
 
-`SparkApplication` is an [abstraction](#contract) of [entry points](#implementations) to Spark applications that can be [started](#start) (_submitted for execution_ using [spark-submit](spark-submit/index.md)).
+`SparkApplication` 是可[启动](#start)的 Spark 应用程序（即可以用 [spark-submit](spark-submit/index.md) *提交执行* 的应用程序）的[入口点](#implementations)[抽象](#contract)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="start"> Starting Spark Application
+### <span id="start"> 启动 Spark 应用程序 { #starting-spark-application }
 
 ```scala
 start(
   args: Array[String], conf: SparkConf): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkSubmit` is requested to [submit an application for execution](spark-submit/SparkSubmit.md#runMain)
+* 请求 `SparkSubmit` [提交应用程序执行](spark-submit/SparkSubmit.md#runMain)时
 
-## Implementations
+## 实现 { #implementations }
 
 * `ClientApp`
 * [JavaMainApplication](JavaMainApplication.md)

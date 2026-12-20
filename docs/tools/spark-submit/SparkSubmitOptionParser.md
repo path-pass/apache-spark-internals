@@ -1,25 +1,25 @@
-# SparkSubmitOptionParser
+# SparkSubmitOptionParser { #sparksubmitoptionparser }
 
-`SparkSubmitOptionParser` is the parser of [spark-submit](index.md)'s command-line options.
+`SparkSubmitOptionParser` 是 [spark-submit](index.md) 命令行选项的解析器。
 
-## Parsing Arguments { #parse }
+## 解析参数 { #parse }
 
 ```java
 void parse(
   List<String> args)
 ```
 
-`parse`...FIXME
+`parse`……FIXME
 
 ---
 
-`parse` is used when:
+以下情况会使用 `parse`：
 
-* `AbstractLauncher` is requested to [addSparkArg](../AbstractLauncher.md#addSparkArg)
-* `Main` is [launched](../Main.md#main)
-* `SparkSubmitCommandBuilder` is [created](SparkSubmitCommandBuilder.md#creating-instance) and requested to [buildSparkSubmitArgs](SparkSubmitCommandBuilder.md#buildSparkSubmitArgs)
+* 调用 `AbstractLauncher` 的 [addSparkArg](../AbstractLauncher.md#addSparkArg) 时
+* [启动](../Main.md#main) `Main` 时
+* [创建](SparkSubmitCommandBuilder.md#creating-instance) `SparkSubmitCommandBuilder` 以及调用它的 [buildSparkSubmitArgs](SparkSubmitCommandBuilder.md#buildSparkSubmitArgs) 时
 
-### Option Handling { #handle }
+### 处理选项 { #handle }
 
 ```java
 boolean handle(
@@ -27,11 +27,11 @@ boolean handle(
   String value)
 ```
 
-`handle` throws an `UnsupportedOperationException` (and expects subclasses to override the default behaviour, e.g. [SparkSubmitArguments](SparkSubmitArguments.md#handle)).
+`handle` 抛出 `UnsupportedOperationException`（由子类覆盖这一默认行为，例如 [SparkSubmitArguments](SparkSubmitArguments.md#handle)）。
 
 ## <span id="FILES"> --files { #files }
 
-A comma-separated sequence of paths
+以逗号分隔的路径序列
 
 ## <span id="REMOTE"> --remote { #remote }
 
