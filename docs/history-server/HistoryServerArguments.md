@@ -1,34 +1,34 @@
 == HistoryServerArguments
 
-`HistoryServerArguments` is the command-line parser for the index.md[History Server].
+`HistoryServerArguments` 是 index.md[历史服务器]的命令行解析器。
 
-When `HistoryServerArguments` is executed with a single command-line parameter it is assumed to be the event logs directory.
+如果执行 `HistoryServerArguments` 时只带一个命令行参数，该参数会被视为事件日志目录。
 
 ```
 $ ./sbin/start-history-server.sh /tmp/spark-events
 ```
 
-This is however deprecated since Spark 1.1.0 and you should see the following WARN message in the logs:
+不过，这种用法自 Spark 1.1.0 起已被弃用，日志中会出现如下 WARN 消息：
 
 ```
 WARN HistoryServerArguments: Setting log directory through the command line is deprecated as of Spark 1.1.0. Please set this through spark.history.fs.logDirectory instead.
 ```
 
-The same WARN message shows up for `--dir` and `-d` command-line options.
+使用命令行选项 `--dir` 和 `-d` 时，也会出现同样的 WARN 消息。
 
-`--properties-file [propertiesFile]` command-line option specifies the file with the custom spark-properties.md[Spark properties].
+命令行选项 `--properties-file [propertiesFile]` 指定包含自定义 spark-properties.md[Spark 属性]的文件。
 
-NOTE: When not specified explicitly, History Server uses the default configuration file, i.e. spark-properties.md#spark-defaults-conf[spark-defaults.conf].
+NOTE: 如果没有显式指定，历史服务器使用默认配置文件，即 spark-properties.md#spark-defaults-conf[spark-defaults.conf]。
 
 [TIP]
 ====
-Enable `WARN` logging level for `org.apache.spark.deploy.history.HistoryServerArguments` logger to see what happens inside.
+为 `org.apache.spark.deploy.history.HistoryServerArguments` logger 启用 `WARN` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```
 log4j.logger.org.apache.spark.deploy.history.HistoryServerArguments=WARN
 ```
 
-Refer to spark-logging.md[Logging].
+参见 spark-logging.md[日志]。 { #refer-to-spark-loggingmdlogging }
 ====

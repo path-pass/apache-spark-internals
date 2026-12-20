@@ -1,58 +1,58 @@
-# HistoryServer
+# HistoryServer { #historyserver }
 
-`HistoryServer` is an extension of the [web UI](../webui/WebUI.md) for reviewing event logs of running (active) and completed Spark applications with event log collection enabled (based on [spark.eventLog.enabled](configuration-properties.md#spark.eventLog.enabled) configuration property).
+`HistoryServer` 是 [web UI](../webui/WebUI.md) 的扩展，用于查看正在运行（活动）和已完成的 Spark 应用程序的事件日志。前提是这些应用程序已启用事件日志收集（由配置属性 [spark.eventLog.enabled](configuration-properties.md#spark.eventLog.enabled) 控制）。
 
-## <span id="main"> Starting HistoryServer Standalone Application
+## <span id="main"> 启动独立应用程序 HistoryServer { #starting-historyserver-standalone-application }
 
 ```scala
 main(
   argStrings: Array[String]): Unit
 ```
 
-`main` creates a [HistoryServerArguments](HistoryServerArguments.md) (with the given `argStrings` arguments).
+`main` 用给定的参数 `argStrings` 创建一个 [HistoryServerArguments](HistoryServerArguments.md)。
 
-`main` initializes security.
+`main` 初始化安全设置。
 
-`main` creates an [ApplicationHistoryProvider](ApplicationHistoryProvider.md) (based on [spark.history.provider](configuration-properties.md#spark.history.provider) configuration property).
+`main` 根据配置属性 [spark.history.provider](configuration-properties.md#spark.history.provider) 创建一个 [ApplicationHistoryProvider](ApplicationHistoryProvider.md)。
 
-`main` creates a [HistoryServer](HistoryServer.md) (with the `ApplicationHistoryProvider` and [spark.history.ui.port](configuration-properties.md#spark.history.ui.port) configuration property) and requests it to [bind](HistoryServer.md#bind).
+`main` 用该 `ApplicationHistoryProvider` 和配置属性 [spark.history.ui.port](configuration-properties.md#spark.history.ui.port) 创建一个 [HistoryServer](HistoryServer.md)，并调用它的 [bind](HistoryServer.md#bind)。
 
-`main` requests the `ApplicationHistoryProvider` to [start](ApplicationHistoryProvider.md#start).
+`main` 调用该 `ApplicationHistoryProvider` 的 [start](ApplicationHistoryProvider.md#start)。
 
-`main` registers a shutdown hook that requests the `HistoryServer` to [stop](HistoryServer.md#stop) and sleeps..._till the end of the world_ (giving the daemon thread a go).
+`main` 注册一个关闭钩子，用于调用 `HistoryServer` 的 [stop](HistoryServer.md#stop)。随后，`main` 一直休眠……*直到世界末日*（让守护线程继续运行）。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`HistoryServer` takes the following to be created:
+创建 `HistoryServer` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 * <span id="provider"> [ApplicationHistoryProvider](ApplicationHistoryProvider.md)
 * <span id="securityManager"> `SecurityManager`
-* <span id="port"> Port number
+* <span id="port"> 端口号
 
-When created, `HistoryServer` [initializes itself](#initialize).
+创建时，`HistoryServer` 会[初始化自身](#initialize)。
 
-`HistoryServer` is created when [HistoryServer](#main) standalone application is started.
+启动独立应用程序 [HistoryServer](#main) 时，会创建 `HistoryServer`。
 
-## <span id="ApplicationCacheOperations"> ApplicationCacheOperations
+## <span id="ApplicationCacheOperations"> ApplicationCacheOperations { #applicationcacheoperations }
 
-`HistoryServer` is a [ApplicationCacheOperations](ApplicationCacheOperations.md).
+`HistoryServer` 是一种 [ApplicationCacheOperations](ApplicationCacheOperations.md)。
 
-## <span id="UIRoot"> UIRoot
+## <span id="UIRoot"> UIRoot { #uiroot }
 
-`HistoryServer` is a [UIRoot](../rest/UIRoot.md).
+`HistoryServer` 是一种 [UIRoot](../rest/UIRoot.md)。
 
-## <span id="initialize"> Initializing HistoryServer
+## <span id="initialize"> 初始化 HistoryServer { #initializing-historyserver }
 
 ```scala
 initialize(): Unit
 ```
 
-`initialize` is part of the [WebUI](../webui/WebUI.md#initialize) abstraction.
+`initialize` 是 [WebUI](../webui/WebUI.md#initialize) 抽象的一部分。
 
-`initialize`...FIXME
+`initialize`……FIXME
 
-## <span id="attachSparkUI"> Attaching SparkUI
+## <span id="attachSparkUI"> 挂载 SparkUI { #attaching-sparkui }
 
 ```scala
 attachSparkUI(
@@ -62,11 +62,11 @@ attachSparkUI(
   completed: Boolean): Unit
 ```
 
-`attachSparkUI` is part of the [ApplicationCacheOperations](ApplicationCacheOperations.md#attachSparkUI) abstraction.
+`attachSparkUI` 是 [ApplicationCacheOperations](ApplicationCacheOperations.md#attachSparkUI) 抽象的一部分。
 
-`attachSparkUI`...FIXME
+`attachSparkUI`……FIXME
 
-## <span id="getAppUI"> Spark UI
+## <span id="getAppUI"> Spark UI { #spark-ui }
 
 ```scala
 getAppUI(
@@ -74,18 +74,18 @@ getAppUI(
   attemptId: Option[String]): Option[LoadedAppUI]
 ```
 
-`getAppUI` is part of the [ApplicationCacheOperations](ApplicationCacheOperations.md#getAppUI) abstraction.
+`getAppUI` 是 [ApplicationCacheOperations](ApplicationCacheOperations.md#getAppUI) 抽象的一部分。
 
-`getAppUI` requests the [ApplicationHistoryProvider](#provider) for the [Spark UI](ApplicationHistoryProvider.md#getAppUI) of a Spark application (based on the `appId` and `attemptId`).
+`getAppUI` 根据 `appId` 和 `attemptId`，从 [ApplicationHistoryProvider](#provider) 获取 Spark 应用程序的 [Spark UI](ApplicationHistoryProvider.md#getAppUI)。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.deploy.history.HistoryServer` logger to see what happens inside.
+为 `org.apache.spark.deploy.history.HistoryServer` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.deploy.history.HistoryServer=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

@@ -1,29 +1,29 @@
-# JsonProtocol Utility
+# JsonProtocol 工具 { #jsonprotocol-utility }
 
-`JsonProtocol` is an utility to convert [SparkListenerEvent](../SparkListenerEvent.md)s [to](#sparkEventToJson) and [from JSON format](#sparkEventFromJson).
+`JsonProtocol` 是一个工具，用于把 [SparkListenerEvent](../SparkListenerEvent.md) [转换为 JSON 格式](#sparkEventToJson)，以及[从 JSON 格式转换回来](#sparkEventFromJson)。
 
-## <span id="mapper"> ObjectMapper
+## <span id="mapper"> ObjectMapper { #objectmapper }
 
-`JsonProtocol` uses an Jackson Databind [ObjectMapper]({{ jackson.api }}/com/fasterxml/jackson/databind/ObjectMapper.html) for performing conversions to and from JSON.
+`JsonProtocol` 使用 Jackson Databind 的 [ObjectMapper]({{ jackson.api }}/com/fasterxml/jackson/databind/ObjectMapper.html) 实现 Spark 事件与 JSON 之间的双向转换。
 
-## <span id="sparkEventToJson"> Converting Spark Event to JSON
+## <span id="sparkEventToJson"> 把 Spark 事件转换为 JSON { #converting-spark-event-to-json }
 
 ```scala
 sparkEventToJson(
   event: SparkListenerEvent): JValue
 ```
 
-`sparkEventToJson` converts the given [SparkListenerEvent](../SparkListenerEvent.md) to JSON format.
+`sparkEventToJson` 把给定的 [SparkListenerEvent](../SparkListenerEvent.md) 转换为 JSON 格式。
 
-`sparkEventToJson` is used when...FIXME
+以下情况会使用 `sparkEventToJson`：……FIXME
 
-## <span id="sparkEventFromJson"> Converting JSON to Spark Event
+## <span id="sparkEventFromJson"> 把 JSON 转换为 Spark 事件 { #converting-json-to-spark-event }
 
 ```scala
 sparkEventFromJson(
   json: JValue): SparkListenerEvent
 ```
 
-`sparkEventFromJson` converts a JSON-encoded event to a [SparkListenerEvent](../SparkListenerEvent.md).
+`sparkEventFromJson` 把 JSON 编码的事件转换为 [SparkListenerEvent](../SparkListenerEvent.md)。
 
-`sparkEventFromJson` is used when...FIXME
+以下情况会使用 `sparkEventFromJson`：……FIXME

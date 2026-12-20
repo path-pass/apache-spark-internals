@@ -1,33 +1,33 @@
-# HistoryServerDiskManager
+# HistoryServerDiskManager { #historyserverdiskmanager }
 
-`HistoryServerDiskManager` is a disk manager for [FsHistoryProvider](FsHistoryProvider.md#diskManager).
+`HistoryServerDiskManager` 是 [FsHistoryProvider](FsHistoryProvider.md#diskManager) 的磁盘管理器。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`HistoryServerDiskManager` takes the following to be created:
+创建 `HistoryServerDiskManager` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
-* <span id="path"> Path
+* <span id="path"> 路径
 * <span id="listing"> [KVStore](../core/KVStore.md)
 * <span id="clock"> `Clock`
 
-`HistoryServerDiskManager` is created when:
+以下情况会创建 `HistoryServerDiskManager`：
 
-* `FsHistoryProvider` is created (and initializes a [diskManager](FsHistoryProvider.md#diskManager))
+* 创建 `FsHistoryProvider`（并初始化 [diskManager](FsHistoryProvider.md#diskManager)）时
 
-## <span id="initialize"> Initializing
+## <span id="initialize"> 初始化 { #initializing }
 
 ```scala
 initialize(): Unit
 ```
 
-`initialize`...FIXME
+`initialize`……FIXME
 
-`initialize` is used when:
+以下情况会使用 `initialize`：
 
-* `FsHistoryProvider` is requested to [startPolling](FsHistoryProvider.md#startPolling)
+* 调用 `FsHistoryProvider` 的 [startPolling](FsHistoryProvider.md#startPolling) 时
 
-## <span id="release"> Releasing Application Store
+## <span id="release"> 释放应用程序存储 { #releasing-application-store }
 
 ```scala
 release(
@@ -36,8 +36,8 @@ release(
   delete: Boolean = false): Unit
 ```
 
-`release`...FIXME
+`release`……FIXME
 
-`release` is used when:
+以下情况会使用 `release`：
 
-* `FsHistoryProvider` is requested to [onUIDetached](FsHistoryProvider.md#onUIDetached), [cleanAppData](FsHistoryProvider.md#cleanAppData) and [loadDiskStore](FsHistoryProvider.md#loadDiskStore)
+* 调用 `FsHistoryProvider` 的 [onUIDetached](FsHistoryProvider.md#onUIDetached)、[cleanAppData](FsHistoryProvider.md#cleanAppData) 和 [loadDiskStore](FsHistoryProvider.md#loadDiskStore) 时
