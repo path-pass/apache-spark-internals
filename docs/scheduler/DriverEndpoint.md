@@ -1,34 +1,34 @@
-# DriverEndpoint
+# DriverEndpoint { #driverendpoint }
 
-`DriverEndpoint` is a [ThreadSafeRpcEndpoint](../rpc/RpcEndpoint.md#ThreadSafeRpcEndpoint) that is a [message handler](#messages) for [CoarseGrainedSchedulerBackend](CoarseGrainedSchedulerBackend.md) to communicate with [CoarseGrainedExecutorBackend](../executor/CoarseGrainedExecutorBackend.md).
+`DriverEndpoint` 是一种 [ThreadSafeRpcEndpoint](../rpc/RpcEndpoint.md#ThreadSafeRpcEndpoint)，作为[消息处理器](#messages)，供 [CoarseGrainedSchedulerBackend](CoarseGrainedSchedulerBackend.md) 与 [CoarseGrainedExecutorBackend](../executor/CoarseGrainedExecutorBackend.md) 通信。
 
-![CoarseGrainedSchedulerBackend uses DriverEndpoint for communication with CoarseGrainedExecutorBackend](../images/CoarseGrainedSchedulerBackend-DriverEndpoint-CoarseGrainedExecutorBackend.png)
+![CoarseGrainedSchedulerBackend 使用 DriverEndpoint 与 CoarseGrainedExecutorBackend 通信](../images/CoarseGrainedSchedulerBackend-DriverEndpoint-CoarseGrainedExecutorBackend.png)
 
-`DriverEndpoint` is registered under the name [CoarseGrainedScheduler](CoarseGrainedSchedulerBackend.md#driverEndpoint) by [CoarseGrainedSchedulerBackend](CoarseGrainedSchedulerBackend.md).
+[CoarseGrainedSchedulerBackend](CoarseGrainedSchedulerBackend.md) 以 [CoarseGrainedScheduler](CoarseGrainedSchedulerBackend.md#driverEndpoint) 为名注册 `DriverEndpoint`。
 
-`DriverEndpoint` uses [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap) internal registry of all the [executors that registered with the driver](executor:CoarseGrainedExecutorBackend.md#onStart). An executor sends a [RegisterExecutor](#RegisterExecutor) message to inform that it wants to register.
+`DriverEndpoint` 使用内部注册表 [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap)，其中记录了所有[已向 driver 注册的 executor](../executor/CoarseGrainedExecutorBackend.md#onStart)。executor 通过发送 [RegisterExecutor](#RegisterExecutor) 消息表明自己要注册。
 
-![Executor registration (RegisterExecutor RPC message flow)](../images/CoarseGrainedSchedulerBackend-RegisterExecutor-event.png)
+![Executor 注册（RegisterExecutor RPC 消息流程）](../images/CoarseGrainedSchedulerBackend-RegisterExecutor-event.png)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`DriverEndpoint` takes no arguments to be created.
+创建 `DriverEndpoint` 不需要参数。
 
-`DriverEndpoint` is created when:
+以下情况会创建 `DriverEndpoint`：
 
-* `CoarseGrainedSchedulerBackend` is [created](CoarseGrainedSchedulerBackend.md#createDriverEndpoint) (and registers a [CoarseGrainedScheduler RPC endpoint](CoarseGrainedSchedulerBackend.md#driverEndpoint))
+* [创建](CoarseGrainedSchedulerBackend.md#createDriverEndpoint) `CoarseGrainedSchedulerBackend` 并注册 [CoarseGrainedScheduler RPC 端点](CoarseGrainedSchedulerBackend.md#driverEndpoint)时
 
-## <span id="logUrlHandler"> ExecutorLogUrlHandler
+## <span id="logUrlHandler"> ExecutorLogUrlHandler { #executorlogurlhandler }
 
 ```scala
 logUrlHandler: ExecutorLogUrlHandler
 ```
 
-`DriverEndpoint` creates an [ExecutorLogUrlHandler](../executor/ExecutorLogUrlHandler.md) (based on [spark.ui.custom.executor.log.url](../webui/configuration-properties.md#CUSTOM_EXECUTOR_LOG_URL) configuration property) when [created](#creating-instance).
+[创建](#creating-instance)时，`DriverEndpoint` 会根据配置属性 [spark.ui.custom.executor.log.url](../webui/configuration-properties.md#CUSTOM_EXECUTOR_LOG_URL) 创建一个 [ExecutorLogUrlHandler](../executor/ExecutorLogUrlHandler.md)。
 
-`DriverEndpoint` uses the `ExecutorLogUrlHandler` to create an [ExecutorData](ExecutorData.md) when requested to handle a [RegisterExecutor](#RegisterExecutor) message.
+请求 `DriverEndpoint` 处理 [RegisterExecutor](#RegisterExecutor) 消息时，它会使用该 `ExecutorLogUrlHandler` 创建 [ExecutorData](ExecutorData.md)。
 
-## Starting DriverEndpoint { #onStart }
+## 启动 DriverEndpoint { #onStart }
 
 ??? note "RpcEndpoint"
 
@@ -36,34 +36,34 @@ logUrlHandler: ExecutorLogUrlHandler
     onStart(): Unit
     ```
 
-    `onStart` is part of the [RpcEndpoint](../rpc/RpcEndpoint.md#onStart) abstraction.
+    `onStart` 是 [RpcEndpoint](../rpc/RpcEndpoint.md#onStart) 抽象的一部分。
 
-`onStart` requests the [Revive Messages Scheduler Service](CoarseGrainedSchedulerBackend.md#reviveThread) to schedule a periodic action that sends [ReviveOffers](#ReviveOffers) messages every **revive interval** (based on [spark.scheduler.revive.interval](../configuration-properties.md#spark.scheduler.revive.interval) configuration property).
+`onStart` 请求[用于重新发起资源 offer 的消息调度服务](CoarseGrainedSchedulerBackend.md#reviveThread)安排一项周期性操作，按 **重新发起资源 offer 的时间间隔** 发送 [ReviveOffers](#ReviveOffers) 消息。该间隔由配置属性 [spark.scheduler.revive.interval](../configuration-properties.md#spark.scheduler.revive.interval) 决定。
 
-## Launching Tasks { #makeOffers }
+## 启动任务 { #makeOffers }
 
-There are two `makeOffers` methods to launch tasks that differ by the number of [active executor](CoarseGrainedSchedulerBackend.md#isExecutorActive) (from the [executorDataMap](#executorDataMap) registry) they work with:
+有两个用于启动任务的 `makeOffers` 方法，区别在于它们处理的[活跃 executor](CoarseGrainedSchedulerBackend.md#isExecutorActive) 的数量，这些 executor 来自注册表 [executorDataMap](#executorDataMap)：
 
-* [All Active Executors](#on-all-active-executors)
-* [Single Executor](#on-single-executor)
+* [所有活跃 executor](#on-all-active-executors)
+* [单个 executor](#on-single-executor)
 
-### On All Active Executors
+### 在所有活跃 Executor 上 { #on-all-active-executors }
 
 ```scala
 makeOffers(): Unit
 ```
 
-`makeOffers` [builds WorkerOffers](#buildWorkerOffer) for every [active executor](CoarseGrainedSchedulerBackend.md#isExecutorActive) (in the [executorDataMap](#executorDataMap) registry) and requests the [TaskSchedulerImpl](CoarseGrainedSchedulerBackend.md#scheduler) to [generate tasks for the available worker offers](TaskSchedulerImpl.md#resourceOffers) (that creates [TaskDescription](TaskDescription.md)s).
+`makeOffers` 为注册表 [executorDataMap](#executorDataMap) 中的每个[活跃 executor](CoarseGrainedSchedulerBackend.md#isExecutorActive) [构建 WorkerOffer](#buildWorkerOffer)，并请求 [TaskSchedulerImpl](CoarseGrainedSchedulerBackend.md#scheduler) [根据可用的资源 offer 生成任务](TaskSchedulerImpl.md#resourceOffers)，即创建 [TaskDescription](TaskDescription.md)。
 
-With tasks (`TaskDescription`s) to be launched, `makeOffers` [launches them](#launchTasks).
+如果有要启动的任务，即 `TaskDescription`，`makeOffers` 就[启动它们](#launchTasks)。
 
 ---
 
-`makeOffers` is used when:
+以下情况会使用 `makeOffers`：
 
-* `DriverEndpoint` handles [ReviveOffers](#ReviveOffers) messages
+* `DriverEndpoint` 处理 [ReviveOffers](#ReviveOffers) 消息时
 
-### On Single Executor
+### 在单个 Executor 上 { #on-single-executor }
 
 ```scala
 makeOffers(
@@ -71,15 +71,15 @@ makeOffers(
 ```
 
 !!! note
-    `makeOffers` with a single executor is [makeOffers](#makeOffers) for all active executors for just one executor.
+    这个 `makeOffers` 与[针对所有活跃 executor 的 makeOffers](#makeOffers) 逻辑相同，只处理指定的一个 executor。
 
 ---
 
-`makeOffers` is used when:
+以下情况会使用 `makeOffers`：
 
-* `DriverEndpoint` handles [StatusUpdate](#StatusUpdate) and [LaunchedExecutor](#LaunchedExecutor) messages
+* `DriverEndpoint` 处理 [StatusUpdate](#StatusUpdate) 和 [LaunchedExecutor](#LaunchedExecutor) 消息时
 
-### Launching Tasks { #launchTasks }
+### 启动任务 { #launchTasks }
 
 ```scala
 launchTasks(
@@ -87,43 +87,43 @@ launchTasks(
 ```
 
 !!! note
-    The input `tasks` collection contains one or more [TaskDescription](TaskDescription.md)s per executor (and the "task partitioning" per executor is of no use in `launchTasks` so it simply flattens the input data structure).
+    在输入的 `tasks` 集合中，每个 executor 对应一个或多个 [TaskDescription](TaskDescription.md)。按 executor 划分任务对 `launchTasks` 没有用处，所以它直接把输入的数据结构展平。
 
-For every [TaskDescription](TaskDescription.md) (in the given `tasks` collection), `launchTasks` [encodes it](TaskDescription.md#encode) and makes sure that the encoded task size is below the [allowed message size](CoarseGrainedSchedulerBackend.md#maxRpcMessageSize).
+对给定 `tasks` 集合中的每个 [TaskDescription](TaskDescription.md)，`launchTasks` 会[对其编码](TaskDescription.md#encode)，并确保编码后的任务大小低于[允许的消息大小](CoarseGrainedSchedulerBackend.md#maxRpcMessageSize)。
 
-`launchTasks` looks up the `ExecutorData` of the executor that has been assigned to execute the task (in [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap) internal registry) and decreases the executor's free cores (based on [spark.task.cpus](../configuration-properties.md#spark.task.cpus) configuration property).
+`launchTasks` 在内部注册表 [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap) 中查找负责执行该任务的 executor 对应的 `ExecutorData`，并根据配置属性 [spark.task.cpus](../configuration-properties.md#spark.task.cpus) 减少该 executor 的空闲核数。
 
 !!! note
-    Scheduling in Spark relies on cores only (not memory), i.e. the number of tasks Spark can run on an executor is limited by the number of cores available only. When submitting a Spark application for execution both executor resources -- memory and cores -- can however be specified explicitly. It is the job of a cluster manager to monitor the memory and take action when its use exceeds what was assigned.
+    Spark 的调度只依赖核数而不依赖内存，也就是说，Spark 在一个 executor 上能运行的任务数只受可用核数限制。不过，提交 Spark 应用程序执行时，可以显式指定 executor 的内存和核数这两种资源。监控内存并在使用量超出分配量时采取措施，是集群管理器的职责。
 
-`launchTasks` prints out the following DEBUG message to the logs:
+`launchTasks` 会记录如下 DEBUG 日志：
 
 ```text
 Launching task [taskId] on executor id: [executorId] hostname: [executorHost].
 ```
 
-In the end, `launchTasks` sends the (serialized) task to the executor (by sending a [LaunchTask](../executor/CoarseGrainedExecutorBackend.md#LaunchTask) message to the executor's RPC endpoint with the serialized task insize `SerializableBuffer`).
+最后，`launchTasks` 把序列化后的任务发送给 executor，即向该 executor 的 RPC 端点发送一条 [LaunchTask](../executor/CoarseGrainedExecutorBackend.md#LaunchTask) 消息，序列化后的任务包装在 `SerializableBuffer` 中。
 
 !!! note
-    This is the moment in a task's lifecycle when the driver sends the serialized task to an assigned executor.
+    在任务的生命周期中，driver 正是在这一步将序列化后的任务发送给负责执行该任务的 executor。
 
-### <span id="launchTasks-exceeds-max-allowed"> Task Exceeds Allowed Size
+### <span id="launchTasks-exceeds-max-allowed"> 任务超出允许的大小 { #task-exceeds-allowed-size }
 
-In case the size of a serialized `TaskDescription` equals or exceeds the [maximum allowed RPC message size](CoarseGrainedSchedulerBackend.md#maxRpcMessageSize), `launchTasks` looks up the [TaskSetManager](TaskSetManager.md) for the `TaskDescription` (in [taskIdToTaskSetManager](TaskSchedulerImpl.md#taskIdToTaskSetManager) registry) and [aborts it](TaskSetManager.md#abort) with the following message:
+如果序列化后的 `TaskDescription` 的大小达到或超过 [RPC 消息大小上限](CoarseGrainedSchedulerBackend.md#maxRpcMessageSize)，`launchTasks` 会在注册表 [taskIdToTaskSetManager](TaskSchedulerImpl.md#taskIdToTaskSetManager) 中查找该 `TaskDescription` 对应的 [TaskSetManager](TaskSetManager.md)，并[中止该 TaskSetManager](TaskSetManager.md#abort)，同时给出以下消息：
 
 ```text
 Serialized task [id]:[index] was [limit] bytes, which exceeds max allowed: spark.rpc.message.maxSize ([maxRpcMessageSize] bytes). Consider increasing spark.rpc.message.maxSize or using broadcast variables for large values.
 ```
 
-## Messages
+## 消息 { #messages }
 
-### <span id="KillExecutorsOnHost"> KillExecutorsOnHost
+### <span id="KillExecutorsOnHost"> KillExecutorsOnHost { #killexecutorsonhost }
 
-`CoarseGrainedSchedulerBackend` is requested to [kill all executors on a node](CoarseGrainedSchedulerBackend.md#killExecutorsOnHost)
+请求 `CoarseGrainedSchedulerBackend` [杀死某个节点上的所有 executor](CoarseGrainedSchedulerBackend.md#killExecutorsOnHost) 时发送
 
-### <span id="KillTask"> KillTask
+### <span id="KillTask"> KillTask { #killtask }
 
-`CoarseGrainedSchedulerBackend` is requested to [kill a task](CoarseGrainedSchedulerBackend.md#killTask).
+请求 `CoarseGrainedSchedulerBackend` [杀死任务](CoarseGrainedSchedulerBackend.md#killTask)时发送。
 
 ```scala
 KillTask(
@@ -132,23 +132,23 @@ KillTask(
   interruptThread: Boolean)
 ```
 
-`KillTask` is sent when `CoarseGrainedSchedulerBackend` [kills a task](CoarseGrainedSchedulerBackend.md#killTask).
+`CoarseGrainedSchedulerBackend` [杀死任务](CoarseGrainedSchedulerBackend.md#killTask)时会发送 `KillTask`。
 
-When `KillTask` is received, `DriverEndpoint` finds `executor` (in [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap) registry).
+收到 `KillTask` 时，`DriverEndpoint` 在注册表 [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap) 中查找 `executor`。
 
-If found, `DriverEndpoint` [passes the message on to the executor](../executor/CoarseGrainedExecutorBackend.md#KillTask) (using its registered RPC endpoint for `CoarseGrainedExecutorBackend`).
+如果找到，`DriverEndpoint` 会通过该 executor 为 `CoarseGrainedExecutorBackend` 注册的 RPC 端点，[把消息转发给它](../executor/CoarseGrainedExecutorBackend.md#KillTask)。
 
-Otherwise, you should see the following WARN in the logs:
+否则，日志中会出现以下 WARN 消息：
 
 ```text
 Attempted to kill task [taskId] for unknown executor [executor].
 ```
 
-### <span id="LaunchedExecutor"> LaunchedExecutor
+### <span id="LaunchedExecutor"> LaunchedExecutor { #launchedexecutor }
 
-### <span id="RegisterExecutor"> RegisterExecutor
+### <span id="RegisterExecutor"> RegisterExecutor { #registerexecutor }
 
-`CoarseGrainedExecutorBackend` [registers with the driver](../executor/CoarseGrainedExecutorBackend.md#onStart)
+`CoarseGrainedExecutorBackend` [向 driver 注册](../executor/CoarseGrainedExecutorBackend.md#onStart)时发送
 
 ```scala
 RegisterExecutor(
@@ -159,92 +159,92 @@ RegisterExecutor(
   logUrls: Map[String, String])
 ```
 
-`RegisterExecutor` is sent when `CoarseGrainedExecutorBackend` RPC Endpoint is requested to [start](../executor/CoarseGrainedExecutorBackend.md#onStart).
+请求 `CoarseGrainedExecutorBackend` RPC 端点[启动](../executor/CoarseGrainedExecutorBackend.md#onStart)时，会发送 `RegisterExecutor`。
 
-![Executor registration (RegisterExecutor RPC message flow)](../images/CoarseGrainedSchedulerBackend-RegisterExecutor-event.png)
+![Executor 注册（RegisterExecutor RPC 消息流程）](../images/CoarseGrainedSchedulerBackend-RegisterExecutor-event.png)
 
-When received, `DriverEndpoint` makes sure that no other [executors were registered](CoarseGrainedSchedulerBackend.md#executorDataMap) under the input `executorId` and that the input `hostname` is not [blacklisted](TaskSchedulerImpl.md#nodeBlacklist).
+收到该消息时，`DriverEndpoint` 会确认没有[其他 executor](CoarseGrainedSchedulerBackend.md#executorDataMap) 使用传入的 `executorId` 注册，并且输入的 `hostname` 没有被[列入黑名单](TaskSchedulerImpl.md#nodeBlacklist)。
 
-If the requirements hold, you should see the following INFO message in the logs:
+如果这些条件都满足，日志中会出现以下 INFO 消息：
 
 ```text
 Registered executor [executorRef] ([address]) with ID [executorId]
 ```
 
-`DriverEndpoint` does the bookkeeping:
+`DriverEndpoint` 会更新以下状态：
 
-* Registers `executorId` (in [addressToExecutorId](#addressToExecutorId))
-* Adds `cores` (in [totalCoreCount](CoarseGrainedSchedulerBackend.md#totalCoreCount))
-* Increments [totalRegisteredExecutors](CoarseGrainedSchedulerBackend.md#totalRegisteredExecutors)
-* Creates and registers `ExecutorData` for `executorId` (in [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap))
-* Updates [currentExecutorIdCounter](CoarseGrainedSchedulerBackend.md#currentExecutorIdCounter) if the input `executorId` is greater than the current value.
+* 在 [addressToExecutorId](#addressToExecutorId) 中注册 `executorId`
+* 把 `cores` 加到 [totalCoreCount](CoarseGrainedSchedulerBackend.md#totalCoreCount) 上
+* 递增 [totalRegisteredExecutors](CoarseGrainedSchedulerBackend.md#totalRegisteredExecutors)
+* 为 `executorId` 创建 `ExecutorData`，并注册到 [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap) 中
+* 如果输入的 `executorId` 大于当前值，就更新 [currentExecutorIdCounter](CoarseGrainedSchedulerBackend.md#currentExecutorIdCounter)。
 
-If [numPendingExecutors](CoarseGrainedSchedulerBackend.md#numPendingExecutors) is greater than `0`, you should see the following DEBUG message in the logs and DriverEndpoint decrements `numPendingExecutors`.
+如果 [numPendingExecutors](CoarseGrainedSchedulerBackend.md#numPendingExecutors) 大于 `0`，日志中会出现以下 DEBUG 消息，并且 DriverEndpoint 会递减 `numPendingExecutors`。
 
 ```text
 Decremented number of pending executors ([numPendingExecutors] left)
 ```
 
-`DriverEndpoint` sends [RegisteredExecutor](../executor/CoarseGrainedExecutorBackend.md#RegisteredExecutor) message back (that is to confirm that the executor was registered successfully).
+`DriverEndpoint` 回发一条 [RegisteredExecutor](../executor/CoarseGrainedExecutorBackend.md#RegisteredExecutor) 消息，确认该 executor 已成功注册。
 
-`DriverEndpoint` replies `true` (to acknowledge the message).
+`DriverEndpoint` 回复 `true`，以确认收到该消息。
 
-`DriverEndpoint` then announces the new executor by posting [SparkListenerExecutorAdded](../SparkListener.md#SparkListenerExecutorAdded) to [LiveListenerBus](LiveListenerBus.md).
+然后，`DriverEndpoint` 向 [LiveListenerBus](LiveListenerBus.md) 发布 [SparkListenerExecutorAdded](../SparkListener.md#SparkListenerExecutorAdded) 事件，通知监听器有新的 executor 加入。
 
-In the end, `DriverEndpoint` [makes executor resource offers (for launching tasks)](#makeOffers).
+最后，`DriverEndpoint` [生成 executor 资源 offer，以便启动任务](#makeOffers)。
 
-If however there was already another executor registered under the input `executorId`, `DriverEndpoint` sends [RegisterExecutorFailed](../executor/CoarseGrainedExecutorBackend.md#RegisterExecutorFailed) message back with the reason:
+但如果已有其他 executor 使用传入的 `executorId` 注册，`DriverEndpoint` 会回发一条 [RegisterExecutorFailed](../executor/CoarseGrainedExecutorBackend.md#RegisterExecutorFailed) 消息，原因如下：
 
 ```text
 Duplicate executor ID: [executorId]
 ```
 
-If however the input `hostname` is [blacklisted](TaskSchedulerImpl.md#nodeBlacklist), you should see the following INFO message in the logs:
+但如果输入的 `hostname` 被[列入黑名单](TaskSchedulerImpl.md#nodeBlacklist)，日志中会出现以下 INFO 消息：
 
 ```text
 Rejecting [executorId] as it has been blacklisted.
 ```
 
-`DriverEndpoint` sends [RegisterExecutorFailed](../executor/CoarseGrainedExecutorBackend.md#RegisterExecutorFailed) message back with the reason:
+`DriverEndpoint` 会回发一条 [RegisterExecutorFailed](../executor/CoarseGrainedExecutorBackend.md#RegisterExecutorFailed) 消息，原因如下：
 
 ```text
 Executor is blacklisted: [executorId]
 ```
 
-### <span id="RemoveExecutor"> RemoveExecutor
+### <span id="RemoveExecutor"> RemoveExecutor { #removeexecutor }
 
-### <span id="RemoveWorker"> RemoveWorker
+### <span id="RemoveWorker"> RemoveWorker { #removeworker }
 
-### <span id="RetrieveSparkAppConfig"> RetrieveSparkAppConfig
+### <span id="RetrieveSparkAppConfig"> RetrieveSparkAppConfig { #retrievesparkappconfig }
 
 ```scala
 RetrieveSparkAppConfig(
   resourceProfileId: Int)
 ```
 
-Posted when:
+以下情况会发布：
 
-* `CoarseGrainedExecutorBackend` standalone application is [started](../executor/CoarseGrainedExecutorBackend.md#run)
+* [启动](../executor/CoarseGrainedExecutorBackend.md#run) `CoarseGrainedExecutorBackend` 独立应用程序时
 
-When [received](#receiveAndReply), `DriverEndpoint` replies with a `SparkAppConfig` message with the following:
+[收到](#receiveAndReply)该消息时，`DriverEndpoint` 回复一条 `SparkAppConfig` 消息，其中包含：
 
-1. `spark`-prefixed configuration properties
-1. IO Encryption Key
-1. Delegation tokens
-1. [Default profile](../stage-level-scheduling/ResourceProfile.md#getOrCreateDefaultProfile)
+1. 以 `spark` 为前缀的配置属性
+1. IO 加密密钥
+1. 委托令牌
+1. [默认资源配置](../stage-level-scheduling/ResourceProfile.md#getOrCreateDefaultProfile)
 
-### <span id="ReviveOffers"> ReviveOffers
+### <span id="ReviveOffers"> ReviveOffers { #reviveoffers }
 
-Posted when:
+以下情况会发布：
 
-* Periodically (every [spark.scheduler.revive.interval](../configuration-properties.md#spark.scheduler.revive.interval)) right after `DriverEndpoint` is requested to [start](#onStart)
-* `CoarseGrainedSchedulerBackend` is requested to [revive resource offers](CoarseGrainedSchedulerBackend.md#reviveOffers)
+* 请求 `DriverEndpoint` [启动](#onStart)后立即开始，按 [spark.scheduler.revive.interval](../configuration-properties.md#spark.scheduler.revive.interval) 指定的间隔定期发布
+* 请求 `CoarseGrainedSchedulerBackend` [重新发起资源 offer](CoarseGrainedSchedulerBackend.md#reviveOffers) 时
 
-When [received](#receive), `DriverEndpoint` [makes executor resource offers](#makeOffers).
+[收到](#receive)该消息时，`DriverEndpoint` [生成 executor 资源 offer](#makeOffers)。
 
-### <span id="StatusUpdate"> StatusUpdate
+### <span id="StatusUpdate"> StatusUpdate { #statusupdate }
 
-`CoarseGrainedExecutorBackend` [sends task status updates to the driver](../executor/CoarseGrainedExecutorBackend.md#statusUpdate)
+`CoarseGrainedExecutorBackend` [向 driver 发送任务状态更新](../executor/CoarseGrainedExecutorBackend.md#statusUpdate)时发送
 
 ```scala
 StatusUpdate(
@@ -254,35 +254,35 @@ StatusUpdate(
   data: SerializableBuffer)
 ```
 
-`StatusUpdate` is sent when `CoarseGrainedExecutorBackend` [sends task status updates to the driver](../executor/CoarseGrainedExecutorBackend.md#statusUpdate).
+`CoarseGrainedExecutorBackend` 通过发送 `StatusUpdate` [向 driver 报告任务状态更新](../executor/CoarseGrainedExecutorBackend.md#statusUpdate)。
 
-When `StatusUpdate` is received, DriverEndpoint requests the [TaskSchedulerImpl](CoarseGrainedSchedulerBackend.md#scheduler) to [handle the task status update](TaskSchedulerImpl.md#statusUpdate).
+收到 `StatusUpdate` 时，DriverEndpoint 请求 [TaskSchedulerImpl](CoarseGrainedSchedulerBackend.md#scheduler) [处理任务状态更新](TaskSchedulerImpl.md#statusUpdate)。
 
-If the [task has finished](Task.md#TaskState), `DriverEndpoint` updates the number of cores available for work on the corresponding executor (registered in [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap)).
+如果[任务已结束](Task.md#TaskState)，`DriverEndpoint` 会更新 [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap) 中对应 executor 的可用核数。
 
-DriverEndpoint [makes an executor resource offer on the single executor](#makeOffers).
+DriverEndpoint [只为该 executor 生成资源 offer](#makeOffers)。
 
-When `DriverEndpoint` found no executor (in [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap)), you should see the following WARN message in the logs:
+如果 `DriverEndpoint` 在 [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap) 中找不到该 executor，日志中会出现以下 WARN 消息：
 
 ```text
 Ignored task status update ([taskId] state [state]) from unknown executor with ID [executorId]
 ```
 
-### <span id="StopDriver"> StopDriver
+### <span id="StopDriver"> StopDriver { #stopdriver }
 
-### <span id="StopExecutors"> StopExecutors
+### <span id="StopExecutors"> StopExecutors { #stopexecutors }
 
-`StopExecutors` message is receive-reply and blocking. When received, the following INFO message appears in the logs:
+`StopExecutors` 是需要回复的阻塞消息。收到该消息时，日志中会出现以下 INFO 消息：
 
 ```text
 Asking each executor to shut down
 ```
 
-It then sends a [StopExecutor](../executor/CoarseGrainedExecutorBackend.md#StopExecutor) message to every registered executor (from `executorDataMap`).
+然后，DriverEndpoint 向 `executorDataMap` 中每个已注册的 executor 发送一条 [StopExecutor](../executor/CoarseGrainedExecutorBackend.md#StopExecutor) 消息。
 
-### <span id="UpdateDelegationTokens"> UpdateDelegationTokens
+### <span id="UpdateDelegationTokens"> UpdateDelegationTokens { #updatedelegationtokens }
 
-## <span id="removeExecutor"> Removing Executor
+## <span id="removeExecutor"> 移除 Executor { #removing-executor }
 
 ```scala
 removeExecutor(
@@ -290,44 +290,44 @@ removeExecutor(
   reason: ExecutorLossReason): Unit
 ```
 
-When `removeExecutor` is executed, you should see the following DEBUG message in the logs:
+执行 `removeExecutor` 时，日志中会出现以下 DEBUG 消息：
 
 ```text
 Asked to remove executor [executorId] with reason [reason]
 ```
 
-`removeExecutor` then tries to find the `executorId` executor (in [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap) internal registry).
+然后，`removeExecutor` 尝试在内部注册表 [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap) 中查找 `executorId` 对应的 executor。
 
-If the `executorId` executor was found, `removeExecutor` removes the executor from the following registries:
+如果找到该 executor，`removeExecutor` 会把它从以下注册表中移除：
 
 * [addressToExecutorId](#addressToExecutorId)
 * [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap)
 * <<executorsPendingLossReason, executorsPendingLossReason>>
 * [executorsPendingToRemove](CoarseGrainedSchedulerBackend.md#executorsPendingToRemove)
 
-`removeExecutor` decrements:
+`removeExecutor` 会递减：
 
-* [totalCoreCount](CoarseGrainedSchedulerBackend.md#totalCoreCount) by the executor's `totalCores`
+* [totalCoreCount](CoarseGrainedSchedulerBackend.md#totalCoreCount)，减去该 executor 的 `totalCores`
 * [totalRegisteredExecutors](CoarseGrainedSchedulerBackend.md#totalRegisteredExecutors)
 
-In the end, `removeExecutor` notifies `TaskSchedulerImpl` that an [executor was lost](TaskSchedulerImpl.md#executorLost).
+最后，`removeExecutor` 通知 `TaskSchedulerImpl` [executor 已丢失](TaskSchedulerImpl.md#executorLost)。
 
-`removeExecutor` posts [SparkListenerExecutorRemoved](../SparkListener.md#SparkListenerExecutorRemoved) to [LiveListenerBus](LiveListenerBus.md) (with the `executorId` executor).
+`removeExecutor` 向 [LiveListenerBus](LiveListenerBus.md) 发布 `executorId` 对应 executor 的 [SparkListenerExecutorRemoved](../SparkListener.md#SparkListenerExecutorRemoved)。
 
-If however the `executorId` executor could not be found, `removeExecutor` [requests `BlockManagerMaster` to remove the executor asynchronously](../storage/BlockManagerMaster.md#removeExecutorAsync).
+但如果找不到 `executorId` 对应的 executor，`removeExecutor` 会[请求 `BlockManagerMaster` 异步移除该 executor](../storage/BlockManagerMaster.md#removeExecutorAsync)。
 
 !!! note
-    `removeExecutor` uses `SparkEnv` [to access the current `BlockManager`](../SparkEnv.md#blockManager) and then [BlockManagerMaster](../storage/BlockManager.md#master).
+    `removeExecutor` 通过 `SparkEnv` [访问当前的 `BlockManager`](../SparkEnv.md#blockManager)，再访问 [BlockManagerMaster](../storage/BlockManager.md#master)。
 
-You should see the following INFO message in the logs:
+日志中会出现以下 INFO 消息：
 
 ```text
 Asked to remove non-existent executor [executorId]
 ```
 
-`removeExecutor` is used when `DriverEndpoint` handles [RemoveExecutor](#RemoveExecutor) message and [gets disassociated with a remote RPC endpoint of an executor](#onDisconnected).
+`DriverEndpoint` 处理 [RemoveExecutor](#RemoveExecutor) 消息，以及[与 executor 的远程 RPC 端点断开连接](#onDisconnected)时，会使用 `removeExecutor`。
 
-## <span id="removeWorker"> Removing Worker
+## <span id="removeWorker"> 移除 Worker { #removing-worker }
 
 ```scala
 removeWorker(
@@ -336,92 +336,92 @@ removeWorker(
   message: String): Unit
 ```
 
-`removeWorker` prints out the following DEBUG message to the logs:
+`removeWorker` 会记录如下 DEBUG 日志：
 
 ```text
 Asked to remove worker [workerId] with reason [message]
 ```
 
-In the end, `removeWorker` simply requests the [TaskSchedulerImpl](CoarseGrainedSchedulerBackend.md#scheduler) to [workerRemoved](TaskSchedulerImpl.md#workerRemoved).
+最后，`removeWorker` 只是调用 [TaskSchedulerImpl](CoarseGrainedSchedulerBackend.md#scheduler) 的 [workerRemoved](TaskSchedulerImpl.md#workerRemoved)。
 
-`removeWorker` is used when `DriverEndpoint` is requested to handle a [RemoveWorker](#RemoveWorker) event.
+请求 `DriverEndpoint` 处理 [RemoveWorker](#RemoveWorker) 事件时会使用 `removeWorker`。
 
-## <span id="receive"> Processing One-Way Messages
+## <span id="receive"> 处理单向消息 { #processing-one-way-messages }
 
 ```scala
 receive: PartialFunction[Any, Unit]
 ```
 
-`receive` is part of the [RpcEndpoint](../rpc/RpcEndpoint.md#receive) abstraction.
+`receive` 是 [RpcEndpoint](../rpc/RpcEndpoint.md#receive) 抽象的一部分。
 
-`receive`...FIXME
+`receive`……FIXME
 
-## <span id="receiveAndReply"> Processing Two-Way Messages
+## <span id="receiveAndReply"> 处理双向消息 { #processing-two-way-messages }
 
 ```scala
 receiveAndReply(
   context: RpcCallContext): PartialFunction[Any, Unit]
 ```
 
-`receiveAndReply` is part of the [RpcEndpoint](../rpc/RpcEndpoint.md#receiveAndReply) abstraction.
+`receiveAndReply` 是 [RpcEndpoint](../rpc/RpcEndpoint.md#receiveAndReply) 抽象的一部分。
 
-`receiveAndReply`...FIXME
+`receiveAndReply`……FIXME
 
-## <span id="onDisconnected"> onDisconnected Callback
+## <span id="onDisconnected"> onDisconnected 回调 { #ondisconnected-callback }
 
-`onDisconnected` removes the worker from the internal [addressToExecutorId](#addressToExecutorId) registry (that effectively removes the worker from a cluster).
+`onDisconnected` 从内部注册表 [addressToExecutorId](#addressToExecutorId) 中移除该 worker，这实际上就是把该 worker 从集群中移除。
 
-`onDisconnected` [removes the executor](#removeExecutor) with the reason being `SlaveLost` and message:
+`onDisconnected` [移除 executor](#removeExecutor)，移除原因为 `SlaveLost`，并附带以下消息：
 
 ```text
 Remote RPC client disassociated. Likely due to containers exceeding thresholds, or network issues. Check driver logs for WARN messages.
 ```
 
-## <span id="addressToExecutorId"> Executors by RpcAddress Registry
+## <span id="addressToExecutorId"> 按 RpcAddress 索引的 Executor 注册表 { #executors-by-rpcaddress-registry }
 
 ```scala
 addressToExecutorId: Map[RpcAddress, String]
 ```
 
-Executor addresses (host and port) for executors.
+各 executor 的地址，包括主机和端口。
 
-Set when an executor connects to register itself.
+executor 连接并注册自己时设置。
 
-## <span id="disableExecutor"> Disabling Executor
+## <span id="disableExecutor"> 禁用 Executor { #disabling-executor }
 
 ```scala
 disableExecutor(
   executorId: String): Boolean
 ```
 
-`disableExecutor` [checks whether the executor is active](#isExecutorActive):
+`disableExecutor` [检查该 executor 是否活跃](#isExecutorActive)：
 
-* If so, `disableExecutor` adds the executor to the [executorsPendingLossReason](CoarseGrainedSchedulerBackend.md#executorsPendingLossReason) registry
-* Otherwise, `disableExecutor` checks whether added to [executorsPendingToRemove](CoarseGrainedSchedulerBackend.md#executorsPendingToRemove) registry
+* 如果活跃，`disableExecutor` 会把该 executor 添加到注册表 [executorsPendingLossReason](CoarseGrainedSchedulerBackend.md#executorsPendingLossReason) 中
+* 否则，`disableExecutor` 检查它是否已添加到注册表 [executorsPendingToRemove](CoarseGrainedSchedulerBackend.md#executorsPendingToRemove) 中
 
-`disableExecutor` determines whether the executor should really be disabled (as active or registered in [executorsPendingToRemove](CoarseGrainedSchedulerBackend.md#executorsPendingToRemove) registry).
+`disableExecutor` 判断是否确实需要禁用该 executor，条件是它处于活跃状态，或者已列入注册表 [executorsPendingToRemove](CoarseGrainedSchedulerBackend.md#executorsPendingToRemove) 中。
 
-If the executor should be disabled, `disableExecutor` prints out the following INFO message to the logs and notifies the [TaskSchedulerImpl](CoarseGrainedSchedulerBackend.md#scheduler) that the [executor is lost](TaskSchedulerImpl.md#executorLost).
+如果需要禁用该 executor，`disableExecutor` 会记录如下 INFO 日志，并通知 [TaskSchedulerImpl](CoarseGrainedSchedulerBackend.md#scheduler) [executor 已丢失](TaskSchedulerImpl.md#executorLost)。
 
 ```text
 Disabling executor [executorId].
 ```
 
-`disableExecutor` returns the indication whether the executor should have been disabled or not.
+如果需要禁用该 executor，`disableExecutor` 返回 `true`，否则返回 `false`。
 
-`disableExecutor` is used when:
+以下情况会使用 `disableExecutor`：
 
-* `KubernetesDriverEndpoint` is requested to handle `onDisconnected` event
-* `YarnDriverEndpoint` is requested to handle `onDisconnected` event
+* 请求 `KubernetesDriverEndpoint` 处理 `onDisconnected` 事件时
+* 请求 `YarnDriverEndpoint` 处理 `onDisconnected` 事件时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.scheduler.cluster.CoarseGrainedSchedulerBackend.DriverEndpoint` logger to see what happens inside.
+为 `org.apache.spark.scheduler.cluster.CoarseGrainedSchedulerBackend.DriverEndpoint` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.scheduler.cluster.CoarseGrainedSchedulerBackend.DriverEndpoint=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
