@@ -1,62 +1,62 @@
-# DiskBlockObjectWriter
+# DiskBlockObjectWriter { #diskblockobjectwriter }
 
-`DiskBlockObjectWriter` is a disk writer of [BlockManager](BlockManager.md#getDiskWriter).
+`DiskBlockObjectWriter` 是 [BlockManager](BlockManager.md#getDiskWriter) 的磁盘写入器。
 
-`DiskBlockObjectWriter` is an `OutputStream` ([Java]({{ java.api }}/java/io/OutputStream.html)) that [BlockManager](BlockManager.md#getDiskWriter) offers for [writing data blocks to disk](#write).
+`DiskBlockObjectWriter` 是 [BlockManager](BlockManager.md#getDiskWriter) 提供的一种 `OutputStream`（[Java]({{ java.api }}/java/io/OutputStream.html)），用于[将数据块写入磁盘](#write)。
 
-`DiskBlockObjectWriter` is used when:
+以下情况会使用 `DiskBlockObjectWriter`：
 
-* `BypassMergeSortShuffleWriter` is requested for [partition writers](../shuffle/BypassMergeSortShuffleWriter.md#partitionWriters)
+* 从 `BypassMergeSortShuffleWriter` 获取[分区写入器](../shuffle/BypassMergeSortShuffleWriter.md#partitionWriters)时
 
-* `UnsafeSorterSpillWriter` is requested for a [partition writer](../memory/UnsafeSorterSpillWriter.md#writer)
+* 从 `UnsafeSorterSpillWriter` 获取[分区写入器](../memory/UnsafeSorterSpillWriter.md#writer)时
 
-* `ShuffleExternalSorter` is requested to [writeSortedFile](../shuffle/ShuffleExternalSorter.md#writeSortedFile)
+* 调用 `ShuffleExternalSorter` 的 [writeSortedFile](../shuffle/ShuffleExternalSorter.md#writeSortedFile) 时
 
-* `ExternalSorter` is requested to [spillMemoryIteratorToDisk](../shuffle/ExternalSorter.md#spillMemoryIteratorToDisk)
+* 调用 `ExternalSorter` 的 [spillMemoryIteratorToDisk](../shuffle/ExternalSorter.md#spillMemoryIteratorToDisk) 时
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`DiskBlockObjectWriter` takes the following to be created:
+创建 `DiskBlockObjectWriter` 需要以下参数：
 
 * <span id="file"> `File` ([Java]({{ java.api }}/java/io/File.html))
 * <span id="serializerManager"> [SerializerManager](../serializer/SerializerManager.md)
 * <span id="serializerInstance"> [SerializerInstance](../serializer/SerializerInstance.md)
-* [Buffer size](#bufferSize)
-* <span id="syncWrites"> `syncWrites` flag (based on [spark.shuffle.sync](../configuration-properties.md#spark.shuffle.sync) configuration property)
+* [缓冲区大小](#bufferSize)
+* <span id="syncWrites"> `syncWrites` 标志，取自配置属性 [spark.shuffle.sync](../configuration-properties.md#spark.shuffle.sync)
 * <span id="writeMetrics"> [ShuffleWriteMetricsReporter](../shuffle/ShuffleWriteMetricsReporter.md)
-* <span id="blockId"> [BlockId](BlockId.md) (default: `null`)
+* <span id="blockId"> [BlockId](BlockId.md)（默认值：`null`）
 
-`DiskBlockObjectWriter` is created when:
+以下情况会创建 `DiskBlockObjectWriter`：
 
-* `BlockManager` is requested for a [disk writer](BlockManager.md#getDiskWriter)
+* 从 `BlockManager` 获取[磁盘写入器](BlockManager.md#getDiskWriter)时
 
-### <span id="bufferSize"> Buffer Size
+### <span id="bufferSize"> 缓冲区大小 { #buffer-size }
 
-`DiskBlockObjectWriter` is given a buffer size when [created](#creating-instance).
+[创建](#creating-instance) `DiskBlockObjectWriter` 时会传入缓冲区大小。
 
-The buffer size is specified by [BlockManager](BlockManager.md#getDiskWriter) and is based on [spark.shuffle.file.buffer](../configuration-properties.md#spark.shuffle.file.buffer) configuration property (in most cases) or is hardcoded to `32k` (in some cases but is in fact the default value).
+缓冲区大小由 [BlockManager](BlockManager.md#getDiskWriter) 指定。大多数情况下取自配置属性 [spark.shuffle.file.buffer](../configuration-properties.md#spark.shuffle.file.buffer)，少数情况下硬编码为 `32k`，而这实际上就是该属性的默认值。
 
-The buffer size is exactly the buffer size of the [BufferedOutputStream](#mcs).
+这里的缓冲区大小指的就是 [BufferedOutputStream](#mcs) 的缓冲区大小。
 
-## <span id="objOut"> SerializationStream
+## <span id="objOut"> SerializationStream { #serializationstream }
 
-`DiskBlockObjectWriter` manages a [SerializationStream](../serializer/SerializationStream.md) for [writing a key-value record](#write):
+`DiskBlockObjectWriter` 管理一个用于[写出键值记录](#write)的 [SerializationStream](../serializer/SerializationStream.md)：
 
-* Opens it when requested to [open](#open)
+* 调用 [open](#open) 时打开它
 
-* Closes it when requested to [commitAndGet](#commitAndGet)
+* 调用 [commitAndGet](#commitAndGet) 时关闭它
 
-* Dereferences it (``null``s it) when [closeResources](#closeResources)
+* 执行 [closeResources](#closeResources) 时解除对它的引用，即置为 ``null``
 
-## <span id="states"><span id="streamOpen"> States
+## <span id="states"><span id="streamOpen"> 状态 { #states }
 
-`DiskBlockObjectWriter` can be in one of the following states (that match the state of the underlying output streams):
+`DiskBlockObjectWriter` 可以处于以下状态之一，这些状态与底层输出流的状态一致：
 
-* Initialized
-* Open
-* Closed
+* 已初始化
+* 已打开
+* 已关闭
 
-## <span id="write"> Writing Out Record
+## <span id="write"> 写出记录 { #writing-out-record }
 
 ```scala
 write(
@@ -64,71 +64,71 @@ write(
   value: Any): Unit
 ```
 
-`write` [opens the underlying stream](#open) unless [open](#streamOpen) already.
+如果底层流尚未[打开](#streamOpen)，`write` 会[打开它](#open)。
 
-`write` requests the [SerializationStream](#objOut) to [write the key](../serializer/SerializationStream.md#writeKey) and then the [value](../serializer/SerializationStream.md#writeValue).
+`write` 请求 [SerializationStream](#objOut) 先[写出键](../serializer/SerializationStream.md#writeKey)，再写出[值](../serializer/SerializationStream.md#writeValue)。
 
-In the end, `write` [updates the write metrics](#recordWritten).
+最后，`write` [更新写入指标](#recordWritten)。
 
 ---
 
-`write` is used when:
+以下情况会使用 `write`：
 
-* `BypassMergeSortShuffleWriter` is requested to [write records of a partition](../shuffle/BypassMergeSortShuffleWriter.md#write)
+* 请求 `BypassMergeSortShuffleWriter` [写出某个分区的记录](../shuffle/BypassMergeSortShuffleWriter.md#write)时
 
-* `ExternalAppendOnlyMap` is requested to [spillMemoryIteratorToDisk](../shuffle/ExternalAppendOnlyMap.md#spillMemoryIteratorToDisk)
+* 调用 `ExternalAppendOnlyMap` 的 [spillMemoryIteratorToDisk](../shuffle/ExternalAppendOnlyMap.md#spillMemoryIteratorToDisk) 时
 
-* `ExternalSorter` is requested to [write all records into a partitioned file](../shuffle/ExternalSorter.md#writePartitionedFile)
-    * `SpillableIterator` is requested to `spill`
+* 请求 `ExternalSorter` [把所有记录写入分区文件](../shuffle/ExternalSorter.md#writePartitionedFile)时
+    * 调用 `SpillableIterator` 的 `spill` 时
 
-* `WritablePartitionedPairCollection` is requested for a `destructiveSortedWritablePartitionedIterator`
+* 从 `WritablePartitionedPairCollection` 获取 `destructiveSortedWritablePartitionedIterator` 时
 
-## <span id="commitAndGet"> commitAndGet
+## <span id="commitAndGet"> commitAndGet { #commitandget }
 
 ```scala
 commitAndGet(): FileSegment
 ```
 
-With [streamOpen](#streamOpen) enabled, `commitAndGet`...FIXME
+如果 [streamOpen](#streamOpen) 已启用，`commitAndGet`……FIXME
 
-Otherwise, `commitAndGet` returns a new `FileSegment` (with the [File](#file), [committedPosition](#committedPosition) and `0` length).
+否则，`commitAndGet` 返回一个新的 `FileSegment`，其对应的文件为 [File](#file)，起始位置为 [committedPosition](#committedPosition)，长度为 `0`。
 
 ---
 
-`commitAndGet` is used when:
+以下情况会使用 `commitAndGet`：
 
-* `BypassMergeSortShuffleWriter` is requested to [write](../shuffle/BypassMergeSortShuffleWriter.md#write)
-* `ShuffleExternalSorter` is requested to [writeSortedFile](../shuffle/ShuffleExternalSorter.md#writeSortedFile)
-* `DiskBlockObjectWriter` is requested to [close](#close)
-* `ExternalAppendOnlyMap` is requested to [spillMemoryIteratorToDisk](../shuffle/ExternalAppendOnlyMap.md#spillMemoryIteratorToDisk)
-* `ExternalSorter` is requested to [spillMemoryIteratorToDisk](../shuffle/ExternalSorter.md#spillMemoryIteratorToDisk), [writePartitionedFile](../shuffle/ExternalSorter.md#writePartitionedFile)
-* `UnsafeSorterSpillWriter` is requested to [close](../memory/UnsafeSorterSpillWriter.md#close)
+* 调用 `BypassMergeSortShuffleWriter` 的 [write](../shuffle/BypassMergeSortShuffleWriter.md#write) 时
+* 调用 `ShuffleExternalSorter` 的 [writeSortedFile](../shuffle/ShuffleExternalSorter.md#writeSortedFile) 时
+* 调用 `DiskBlockObjectWriter` 的 [close](#close) 时
+* 调用 `ExternalAppendOnlyMap` 的 [spillMemoryIteratorToDisk](../shuffle/ExternalAppendOnlyMap.md#spillMemoryIteratorToDisk) 时
+* 调用 `ExternalSorter` 的 [spillMemoryIteratorToDisk](../shuffle/ExternalSorter.md#spillMemoryIteratorToDisk)、[writePartitionedFile](../shuffle/ExternalSorter.md#writePartitionedFile) 时
+* 调用 `UnsafeSorterSpillWriter` 的 [close](../memory/UnsafeSorterSpillWriter.md#close) 时
 
-## <span id="close"> Committing Writes and Closing Resources
+## <span id="close"> 提交写入并关闭资源 { #committing-writes-and-closing-resources }
 
 ```scala
 close(): Unit
 ```
 
-Only if [initialized](#initialized), `close` [commitAndGet](#commitAndGet) followed by [closeResources](#closeResources). Otherwise, `close` does nothing.
+只有在[已初始化](#initialized)时，`close` 才会先执行 [commitAndGet](#commitAndGet)，再执行 [closeResources](#closeResources)。否则，`close` 不做任何操作。
 
 ---
 
-`close` is used when:
+以下情况会使用 `close`：
 
 * FIXME
 
-## <span id="revertPartialWritesAndClose"> revertPartialWritesAndClose
+## <span id="revertPartialWritesAndClose"> revertPartialWritesAndClose { #revertpartialwritesandclose }
 
 ```scala
 revertPartialWritesAndClose(): File
 ```
 
-`revertPartialWritesAndClose`...FIXME
+`revertPartialWritesAndClose`……FIXME
 
-`revertPartialWritesAndClose` is used when...FIXME
+以下情况会使用 `revertPartialWritesAndClose`……FIXME
 
-## <span id="write-bytes"> Writing Bytes (From Byte Array Starting From Offset)
+## <span id="write-bytes"> 写出字节（从字节数组的指定偏移量开始） { #writing-bytes-from-byte-array-starting-from-offset }
 
 ```scala
 write(
@@ -137,128 +137,128 @@ write(
   len: Int): Unit
 ```
 
-`write`...FIXME
+`write`……FIXME
 
-`write` is used when...FIXME
+以下情况会使用 `write`……FIXME
 
-## <span id="open"> Opening DiskBlockObjectWriter
+## <span id="open"> 打开 DiskBlockObjectWriter { #opening-diskblockobjectwriter }
 
 ```scala
 open(): DiskBlockObjectWriter
 ```
 
-`open` opens the `DiskBlockObjectWriter`, i.e. [initializes](#initialize) and re-sets [bs](#bs) and [objOut](#objOut) internal output streams.
+`open` 打开 `DiskBlockObjectWriter`，即[初始化](#initialize)它，并重新设置内部输出流 [bs](#bs) 和 [objOut](#objOut)。
 
-Internally, `open` makes sure that `DiskBlockObjectWriter` is not closed ([hasBeenClosed](#hasBeenClosed) flag is disabled). If it was, `open` throws a `IllegalStateException`:
+在内部，`open` 检查 `DiskBlockObjectWriter` 是否已关闭，即检查 [hasBeenClosed](#hasBeenClosed) 标志是否为假。如果已经关闭，`open` 会抛出 `IllegalStateException`：
 
 ```text
 Writer already closed. Cannot be reopened.
 ```
 
-Unless `DiskBlockObjectWriter` has already been initialized ([initialized](#initialized) flag is enabled), `open` [initializes](#initialize) it (and turns [initialized](#initialized) flag on).
+如果 `DiskBlockObjectWriter` 尚未初始化，即 [initialized](#initialized) 标志未启用，`open` 会[初始化](#initialize)它，并开启 [initialized](#initialized) 标志。
 
-Regardless of whether `DiskBlockObjectWriter` was already initialized or not, `open` [requests `SerializerManager` to wrap `mcs` output stream for encryption and compression](../serializer/SerializerManager.md#wrapStream) (for [blockId](#blockId)) and sets it as [bs](#bs).
+无论 `DiskBlockObjectWriter` 是否已经初始化，`open` 都会针对 [blockId](#blockId) [请求 `SerializerManager` 包装输出流 `mcs` 以进行加密和压缩](../serializer/SerializerManager.md#wrapStream)，并将结果设为 [bs](#bs)。
 
-`open` requests the [SerializerInstance](#serializerInstance) to [serialize `bs` output stream](../serializer/SerializerInstance.md#serializeStream) and sets it as [objOut](#objOut).
+`open` 请求 [SerializerInstance](#serializerInstance) [基于输出流 `bs` 创建序列化流](../serializer/SerializerInstance.md#serializeStream)，并将其设为 [objOut](#objOut)。
 
 !!! note
-    `open` uses the [SerializerInstance](#serializerInstance) that was used to create the `DiskBlockObjectWriter`.
+    `open` 使用的是创建 `DiskBlockObjectWriter` 时传入的 [SerializerInstance](#serializerInstance)。
 
-In the end, `open` turns [streamOpen](#streamOpen) flag on.
+最后，`open` 开启 [streamOpen](#streamOpen) 标志。
 
-`open` is used when `DiskBlockObjectWriter` [writes out a record](#write) or [bytes from a specified byte array](#write-bytes) and the [stream is not open yet](#streamOpen).
+当 `DiskBlockObjectWriter` [写出记录](#write)或[写出指定字节数组中的字节](#write-bytes)，且[流尚未打开](#streamOpen)时，会使用 `open`。
 
-### <span id="initialize"> Initialization
+### <span id="initialize"> 初始化 { #initialization }
 
 ```scala
 initialize(): Unit
 ```
 
-`initialize` creates a [FileOutputStream](#fos) to write to the [file](#file) (with the`append` enabled) and takes the [FileChannel](#channel) associated with this file output stream.
+`initialize` 创建一个用于写入[文件](#file)的 [FileOutputStream](#fos)，并启用追加模式（`append`），并取得与该文件输出流关联的 [FileChannel](#channel)。
 
-`initialize` creates a [TimeTrackingOutputStream](#ts) (with the [ShuffleWriteMetricsReporter](#writeMetrics) and the [FileOutputStream](#fos)).
+`initialize` 用 [ShuffleWriteMetricsReporter](#writeMetrics) 和 [FileOutputStream](#fos) 创建一个 [TimeTrackingOutputStream](#ts)。
 
-With [checksumEnabled](#checksumEnabled), `initialize`...FIXME
+如果启用了 [checksumEnabled](#checksumEnabled)，`initialize`……FIXME
 
-In the end, `initialize` creates a [BufferedOutputStream](#mcs).
+最后，`initialize` 创建一个 [BufferedOutputStream](#mcs)。
 
-## <span id="checksumEnabled"> checksumEnabled Flag
+## <span id="checksumEnabled"> checksumEnabled 标志 { #checksumenabled-flag }
 
-`DiskBlockObjectWriter` defines `checksumEnabled` flag to...FIXME
+`DiskBlockObjectWriter` 定义了 `checksumEnabled` 标志，用于……FIXME
 
-`checksumEnabled` is `false` by default and can be enabled using [setChecksum](#setChecksum).
+`checksumEnabled` 默认为 `false`，可以通过 [setChecksum](#setChecksum) 启用。
 
-### <span id="setChecksum"> setChecksum
+### <span id="setChecksum"> setChecksum { #setchecksum }
 
 ```scala
 setChecksum(
   checksum: Checksum): Unit
 ```
 
-`setChecksum`...FIXME
+`setChecksum`……FIXME
 
 ---
 
-`setChecksum` is used when:
+以下情况会使用 `setChecksum`：
 
-* `BypassMergeSortShuffleWriter` is requested to [write records](../shuffle/BypassMergeSortShuffleWriter.md#write) (with [spark.shuffle.checksum.enabled](#spark.shuffle.checksum.enabled) enabled)
-* `ShuffleExternalSorter` is requested to [writeSortedFile](../shuffle/ShuffleExternalSorter.md#writeSortedFile) (with [spark.shuffle.checksum.enabled](#spark.shuffle.checksum.enabled) enabled)
+* 在启用 [spark.shuffle.checksum.enabled](#spark.shuffle.checksum.enabled) 的情况下，请求 `BypassMergeSortShuffleWriter` [写出记录](../shuffle/BypassMergeSortShuffleWriter.md#write)时
+* 在启用 [spark.shuffle.checksum.enabled](#spark.shuffle.checksum.enabled) 的情况下，调用 `ShuffleExternalSorter` 的 [writeSortedFile](../shuffle/ShuffleExternalSorter.md#writeSortedFile) 时
 
-## <span id="recordWritten"> Recording Bytes Written
+## <span id="recordWritten"> 记录写入的字节数 { #recording-bytes-written }
 
 ```scala
 recordWritten(): Unit
 ```
 
-`recordWritten` increases the [numRecordsWritten](#numRecordsWritten) counter.
+`recordWritten` 增大计数器 [numRecordsWritten](#numRecordsWritten) 的值。
 
-`recordWritten` requests the [ShuffleWriteMetricsReporter](#writeMetrics) to [incRecordsWritten](../shuffle/ShuffleWriteMetricsReporter.md#incRecordsWritten).
+`recordWritten` 调用 [ShuffleWriteMetricsReporter](#writeMetrics) 的 [incRecordsWritten](../shuffle/ShuffleWriteMetricsReporter.md#incRecordsWritten)。
 
-`recordWritten` [updates the bytes written metric](#updateBytesWritten) every `16384` bytes written (based on the [numRecordsWritten](#numRecordsWritten) counter).
+根据计数器 [numRecordsWritten](#numRecordsWritten)，`recordWritten` 每写入 `16384` 字节就[更新一次写入字节数指标](#updateBytesWritten)。
 
 ---
 
-`recordWritten` is used when:
+以下情况会使用 `recordWritten`：
 
-* `ShuffleExternalSorter` is requested to [writeSortedFile](../shuffle/ShuffleExternalSorter.md#writeSortedFile)
-* `DiskBlockObjectWriter` is requested to [write](#write)
-* `UnsafeSorterSpillWriter` is requested to [write](../memory/UnsafeSorterSpillWriter.md#write)
+* 调用 `ShuffleExternalSorter` 的 [writeSortedFile](../shuffle/ShuffleExternalSorter.md#writeSortedFile) 时
+* 调用 `DiskBlockObjectWriter` 的 [write](#write) 时
+* 调用 `UnsafeSorterSpillWriter` 的 [write](../memory/UnsafeSorterSpillWriter.md#write) 时
 
-### <span id="updateBytesWritten"> Updating Bytes Written Metric
+### <span id="updateBytesWritten"> 更新写入字节数指标 { #updating-bytes-written-metric }
 
 ```scala
 updateBytesWritten(): Unit
 ```
 
-`updateBytesWritten` requests the [FileChannel](#channel) for the file position (i.e., the number of bytes from the beginning of the file to the current position) that is used to [incBytesWritten](../shuffle/ShuffleWriteMetricsReporter.md#incBytesWritten) (using the [ShuffleWriteMetricsReporter](#writeMetrics) and the [reportedPosition](#reportedPosition) counter).
+`updateBytesWritten` 从 [FileChannel](#channel) 获取文件位置，即从文件开头到当前位置的字节数。然后，`updateBytesWritten` 根据当前文件位置和计数器 [reportedPosition](#reportedPosition) 的值，调用 [ShuffleWriteMetricsReporter](#writeMetrics) 的 [incBytesWritten](../shuffle/ShuffleWriteMetricsReporter.md#incBytesWritten)。
 
-In the end, `updateBytesWritten` updates the [reportedPosition](#reportedPosition) counter to the current file position (so it can report [incBytesWritten](../shuffle/ShuffleWriteMetricsReporter.md#incBytesWritten) properly).
+最后，`updateBytesWritten` 把计数器 [reportedPosition](#reportedPosition) 更新为当前文件位置，以便通过 [incBytesWritten](../shuffle/ShuffleWriteMetricsReporter.md#incBytesWritten) 正确报告写入的字节数。
 
-## <span id="mcs"> BufferedOutputStream
+## <span id="mcs"> BufferedOutputStream { #bufferedoutputstream }
 
 ```scala
 mcs: ManualCloseOutputStream
 ```
 
-`DiskBlockObjectWriter` creates a custom `BufferedOutputStream` ([Java]({{ java.api }}/java/io/BufferedOutputStream.html)) when requested to [initialize](#initialize).
+调用 `DiskBlockObjectWriter` 的 [initialize](#initialize) 时，它会创建一个自定义的 `BufferedOutputStream`（[Java]({{ java.api }}/java/io/BufferedOutputStream.html)）。
 
-The `BufferedOutputStream` is closed (and dereferenced) in [closeResources](#closeResources).
+在 [closeResources](#closeResources) 中，会关闭该 `BufferedOutputStream` 并解除对它的引用。
 
-The `BufferedOutputStream` is used to create the [OutputStream](#bs) when requested to [open](#open).
+调用 [open](#open) 时，会用该 `BufferedOutputStream` 创建 [OutputStream](#bs)。
 
-## <span id="bs"> OutputStream
+## <span id="bs"> OutputStream { #outputstream }
 
 ```scala
 bs: OutputStream
 ```
 
-`DiskBlockObjectWriter` [creates an OutputStream](../serializer/SerializerManager.md#wrapStream) when requested to [open](#open). The `OutputStream` can be encrypted and compressed if enabled.
+调用 [open](#open) 时，`DiskBlockObjectWriter` 会[创建一个 OutputStream](../serializer/SerializerManager.md#wrapStream)。根据相应的配置，可以对该 `OutputStream` 进行加密和压缩。
 
-The `OutputStream` is closed (and dereferenced) in [closeResources](#closeResources).
+在 [closeResources](#closeResources) 中，会关闭该 `OutputStream` 并解除对它的引用。
 
-The `OutputStream` is used to create the [SerializationStream](#objOut) when requested to [open](#open).
+调用 [open](#open) 时，会用该 `OutputStream` 创建 [SerializationStream](#objOut)。
 
-The `OutputStream` is requested for the following:
+会请求该 `OutputStream` 执行以下操作：
 
-* Write bytes out in [write](#write)
-* Flush in [flush](#flush) (and [commitAndGet](#commitAndGet))
+* 在 [write](#write) 中写出字节
+* 在 [flush](#flush)（以及 [commitAndGet](#commitAndGet)）中刷新
