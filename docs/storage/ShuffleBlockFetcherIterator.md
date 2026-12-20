@@ -1,22 +1,22 @@
-# ShuffleBlockFetcherIterator
+# ShuffleBlockFetcherIterator { #shuffleblockfetcheriterator }
 
-`ShuffleBlockFetcherIterator` is an `Iterator[(BlockId, InputStream)]` ([Scala]({{ scala.api }}/scala/collection/Iterator.html)) that fetches shuffle blocks from [local](#blockManager) or remote [BlockManager](BlockManager.md)s (and makes them available as an `InputStream`).
+`ShuffleBlockFetcherIterator` 是一个 `Iterator[(BlockId, InputStream)]`（[Scala]({{ scala.api }}/scala/collection/Iterator.html)），它从[本地](#blockManager)或远程 [BlockManager](BlockManager.md) 拉取 shuffle 数据块，并以 `InputStream` 的形式提供这些数据块。
 
-`ShuffleBlockFetcherIterator` allows for a [synchronous iteration](#next) over shuffle blocks so a caller can handle them in a pipelined fashion as they are received.
+`ShuffleBlockFetcherIterator` 支持对 shuffle 数据块进行[同步迭代](#next)，调用方可以采用流水线化的方式，边接收数据块边处理。
 
-`ShuffleBlockFetcherIterator` is exhausted (and [can provide no elements](#hasNext)) when the [number of blocks already processed](#numBlocksProcessed) is at least the [total number of blocks to fetch](#numBlocksToFetch).
+当[已处理的数据块数量](#numBlocksProcessed)不小于[要拉取的数据块总数](#numBlocksToFetch)时，`ShuffleBlockFetcherIterator` 就耗尽了，[不能再提供元素](#hasNext)。
 
-`ShuffleBlockFetcherIterator` [throttles the remote fetches](#fetchUpToMaxBytes) to avoid consuming too much memory.
+`ShuffleBlockFetcherIterator` 会[限制远程拉取](#fetchUpToMaxBytes)，以免消耗过多内存。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ShuffleBlockFetcherIterator` takes the following to be created:
+创建 `ShuffleBlockFetcherIterator` 需要以下参数：
 
 * <span id="context"> [TaskContext](../scheduler/TaskContext.md)
 * <span id="shuffleClient"> [BlockStoreClient](BlockStoreClient.md)
 * <span id="blockManager"> [BlockManager](BlockManager.md)
-* <span id="blocksByAddress"> [Block](BlockId.md)s to Fetch by [Address](BlockManagerId.md) (`Iterator[(BlockManagerId, Seq[(BlockId, Long, Int)])]`)
-* <span id="streamWrapper"> Stream Wrapper Function (`(BlockId, InputStream) => InputStream`)
+* <span id="blocksByAddress"> 按[地址](BlockManagerId.md)分组的待拉取[数据块](BlockId.md)（`Iterator[(BlockManagerId, Seq[(BlockId, Long, Int)])]`）
+* <span id="streamWrapper"> 流包装函数（`(BlockId, InputStream) => InputStream`）
 * <span id="maxBytesInFlight"> [spark.reducer.maxSizeInFlight](../configuration-properties.md#spark.reducer.maxSizeInFlight)
 * <span id="maxReqsInFlight"> [spark.reducer.maxReqsInFlight](../configuration-properties.md#spark.reducer.maxReqsInFlight)
 * <span id="maxBlocksInFlightPerAddress"> [spark.reducer.maxBlocksInFlightPerAddress](../configuration-properties.md#spark.reducer.maxBlocksInFlightPerAddress)
@@ -24,27 +24,27 @@
 * <span id="detectCorrupt"> [spark.shuffle.detectCorrupt](../configuration-properties.md#spark.shuffle.detectCorrupt)
 * <span id="detectCorruptUseExtraMemory"> [spark.shuffle.detectCorrupt.useExtraMemory](../configuration-properties.md#spark.shuffle.detectCorrupt.useExtraMemory)
 * <span id="shuffleMetrics"> [ShuffleReadMetricsReporter](../shuffle/ShuffleReadMetricsReporter.md)
-* <span id="doBatchFetch"> `doBatchFetch` flag
+* <span id="doBatchFetch"> `doBatchFetch` 标志
 
-While being created, `ShuffleBlockFetcherIterator` [initializes itself](#initialize).
+创建过程中，`ShuffleBlockFetcherIterator` 会[初始化自身](#initialize)。
 
-`ShuffleBlockFetcherIterator` is created when:
+以下情况会创建 `ShuffleBlockFetcherIterator`：
 
-* `BlockStoreShuffleReader` is requested to [read combined key-value records for a reduce task](../shuffle/BlockStoreShuffleReader.md#read)
+* 请求 `BlockStoreShuffleReader` [为 reduce 任务读取合并后的键值记录](../shuffle/BlockStoreShuffleReader.md#read)时
 
-### Initializing { #initialize }
+### 初始化 { #initialize }
 
 ```scala
 initialize(): Unit
 ```
 
-`initialize` registers a [task cleanup](#onCompleteCallback) and fetches shuffle blocks from remote and local storage:BlockManager.md[BlockManagers].
+`initialize` 注册一个[任务清理回调](#onCompleteCallback)，并从远程和本地 storage:BlockManager.md[BlockManager] 拉取 shuffle 数据块。
 
-Internally, `initialize` uses the [TaskContext](#context) to [register](../scheduler/TaskContext.md#addTaskCompletionListener) the [ShuffleFetchCompletionListener](#onCompleteCallback) (to [cleanup](#cleanup)).
+在内部，`initialize` 借助 [TaskContext](#context) [注册](../scheduler/TaskContext.md#addTaskCompletionListener) [ShuffleFetchCompletionListener](#onCompleteCallback)，用于执行 [cleanup](#cleanup)。
 
-`initialize` [partitionBlocksByFetchMode](#partitionBlocksByFetchMode).
+`initialize` 执行 [partitionBlocksByFetchMode](#partitionBlocksByFetchMode)。
 
-`initialize`...FIXME
+`initialize`……FIXME
 
 ### partitionBlocksByFetchMode { #partitionBlocksByFetchMode }
 
@@ -52,7 +52,7 @@ Internally, `initialize` uses the [TaskContext](#context) to [register](../sched
 partitionBlocksByFetchMode(): ArrayBuffer[FetchRequest]
 ```
 
-`partitionBlocksByFetchMode`...FIXME
+`partitionBlocksByFetchMode`……FIXME
 
 ### collectFetchRequests { #collectFetchRequests }
 
@@ -63,7 +63,7 @@ collectFetchRequests(
   collectedRemoteRequests: ArrayBuffer[FetchRequest]): Unit
 ```
 
-`collectFetchRequests`...FIXME
+`collectFetchRequests`……FIXME
 
 ### createFetchRequests { #createFetchRequests }
 
@@ -75,7 +75,7 @@ createFetchRequests(
   collectedRemoteRequests: ArrayBuffer[FetchRequest]): Seq[FetchBlockInfo]
 ```
 
-`createFetchRequests`...FIXME
+`createFetchRequests`……FIXME
 
 ## fetchUpToMaxBytes { #fetchUpToMaxBytes }
 
@@ -83,46 +83,46 @@ createFetchRequests(
 fetchUpToMaxBytes(): Unit
 ```
 
-`fetchUpToMaxBytes`...FIXME
+`fetchUpToMaxBytes`……FIXME
 
-`fetchUpToMaxBytes` is used when:
+以下情况会使用 `fetchUpToMaxBytes`：
 
-* `ShuffleBlockFetcherIterator` is requested to [initialize](#initialize) and [next](#next)
+* 调用 `ShuffleBlockFetcherIterator` 的 [initialize](#initialize) 和 [next](#next) 时
 
-## Sending Remote Shuffle Block Fetch Request { #sendRequest }
+## 发送远程 shuffle 数据块拉取请求 { #sendRequest }
 
 ```scala
 sendRequest(
   req: FetchRequest): Unit
 ```
 
-`sendRequest` prints out the following DEBUG message to the logs:
+`sendRequest` 会记录如下 DEBUG 日志：
 
 ```text
 Sending request for [n] blocks ([size]) from [hostPort]
 ```
 
-`sendRequest` add the size of the blocks in the `FetchRequest` to [bytesInFlight](#bytesInFlight) and increments the [reqsInFlight](#reqsInFlight) internal counters.
+`sendRequest` 把 `FetchRequest` 中所有数据块的总大小累加到内部计数器 [bytesInFlight](#bytesInFlight)，并让内部计数器 [reqsInFlight](#reqsInFlight) 加一。
 
-`sendRequest` requests the [ShuffleClient](#shuffleClient) to [fetch the blocks](#fetchBlocks) with a new [BlockFetchingListener](#BlockFetchingListener) (and this `ShuffleBlockFetcherIterator` when the size of the blocks in the `FetchRequest` is higher than the [maxReqSizeShuffleToMem](#maxReqSizeShuffleToMem)).
+`sendRequest` 传入一个新的 [BlockFetchingListener](#BlockFetchingListener)，请求 [ShuffleClient](#shuffleClient) [拉取数据块](#fetchBlocks)；如果 `FetchRequest` 中所有数据块的总大小超过 [maxReqSizeShuffleToMem](#maxReqSizeShuffleToMem)，还会传入当前 `ShuffleBlockFetcherIterator`。
 
-`sendRequest` is used when:
+以下情况会使用 `sendRequest`：
 
-* `ShuffleBlockFetcherIterator` is requested to [fetch remote shuffle blocks](#fetchUpToMaxBytes)
+* 请求 `ShuffleBlockFetcherIterator` [拉取远程 shuffle 数据块](#fetchUpToMaxBytes)时
 
 ### BlockFetchingListener { #BlockFetchingListener }
 
-`sendRequest` creates a new [BlockFetchingListener](../core/BlockFetchingListener.md) to be notified about [successes](#onBlockFetchSuccess) or [failures](#onBlockFetchFailure) of shuffle block fetch requests.
+`sendRequest` 创建一个新的 [BlockFetchingListener](../core/BlockFetchingListener.md)，用于接收 shuffle 数据块拉取请求[成功](#onBlockFetchSuccess)或[失败](#onBlockFetchFailure)的通知。
 
 #### onBlockFetchSuccess { #onBlockFetchSuccess }
 
-On [onBlockFetchSuccess](../core/BlockFetchingListener.md#onBlockFetchSuccess) the `BlockFetchingListener` adds a `SuccessFetchResult` to the [results](#results) registry and prints out the following DEBUG message to the logs (when not a [zombie](#isZombie)):
+执行 [onBlockFetchSuccess](../core/BlockFetchingListener.md#onBlockFetchSuccess) 时，如果当前迭代器未处于[僵尸](#isZombie)状态，`BlockFetchingListener` 会向队列 [results](#results) 添加一个 `SuccessFetchResult`，并记录如下 DEBUG 日志：
 
 ```text
 remainingBlocks: [remainingBlocks]
 ```
 
-In the end, `onBlockFetchSuccess` prints out the following TRACE message to the logs:
+最后，`onBlockFetchSuccess` 会记录如下 TRACE 日志：
 
 ```text
 Got remote block [blockId] after [time]
@@ -130,7 +130,7 @@ Got remote block [blockId] after [time]
 
 #### onBlockFetchFailure { #onBlockFetchFailure }
 
-On [onBlockFetchFailure](../core/BlockFetchingListener.md#onBlockFetchFailure) the `BlockFetchingListener` adds a `FailureFetchResult` to the [results](#results) registry and prints out the following ERROR message to the logs:
+执行 [onBlockFetchFailure](../core/BlockFetchingListener.md#onBlockFetchFailure) 时，`BlockFetchingListener` 会向队列 [results](#results) 添加一个 `FailureFetchResult`，并记录如下 ERROR 日志：
 
 ```text
 Failed to get block(s) from [host]:[port]
@@ -142,28 +142,28 @@ Failed to get block(s) from [host]:[port]
 results: LinkedBlockingQueue[FetchResult]
 ```
 
-`ShuffleBlockFetcherIterator` uses an internal FIFO blocking queue ([Java]({{ java.api }}/java/util/concurrent/LinkedBlockingQueue.html)) of `FetchResult`s.
+`ShuffleBlockFetcherIterator` 使用一个存放 `FetchResult` 的内部 FIFO 阻塞队列（[Java]({{ java.api }}/java/util/concurrent/LinkedBlockingQueue.html)）。
 
-`results` is used for [fetching the next element](#next).
+`results` 用于[获取下一个元素](#next)。
 
-For remote blocks, `FetchResult`s are added in [sendRequest](#sendRequest):
+对于远程数据块，`FetchResult` 在 [sendRequest](#sendRequest) 中添加：
 
-* `SuccessFetchResult`s after a `BlockFetchingListener` is notified about [onBlockFetchSuccess](../core/BlockFetchingListener.md#onBlockFetchSuccess)
-* `FailureFetchResult`s after a `BlockFetchingListener` is notified about [onBlockFetchFailure](../core/BlockFetchingListener.md#onBlockFetchFailure)
+* `BlockFetchingListener` 收到 [onBlockFetchSuccess](../core/BlockFetchingListener.md#onBlockFetchSuccess) 通知后，添加 `SuccessFetchResult`
+* `BlockFetchingListener` 收到 [onBlockFetchFailure](../core/BlockFetchingListener.md#onBlockFetchFailure) 通知后，添加 `FailureFetchResult`
 
-For local blocks, `FetchResult`s are added in [fetchLocalBlocks](#fetchLocalBlocks):
+对于本地数据块，`FetchResult` 在 [fetchLocalBlocks](#fetchLocalBlocks) 中添加：
 
-* `SuccessFetchResult`s after the [BlockManager](#blockManager) has successfully [getLocalBlockData](BlockManager.md#getLocalBlockData)
-* `FailureFetchResult`s otherwise
+* [BlockManager](#blockManager) 成功执行 [getLocalBlockData](BlockManager.md#getLocalBlockData) 后，添加 `SuccessFetchResult`
+* 否则添加 `FailureFetchResult`
 
-For local blocks, `FetchResult`s are added in [fetchHostLocalBlock](#fetchHostLocalBlock):
+对于本地数据块，`FetchResult` 在 [fetchHostLocalBlock](#fetchHostLocalBlock) 中添加：
 
-* `SuccessFetchResult`s after the [BlockManager](#blockManager) has successfully [getHostLocalShuffleData](BlockManager.md#getHostLocalShuffleData)
-* `FailureFetchResult`s otherwise
+* [BlockManager](#blockManager) 成功执行 [getHostLocalShuffleData](BlockManager.md#getHostLocalShuffleData) 后，添加 `SuccessFetchResult`
+* 否则添加 `FailureFetchResult`
 
-`FailureFetchResult`s can also be added in [fetchHostLocalBlocks](#fetchHostLocalBlocks).
+在 [fetchHostLocalBlocks](#fetchHostLocalBlocks) 中也可能添加 `FailureFetchResult`。
 
-Cleaned up in [cleanup](#cleanup)
+在 [cleanup](#cleanup) 中清理
 
 ## hasNext { #hasNext }
 
@@ -171,39 +171,39 @@ Cleaned up in [cleanup](#cleanup)
 hasNext: Boolean
 ```
 
-`hasNext` is part of the `Iterator` ([Scala]({{ scala.api }}/scala/collection/Iterator.html#hasNext:Boolean)) abstraction (to test whether this iterator can provide another element).
+`hasNext` 是 `Iterator`（[Scala]({{ scala.api }}/scala/collection/Iterator.html#hasNext:Boolean)）抽象的一部分，用于测试该迭代器能否再提供一个元素。
 
-`hasNext` is `true` when [numBlocksProcessed](#numBlocksProcessed) is below [numBlocksToFetch](#numBlocksToFetch).
+当 [numBlocksProcessed](#numBlocksProcessed) 小于 [numBlocksToFetch](#numBlocksToFetch) 时，`hasNext` 为 `true`。
 
-## Retrieving Next Element { #next }
+## 获取下一个元素 { #next }
 
 ```scala
 next(): (BlockId, InputStream)
 ```
 
-`next` increments the [numBlocksProcessed](#numBlocksProcessed) registry.
+`next` 将计数器 [numBlocksProcessed](#numBlocksProcessed) 的值加一。
 
-`next` takes (and removes) the head of the [results](#results) queue.
+`next` 取出并移除队列 [results](#results) 的队首元素。
 
-`next` requests the [ShuffleReadMetricsReporter](#shuffleMetrics) to [incFetchWaitTime](../shuffle/ShuffleReadMetricsReporter.md#incFetchWaitTime).
+`next` 调用 [ShuffleReadMetricsReporter](#shuffleMetrics) 的 [incFetchWaitTime](../shuffle/ShuffleReadMetricsReporter.md#incFetchWaitTime)。
 
-`next`...FIXME
+`next`……FIXME
 
-`next` throws a `NoSuchElementException` if there is [no element left](#hasNext).
+如果[没有剩余元素](#hasNext)，`next` 会抛出 `NoSuchElementException`。
 
-`next` is part of the `Iterator` ([Scala]({{ scala.api }}/scala/collection/Iterator.html#next():A)) abstraction (to produce the next element of this iterator).
+`next` 是 `Iterator`（[Scala]({{ scala.api }}/scala/collection/Iterator.html#next():A)）抽象的一部分，用于产生该迭代器的下一个元素。
 
 ## numBlocksProcessed { #numBlocksProcessed }
 
-The number of blocks [fetched and consumed](#next)
+已[拉取并消费](#next)的数据块数量
 
 ## numBlocksToFetch { #numBlocksToFetch }
 
-Total number of blocks to [fetch and consume](#next)
+要[拉取并消费](#next)的数据块总数
 
-`ShuffleBlockFetcherIterator` can [produce](#hasNext) up to `numBlocksToFetch` elements.
+`ShuffleBlockFetcherIterator` 最多可以[产生](#hasNext) `numBlocksToFetch` 个元素。
 
-`numBlocksToFetch` is increased every time `ShuffleBlockFetcherIterator` is requested to [partitionBlocksByFetchMode](#partitionBlocksByFetchMode) that prints it out as the INFO message to the logs:
+每次调用 `ShuffleBlockFetcherIterator` 的 [partitionBlocksByFetchMode](#partitionBlocksByFetchMode) 时，该方法都会增大 `numBlocksToFetch` 的值，并记录如下 INFO 日志：
 
 ```text
 Getting [numBlocksToFetch] non-empty blocks out of [totalBlocks] blocks
@@ -215,64 +215,64 @@ Getting [numBlocksToFetch] non-empty blocks out of [totalBlocks] blocks
 releaseCurrentResultBuffer(): Unit
 ```
 
-`releaseCurrentResultBuffer`...FIXME
+`releaseCurrentResultBuffer`……FIXME
 
-`releaseCurrentResultBuffer` is used when:
+以下情况会使用 `releaseCurrentResultBuffer`：
 
-* `ShuffleBlockFetcherIterator` is requested to [cleanup](#cleanup)
-* `BufferReleasingInputStream` is requested to `close`
+* 调用 `ShuffleBlockFetcherIterator` 的 [cleanup](#cleanup) 时
+* 调用 `BufferReleasingInputStream` 的 `close` 时
 
 ## ShuffleFetchCompletionListener { #onCompleteCallback }
 
-`ShuffleBlockFetcherIterator` creates a [ShuffleFetchCompletionListener](ShuffleFetchCompletionListener.md) when [created](#creating-instance).
+[创建](#creating-instance) `ShuffleBlockFetcherIterator` 时，它会创建一个 [ShuffleFetchCompletionListener](ShuffleFetchCompletionListener.md)。
 
-`ShuffleFetchCompletionListener` is used when [initialize](#initialize) and [toCompletionIterator](#toCompletionIterator).
+执行 [initialize](#initialize) 和 [toCompletionIterator](#toCompletionIterator) 时，会使用 `ShuffleFetchCompletionListener`。
 
-## Cleaning Up { #cleanup }
+## 清理 { #cleanup }
 
 ```scala
 cleanup(): Unit
 ```
 
-`cleanup` marks this `ShuffleBlockFetcherIterator` a [zombie](#isZombie).
+`cleanup` 把该 `ShuffleBlockFetcherIterator` 标记为[僵尸](#isZombie)。
 
-`cleanup` [releases the current result buffer](#releaseCurrentResultBuffer).
+`cleanup` [释放当前结果缓冲区](#releaseCurrentResultBuffer)。
 
-`cleanup` iterates over [results](#results) internal queue and for every `SuccessFetchResult`, increments remote bytes read and blocks fetched shuffle task metrics, and eventually releases the managed buffer.
+`cleanup` 遍历内部队列 [results](#results)，对于每个 `SuccessFetchResult`，都会更新 shuffle 任务的远程读取字节数和远程拉取数据块数这两项指标，最后释放相应的托管缓冲区。
 
 ## bytesInFlight { #bytesInFlight }
 
-The bytes of fetched remote shuffle blocks in flight
+正在拉取的远程 shuffle 数据块的总字节数
 
-Starts at `0` when `ShuffleBlockFetcherIterator` is [created](#creating-instance)
+[创建](#creating-instance) `ShuffleBlockFetcherIterator` 时初始为 `0`
 
-Incremented every [sendRequest](#sendRequest) and decremented every [next](#next).
+每次执行 [sendRequest](#sendRequest) 时增加，每次执行 [next](#next) 时减少。
 
-`ShuffleBlockFetcherIterator` makes sure that the invariant of `bytesInFlight` is below [maxBytesInFlight](#maxBytesInFlight) every [remote shuffle block fetch](#fetchUpToMaxBytes).
+每次[拉取远程 shuffle 数据块](#fetchUpToMaxBytes)时，`ShuffleBlockFetcherIterator` 都会确保 `bytesInFlight` 始终小于 [maxBytesInFlight](#maxBytesInFlight) 。
 
 ## reqsInFlight { #reqsInFlight }
 
-The number of remote shuffle block fetch requests in flight.
+尚未完成的远程 shuffle 数据块拉取请求数。
 
-Starts at `0` when `ShuffleBlockFetcherIterator` is [created](#creating-instance)
+[创建](#creating-instance) `ShuffleBlockFetcherIterator` 时初始为 `0`
 
-Incremented every [sendRequest](#sendRequest) and decremented every [next](#next).
+每次执行 [sendRequest](#sendRequest) 时增加，每次执行 [next](#next) 时减少。
 
-`ShuffleBlockFetcherIterator` makes sure that the invariant of `reqsInFlight` is below [maxReqsInFlight](#maxReqsInFlight) every [remote shuffle block fetch](#fetchUpToMaxBytes).
+每次[拉取远程 shuffle 数据块](#fetchUpToMaxBytes)时，`ShuffleBlockFetcherIterator` 都会确保 `reqsInFlight` 始终小于 [maxReqsInFlight](#maxReqsInFlight) 。
 
 ## isZombie { #isZombie }
 
-Controls whether `ShuffleBlockFetcherIterator` is still active and records `SuccessFetchResult`s on [successful shuffle block fetches](#onBlockFetchSuccess).
+控制 `ShuffleBlockFetcherIterator` 是否仍处于活动状态，以及是否在 [shuffle 数据块拉取成功](#onBlockFetchSuccess)时记录 `SuccessFetchResult`。
 
-Starts `false` when `ShuffleBlockFetcherIterator` is [created](#creating-instance)
+[创建](#creating-instance) `ShuffleBlockFetcherIterator` 时初始为 `false`
 
-Enabled (`true`) in [cleanup](#cleanup).
+在 [cleanup](#cleanup) 中启用，即设为 `true`。
 
-When enabled, [registerTempFileToClean](#registerTempFileToClean) is a noop.
+启用后，[registerTempFileToClean](#registerTempFileToClean) 不做任何操作。
 
 ## DownloadFileManager { #DownloadFileManager }
 
-`ShuffleBlockFetcherIterator` is a [DownloadFileManager](../shuffle/DownloadFileManager.md).
+`ShuffleBlockFetcherIterator` 是一种 [DownloadFileManager](../shuffle/DownloadFileManager.md)。
 
 ## throwFetchFailedException { #throwFetchFailedException }
 
@@ -285,27 +285,27 @@ throwFetchFailedException(
   message: Option[String] = None): Nothing
 ```
 
-`throwFetchFailedException` takes the `message` (if defined) or uses the message of the given `Throwable`.
+如果定义了 `message`，`throwFetchFailedException` 就使用它，否则使用给定 `Throwable` 的消息。
 
-In the end, `throwFetchFailedException` throws a [FetchFailedException](../shuffle/FetchFailedException.md) if the [BlockId](BlockId.md) is either a `ShuffleBlockId` or a `ShuffleBlockBatchId`. Otherwise, `throwFetchFailedException` throws a `SparkException`:
+最后，如果 [BlockId](BlockId.md) 是 `ShuffleBlockId` 或 `ShuffleBlockBatchId`，`throwFetchFailedException` 会抛出 [FetchFailedException](../shuffle/FetchFailedException.md)。否则，`throwFetchFailedException` 会抛出 `SparkException`：
 
 ```text
 Failed to get block [blockId], which is not a shuffle block
 ```
 
-`throwFetchFailedException` is used when:
+以下情况会使用 `throwFetchFailedException`：
 
-* `ShuffleBlockFetcherIterator` is requested to [next](#next)
-* `BufferReleasingInputStream` is requested to `tryOrFetchFailedException`
+* 调用 `ShuffleBlockFetcherIterator` 的 [next](#next) 时
+* 调用 `BufferReleasingInputStream` 的 `tryOrFetchFailedException` 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.storage.ShuffleBlockFetcherIterator` logger to see what happens inside.
+为 `org.apache.spark.storage.ShuffleBlockFetcherIterator` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.storage.ShuffleBlockFetcherIterator=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
