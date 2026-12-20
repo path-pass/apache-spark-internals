@@ -1,24 +1,24 @@
-# DAGSchedulerEventProcessLoop
+# DAGSchedulerEventProcessLoop { #dagschedulereventprocessloop }
 
-`DAGSchedulerEventProcessLoop` is an event processing daemon thread to handle [DAGSchedulerEvents](DAGSchedulerEvent.md) (on a separate thread from the parent [DAGScheduler](#dagScheduler)'s).
+`DAGSchedulerEventProcessLoop` 是一个负责处理 [DAGSchedulerEvent](DAGSchedulerEvent.md) 的守护线程，独立于其所属 [DAGScheduler](#dagScheduler) 的线程运行。
 
-`DAGSchedulerEventProcessLoop` is registered under the name of **dag-scheduler-event-loop**.
+`DAGSchedulerEventProcessLoop` 以 **dag-scheduler-event-loop** 为名注册。
 
-`DAGSchedulerEventProcessLoop` uses [java.util.concurrent.LinkedBlockingDeque]({{ java.api }}/java/util/concurrent/LinkedBlockingDeque.html) blocking deque that can grow indefinitely.
+`DAGSchedulerEventProcessLoop` 使用可以无限增长的阻塞双端队列 [java.util.concurrent.LinkedBlockingDeque]({{ java.api }}/java/util/concurrent/LinkedBlockingDeque.html)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`DAGSchedulerEventProcessLoop` takes the following to be created:
+创建 `DAGSchedulerEventProcessLoop` 需要以下参数：
 
 * <span id="dagScheduler"> [DAGScheduler](DAGScheduler.md)
 
-`DAGSchedulerEventProcessLoop` is created when:
+以下情况会创建 `DAGSchedulerEventProcessLoop`：
 
-* `DAGScheduler` is [created](DAGScheduler.md#eventProcessLoop)
+* [创建](DAGScheduler.md#eventProcessLoop) `DAGScheduler` 时
 
-## <span id="onReceive"><span id="doOnReceive"> Processing Event
+## <span id="onReceive"><span id="doOnReceive"> 处理事件 { #processing-event }
 
-DAGSchedulerEvent | Event Handler
+DAGSchedulerEvent | 事件处理器
 ------------------|--------------
  [AllJobsCancelled](DAGSchedulerEvent.md#AllJobsCancelled) | [doCancelAllJobs](DAGScheduler.md#doCancelAllJobs)
  [BeginEvent](DAGSchedulerEvent.md#BeginEvent) | [handleBeginEvent](DAGScheduler.md#handleBeginEvent)
@@ -36,11 +36,11 @@ DAGSchedulerEvent | Event Handler
  [TaskSetFailed](DAGSchedulerEvent.md#TaskSetFailed) | [handleTaskSetFailed](DAGScheduler.md#handleTaskSetFailed)
  [WorkerRemoved](DAGSchedulerEvent.md#WorkerRemoved) | [handleWorkerRemoved](DAGScheduler.md#handleWorkerRemoved)
 
-### <span id="ShuffleMergeFinalized"> ShuffleMergeFinalized
+### <span id="ShuffleMergeFinalized"> ShuffleMergeFinalized { #shufflemergefinalized }
 
-* Event: [ShuffleMergeFinalized](DAGSchedulerEvent.md#ShuffleMergeFinalized)
-* Event handler: [handleShuffleMergeFinalized](DAGScheduler.md#handleShuffleMergeFinalized)
+* 事件：[ShuffleMergeFinalized](DAGSchedulerEvent.md#ShuffleMergeFinalized)
+* 事件处理器：[handleShuffleMergeFinalized](DAGScheduler.md#handleShuffleMergeFinalized)
 
-## <span id="timer"> messageProcessingTime Timer
+## <span id="timer"> messageProcessingTime 计时器 { #messageprocessingtime-timer }
 
-`DAGSchedulerEventProcessLoop` uses [messageProcessingTime](DAGSchedulerSource.md#messageProcessingTimer) timer to measure time of [processing events](#onReceive).
+`DAGSchedulerEventProcessLoop` 使用计时器 [messageProcessingTime](DAGSchedulerSource.md#messageProcessingTimer) 测量[处理事件](#onReceive)所用的时间。
