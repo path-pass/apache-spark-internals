@@ -1,110 +1,110 @@
-# Spillable
+# Spillable { #spillable }
 
-`Spillable` is an [extension](#contract) of the [MemoryConsumer](../memory/MemoryConsumer.md) abstraction for [spillable collections](#implementations) that can [spill to disk](#spill).
+`Spillable` 是对 [MemoryConsumer](../memory/MemoryConsumer.md) 抽象的[扩展](#contract)，供[可溢写集合](#implementations)使用，使其能够[溢写到磁盘](#spill)。
 
-`Spillable[C]` is a parameterized type of `C` combiner (partial) values.
+`Spillable[C]` 是一个参数化类型，`C` 表示（部分）合并值的类型。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="forceSpill"> forceSpill
+### <span id="forceSpill"> forceSpill { #forcespill }
 
 ```scala
 forceSpill(): Boolean
 ```
 
-Force spilling the current in-memory collection to disk to release memory.
+强制把当前的内存集合溢写到磁盘，以释放内存。
 
-Used when `Spillable` is requested to [spill](#spill)
+调用 `Spillable` 的 [spill](#spill) 时使用
 
-### <span id="spill"> spill
+### <span id="spill"> spill { #spill }
 
 ```scala
 spill(
   collection: C): Unit
 ```
 
-Spills the current in-memory collection to disk, and releases the memory.
+把当前的内存集合溢写到磁盘，并释放内存。
 
-Used when:
+以下情况会使用：
 
-* `ExternalAppendOnlyMap` is requested to [forceSpill](ExternalAppendOnlyMap.md#forceSpill)
-* `Spillable` is requested to [spilling to disk if necessary](#maybeSpill)
+* 调用 `ExternalAppendOnlyMap` 的 [forceSpill](ExternalAppendOnlyMap.md#forceSpill) 时
+* 请求 `Spillable` [在必要时溢写到磁盘](#maybeSpill)时
 
-## Implementations
+## 实现 { #implementations }
 
 * [ExternalAppendOnlyMap](ExternalAppendOnlyMap.md)
 * [ExternalSorter](ExternalSorter.md)
 
-## <span id="myMemoryThreshold"> Memory Threshold
+## <span id="myMemoryThreshold"> 内存阈值 { #memory-threshold }
 
-`Spillable` uses a threshold for the memory size (in bytes) to know when to [spill to disk](#maybeSpill).
+`Spillable` 根据内存阈值（以字节为单位）决定何时[溢写到磁盘](#maybeSpill)。
 
-When the size of the in-memory collection is above the threshold, `Spillable` will try to acquire more memory. Unless given all requested memory, `Spillable` spills to disk.
+当内存集合的大小超过阈值时，`Spillable` 会尝试申请更多内存。如果没有拿到全部所需内存，`Spillable` 就会溢写到磁盘。
 
-The memory threshold starts as [spark.shuffle.spill.initialMemoryThreshold](#initialMemoryThreshold) configuration property and is increased every time `Spillable` is requested to [spill to disk if needed](#maybeSpill), but managed to acquire required memory. The threshold goes back to the [initial value](#initialMemoryThreshold) when requested to [release all memory](#releaseMemory).
+内存阈值的初始值是配置属性 [spark.shuffle.spill.initialMemoryThreshold](#initialMemoryThreshold) 的值；每次 `Spillable` [判断是否需要溢写到磁盘](#maybeSpill)时，如果成功申请到所需内存，阈值就会增大。请求[释放全部内存](#releaseMemory)时，阈值恢复为[初始值](#initialMemoryThreshold)。
 
-Used when `Spillable` is requested to [spill](#spill) and [releaseMemory](#releaseMemory).
+调用 `Spillable` 的 [spill](#spill) 和 [releaseMemory](#releaseMemory) 时使用。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`Spillable` takes the following to be created:
+创建 `Spillable` 需要以下参数：
 
 * <span id="taskMemoryManager"> [TaskMemoryManager](../memory/TaskMemoryManager.md)
 
-??? note "Abstract Class"
-    `Spillable` is an abstract class and cannot be created directly. It is created indirectly for the [concrete Spillables](#implementations).
+??? note "抽象类"
+    `Spillable` 是一个抽象类，不能直接创建。创建[具体的 Spillable 实现](#implementations)时，会间接创建它。
 
-## Configuration Properties
+## 配置属性 { #configuration-properties }
 
-### <span id="numElementsForceSpillThreshold"> spark.shuffle.spill.numElementsForceSpillThreshold
+### <span id="numElementsForceSpillThreshold"> spark.shuffle.spill.numElementsForceSpillThreshold { #sparkshufflespillnumelementsforcespillthreshold }
 
-`Spillable` uses [spark.shuffle.spill.numElementsForceSpillThreshold](../configuration-properties.md#spark.shuffle.spill.numElementsForceSpillThreshold) configuration property to force spilling in-memory objects to disk when requested to [maybeSpill](#maybeSpill).
+调用 `Spillable` 的 [maybeSpill](#maybeSpill) 时，它会根据配置属性 [spark.shuffle.spill.numElementsForceSpillThreshold](../configuration-properties.md#spark.shuffle.spill.numElementsForceSpillThreshold) 强制把内存中的对象溢写到磁盘。
 
-### <span id="initialMemoryThreshold"> spark.shuffle.spill.initialMemoryThreshold
+### <span id="initialMemoryThreshold"> spark.shuffle.spill.initialMemoryThreshold { #sparkshufflespillinitialmemorythreshold }
 
-`Spillable` uses [spark.shuffle.spill.initialMemoryThreshold](../configuration-properties.md#spark.shuffle.spill.initialMemoryThreshold) configuration property as the initial threshold for the size of a collection (and the minimum memory required to operate properly).
+`Spillable` 把配置属性 [spark.shuffle.spill.initialMemoryThreshold](../configuration-properties.md#spark.shuffle.spill.initialMemoryThreshold) 作为集合大小的初始阈值，也就是正常运行所需的最小内存。
 
-`Spillable` uses it when requested to [spill](#spill) and [releaseMemory](#releaseMemory).
+调用 `Spillable` 的 [spill](#spill) 和 [releaseMemory](#releaseMemory) 时会使用它。
 
-## <span id="releaseMemory"> Releasing All Memory
+## <span id="releaseMemory"> 释放全部内存 { #releasing-all-memory }
 
 ```scala
 releaseMemory(): Unit
 ```
 
-`releaseMemory`...FIXME
+`releaseMemory`……FIXME
 
-`releaseMemory` is used when:
+以下情况会使用 `releaseMemory`：
 
-* `ExternalAppendOnlyMap` is requested to [freeCurrentMap](ExternalAppendOnlyMap.md#freeCurrentMap)
-* `ExternalSorter` is requested to [stop](ExternalSorter.md#stop)
-* `Spillable` is requested to [maybeSpill](#maybeSpill) and [spill](#spill) (and spilled to disk in either case)
+* 调用 `ExternalAppendOnlyMap` 的 [freeCurrentMap](ExternalAppendOnlyMap.md#freeCurrentMap) 时
+* 调用 `ExternalSorter` 的 [stop](ExternalSorter.md#stop) 时
+* 调用 `Spillable` 的 [maybeSpill](#maybeSpill) 或 [spill](#spill)，且确实发生了磁盘溢写时
 
-## <span id="spill"> Spilling In-Memory Collection to Disk (to Release Memory)
+## <span id="spill"> 把内存集合溢写到磁盘（以释放内存） { #spilling-in-memory-collection-to-disk-to-release-memory }
 
 ```scala
 spill(
   collection: C): Unit
 ```
 
-`spill` spills the given in-memory collection to disk to release memory.
+`spill` 把给定的内存集合溢写到磁盘，以释放内存。
 
-`spill` is used when:
+以下情况会使用 `spill`：
 
-* `ExternalAppendOnlyMap` is requested to [forceSpill](ExternalAppendOnlyMap.md#forceSpill)
-* `Spillable` is requested to [maybeSpill](#maybeSpill)
+* 调用 `ExternalAppendOnlyMap` 的 [forceSpill](ExternalAppendOnlyMap.md#forceSpill) 时
+* 调用 `Spillable` 的 [maybeSpill](#maybeSpill) 时
 
-## <span id="forceSpill"> forceSpill
+## <span id="forceSpill"> forceSpill { #forcespill_1 }
 
 ```scala
 forceSpill(): Boolean
 ```
 
-`forceSpill` forcefully spills the Spillable to disk to release memory.
+`forceSpill` 强制把 Spillable 溢写到磁盘，以释放内存。
 
-`forceSpill` is used when `Spillable` is requested to [spill an in-memory collection to disk](#spill).
+请求 `Spillable` [把内存集合溢写到磁盘](#spill)时会使用 `forceSpill`。
 
-## <span id="maybeSpill"> Spilling to Disk if Necessary
+## <span id="maybeSpill"> 在必要时溢写到磁盘 { #spilling-to-disk-if-necessary }
 
 ```scala
 maybeSpill(
@@ -112,9 +112,9 @@ maybeSpill(
   currentMemory: Long): Boolean
 ```
 
-`maybeSpill`...FIXME
+`maybeSpill`……FIXME
 
-`maybeSpill` is used when:
+以下情况会使用 `maybeSpill`：
 
-* `ExternalAppendOnlyMap` is requested to [insertAll](ExternalAppendOnlyMap.md#insertAll)
-* `ExternalSorter` is requested to [attempt to spill an in-memory collection to disk if needed](ExternalSorter.md#maybeSpillCollection)
+* 调用 `ExternalAppendOnlyMap` 的 [insertAll](ExternalAppendOnlyMap.md#insertAll) 时
+* 请求 `ExternalSorter` [在必要时尝试把内存集合溢写到磁盘](ExternalSorter.md#maybeSpillCollection)时

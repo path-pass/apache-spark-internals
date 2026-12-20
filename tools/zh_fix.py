@@ -131,7 +131,7 @@ def fix_parens(line: str) -> str:
         return out
     out = re.sub(r" ?\uff09 ?(?=[^\s*_`\[{])", "\uff09", out)
     # 行首的列表 / 引用标记后面的空格不能删
-    return re.sub(r"(?:(^\s*(?:[*+>-]|\d+\.|#{1,6}) )| ?)\uff08 ?", lambda m: (m.group(1) or "") + "\uff08", out)
+    return re.sub(r"(?:(^\s*(?:[*+>-]|\d+\.|#{1,6}) |\]\] )| ?)\uff08 ?", lambda m: (m.group(1) or "") + "\uff08", out)
 
 
 def fix_url_brackets(line: str) -> str:
@@ -199,6 +199,7 @@ def selfcheck():
     assert process("对象 (分布在上) 之上") == "对象\uff08分布在上\uff09之上"
     assert process("我是 [J](u),\n一名") == "我是 [J](u)\uff0c\n一名"
     assert process("## (为 reduce 任务)读取 { #read }\n") == "## \uff08为 reduce 任务\uff09读取 { #read }\n"
+    assert process("== [[insertAll]] (从迭代器)插入\n") == "== [[insertAll]] \uff08从迭代器\uff09插入\n"
     print("selfcheck ok")
 
 
