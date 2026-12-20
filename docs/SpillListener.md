@@ -1,36 +1,36 @@
-# SpillListener
+# SpillListener { #spilllistener }
 
-`SpillListener` is a [SparkListener](SparkListener.md) that intercepts (_listens to_) the following events for detecting spills in jobs:
+`SpillListener` 是一种 [SparkListener](SparkListener.md)，它拦截（*监听*）以下事件，用于检测作业中的溢写：
 
 * [onTaskEnd](#onTaskEnd)
 * [onStageCompleted](#onStageCompleted)
 
-`SpillListener` is used for testing only.
+`SpillListener` 仅用于测试。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`SpillListener` takes no input arguments to be created.
+创建 `SpillListener` 不需要任何输入参数。
 
-`SpillListener` is created when `TestUtils` is requested to `assertSpilled` and `assertNotSpilled`.
+调用 `TestUtils` 的 `assertSpilled` 和 `assertNotSpilled` 时，会创建 `SpillListener`。
 
-## <span id="onTaskEnd"> onTaskEnd Callback
+## <span id="onTaskEnd"> onTaskEnd 回调 { #ontaskend-callback }
 
 ```scala
 onTaskEnd(
   taskEnd: SparkListenerTaskEnd): Unit
 ```
 
-`onTaskEnd`...FIXME
+`onTaskEnd`……FIXME
 
-`onTaskEnd` is part of the [SparkListener](SparkListener.md#onTaskEnd) abstraction.
+`onTaskEnd` 是 [SparkListener](SparkListener.md#onTaskEnd) 抽象的一部分。
 
-## <span id="onStageCompleted"> onStageCompleted Callback
+## <span id="onStageCompleted"> onStageCompleted 回调 { #onstagecompleted-callback }
 
 ```scala
 onStageCompleted(
   stageComplete: SparkListenerStageCompleted): Unit
 ```
 
-`onStageCompleted`...FIXME
+`onStageCompleted`……FIXME
 
-`onStageCompleted` is part of the [SparkListener](SparkListener.md#onStageCompleted) abstraction.
+`onStageCompleted` 是 [SparkListener](SparkListener.md#onStageCompleted) 抽象的一部分。

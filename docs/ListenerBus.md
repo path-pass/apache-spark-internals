@@ -1,10 +1,10 @@
-# ListenerBus
+# ListenerBus { #listenerbus }
 
-`ListenerBus` is an [abstraction](#contract) of [event buses](#implementations) that can [notify listeners about scheduling events](#doPostEvent).
+`ListenerBus` 是[事件总线](#implementations)的[抽象](#contract)，可以[把调度事件通知给监听器](#doPostEvent)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="doPostEvent"> Notifying Listener about Event
+### <span id="doPostEvent"> 把事件通知给监听器 { #notifying-listener-about-event }
 
 ```scala
 doPostEvent(
@@ -12,9 +12,9 @@ doPostEvent(
   event: E): Unit
 ```
 
-Used when `ListenerBus` is requested to [postToAll](#postToAll)
+调用 `ListenerBus` 的 [postToAll](#postToAll) 时使用
 
-## Implementations
+## 实现 { #implementations }
 
 * ExecutionListenerBus
 * ExternalCatalogWithListener
@@ -22,31 +22,31 @@ Used when `ListenerBus` is requested to [postToAll](#postToAll)
 * StreamingListenerBus
 * StreamingQueryListenerBus
 
-## <span id="postToAll"> Posting Event To All Listeners
+## <span id="postToAll"> 把事件发布给所有监听器 { #posting-event-to-all-listeners }
 
 ```scala
 postToAll(
   event: E): Unit
 ```
 
-`postToAll`...FIXME
+`postToAll`……FIXME
 
-`postToAll` is used when:
+以下情况会使用 `postToAll`：
 
-* `AsyncEventQueue` is requested to dispatch an event
-* `ReplayListenerBus` is requested to [replay events](history-server/ReplayListenerBus.md#replay)
+* 请求 `AsyncEventQueue` 分发事件时
+* 请求 `ReplayListenerBus` [重放事件](history-server/ReplayListenerBus.md#replay)时
 
-## <span id="addListener"> Registering Listener
+## <span id="addListener"> 注册监听器 { #registering-listener }
 
 ```scala
 addListener(
   listener: L): Unit
 ```
 
-`addListener`...FIXME
+`addListener`……FIXME
 
-`addListener` is used when:
+以下情况会使用 `addListener`：
 
-* `LiveListenerBus` is requested to [addToQueue](scheduler/LiveListenerBus.md#addToQueue)
-* `EventLogFileCompactor` is requested to `initializeBuilders`
-* `FsHistoryProvider` is requested to [doMergeApplicationListing](history-server/FsHistoryProvider.md#doMergeApplicationListing) and [rebuildAppStore](history-server/FsHistoryProvider.md#rebuildAppStore)
+* 调用 `LiveListenerBus` 的 [addToQueue](scheduler/LiveListenerBus.md#addToQueue) 时
+* 调用 `EventLogFileCompactor` 的 `initializeBuilders` 时
+* 调用 `FsHistoryProvider` 的 [doMergeApplicationListing](history-server/FsHistoryProvider.md#doMergeApplicationListing) 和 [rebuildAppStore](history-server/FsHistoryProvider.md#rebuildAppStore) 时

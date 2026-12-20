@@ -1,8 +1,8 @@
-# SparkListenerBus
+# SparkListenerBus { #sparklistenerbus }
 
-`SparkListenerBus` is an extension of the [ListenerBus](ListenerBus.md) abstraction for [event buses](#implementations) for [SparkListenerInterface](SparkListenerInterface.md)s to be notified about [SparkListenerEvent](SparkListenerEvent.md)s.
+`SparkListenerBus` 扩展了[事件总线](#implementations)的抽象 [ListenerBus](ListenerBus.md)，用于将 [SparkListenerEvent](SparkListenerEvent.md) 通知给 [SparkListenerInterface](SparkListenerInterface.md)。
 
-# <span id="doPostEvent"> Posting Event to SparkListener
+# <span id="doPostEvent"> 把事件发布给 SparkListener { #posting-event-to-sparklistener }
 
 ```scala
 doPostEvent(
@@ -10,13 +10,13 @@ doPostEvent(
   event: SparkListenerEvent): Unit
 ```
 
-`doPostEvent` is part of the [ListenerBus](ListenerBus.md#doPostEvent) abstraction.
+`doPostEvent` 是 [ListenerBus](ListenerBus.md#doPostEvent) 抽象的一部分。
 
-`doPostEvent` notifies the given [SparkListenerInterface](SparkListenerInterface.md) about the [SparkListenerEvent](SparkListenerEvent.md).
+`doPostEvent` 把 [SparkListenerEvent](SparkListenerEvent.md) 通知给指定的 [SparkListenerInterface](SparkListenerInterface.md)。
 
-`doPostEvent` calls an event-specific method of [SparkListenerInterface](SparkListenerInterface.md) or falls back to [onOtherEvent](SparkListenerInterface.md#onOtherEvent).
+`doPostEvent` 调用 [SparkListenerInterface](SparkListenerInterface.md) 中与该事件对应的方法，没有对应方法时退回到 [onOtherEvent](SparkListenerInterface.md#onOtherEvent)。
 
-## Implementations
+## 实现 { #implementations }
 
 * `AsyncEventQueue`
 * [ReplayListenerBus](history-server/ReplayListenerBus.md)

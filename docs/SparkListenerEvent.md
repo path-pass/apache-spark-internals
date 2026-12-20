@@ -1,85 +1,85 @@
-# SparkListenerEvent
+# SparkListenerEvent { #sparklistenerevent }
 
-`SparkListenerEvent` is an [abstraction](#contract) of [scheduling events](#implementations).
+`SparkListenerEvent` 是[调度事件](#implementations)的[抽象](#contract)。
 
-## Dispatching SparkListenerEvents
+## 分发 SparkListenerEvent { #dispatching-sparklistenerevents }
 
-[SparkListenerBus](SparkListenerBus.md) in general (and `AsyncEventQueue` are event buses used to dispatch `SparkListenerEvent`s to registered [SparkListener](SparkListenerInterface.md)s.
+一般来说，[SparkListenerBus](SparkListenerBus.md)（以及 `AsyncEventQueue`）是把 `SparkListenerEvent` 分发给已注册 [SparkListener](SparkListenerInterface.md) 的事件总线。
 
-[LiveListenerBus](scheduler/LiveListenerBus.md) is an event bus to dispatch `SparkListenerEvent`s to registered [SparkListener](SparkListenerInterface.md)s.
+[LiveListenerBus](scheduler/LiveListenerBus.md) 是把 `SparkListenerEvent` 分发给已注册 [SparkListener](SparkListenerInterface.md) 的事件总线。
 
-## Spark History Server
+## Spark 历史服务器 { #spark-history-server }
 
-Once logged, Spark History Server uses `JsonProtocol` utility to [sparkEventFromJson](history-server/JsonProtocol.md#sparkEventFromJson).
+事件被记录下来之后，Spark 历史服务器使用 `JsonProtocol` 工具执行 [sparkEventFromJson](history-server/JsonProtocol.md#sparkEventFromJson)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="logEvent"> logEvent
+### <span id="logEvent"> logEvent { #logevent }
 
 ```scala
 logEvent: Boolean
 ```
 
-`logEvent` controls whether [EventLoggingListener](history-server/EventLoggingListener.md) should save the event to an event log.
+`logEvent` 控制 [EventLoggingListener](history-server/EventLoggingListener.md) 是否把该事件保存到事件日志中。
 
-Default: `true`
+默认值：`true`
 
-`logEvent` is used when:
+以下情况会使用 `logEvent`：
 
-* `EventLoggingListener` is requested to [handle "other" events](history-server/EventLoggingListener.md#onOtherEvent)
+* 请求 `EventLoggingListener` [处理“其他”事件](history-server/EventLoggingListener.md#onOtherEvent)时
 
-## Implementations
+## 实现 { #implementations }
 
-### <span id="SparkListenerApplicationEnd"> SparkListenerApplicationEnd
+### <span id="SparkListenerApplicationEnd"> SparkListenerApplicationEnd { #sparklistenerapplicationend }
 
-### <span id="SparkListenerApplicationStart"> SparkListenerApplicationStart
+### <span id="SparkListenerApplicationStart"> SparkListenerApplicationStart { #sparklistenerapplicationstart }
 
-### <span id="SparkListenerBlockManagerAdded"> SparkListenerBlockManagerAdded
+### <span id="SparkListenerBlockManagerAdded"> SparkListenerBlockManagerAdded { #sparklistenerblockmanageradded }
 
-### <span id="SparkListenerBlockManagerRemoved"> SparkListenerBlockManagerRemoved
+### <span id="SparkListenerBlockManagerRemoved"> SparkListenerBlockManagerRemoved { #sparklistenerblockmanagerremoved }
 
-### <span id="SparkListenerBlockUpdated"> SparkListenerBlockUpdated
+### <span id="SparkListenerBlockUpdated"> SparkListenerBlockUpdated { #sparklistenerblockupdated }
 
-### <span id="SparkListenerEnvironmentUpdate"> SparkListenerEnvironmentUpdate
+### <span id="SparkListenerEnvironmentUpdate"> SparkListenerEnvironmentUpdate { #sparklistenerenvironmentupdate }
 
-### <span id="SparkListenerExecutorAdded"> SparkListenerExecutorAdded
+### <span id="SparkListenerExecutorAdded"> SparkListenerExecutorAdded { #sparklistenerexecutoradded }
 
-### <span id="SparkListenerExecutorBlacklisted"> SparkListenerExecutorBlacklisted
+### <span id="SparkListenerExecutorBlacklisted"> SparkListenerExecutorBlacklisted { #sparklistenerexecutorblacklisted }
 
-### <span id="SparkListenerExecutorBlacklistedForStage"> SparkListenerExecutorBlacklistedForStage
+### <span id="SparkListenerExecutorBlacklistedForStage"> SparkListenerExecutorBlacklistedForStage { #sparklistenerexecutorblacklistedforstage }
 
-### <span id="SparkListenerExecutorMetricsUpdate"> SparkListenerExecutorMetricsUpdate
+### <span id="SparkListenerExecutorMetricsUpdate"> SparkListenerExecutorMetricsUpdate { #sparklistenerexecutormetricsupdate }
 
-### <span id="SparkListenerExecutorRemoved"> SparkListenerExecutorRemoved
+### <span id="SparkListenerExecutorRemoved"> SparkListenerExecutorRemoved { #sparklistenerexecutorremoved }
 
-### <span id="SparkListenerExecutorUnblacklisted"> SparkListenerExecutorUnblacklisted
+### <span id="SparkListenerExecutorUnblacklisted"> SparkListenerExecutorUnblacklisted { #sparklistenerexecutorunblacklisted }
 
-### <span id="SparkListenerJobEnd"> SparkListenerJobEnd
+### <span id="SparkListenerJobEnd"> SparkListenerJobEnd { #sparklistenerjobend }
 
-### <span id="SparkListenerJobStart"> SparkListenerJobStart
+### <span id="SparkListenerJobStart"> SparkListenerJobStart { #sparklistenerjobstart }
 
-### <span id="SparkListenerLogStart"> SparkListenerLogStart
+### <span id="SparkListenerLogStart"> SparkListenerLogStart { #sparklistenerlogstart }
 
-### <span id="SparkListenerNodeBlacklisted"> SparkListenerNodeBlacklisted
+### <span id="SparkListenerNodeBlacklisted"> SparkListenerNodeBlacklisted { #sparklistenernodeblacklisted }
 
-### <span id="SparkListenerNodeBlacklistedForStage"> SparkListenerNodeBlacklistedForStage
+### <span id="SparkListenerNodeBlacklistedForStage"> SparkListenerNodeBlacklistedForStage { #sparklistenernodeblacklistedforstage }
 
-### <span id="SparkListenerNodeUnblacklisted"> SparkListenerNodeUnblacklisted
+### <span id="SparkListenerNodeUnblacklisted"> SparkListenerNodeUnblacklisted { #sparklistenernodeunblacklisted }
 
-### <span id="SparkListenerSpeculativeTaskSubmitted"> SparkListenerSpeculativeTaskSubmitted
+### <span id="SparkListenerSpeculativeTaskSubmitted"> SparkListenerSpeculativeTaskSubmitted { #sparklistenerspeculativetasksubmitted }
 
-### <span id="SparkListenerStageCompleted"> SparkListenerStageCompleted
+### <span id="SparkListenerStageCompleted"> SparkListenerStageCompleted { #sparklistenerstagecompleted }
 
-### <span id="SparkListenerStageExecutorMetrics"> SparkListenerStageExecutorMetrics
+### <span id="SparkListenerStageExecutorMetrics"> SparkListenerStageExecutorMetrics { #sparklistenerstageexecutormetrics }
 
-### <span id="SparkListenerStageSubmitted"> SparkListenerStageSubmitted
+### <span id="SparkListenerStageSubmitted"> SparkListenerStageSubmitted { #sparklistenerstagesubmitted }
 
-### <span id="SparkListenerTaskEnd"> SparkListenerTaskEnd
+### <span id="SparkListenerTaskEnd"> SparkListenerTaskEnd { #sparklistenertaskend }
 
 [SparkListenerTaskEnd](SparkListenerTaskEnd.md)
 
-### <span id="SparkListenerTaskGettingResult"> SparkListenerTaskGettingResult
+### <span id="SparkListenerTaskGettingResult"> SparkListenerTaskGettingResult { #sparklistenertaskgettingresult }
 
-### <span id="SparkListenerTaskStart"> SparkListenerTaskStart
+### <span id="SparkListenerTaskStart"> SparkListenerTaskStart { #sparklistenertaskstart }
 
-### <span id="SparkListenerUnpersistRDD"> SparkListenerUnpersistRDD
+### <span id="SparkListenerUnpersistRDD"> SparkListenerUnpersistRDD { #sparklistenerunpersistrdd }

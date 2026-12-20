@@ -1,20 +1,20 @@
-# SparkListenerTaskEnd
+# SparkListenerTaskEnd { #sparklistenertaskend }
 
-`SparkListenerTaskEnd` is a [SparkListenerEvent](SparkListenerEvent.md).
+`SparkListenerTaskEnd` 是一种 [SparkListenerEvent](SparkListenerEvent.md)。
 
-`SparkListenerTaskEnd` is posted (and [created](#creating-instance)) when:
+以下情况会发布（并[创建](#creating-instance)）`SparkListenerTaskEnd`：
 
-* `DAGScheduler` is requested to [postTaskEnd](scheduler/DAGScheduler.md#postTaskEnd)
+* 调用 `DAGScheduler` 的 [postTaskEnd](scheduler/DAGScheduler.md#postTaskEnd) 时
 
-`SparkListenerTaskEnd` is intercepted using [SparkListenerInterface.onTaskEnd](SparkListenerInterface.md#onTaskEnd)
+通过 [SparkListenerInterface.onTaskEnd](SparkListenerInterface.md#onTaskEnd) 拦截 `SparkListenerTaskEnd`
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`SparkListenerTaskEnd` takes the following to be created:
+创建 `SparkListenerTaskEnd` 需要以下参数：
 
-* <span id="stageId"> Stage ID
-* <span id="stageAttemptId"> Stage Attempt ID
-* <span id="taskType"> Task Type
+* <span id="stageId"> 阶段 ID
+* <span id="stageAttemptId"> 阶段尝试 ID
+* <span id="taskType"> 任务类型
 * <span id="reason"> `TaskEndReason`
 * <span id="taskInfo"> [TaskInfo](scheduler/TaskInfo.md)
 * <span id="taskExecutorMetrics"> `ExecutorMetrics`
