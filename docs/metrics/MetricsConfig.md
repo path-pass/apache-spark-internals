@@ -1,23 +1,23 @@
-# MetricsConfig
+# MetricsConfig { #metricsconfig }
 
-`MetricsConfig` is the configuration of the [MetricsSystem](MetricsSystem.md) (i.e. metrics [sources](Source.md) and [sinks](Sink.md)).
+`MetricsConfig` 是 [MetricsSystem](MetricsSystem.md) 的配置（即指标[源](Source.md)和 [sink](Sink.md)）。
 
-`MetricsConfig` is <<creating-instance, created>> when [MetricsSystem](MetricsSystem.md#creating-instance) is.
+创建 [MetricsSystem](MetricsSystem.md#creating-instance) 时，会<<creating-instance, 创建>> `MetricsConfig`。
 
-`MetricsConfig` uses *metrics.properties* as the default metrics configuration file. It is configured using spark-metrics-properties.md#spark.metrics.conf[spark.metrics.conf] configuration property. The file is first loaded from the path directly before using Spark's CLASSPATH.
+`MetricsConfig` 使用 *metrics.properties* 作为默认的指标配置文件，通过配置属性 spark-metrics-properties.md#spark.metrics.conf[spark.metrics.conf] 配置。加载该文件时，Spark 优先使用指定路径，其次使用 Spark 的 CLASSPATH。
 
-`MetricsConfig` accepts a metrics configuration using ``spark.metrics.conf.``-prefixed configuration properties.
+`MetricsConfig` 接受以 ``spark.metrics.conf.`` 为前缀的配置属性所给出的指标配置。
 
-Spark comes with `conf/metrics.properties.template` file that is a template of metrics configuration.
+Spark 自带文件 `conf/metrics.properties.template`，它是指标配置的模板。
 
-`MetricsConfig` <<setDefaultProperties, makes sure>> that the <<default-properties, default metrics properties>> are always defined.
+`MetricsConfig` <<setDefaultProperties, 确保>><<default-properties, 默认指标属性>>始终有定义。
 
 [[default-properties]]
-.MetricsConfig's Default Metrics Properties
+.MetricsConfig 的默认指标属性
 [cols="1,2",options="header",width="100%"]
 |===
-| Name
-| Description
+| 名称
+| 说明
 
 | `*.sink.servlet.class`
 | `org.apache.spark.metrics.sink.MetricsServlet`
@@ -34,103 +34,103 @@ Spark comes with `conf/metrics.properties.template` file that is a template of m
 
 [NOTE]
 ====
-The order of precedence of metrics configuration settings is as follows:
+指标配置设置的优先级顺序如下：
 
-. <<default-properties, Default metrics properties>>
-. spark-metrics-properties.md#spark.metrics.conf[spark.metrics.conf] configuration property or `metrics.properties` configuration file
-. ``spark.metrics.conf.``-prefixed Spark properties
+. <<default-properties, 默认指标属性>>
+. 配置属性 spark-metrics-properties.md#spark.metrics.conf[spark.metrics.conf] 或配置文件 `metrics.properties`
+. 以 ``spark.metrics.conf.`` 为前缀的 Spark 属性
 ====
 
 [[creating-instance]]
 [[conf]]
-`MetricsConfig` takes a SparkConf.md[SparkConf] when created.
+创建 `MetricsConfig` 时需要一个 SparkConf.md[SparkConf]。
 
 [[internal-registries]]
-.MetricsConfig's Internal Registries and Counters
+.MetricsConfig 的内部注册表和计数器
 [cols="1,2",options="header",width="100%"]
 |===
-| Name
-| Description
+| 名称
+| 说明
 
 | [[properties]] `properties`
-| https://docs.oracle.com/javase/8/docs/api/java/util/Properties.html[java.util.Properties] with metrics properties
+| 保存指标属性的 [java.util.Properties](https://docs.oracle.com/javase/8/docs/api/java/util/Properties.html)
 
-Used to <<initialize, initialize>> per-subsystem's <<perInstanceSubProperties, perInstanceSubProperties>>.
+用于<<initialize, 初始化>>各子系统的 <<perInstanceSubProperties, perInstanceSubProperties>>。
 
 | [[perInstanceSubProperties]] `perInstanceSubProperties`
-| Lookup table of metrics properties per subsystem
+| 按子系统划分的指标属性查找表
 |===
 
-=== [[initialize]] Initializing MetricsConfig -- `initialize` Method
+=== [[initialize]] 初始化 MetricsConfig：`initialize` 方法
 
 [source, scala]
 ----
 initialize(): Unit
 ----
 
-`initialize` <<setDefaultProperties, sets the default properties>> and <<loadPropertiesFromFile, loads configuration properties from a configuration file>> (that is defined using spark-metrics-properties.md#spark.metrics.conf[spark.metrics.conf] configuration property).
+`initialize` <<setDefaultProperties, 设置默认属性>>，并<<loadPropertiesFromFile, 从配置文件加载配置属性>>（配置文件由配置属性 spark-metrics-properties.md#spark.metrics.conf[spark.metrics.conf] 指定）。
 
-`initialize` takes all Spark properties that start with *spark.metrics.conf.* prefix from <<conf, SparkConf>> and adds them to <<properties, properties>> (without the prefix).
+`initialize` 从 <<conf, SparkConf>> 取出所有以 *spark.metrics.conf.* 为前缀的 Spark 属性，去掉前缀后添加到 <<properties, properties>> 中。
 
-In the end, `initialize` splits <<perInstanceSubProperties, configuration per Spark subsystem>> with the default configuration (denoted as `*`) assigned to all subsystems afterwards.
+最后，`initialize` <<perInstanceSubProperties, 按 Spark 子系统拆分配置>>，然后把默认配置（记为 `*`）分配给所有子系统。
 
-NOTE: `initialize` accepts `*` (star) for the default configuration or any combination of lower- and upper-case letters for Spark subsystem names.
+NOTE: `initialize` 接受 `*`（星号）表示默认配置，Spark 子系统名称则可以是任意大小写字母的组合。
 
-NOTE: `initialize` is used exclusively when `MetricsSystem` is [created](MetricsSystem.md#creating-instance).
+NOTE: 仅在[创建](MetricsSystem.md#creating-instance) `MetricsSystem` 时使用 `initialize`。
 
-=== [[setDefaultProperties]] `setDefaultProperties` Internal Method
+=== [[setDefaultProperties]] 内部方法 `setDefaultProperties`
 
 [source, scala]
 ----
 setDefaultProperties(prop: Properties): Unit
 ----
 
-`setDefaultProperties` sets the <<default-properties, default properties>> (in the input `prop`).
+`setDefaultProperties`（在输入的 `prop` 中）设置<<default-properties, 默认属性>>。
 
-NOTE: `setDefaultProperties` is used exclusively when `MetricsConfig` <<initialize, is initialized>>.
+NOTE: 仅在 `MetricsConfig` <<initialize, 初始化>>时使用 `setDefaultProperties`。
 
-=== [[loadPropertiesFromFile]] Loading Custom Metrics Configuration File or metrics.properties -- `loadPropertiesFromFile` Method
+=== [[loadPropertiesFromFile]] 加载自定义指标配置文件或 metrics.properties：`loadPropertiesFromFile` 方法
 
 [source, scala]
 ----
 loadPropertiesFromFile(path: Option[String]): Unit
 ----
 
-`loadPropertiesFromFile` tries to open the input `path` file (if defined) or the default metrics configuration file *metrics.properties* (on CLASSPATH).
+`loadPropertiesFromFile` 尝试打开输入的 `path` 文件（如已定义），或者（CLASSPATH 上的）默认指标配置文件 *metrics.properties*。
 
-If either file is available, `loadPropertiesFromFile` loads the properties (to <<properties, properties>> registry).
+只要其中一个文件可用，`loadPropertiesFromFile` 就把属性加载到注册表 <<properties, properties>> 中。
 
-In case of exceptions, you should see the following ERROR message in the logs followed by the exception.
+出现异常时，日志中会出现如下 ERROR 消息，后面跟着异常信息。
 
 ```
 ERROR Error loading configuration file [file]
 ```
 
-NOTE: `loadPropertiesFromFile` is used exclusively when `MetricsConfig` <<initialize, is initialized>>.
+NOTE: 仅在 `MetricsConfig` <<initialize, 初始化>>时使用 `loadPropertiesFromFile`。
 
-=== [[subProperties]] Grouping Properties Per Subsystem -- `subProperties` Method
+=== [[subProperties]] 按子系统分组属性：`subProperties` 方法
 
 [source, scala]
 ----
 subProperties(prop: Properties, regex: Regex): mutable.HashMap[String, Properties]
 ----
 
-`subProperties` takes `prop` properties and destructures keys given `regex`. `subProperties` takes the matching prefix (of a key per `regex`) and uses it as a new key with the value(s) being the matching suffix(es).
+`subProperties` 接收属性集 `prop`，并按给定的 `regex` 拆解其中的键。`subProperties` 取出（键按 `regex` 匹配到的）前缀作为新键，匹配到的后缀作为值。
 
 [source, scala]
 ----
 driver.hello.world => (driver, (hello.world))
 ----
 
-NOTE: `subProperties` is used when `MetricsConfig` <<initialize, is initialized>> (to apply the default metrics configuration) and when `MetricsSystem` [registers metrics sources](MetricsSystem.md#registerSources) and [sinks](MetricsSystem.md#registerSinks).
+NOTE: `MetricsConfig` <<initialize, 初始化>>（以应用默认指标配置）时，以及 `MetricsSystem` [注册指标源](MetricsSystem.md#registerSources)和 [sink](MetricsSystem.md#registerSinks) 时，会使用 `subProperties`。
 
-=== [[getInstance]] `getInstance` Method
+=== [[getInstance]] `getInstance` 方法
 
 [source, scala]
 ----
 getInstance(inst: String): Properties
 ----
 
-`getInstance`...FIXME
+`getInstance`……FIXME
 
-NOTE: `getInstance` is used when...FIXME
+NOTE: 以下情况会使用 `getInstance`：……FIXME

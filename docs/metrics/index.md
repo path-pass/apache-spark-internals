@@ -1,92 +1,94 @@
-# Spark Metrics
+# Spark 指标 { #spark-metrics }
 
-**Spark Metrics** gives you execution metrics of [Spark subsystems](MetricsSystem.md#subsystems) (_metrics instances_, e.g. the driver of a Spark application or the master of a Spark Standalone cluster).
+**Spark 指标** 提供 [Spark 子系统](MetricsSystem.md#subsystems)（*指标实例*，例如 Spark 应用程序的 driver 或 Spark Standalone 集群的 master）的执行指标。
 
-Spark Metrics uses [Dropwizard Metrics]({{ codahale.home }}) Java library for the metrics infrastructure.
+Spark 指标使用 Java 库 [Dropwizard Metrics]({{ codahale.home }}) 作为指标基础设施。
 
 > **Metrics** is a Java library which gives you unparalleled insight into what your code does in production.
 >
 > **Metrics** provides a powerful toolkit of ways to measure the behavior of critical components *in your production environment*.
+>
+> （Metrics 是一个 Java 库，能让你前所未有地深入了解代码在生产环境中的行为。Metrics 提供一套强大的工具，用于度量生产环境中关键组件的行为。）
 
-## Metrics Systems
+## 指标系统 { #metrics-systems }
 
-### applicationMaster
+### applicationMaster { #applicationmaster }
 
-Registered when `ApplicationMaster` (Hadoop YARN) is requested to `createAllocator`
+调用 `ApplicationMaster`（Hadoop YARN）的 `createAllocator` 时注册
 
-### applications
+### applications { #applications }
 
-Registered when `Master` (Spark Standalone) is created
+创建 `Master`（Spark Standalone）时注册
 
-### driver
+### driver { #driver }
 
-Registered when `SparkEnv` is created for the driver
+为 driver 创建 `SparkEnv` 时注册
 
-![Creating MetricsSystem for Driver](../images/spark-metrics-MetricsSystem-driver.png)
+![为 driver 创建 MetricsSystem](../images/spark-metrics-MetricsSystem-driver.png)
 
-### executor
+### executor { #executor }
 
-Registered when `SparkEnv` is created for an executor
+为 executor 创建 `SparkEnv` 时注册
 
-### master
+### master { #master }
 
-Registered when `Master` (Spark Standalone) is created
+创建 `Master`（Spark Standalone）时注册
 
-### mesos_cluster
+### mesos_cluster { #mesos_cluster }
 
-Registered when `MesosClusterScheduler` (Apache Mesos) is created
+创建 `MesosClusterScheduler`（Apache Mesos）时注册
 
-### shuffleService
+### shuffleService { #shuffleservice }
 
-Registered when `ExternalShuffleService` is created
+创建 `ExternalShuffleService` 时注册
 
-### worker
+### worker { #worker }
 
-Registered when `Worker` (Spark Standalone) is created
+创建 `Worker`（Spark Standalone）时注册
 
-## <span id="MetricsSystem"> MetricsSystem
+## <span id="MetricsSystem"> MetricsSystem { #metricssystem }
 
-Spark Metrics uses [MetricsSystem](MetricsSystem.md).
+Spark 指标使用 [MetricsSystem](MetricsSystem.md)。
 
-`MetricsSystem` uses Dropwizard Metrics' [MetricRegistry](MetricsSystem.md#registry) that acts as the integration point between Spark and the metrics library.
+`MetricsSystem` 使用 Dropwizard Metrics 的 [MetricRegistry](MetricsSystem.md#registry)，它是 Spark 与该指标库之间的集成点。
 
-A Spark subsystem can access the `MetricsSystem` through the [SparkEnv.metricsSystem](../SparkEnv.md#metricsSystem) property.
+Spark 子系统可以通过属性 [SparkEnv.metricsSystem](../SparkEnv.md#metricsSystem) 访问 `MetricsSystem`。
 
 ```text
 val metricsSystem = SparkEnv.get.metricsSystem
 ```
 
-## <span id="MetricsConfig"> MetricsConfig
+## <span id="MetricsConfig"> MetricsConfig { #metricsconfig }
 
-`MetricsConfig` is the configuration of the [MetricsSystem](MetricsSystem.md) (i.e. metrics spark-metrics-Source.md[sources] and spark-metrics-Sink.md[sinks]).
+`MetricsConfig` 是 [MetricsSystem](MetricsSystem.md) 的配置（即指标 spark-metrics-Source.md[源]和 spark-metrics-Sink.md[sink]）。
 
-*metrics.properties* is the default metrics configuration file. It is configured using spark-metrics-properties.md#spark.metrics.conf[spark.metrics.conf] configuration property. The file is first loaded from the path directly before using Spark's CLASSPATH.
+*metrics.properties* 是默认的指标配置文件，通过配置属性 spark-metrics-properties.md#spark.metrics.conf[spark.metrics.conf] 配置。加载该文件时，Spark 优先使用指定路径，其次使用 Spark 的 CLASSPATH。
 
-`MetricsConfig` also accepts a metrics configuration using ``spark.metrics.conf.``-prefixed configuration properties.
+`MetricsConfig` 也接受以 ``spark.metrics.conf.`` 为前缀的配置属性所给出的指标配置。
 
-Spark comes with `conf/metrics.properties.template` file that is a template of metrics configuration.
+Spark 自带文件 `conf/metrics.properties.template`，它是指标配置的模板。
 
-## <span id="MetricsServlet"> MetricsServlet Metrics Sink
+## <span id="MetricsServlet"> 指标 sink MetricsServlet { #metricsservlet-metrics-sink }
 
-Among the metrics sinks is spark-metrics-MetricsServlet.md[MetricsServlet] that is used when *sink.servlet* metrics sink is configured in spark-metrics-MetricsConfig.md[metrics configuration].
+指标 sink 中有一个 spark-metrics-MetricsServlet.md[MetricsServlet]，在 spark-metrics-MetricsConfig.md[指标配置]中配置了指标 sink *sink.servlet* 时使用。
 
-CAUTION: FIXME Describe configuration files and properties
+CAUTION: FIXME 说明配置文件和属性
 
-## <span id="JmxSink"> JmxSink Metrics Sink
+## <span id="JmxSink"> 指标 sink JmxSink { #jmxsink-metrics-sink }
 
-Enable `org.apache.spark.metrics.sink.JmxSink` in spark-metrics-MetricsConfig.md[metrics configuration].
+在 spark-metrics-MetricsConfig.md[指标配置]中启用 `org.apache.spark.metrics.sink.JmxSink`。
 
-You can then use `jconsole` to access Spark metrics through JMX.
+然后就可以用 `jconsole` 通过 JMX 访问 Spark 指标。
 
 ```text
 *.sink.jmx.class=org.apache.spark.metrics.sink.JmxSink
 ```
 
-![jconsole and JmxSink in spark-shell](../images/spark-metrics-jconsole.png)
+![spark-shell 中的 jconsole 和 JmxSink](../images/spark-metrics-jconsole.png)
 
-## JSON URI Path
+## JSON URI 路径 { #json-uri-path }
 
-Metrics System is available at http://localhost:4040/metrics/json (for the default setup of a Spark application).
+（在 Spark 应用程序的默认设置下）可以通过 http://localhost:4040/metrics/json 访问指标系统。
 
 ```text
 $ http --follow http://localhost:4040/metrics/json
@@ -143,11 +145,11 @@ X-Frame-Options: SAMEORIGIN
 }
 ```
 
-NOTE: You can access a Spark subsystem's `MetricsSystem` using its corresponding "leading" port, e.g. `4040` for the `driver`, `8080` for Spark Standalone's `master` and `applications`.
+NOTE: 可以通过 Spark 子系统对应的“主”端口访问它的 `MetricsSystem`，例如 `driver` 用 `4040`，Spark Standalone 的 `master` 和 `applications` 用 `8080`。
 
-NOTE: You have to use the trailing slash (`/`) to have the output.
+NOTE: 必须带上末尾的斜杠（`/`）才能看到输出。
 
-## Spark Standalone Master
+## Spark Standalone Master { #spark-standalone-master }
 
 ```text
 $ http http://192.168.1.4:8080/metrics/master/json/path

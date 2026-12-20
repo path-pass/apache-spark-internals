@@ -1,49 +1,49 @@
-# Configuration Properties
+# 配置属性 { #configuration-properties }
 
-## <span id="spark.metrics.appStatusSource.enabled"><span id="METRICS_APP_STATUS_SOURCE_ENABLED"> spark.metrics.appStatusSource.enabled
+## <span id="spark.metrics.appStatusSource.enabled"><span id="METRICS_APP_STATUS_SOURCE_ENABLED"> spark.metrics.appStatusSource.enabled { #sparkmetricsappstatussourceenabled }
 
-Enables Dropwizard/Codahale metrics with the status of a live Spark application
+控制是否启用反映运行中 Spark 应用程序状态的 Dropwizard/Codahale 指标
 
-Default: `false`
+默认值：`false`
 
-Used when:
+以下情况会使用：
 
-* `AppStatusSource` utility is used to [create an AppStatusSource](../status/AppStatusSource.md#createSource)
+* 使用工具 `AppStatusSource` [创建 AppStatusSource](../status/AppStatusSource.md#createSource) 时
 
-## <span id="spark.metrics.conf"> spark.metrics.conf
+## <span id="spark.metrics.conf"> spark.metrics.conf { #sparkmetricsconf }
 
-The metrics configuration file
+指标配置文件
 
-Default: `metrics.properties`
+默认值：`metrics.properties`
 
-## <span id="spark.metrics.executorMetricsSource.enabled"><span id="METRICS_EXECUTORMETRICS_SOURCE_ENABLED"> spark.metrics.executorMetricsSource.enabled
+## <span id="spark.metrics.executorMetricsSource.enabled"><span id="METRICS_EXECUTORMETRICS_SOURCE_ENABLED"> spark.metrics.executorMetricsSource.enabled { #sparkmetricsexecutormetricssourceenabled }
 
-Enables registering [ExecutorMetricsSource](../executor/ExecutorMetricsSource.md) with the [metrics system](index.md)
+控制是否向[指标系统](index.md)注册 [ExecutorMetricsSource](../executor/ExecutorMetricsSource.md)
 
-Default: `true`
+默认值：`true`
 
-Used when:
+以下情况会使用：
 
-* `SparkContext` is [created](../SparkContext-creating-instance-internals.md#_executorMetricsSource)
-* `Executor` is [created](../executor/Executor.md#executorMetricsSource)
+* [创建](../SparkContext-creating-instance-internals.md#_executorMetricsSource) `SparkContext` 时
+* [创建](../executor/Executor.md#executorMetricsSource) `Executor` 时
 
-## <span id="spark.metrics.namespace"> spark.metrics.namespace
+## <span id="spark.metrics.namespace"> spark.metrics.namespace { #sparkmetricsnamespace }
 
-Root namespace for metrics reporting
+指标上报的根命名空间
 
-Default: [Spark Application ID](../SparkConf.md#spark.app.id) (i.e. `spark.app.id` configuration property)
+默认值：[Spark 应用程序 ID](../SparkConf.md#spark.app.id)（即配置属性 `spark.app.id`）
 
-Since a Spark application's ID changes with every execution of a Spark application, a custom namespace can be specified for an easier metrics reporting.
+由于 Spark 应用程序的 ID 每次执行都会变化，可以指定自定义命名空间，让指标上报更方便。
 
-Used when `MetricsSystem` is requested for a [metrics source identifier](MetricsSystem.md#buildRegistryName) (_metrics namespace_)
+从 `MetricsSystem` 获取[指标源标识符](MetricsSystem.md#buildRegistryName)（*指标命名空间*）时使用
 
-## <span id="spark.metrics.staticSources.enabled"><span id="METRICS_STATIC_SOURCES_ENABLED"> spark.metrics.staticSources.enabled
+## <span id="spark.metrics.staticSources.enabled"><span id="METRICS_STATIC_SOURCES_ENABLED"> spark.metrics.staticSources.enabled { #sparkmetricsstaticsourcesenabled }
 
-Enables static metric sources
+控制是否启用静态指标源
 
-Default: `true`
+默认值：`true`
 
-Used when:
+以下情况会使用：
 
-* `SparkContext` is [created](../SparkContext-creating-instance-internals.md#metricsSystem)
-* `SparkEnv` utility is used to [create SparkEnv for executors](../SparkEnv.md#create)
+* [创建](../SparkContext-creating-instance-internals.md#metricsSystem) `SparkContext` 时
+* 使用工具 `SparkEnv` [为 executor 创建 SparkEnv](../SparkEnv.md#create) 时
