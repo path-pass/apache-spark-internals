@@ -11,7 +11,7 @@
 
     配置属性 `spark.ui.threadDumpsEnabled` 默认启用（即 `true`）。
 
-### 创建 ExecutorThreadDumpPage 实例 { #creating-instance }
+## 创建 ExecutorThreadDumpPage 实例 { #creating-instance }
 
 创建 `ExecutorThreadDumpPage` 需要以下参数：
 

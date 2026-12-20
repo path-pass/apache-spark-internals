@@ -7,7 +7,7 @@
 
 只有在[创建](JobsTab.md#creating-instance) `JobsTab` 时，才会[创建](#creating-instance) `JobPage`。
 
-### 创建 JobPage 实例 { #creating-instance }
+## 创建 JobPage 实例 { #creating-instance }
 
 创建 `JobPage` 需要以下参数：
 

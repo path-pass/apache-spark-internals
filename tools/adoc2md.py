@@ -125,8 +125,8 @@ class Converter:
         ad_levels = [len(m) for m in re.findall(r"^(=+) (?!\")", body, re.M)]
         if not ad_levels:
             self.shift = 0
-        elif md_levels:  # 混合页:AsciiDoc 最高一级紧接 Markdown 最深一级,不跳级
-            self.shift = max(0, min(ad_levels) - max(md_levels) - 1)
+        elif md_levels:  # 混合页:页标题已是 Markdown,AsciiDoc 的最高一级成为 ##
+            self.shift = max(0, min(ad_levels) - 2)
         else:
             self.shift = min(ad_levels) - 1
 
@@ -163,13 +163,14 @@ class Converter:
             codes.append(m.group(0))
             return f"\x00{len(codes) - 1}\x00"
 
+        s = s.replace("\\{", "{")  # AsciiDoc 属性转义(行内代码中同样生效)
         s = re.sub(r"(`+)(?!\s*$).*?\1", keep, s)
         s = s.replace("{java-javadoc-url}", "{{ java.api }}")
 
         def url(m):
             u, t = m.group(1) or m.group(2), m.group(3)
             return f"[{t}]({u})" if t else f"<{u}>"
-        s = re.sub(r"(?<![(<\"])(?:\+\+(https?://[^\s+]+)\+\+|(https?://[^\s\[\]<>]+))\[([^\]]*)\]", url, s)
+        s = re.sub(r"(?<![(<\"])(?:\+\+(https?://[^\s+]+)\+\+|((?:https?://|\{\{ [\w.]+ \}\})[^\s\[\]<>]+))\[([^\]]*)\]", url, s)
 
         def xref_angle(m):
             target, text = m.group(1).strip(), (m.group(2) or "").strip()
@@ -439,6 +440,9 @@ def selfcheck():
     assert cv("=== \"Scala\"\n\n    x") == "=== \"Scala\"\n\n    x"
     assert cv("* a\n** b") == "* a\n    * b"
     assert cv("# T\n\n=== [[a]] A\n") == "# T\n\n## A { #a }\n"
+    assert cv("# T\n\n## B\n\n=== [[a]] A\n") == "# T\n\n## B\n\n## A { #a }\n"
+    assert cv("默认 `$\\{X}` 和 $\\{SPARK_HOME}/conf") == "默认 `${X}` 和 ${SPARK_HOME}/conf"
+    assert cv("Java {java-javadoc-url}/java/A.html[执行器]，") == "Java [执行器]({{ java.api }}/java/A.html)，"
     assert cv("当 yarn/x.md[创建 Client] 时，参见 <<a, 日志>> 。见 <<b, `b`>> 时") == "当创建 Client 时，参见[日志](#a)。见 [`b`](#b) 时"
     assert cv("rdd:index.md[RDD]", "SparkContext.md") == "[RDD](rdd/index.md)"
     ix.files.add("tools/spark-submit/index.md")
