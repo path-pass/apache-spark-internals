@@ -81,82 +81,79 @@ initialize(): Unit
 
 ## 待审校 { #review-me }
 
-以下情况会<<creating-instance, 创建>> SparkUI：
+以下情况会[创建](#creating-instance) SparkUI：
 
-* 创建 [SparkContext](../SparkContext.md) 时（针对启用了配置属性 spark-webui-properties.md#spark.ui.enabled[spark.ui.enabled] 的运行中 Spark 应用程序）
+* 创建 [SparkContext](../SparkContext.md) 时（针对启用了配置属性 [spark.ui.enabled](configuration-properties.md#spark.ui.enabled) 的运行中 Spark 应用程序）
 
-* 从 `FsHistoryProvider` 获取 spark-history-server:FsHistoryProvider.md#getAppUI[应用程序 UI] 时（针对运行中或已完成的 Spark 应用程序）
+* 从 `FsHistoryProvider` 获取[应用程序 UI](../history-server/FsHistoryProvider.md#getAppUI) 时（针对运行中或已完成的 Spark 应用程序）
 
-.为运行中的 Spark 应用程序创建 SparkUI
-image::spark-webui-SparkUI.png[align="center"]
+**为运行中的 Spark 应用程序创建 SparkUI**
 
-为运行中的 Spark 应用程序创建 `SparkContext` 时，也会<<create, 创建>> SparkUI，并向其传入以下参数：
+![](../images/webui/spark-webui-SparkUI.png)
 
-* 用于运行中 Spark 应用程序的 [AppStatusStore](../SparkContext-creating-instance-internals.md#_statusStore)（包含使用 core:InMemoryStore.md[] 的 [ElementTrackingStore](../status/ElementTrackingStore.md)，以及针对运行中 Spark 应用程序的 [AppStatusListener](../status/AppStatusListener.md)）
+为运行中的 Spark 应用程序创建 `SparkContext` 时，也会[创建](#create_1) SparkUI，并向其传入以下参数：
 
-* Spark 应用程序的名称，即配置属性 SparkConf.md#spark.app.name[spark.app.name] 的值
+* 用于运行中 Spark 应用程序的 [AppStatusStore](../SparkContext-creating-instance-internals.md#_statusStore)（包含使用 [InMemoryStore](../core/InMemoryStore.md) 的 [ElementTrackingStore](../status/ElementTrackingStore.md)，以及针对运行中 Spark 应用程序的 [AppStatusListener](../status/AppStatusListener.md)）
+
+* Spark 应用程序的名称，即配置属性 [spark.app.name](../SparkConf.md) 的值
 
 * 空的基础路径
 
-启动时，SparkUI 绑定到地址 <<appUIAddress, appUIAddress>>，可以用环境变量 `SPARK_PUBLIC_DNS` 或 Spark 属性 spark-driver.md#spark_driver_host[spark.driver.host] 控制该地址。
+启动时，SparkUI 绑定到地址 [appUIAddress](#appUIAddress)，可以用环境变量 `SPARK_PUBLIC_DNS` 或 Spark 属性 [spark.driver.host](../driver.md) 控制该地址。
 
-NOTE: 打开配置属性 spark-webui-properties.md#spark.ui.killEnabled[spark.ui.killEnabled] 时，SparkUI <<initialize, 允许杀死作业和阶段>>（受 `SecurityManager.checkModifyPermissions` 权限约束）。
+!!! note
 
-SparkUI 会得到一个 <<store, AppStatusStore>>，随后用于以下场景：
+    打开配置属性 [spark.ui.killEnabled](configuration-properties.md#spark.ui.killEnabled) 时，SparkUI [允许杀死作业和阶段](#initialize_1)（受 `SecurityManager.checkModifyPermissions` 权限约束）。
 
-* <<initialize, 初始化标签页>>，即 JobsTab.md#creating-instance[JobsTab], spark-webui-StagesTab.md#creating-instance[StagesTab], spark-webui-StorageTab.md#creating-instance[StorageTab], spark-webui-EnvironmentTab.md#creating-instance[EnvironmentTab]
+SparkUI 会得到一个 [AppStatusStore](#store_1)，随后用于以下场景：
 
-* 从 `AbstractApplicationResource` 获取 spark-api-AbstractApplicationResource.md#jobsList[jobsList], spark-api-AbstractApplicationResource.md#oneJob[oneJob], spark-api-AbstractApplicationResource.md#executorList[executorList], spark-api-AbstractApplicationResource.md#allExecutorList[allExecutorList], spark-api-AbstractApplicationResource.md#rddList[rddList], spark-api-AbstractApplicationResource.md#rddData[rddData], spark-api-AbstractApplicationResource.md#environmentInfo[environmentInfo] 时
+* [初始化标签页](#initialize_1)，即 [JobsTab](JobsTab.md#creating-instance), [StagesTab](StagesTab.md#creating-instance), [StorageTab](StorageTab.md#creating-instance), [EnvironmentTab](EnvironmentTab.md#creating-instance)
 
-* 从 `StagesResource` 获取 spark-api-StagesResource.md#stageList[stageList], spark-api-StagesResource.md#stageData[stageData], spark-api-StagesResource.md#oneAttemptData[oneAttemptData], spark-api-StagesResource.md#taskSummary[taskSummary], spark-api-StagesResource.md#taskList[taskList] 时
+* 从 `AbstractApplicationResource` 获取 [jobsList](../rest/AbstractApplicationResource.md#jobsList), [oneJob](../rest/AbstractApplicationResource.md#oneJob), [executorList](../rest/AbstractApplicationResource.md#executorList), [allExecutorList](../rest/AbstractApplicationResource.md#allExecutorList), [rddList](../rest/AbstractApplicationResource.md#rddList), [rddData](../rest/AbstractApplicationResource.md#rddData), [environmentInfo](../rest/AbstractApplicationResource.md#environmentInfo) 时
 
-* 从 SparkUI 获取当前 <<getSparkUser, Spark 用户>>时
+* 从 `StagesResource` 获取 [stageList](../rest/StagesResource.md#stageList), [stageData](../rest/StagesResource.md#stageData), [oneAttemptData](../rest/StagesResource.md#oneAttemptData), [taskSummary](../rest/StagesResource.md#taskSummary), [taskList](../rest/StagesResource.md#taskList) 时
+
+* 从 SparkUI 获取当前 Spark 用户时
 
 * 创建 Spark SQL 的 `SQLTab` 时（调用 `SQLHistoryServerPlugin` 的 `setupUI` 时）
 
 * 创建 Spark Streaming 的 `BatchPage` 时
 
-[[internal-registries]]
-.SparkUI 的内部属性（例如注册表、计数器和标志）
-[cols="1,2",options="header",width="100%"]
-|===
-| 名称
-| 描述
+<span id="internal-registries"></span>
 
-| `appId`
-| [[appId]]
-|===
+**SparkUI 的内部属性（例如注册表、计数器和标志）**
 
-[TIP]
-====
-为 `org.apache.spark.ui.SparkUI` logger 启用 `INFO` 日志级别，即可查看其内部运行情况。
+| 名称 | 描述 |
+|---|---|
+| `appId` | <span id="appId"></span> |
 
-在 `conf/log4j.properties` 中添加以下内容：
+!!! tip
 
-```
-log4j.logger.org.apache.spark.ui.SparkUI=INFO
-```
+    为 `org.apache.spark.ui.SparkUI` logger 启用 `INFO` 日志级别，即可查看其内部运行情况。
 
-参见 spark-logging.md[日志]。 { #refer-to-spark-loggingmdlogging }
-====
+    在 `conf/log4j.properties` 中添加以下内容：
 
-== [[setAppId]] 分配 Spark 应用程序的唯一标识符：方法 `setAppId`
+    ```
+    log4j.logger.org.apache.spark.ui.SparkUI=INFO
+    ```
 
-[source, scala]
-----
+    参见[日志](../spark-logging.md)。
+
+## 分配 Spark 应用程序的唯一标识符：方法 `setAppId` { #setAppId }
+
+```scala
 setAppId(id: String): Unit
-----
+```
 
-`setAppId` 设置内部的 <<appId, appId>>。
+`setAppId` 设置内部的 [appId](#appId)。
 
 创建 [SparkContext](../SparkContext.md) 时，会使用 `setAppId`。
 
-== [[stop]] 停止 SparkUI：方法 `stop`
+## 停止 SparkUI：方法 `stop` { #stop }
 
-[source, scala]
-----
+```scala
 stop(): Unit
-----
+```
 
 `stop` 停止 HTTP 服务器，并记录如下 INFO 日志：
 
@@ -164,23 +161,23 @@ stop(): Unit
 INFO SparkUI: Stopped Spark web UI at [appUIAddress]
 ```
 
-NOTE: 上面 INFO 日志中的 `appUIAddress` 是方法 <<appUIAddress, appUIAddress>> 的结果。
+!!! note
 
-== [[appUIAddress]] 方法 `appUIAddress`
+    上面 INFO 日志中的 `appUIAddress` 是方法 [appUIAddress](#appUIAddress) 的结果。
 
-[source, scala]
-----
+## 方法 `appUIAddress` { #appUIAddress }
+
+```scala
 appUIAddress: String
-----
+```
 
 `appUIAddress` 返回 Spark 应用程序 Web UI 的完整 URL，包括协议前缀 `http://`。
 
-在内部，`appUIAddress` 使用 <<appUIHostPort, appUIHostPort>>。
+在内部，`appUIAddress` 使用 [appUIHostPort](#appUIHostPort)。
 
-== [[createLiveUI]] 方法 `createLiveUI`
+## 方法 `createLiveUI` { #createLiveUI }
 
-[source, scala]
-----
+```scala
 createLiveUI(
   sc: SparkContext,
   conf: SparkConf,
@@ -189,44 +186,47 @@ createLiveUI(
   securityManager: SecurityManager,
   appName: String,
   startTime: Long): SparkUI
-----
+```
 
 `createLiveUI` 为运行中的 Spark 应用程序创建一个 SparkUI。
 
-在内部，`createLiveUI` 只是把调用转发给 <<create, create>>。
+在内部，`createLiveUI` 只是把调用转发给 [create](#create_1)。
 
 创建 [SparkContext](../SparkContext.md) 时，会使用 `createLiveUI`。
 
-== [[createHistoryUI]] 方法 `createHistoryUI`
+## 方法 `createHistoryUI` { #createHistoryUI }
 
-CAUTION: FIXME
+!!! caution
 
-== [[appUIHostPort]] 方法 `appUIHostPort`
+    FIXME
 
-[source, scala]
-----
+## 方法 `appUIHostPort` { #appUIHostPort }
+
+```scala
 appUIHostPort: String
-----
+```
 
 `appUIHostPort` 返回 Spark 应用程序 Web UI 的公共主机名和端口，不含协议前缀。
 
-NOTE: <<appUIAddress, appUIAddress>> 使用 `appUIHostPort`，并加上协议前缀 `http://`。
+!!! note
 
-== [[getAppName]] 方法 `getAppName`
+    [appUIAddress](#appUIAddress) 使用 `appUIHostPort`，并加上协议前缀 `http://`。
 
-[source, scala]
-----
+## 方法 `getAppName` { #getAppName }
+
+```scala
 getAppName: String
-----
+```
 
 `getAppName` 返回（SparkUI 实例的）Spark 应用程序名称。
 
-NOTE: 以下情况会使用 `getAppName`：……FIXME
+!!! note
 
-== [[create]] 创建 SparkUI 实例：工厂方法 `create`
+    以下情况会使用 `getAppName`：……FIXME
 
-[source, scala]
-----
+## 创建 SparkUI 实例：工厂方法 `create` { #create_1 }
+
+```scala
 create(
   sc: Option[SparkContext],
   store: AppStatusStore,
@@ -236,54 +236,55 @@ create(
   basePath: String = "",
   startTime: Long,
   appSparkVersion: String = org.apache.spark.SPARK_VERSION): SparkUI
-----
+```
 
-`create` 创建一个以 core:AppStatusStore.md[] 为后端的 SparkUI。
+`create` 创建一个以 [AppStatusStore](../status/AppStatusStore.md) 为后端的 SparkUI。
 
-在内部，`create` 只是（用预定义的 Spark 版本）创建一个新的 <<creating-instance, SparkUI>>。
+在内部，`create` 只是（用预定义的 Spark 版本）创建一个新的 [SparkUI](#creating-instance)。
 
 以下情况会使用 `create`：
 
 * 创建 [SparkContext](../SparkContext.md) 时
-* 调用 `FsHistoryProvider` 的 spark-history-server:FsHistoryProvider.md#getAppUI[getAppUI] 时（针对已经结束的 Spark 应用程序）
+* 调用 `FsHistoryProvider` 的 [getAppUI](../history-server/FsHistoryProvider.md#getAppUI) 时（针对已经结束的 Spark 应用程序）
 
 ## 创建实例 { #creating-instance_1 }
 
 创建 SparkUI 需要以下参数：
 
-* [[store]] core:AppStatusStore.md[]
-* [[sc]] SparkContext.md[]
-* [[conf]] SparkConf.md[SparkConf]
-* [[securityManager]] `SecurityManager`
-* [[appName]] 应用程序名称
-* [[basePath]] `basePath`
-* [[startTime]] 启动时间
-* [[appSparkVersion]] `appSparkVersion`
+* <span id="store_1"></span> [AppStatusStore](../status/AppStatusStore.md)
+* <span id="sc_1"></span> [SparkContext](../SparkContext.md)
+* <span id="conf_1"></span> [SparkConf](../SparkConf.md)
+* <span id="securityManager_1"></span> `SecurityManager`
+* <span id="appName_1"></span> 应用程序名称
+* <span id="basePath_1"></span> `basePath`
+* <span id="startTime_1"></span> 启动时间
+* <span id="appSparkVersion_1"></span> `appSparkVersion`
 
-SparkUI 会初始化<<internal-registries, 内部注册表和计数器>>以及<<initialize, 标签页和处理器>>。
+SparkUI 会初始化[内部注册表和计数器](#internal-registries)以及[标签页和处理器](#initialize_1)。
 
-== [[initialize]] 挂载标签页和上下文处理器：方法 `initialize`
+## 挂载标签页和上下文处理器：方法 `initialize` { #initialize_1 }
 
-[source, scala]
-----
+```scala
 initialize(): Unit
-----
+```
 
-NOTE: `initialize` 是 spark-webui-WebUI.md#initialize[WebUI 契约]的一部分，用于初始化 Web 组件。
+!!! note
 
-`initialize` 创建并<<attachTab, 挂载>>以下标签页，创建时传入对 SparkUI 及其 <<store, AppStatusStore>> 的引用：
+    `initialize` 是 [WebUI 契约](WebUI.md#initialize)的一部分，用于初始化 Web 组件。
 
-. spark-webui-StagesTab.md[StagesTab]
-. spark-webui-StorageTab.md[StorageTab]
-. spark-webui-EnvironmentTab.md[EnvironmentTab]
-. spark-webui-ExecutorsTab.md[ExecutorsTab]
+`initialize` 创建并[挂载](WebUI.md#attachTab)以下标签页，创建时传入对 SparkUI 及其 [AppStatusStore](#store_1) 的引用：
 
-最后，`initialize` 创建并 spark-webui-WebUI.md#attachHandler[挂载]以下 `ServletContextHandlers`：
+1. [StagesTab](StagesTab.md)
+1. [StorageTab](StorageTab.md)
+1. [EnvironmentTab](EnvironmentTab.md)
+1. [ExecutorsTab](ExecutorsTab.md)
 
-. spark-webui-JettyUtils.md#createStaticHandler[创建一个静态处理器]，用于提供静态目录中的文件，即通过 `/static` 提供（CLASSPATH 上）目录 `org/apache/spark/ui/static` 中的静态文件
+最后，`initialize` 创建并[挂载](WebUI.md)以下 `ServletContextHandlers`：
 
-. 为 spark-api.md[Status REST API] spark-api-ApiRootResource.md#getServletHandler[创建上下文处理器 /api/*]
+1. [创建一个静态处理器](JettyUtils.md#createStaticHandler)，用于提供静态目录中的文件，即通过 `/static` 提供（CLASSPATH 上）目录 `org/apache/spark/ui/static` 中的静态文件
 
-. spark-webui-JettyUtils.md#createRedirectHandler[创建一个重定向处理器]，把 `/jobs/job/kill` 重定向到 `/jobs/`，并在重定向之前调用 `JobsTab` 的 [handleKillRequest](JobsTab.md#handleKillRequest)
+1. 为 [Status REST API](../rest/index.md) [创建上下文处理器 /api/*](../rest/ApiRootResource.md#getServletHandler)
 
-. spark-webui-JettyUtils.md#createRedirectHandler[创建一个重定向处理器]，把 `/stages/stage/kill` 重定向到 `/stages/`，并在重定向之前调用 `StagesTab` 的 spark-webui-StagesTab.md#handleKillRequest[handleKillRequest]
+1. [创建一个重定向处理器](JettyUtils.md#createRedirectHandler)，把 `/jobs/job/kill` 重定向到 `/jobs/`，并在重定向之前调用 `JobsTab` 的 [handleKillRequest](JobsTab.md#handleKillRequest)
+
+1. [创建一个重定向处理器](JettyUtils.md#createRedirectHandler)，把 `/stages/stage/kill` 重定向到 `/stages/`，并在重定向之前调用 `StagesTab` 的 [handleKillRequest](StagesTab.md)

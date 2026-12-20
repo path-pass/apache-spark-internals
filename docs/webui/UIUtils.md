@@ -1,11 +1,10 @@
-== [[UIUtils]] UIUtils
+# UIUtils { #UIUtils }
 
 `UIUtils` 是一个工具对象，用于……FIXME
 
-=== [[headerSparkPage]] 方法 `headerSparkPage`
+## 方法 `headerSparkPage` { #headerSparkPage }
 
-[source, scala]
-----
+```scala
 headerSparkPage(
   request: HttpServletRequest,
   title: String,
@@ -15,8 +14,10 @@ headerSparkPage(
   helpText: Option[String] = None,
   showVisualization: Boolean = false,
   useDataTables: Boolean = false): Seq[Node]
-----
+```
 
 `headerSparkPage`……FIXME
 
-NOTE: 以下情况会使用 `headerSparkPage`：……FIXME
+!!! note
+
+    以下情况会使用 `headerSparkPage`：……FIXME

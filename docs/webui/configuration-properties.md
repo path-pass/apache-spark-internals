@@ -38,39 +38,114 @@ Spark 应用程序的 [Web UI](index.md) 绑定的端口
 
 ## 待审校 { #review-me }
 
-[[properties]]
-.Web UI 配置属性
-[cols="1,1,2",options="header",width="100%"]
-|===
-| 名称
-| 默认值
-| 描述
+<span id="properties"></span>
 
-| [[spark.ui.allowFramingFrom]] `spark.ui.allowFramingFrom`
-|
-| 定义响应头 `X-Frame-Options` 中 `ALLOW-FROM` 使用的 URL（参见 <http://tools.ietf.org/html/rfc7034>）。
+**Web UI 配置属性**
 
-仅在请求 `JettyUtils` spark-webui-JettyUtils.md#createServlet[创建 HttpServlet] 时使用。
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">名称</th>
+<th markdown="span">默认值</th>
+<th markdown="span">描述</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| [[spark.ui.consoleProgress.update.interval]] `spark.ui.consoleProgress.update.interval`
-| `200` (ms)
-| 更新间隔，即多久显示一次进度。
+<span id="spark.ui.allowFramingFrom"></span> `spark.ui.allowFramingFrom`
 
-| [[spark.ui.killEnabled]] `spark.ui.killEnabled`
-| `true`
-| 控制是否允许从 Web UI 杀死作业和阶段（`true` 为允许，`false` 为不允许）。
+</td>
+<td markdown="block">
 
-仅在调用 `SparkUI` 的 spark-webui-SparkUI.md#initialize[initialize]（并为 URI `/jobs/job/kill` 和 `/stages/stage/kill` 注册重定向处理器）时使用
+</td>
+<td markdown="block">
 
-| [[spark.ui.retainedDeadExecutors]] `spark.ui.retainedDeadExecutors`
-| `100`
-|
+定义响应头 `X-Frame-Options` 中 `ALLOW-FROM` 使用的 URL（参见 <http://tools.ietf.org/html/rfc7034>）。
 
-| [[spark.ui.timeline.executors.maximum]] `spark.ui.timeline.executors.maximum`
-| `1000`
-| 注册表 <<executorEvents, executorEvents>> 中的最大条目数。
+仅在请求 `JettyUtils` [创建 HttpServlet](JettyUtils.md#createServlet) 时使用。
 
-| [[spark.ui.timeline.tasks.maximum]] `spark.ui.timeline.tasks.maximum`
-| `1000`
-|
-|===
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="spark.ui.consoleProgress.update.interval"></span> `spark.ui.consoleProgress.update.interval`
+
+</td>
+<td markdown="block">
+
+`200` (ms)
+
+</td>
+<td markdown="block">
+
+更新间隔，即多久显示一次进度。
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="spark.ui.killEnabled"></span> `spark.ui.killEnabled`
+
+</td>
+<td markdown="block">
+
+`true`
+
+</td>
+<td markdown="block">
+
+控制是否允许从 Web UI 杀死作业和阶段（`true` 为允许，`false` 为不允许）。
+
+仅在调用 `SparkUI` 的 [initialize](SparkUI.md#initialize_1)（并为 URI `/jobs/job/kill` 和 `/stages/stage/kill` 注册重定向处理器）时使用
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="spark.ui.retainedDeadExecutors"></span> `spark.ui.retainedDeadExecutors`
+
+</td>
+<td markdown="block">
+
+`100`
+
+</td>
+<td markdown="block">
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="spark.ui.timeline.executors.maximum"></span> `spark.ui.timeline.executors.maximum`
+
+</td>
+<td markdown="block">
+
+`1000`
+
+</td>
+<td markdown="block">
+
+注册表 executorEvents 中的最大条目数。
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="spark.ui.timeline.tasks.maximum"></span> `spark.ui.timeline.tasks.maximum`
+
+</td>
+<td markdown="block">
+
+`1000`
+
+</td>
+<td markdown="block">
+
+</td>
+</tr>
+</table>

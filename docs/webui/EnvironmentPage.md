@@ -2,15 +2,15 @@
 
 ## 待审校 { #review-me }
 
-[[prefix]]
-`EnvironmentPage` 是一种 spark-webui-WebUIPage.md[WebUIPage]，其 spark-webui-WebUIPage.md#prefix[前缀]为空。
+<span id="prefix"></span>
+`EnvironmentPage` 是一种 [WebUIPage](WebUIPage.md)，其[前缀](WebUIPage.md#prefix)为空。
 
-只有在 spark-webui-EnvironmentTab.md#creating-instance[创建] `EnvironmentTab` 时，才会<<creating-instance, 创建>> `EnvironmentPage`。
+只有在[创建](EnvironmentTab.md#creating-instance) `EnvironmentTab` 时，才会[创建](#creating-instance) `EnvironmentPage`。
 
-== [[creating-instance]] 创建 EnvironmentPage 实例
+## 创建 EnvironmentPage 实例 { #creating-instance }
 
 创建 `EnvironmentPage` 需要以下参数：
 
-* [[parent]] 父 spark-webui-EnvironmentTab.md[EnvironmentTab]
-* [[conf]] SparkConf.md[SparkConf]
-* [[store]] core:AppStatusStore.md[]
+* <span id="parent"></span> 父 [EnvironmentTab](EnvironmentTab.md)
+* <span id="conf"></span> [SparkConf](../SparkConf.md)
+* <span id="store"></span> [AppStatusStore](../status/AppStatusStore.md)

@@ -8,26 +8,28 @@
 
 进度信息包括阶段 ID、已完成的任务数、正在运行的任务数和任务总数。
 
-TIP: 当你 `ssh` 到 worker 上并想查看活动阶段的进度时，`ConsoleProgressBar` 可能会很有用。
+!!! tip
 
-创建 [SparkContext](SparkContext.md) 时，如果启用了 [spark.ui.showConsoleProgress](configuration-properties.md#spark.ui.showConsoleProgress)，且 SparkContext.md[org.apache.spark.SparkContext] logger 的日志级别为 `WARN` 或更高（即打印的消息更少，从而给 `ConsoleProgressBar` 留出“空间”），就会<<creating-instance, 创建 `ConsoleProgressBar`>>。
+    当你 `ssh` 到 worker 上并想查看活动阶段的进度时，`ConsoleProgressBar` 可能会很有用。
 
-[source, scala]
-----
+创建 [SparkContext](SparkContext.md) 时，如果启用了 [spark.ui.showConsoleProgress](configuration-properties.md#spark.ui.showConsoleProgress)，且 [org.apache.spark.SparkContext](SparkContext.md) logger 的日志级别为 `WARN` 或更高（即打印的消息更少，从而给 `ConsoleProgressBar` 留出“空间”），就会[创建 `ConsoleProgressBar`](#creating-instance)。
+
+```scala
 import org.apache.log4j._
 Logger.getLogger("org.apache.spark.SparkContext").setLevel(Level.WARN)
-----
+```
 
 为了美观地打印进度，`ConsoleProgressBar` 通过环境变量 `COLUMNS` 获取终端宽度，默认假定为 `80` 列。
 
-阶段运行至少 `500` 毫秒后，进度条每隔 spark-webui-properties.md#spark.ui.consoleProgress.update.interval[spark.ui.consoleProgress.update.interval] 毫秒打印一次状态。
+阶段运行至少 `500` 毫秒后，进度条每隔 [spark.ui.consoleProgress.update.interval](webui/configuration-properties.md#spark.ui.consoleProgress.update.interval) 毫秒打印一次状态。
 
-NOTE: `ConsoleProgressBar` 显示进度前的 `500` 毫秒初始延迟不可配置。
+!!! note
+
+    `ConsoleProgressBar` 显示进度前的 `500` 毫秒初始延迟不可配置。
 
 按以下步骤在 Spark shell 中查看进度条：
 
-[source]
-----
+```
 $ ./bin/spark-shell --conf spark.ui.showConsoleProgress=true  # <1>
 
 scala> sc.setLogLevel("OFF")  // <2>
@@ -40,13 +42,16 @@ scala> sc.parallelize(1 to 4, 4).map { n => Thread.sleep(500 + 200 * n); n }.cou
 [Stage 2:==============>                                            (1 + 3) / 4]
 [Stage 2:=============================>                             (2 + 2) / 4]
 [Stage 2:============================================>              (3 + 1) / 4]
-----
-<1> 确保 `spark.ui.showConsoleProgress` 为 `true`，默认就是如此。
-<2> 关闭（`OFF`）根 logger（包括 Spark 的 logger）
-<3> 确保 `org.apache.spark.SparkContext` logger 的级别至少为 `WARN`。
-<4> 运行一个包含 4 个任务的作业，每个任务的休眠时间以 500 毫秒为基数，按任务序号每次增加 200 毫秒，以便观察进度条。
+```
 
-TIP: [观看这段短视频](https://youtu.be/uEmcGo8rwek)，了解 ConsoleProgressBar 的实际效果。
+1. 确保 `spark.ui.showConsoleProgress` 为 `true`，默认就是如此。
+2. 关闭（`OFF`）根 logger（包括 Spark 的 logger）
+3. 确保 `org.apache.spark.SparkContext` logger 的级别至少为 `WARN`。
+4. 运行一个包含 4 个任务的作业，每个任务的休眠时间以 500 毫秒为基数，按任务序号每次增加 200 毫秒，以便观察进度条。
+
+!!! tip
+
+    [观看这段短视频](https://youtu.be/uEmcGo8rwek)，了解 ConsoleProgressBar 的实际效果。
 
 可以用下面的示例看到进度条的完整效果，即控制台中同时显示 3 个并发阶段（取自 [\[SPARK-4017\] show progress bar in console #3029 下的一条评论](https://github.com/apache/spark/pull/3029#issuecomment-63244719)）：
 
@@ -57,40 +62,48 @@ scala> val b = sc.makeRDD(1 to 1000, 10000).map(x => (x, x)).reduceByKey(_ + _)
 scala> a.union(b).count()
 ```
 
-=== [[creating-instance]] 创建 ConsoleProgressBar 实例
+## 创建 ConsoleProgressBar 实例 { #creating-instance }
 
-`ConsoleProgressBar` 需要一个 SparkContext.md[SparkContext]。
+`ConsoleProgressBar` 需要一个 [SparkContext](SparkContext.md)。
 
-创建时，`ConsoleProgressBar` 读取配置属性 spark-webui-properties.md#spark.ui.consoleProgress.update.interval[spark.ui.consoleProgress.update.interval] 来设置更新间隔，并读取环境变量 `COLUMNS` 获取终端宽度（否则假定为 `80` 列）。
+创建时，`ConsoleProgressBar` 读取配置属性 [spark.ui.consoleProgress.update.interval](webui/configuration-properties.md#spark.ui.consoleProgress.update.interval) 来设置更新间隔，并读取环境变量 `COLUMNS` 获取终端宽度（否则假定为 `80` 列）。
 
-`ConsoleProgressBar` 启动内部定时器 `refresh progress`，由它执行 <<refresh, refresh>> 并显示进度。
+`ConsoleProgressBar` 启动内部定时器 `refresh progress`，由它执行 [refresh](#refresh) 并显示进度。
 
-NOTE: 创建 [SparkContext](SparkContext.md) 时，如果启用了配置属性 [spark.ui.showConsoleProgress](configuration-properties.md#spark.ui.showConsoleProgress)，且 SparkContext.md[org.apache.spark.SparkContext] logger 的日志级别为 `WARN` 或更高（即打印的消息更少，从而给 `ConsoleProgressBar` 留出“空间”），就会创建 `ConsoleProgressBar`。
+!!! note
 
-NOTE: 创建之后，`ConsoleProgressBar` 在内部以 `_progressBar` 的形式提供。
+    创建 [SparkContext](SparkContext.md) 时，如果启用了配置属性 [spark.ui.showConsoleProgress](configuration-properties.md#spark.ui.showConsoleProgress)，且 [org.apache.spark.SparkContext](SparkContext.md) logger 的日志级别为 `WARN` 或更高（即打印的消息更少，从而给 `ConsoleProgressBar` 留出“空间”），就会创建 `ConsoleProgressBar`。
 
-=== [[finishAll]] `finishAll` 方法
+!!! note
 
-CAUTION: FIXME
+    创建之后，`ConsoleProgressBar` 在内部以 `_progressBar` 的形式提供。
 
-=== [[stop]] `stop` 方法
+## `finishAll` 方法 { #finishAll }
 
-[source, scala]
-----
+!!! caution
+
+    FIXME
+
+## `stop` 方法 { #stop }
+
+```scala
 stop(): Unit
-----
+```
 
 `stop` 取消（停止）内部定时器。
 
-NOTE: SparkContext.md#stop[`SparkContext` 停止]时会执行 `stop`。
+!!! note
 
-=== [[refresh]] `refresh` 内部方法
+    [`SparkContext` 停止](SparkContext.md)时会执行 `stop`。
 
-[source, scala]
-----
+## `refresh` 内部方法 { #refresh }
+
+```scala
 refresh(): Unit
-----
+```
 
 `refresh`……FIXME
 
-NOTE: 以下情况会使用 `refresh`：……FIXME
+!!! note
+
+    以下情况会使用 `refresh`：……FIXME

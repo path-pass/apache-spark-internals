@@ -117,46 +117,44 @@ void growAndRehash()
 <!---
 ## Review Me
 
-== [[serializerManager]] SerializerManager
+## SerializerManager { #serializerManager }
 
-BytesToBytesMap is given a serializer:SerializerManager.md[SerializerManager] when <<creating-instance, created>>.
+BytesToBytesMap is given a [SerializerManager](serializer/SerializerManager.md) when [created](#creating-instance).
 
-BytesToBytesMap uses the SerializerManager when (MapIterator is) requested to advanceToNextPage (to request UnsafeSorterSpillWriter for a memory:UnsafeSorterSpillWriter.md#getReader[UnsafeSorterSpillReader]).
+BytesToBytesMap uses the SerializerManager when (MapIterator is) requested to advanceToNextPage (to request UnsafeSorterSpillWriter for a [UnsafeSorterSpillReader](memory/UnsafeSorterSpillWriter.md)).
 
-== [[spillWriters]] UnsafeSorterSpillWriters
+## UnsafeSorterSpillWriters { #spillWriters }
 
-BytesToBytesMap manages UnsafeSorterSpillWriter.md[UnsafeSorterSpillWriters].
+BytesToBytesMap manages [UnsafeSorterSpillWriters](memory/UnsafeSorterSpillWriter.md).
 
-BytesToBytesMap registers a new UnsafeSorterSpillWriter when requested to <<spill, spill>>.
+BytesToBytesMap registers a new UnsafeSorterSpillWriter when requested to [spill](#spill).
 
 BytesToBytesMap uses the UnsafeSorterSpillWriters when:
 
-* <<free, Freeing Up Allocated Memory>>
+* [Freeing Up Allocated Memory](memory/MemoryAllocator.md#free)
 
 * FIXME
 
-== [[allocate]] Allocating
+## Allocating { #allocate }
 
-[source, java]
-----
+```java
 void allocate(
   int capacity)
-----
+```
 
-allocate uses the input capacity to compute a number that is a power of 2 and greater or equal than capacity, but not greater than <<MAX_CAPACITY, maximum supported capacity>>. The computed number is at least 64.
+allocate uses the input capacity to compute a number that is a power of 2 and greater or equal than capacity, but not greater than [maximum supported capacity](#MAX_CAPACITY). The computed number is at least 64.
 
-[source,scala]
-----
+```scala
 def _c(capacity: Int) = {
   import org.apache.spark.unsafe.array.ByteArrayMethods
   val MAX_CAPACITY = (1 << 29)
   Math.max(Math.min(MAX_CAPACITY, ByteArrayMethods.nextPowerOf2(capacity)), 64)
 }
-----
+```
 
-allocate MemoryConsumer.md#allocateArray[allocates an array] twice as big as the power-of-two capacity and fills it all with 0s.
+allocate [allocates an array](memory/MemoryConsumer.md) twice as big as the power-of-two capacity and fills it all with 0s.
 
-allocate initializes the <<growthThreshold, growthThreshold>> and <<mask, mask>> internal properties.
+allocate initializes the [growthThreshold](#growthThreshold) and mask internal properties.
 
 allocate requires that the input capacity is positive.
 

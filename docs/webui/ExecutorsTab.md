@@ -4,17 +4,18 @@
 
 ## 待审校 { #review-me }
 
-[[prefix]]
-`ExecutorsTab` 是一种 spark-webui-SparkUITab.md[SparkUITab]，其 spark-webui-SparkUITab.md#prefix[前缀]为 *executors*。
+<span id="prefix"></span>
+`ExecutorsTab` 是一种 [SparkUITab](SparkUITab.md)，其[前缀](SparkUITab.md#prefix)为 *executors*。
 
-只有在 `SparkUI` spark-webui-SparkUI.md#initialize[初始化]时，才会<<creating-instance, 创建>> `ExecutorsTab`。
+只有在 `SparkUI` [初始化](SparkUI.md#initialize)时，才会[创建](#creating-instance) `ExecutorsTab`。
 
-[[creating-instance]]
-[[parent]]
-创建 `ExecutorsTab` 时需要传入父 spark-webui-SparkUI.md[SparkUI]。
+<span id="creating-instance"></span>
 
-<<creating-instance, 创建>>时，`ExecutorsTab` 会创建以下页面，并立即 spark-webui-WebUITab.md#attachPage[挂载]它们：
+<span id="parent"></span>
+创建 `ExecutorsTab` 时需要传入父 [SparkUI](SparkUI.md)。
 
-* spark-webui-ExecutorsPage.md[ExecutorsPage]
+[创建](#creating-instance)时，`ExecutorsTab` 会创建以下页面，并立即[挂载](WebUITab.md#attachPage)它们：
 
-* spark-webui-ExecutorThreadDumpPage.md[ExecutorThreadDumpPage]
+* [ExecutorsPage](ExecutorsPage.md)
+
+* [ExecutorThreadDumpPage](ExecutorThreadDumpPage.md)

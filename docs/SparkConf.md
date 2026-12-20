@@ -113,29 +113,28 @@ log4j.logger.org.apache.spark.SparkConf=ALL
 <!---
 ## Review Me
 
-Every user program starts with creating an instance of `SparkConf` that holds the `master URL` to connect to (`spark.master`), the name for your Spark application (that is later displayed in webui:index.md[web UI] and becomes `spark.app.name`) and other Spark properties required for proper runs. The instance of `SparkConf` can be used to create SparkContext.md[SparkContext].
+Every user program starts with creating an instance of `SparkConf` that holds the `master URL` to connect to (`spark.master`), the name for your Spark application (that is later displayed in [web UI](webui/index.md) and becomes `spark.app.name`) and other Spark properties required for proper runs. The instance of `SparkConf` can be used to create [SparkContext](SparkContext.md).
 
-[TIP]
-====
-Start tools:spark-shell.md[Spark shell] with `--conf spark.logConf=true` to log the effective Spark configuration as INFO when SparkContext is started.
+!!! tip
 
-```
-$ ./bin/spark-shell --conf spark.logConf=true
-...
-15/10/19 17:13:49 INFO SparkContext: Running Spark version 1.6.0-SNAPSHOT
-15/10/19 17:13:49 INFO SparkContext: Spark configuration:
-spark.app.name=Spark shell
-spark.home=/Users/jacek/dev/oss/spark
-spark.jars=
-spark.logConf=true
-spark.master=local[*]
-spark.repl.class.uri=http://10.5.10.20:64055
-spark.submit.deployMode=client
-...
-```
+    Start [Spark shell](tools/spark-shell.md) with `--conf spark.logConf=true` to log the effective Spark configuration as INFO when SparkContext is started.
 
-Use `sc.getConf.toDebugString` to have a richer output once SparkContext has finished initializing.
-====
+    ```
+    $ ./bin/spark-shell --conf spark.logConf=true
+    ...
+    15/10/19 17:13:49 INFO SparkContext: Running Spark version 1.6.0-SNAPSHOT
+    15/10/19 17:13:49 INFO SparkContext: Spark configuration:
+    spark.app.name=Spark shell
+    spark.home=/Users/jacek/dev/oss/spark
+    spark.jars=
+    spark.logConf=true
+    spark.master=local[*]
+    spark.repl.class.uri=http://10.5.10.20:64055
+    spark.submit.deployMode=client
+    ...
+    ```
+
+    Use `sc.getConf.toDebugString` to have a richer output once SparkContext has finished initializing.
 
 You can query for the values of Spark properties in [Spark shell](tools/spark-shell.md) as follows:
 
@@ -150,30 +149,28 @@ scala> sc.getConf.get("spark.master")
 res2: String = local[*]
 ```
 
-== Setting up Spark Properties
+## Setting up Spark Properties
 
 There are the following places where a Spark application looks for Spark properties (in the order of importance from the least important to the most important):
 
-* `conf/spark-defaults.conf` - the configuration file with the default Spark properties. Read spark-properties.md#spark-defaults-conf[spark-defaults.conf].
-* `--conf` or `-c` - the command-line option used by tools:spark-submit/index.md[spark-submit] (and other shell scripts that use `spark-submit` or `spark-class` under the covers, e.g. `spark-shell`)
+* `conf/spark-defaults.conf` - the configuration file with the default Spark properties. Read [spark-defaults.conf](spark-properties.md#spark-defaults-conf).
+* `--conf` or `-c` - the command-line option used by [spark-submit](tools/spark-submit/index.md) (and other shell scripts that use `spark-submit` or `spark-class` under the covers, e.g. `spark-shell`)
 * `SparkConf`
 
-== [[default-configuration]] Default Configuration
+## Default Configuration { #default-configuration }
 
 The default Spark configuration is created when you execute the following code:
 
-[source, scala]
-----
+```scala
 import org.apache.spark.SparkConf
 val conf = new SparkConf
-----
+```
 
 It simply loads `spark.*` system properties.
 
 You can use `conf.toDebugString` or `conf.getAll` to have the `spark.*` system properties loaded printed out.
 
-[source, scala]
-----
+```scala
 scala> conf.getAll
 res0: Array[(String, String)] = Array((spark.app.name,Spark shell), (spark.jars,""), (spark.master,local[*]), (spark.submit.deployMode,client))
 
@@ -189,31 +186,29 @@ spark.app.name=Spark shell
 spark.jars=
 spark.master=local[*]
 spark.submit.deployMode=client
-----
+```
 
-== [[getAppId]] Unique Identifier of Spark Application -- getAppId Method
+## Unique Identifier of Spark Application -- getAppId Method { #getAppId }
 
-[source, scala]
-----
+```scala
 getAppId: String
-----
+```
 
-getAppId returns the value of configuration-properties.md#spark.app.id[spark.app.id] configuration property or throws a `NoSuchElementException` if not set.
+getAppId returns the value of [spark.app.id](configuration-properties.md#spark.app.id) configuration property or throws a `NoSuchElementException` if not set.
 
 getAppId is used when:
 
-* NettyBlockTransferService is requested to storage:NettyBlockTransferService.md#init[init] (and creates a storage:NettyBlockRpcServer.md#creating-instance[NettyBlockRpcServer] as well as storage:NettyBlockTransferService.md#appId[saves the identifier for later use]).
+* NettyBlockTransferService is requested to [init](storage/NettyBlockTransferService.md#init) (and creates a [NettyBlockRpcServer](storage/NettyBlockRpcServer.md#creating-instance) as well as [saves the identifier for later use](storage/NettyBlockTransferService.md)).
 
-* Executor executor:Executor.md#creating-instance[is created] (in non-local mode and storage:BlockManager.md#initialize[requests `BlockManager` to initialize]).
+* Executor [is created](executor/Executor.md#creating-instance) (in non-local mode and [requests `BlockManager` to initialize](storage/BlockManager.md#initialize)).
 
-== [[getAvroSchema]] getAvroSchema Method
+## getAvroSchema Method { #getAvroSchema }
 
-[source, scala]
-----
+```scala
 getAvroSchema: Map[Long, String]
-----
+```
 
-getAvroSchema takes all *avro.schema*-prefixed configuration properties from <<getAll, getAll>> and...FIXME
+getAvroSchema takes all *avro.schema*-prefixed configuration properties from [getAll](#getAll) and...FIXME
 
 getAvroSchema is used when KryoSerializer is created (and initializes avroSchemas).
 -->

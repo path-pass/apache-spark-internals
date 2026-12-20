@@ -161,7 +161,7 @@ _files: Seq[String]
 _eventLogDir: Option[URI]
 ```
 
-如果启用了 spark-history-server:EventLoggingListener.md[事件日志]，即 EventLoggingListener.md#spark_eventLog_enabled[spark.eventLog.enabled] 标志为 `true`，内部字段 `_eventLogDir` 会设为 EventLoggingListener.md#spark_eventLog_dir[spark.eventLog.dir] 设置的值，或默认值 `/tmp/spark-events`。
+如果启用了[事件日志](history-server/EventLoggingListener.md)，即 [spark.eventLog.enabled](history-server/EventLoggingListener.md) 标志为 `true`，内部字段 `_eventLogDir` 会设为 [spark.eventLog.dir](history-server/EventLoggingListener.md) 设置的值，或默认值 `/tmp/spark-events`。
 
 ## <span id="_eventLogCodec"><span id="spark.eventLog.compress"> spark.eventLog.compress { #sparkeventlogcompress }
 
@@ -169,7 +169,7 @@ _eventLogDir: Option[URI]
 _eventLogCodec: Option[String]
 ```
 
-此外，如果启用了 spark-history-server:EventLoggingListener.md#spark_eventLog_compress[spark.eventLog.compress]（默认不启用），会把 `CompressionCodec` 的短名称赋给 `_eventLogCodec`。对应的配置键是 [spark.io.compression.codec](broadcast-variables/BroadcastManager.md#spark_io_compression_codec)（默认：`lz4`）。
+此外，如果启用了 [spark.eventLog.compress](history-server/EventLoggingListener.md)（默认不启用），会把 `CompressionCodec` 的短名称赋给 `_eventLogCodec`。对应的配置键是 [spark.io.compression.codec](broadcast-variables/BroadcastManager.md#spark_io_compression_codec)（默认：`lz4`）。
 
 ## <span id="_listenerBus"> 创建 LiveListenerBus { #creating-livelistenerbus }
 
@@ -249,7 +249,7 @@ _hadoopConfiguration: Configuration
 _executorMemory: Int
 ```
 
-`SparkContext` 确定为每个 executor 分配的内存量。该内存量取自配置项 executor:Executor.md#spark.executor.memory[spark.executor.memory] 或环境变量 SparkContext.md#environment-variables[SPARK_EXECUTOR_MEMORY]（也可以是已弃用的 `SPARK_MEM`），默认值为 `1024`。
+`SparkContext` 确定为每个 executor 分配的内存量。该内存量取自配置项 [spark.executor.memory](executor/Executor.md) 或环境变量 [SPARK_EXECUTOR_MEMORY](SparkContext.md)（也可以是已弃用的 `SPARK_MEM`），默认值为 `1024`。
 
 `_executorMemory` 之后可以通过 `sc.executorMemory` 访问。LOCAL_CLUSTER_REGEX、`SparkDeploySchedulerBackend`、MesosSchedulerBackend 和 CoarseMesosSchedulerBackend 都会使用它，它还用于设置 `executorEnvs("SPARK_EXECUTOR_MEMORY")`。
 
@@ -259,7 +259,7 @@ _executorMemory: Int
 
 ## 仅适用于 Mesos SchedulerBackend { #for-mesos-schedulerbackend-only }
 
-Mesos 调度后端的配置会包含在 `executorEnvs` 中，即 SparkContext.md#environment-variables[SPARK_EXECUTOR_MEMORY]、`_conf.getExecutorEnv` 和 `SPARK_USER`。
+Mesos 调度后端的配置会包含在 `executorEnvs` 中，即 [SPARK_EXECUTOR_MEMORY](SparkContext.md)、`_conf.getExecutorEnv` 和 `SPARK_USER`。
 
 ## <span id="_shuffleDriverComponents"> ShuffleDriverComponents { #shuffledrivercomponents }
 
@@ -283,9 +283,9 @@ _plugins: Option[PluginContainer]
 
 ## <span id="createTaskScheduler"> 创建 SchedulerBackend 和 TaskScheduler { #creating-schedulerbackend-and-taskscheduler }
 
-请求 `SparkContext` 对象根据给定的 master URL SparkContext.md#createTaskScheduler[创建 SchedulerBackend 和 TaskScheduler]，结果分别保存为内部的 `_schedulerBackend` 和 `_taskScheduler`。
+请求 `SparkContext` 对象根据给定的 master URL [创建 SchedulerBackend 和 TaskScheduler](SparkContext.md#createTaskScheduler)，结果分别保存为内部的 `_schedulerBackend` 和 `_taskScheduler`。
 
-scheduler:DAGScheduler.md#creating-instance[创建 DAGScheduler]（保存为 `_dagScheduler`）。
+[创建 DAGScheduler](scheduler/DAGScheduler.md#creating-instance)（保存为 `_dagScheduler`）。
 
 ## <span id="TaskSchedulerIsSet"> 阻塞式发送 TaskSchedulerIsSet { #sending-blocking-taskschedulerisset }
 
@@ -305,17 +305,23 @@ scheduler:DAGScheduler.md#creating-instance[创建 DAGScheduler]（保存为 `_d
 
 ## <span id="_applicationId"><span id="_applicationAttemptId"> 设置 Spark 应用程序及执行尝试的 ID { #setting-spark-applications-and-execution-attempts-ids }
 
-`SparkContext` 使用 scheduler:TaskScheduler.md#contract[TaskScheduler 契约]中的 `applicationId` 和 `applicationAttemptId` 方法，设置内部字段 `_applicationId` 和 `_applicationAttemptId`。
+`SparkContext` 使用 [TaskScheduler 契约](scheduler/TaskScheduler.md#contract)中的 `applicationId` 和 `applicationAttemptId` 方法，设置内部字段 `_applicationId` 和 `_applicationAttemptId`。
 
-NOTE: `SparkContext` 从 `TaskScheduler` 获取 scheduler:TaskScheduler.md#applicationId[Spark 应用程序的唯一标识符]（目前只有 scheduler:TaskSchedulerImpl.md#applicationId[TaskSchedulerImpl] 实现了获取该标识符的方法，具体做法是从 `SchedulerBackend` scheduler:SchedulerBackend.md#applicationId[获取该标识符])。
+!!! note
 
-NOTE: Spark 应用程序的唯一标识符用于初始化 spark-webui-SparkUI.md#setAppId[SparkUI] 和 storage:BlockManager.md#initialize[BlockManager]。
+    `SparkContext` 从 `TaskScheduler` 获取 [Spark 应用程序的唯一标识符](scheduler/TaskScheduler.md#applicationId)（目前只有 [TaskSchedulerImpl](scheduler/TaskSchedulerImpl.md#applicationId) 实现了获取该标识符的方法，具体做法是从 `SchedulerBackend` [获取该标识符](scheduler/SchedulerBackend.md#applicationId))。
 
-NOTE: 从 `SparkContext` 获取 SparkContext.md#applicationAttemptId[Spark 应用程序执行尝试的唯一标识符]时，以及 spark-history-server:EventLoggingListener.md#creating-instance[创建] `EventLoggingListener` 时，会使用 `_applicationAttemptId`。
+!!! note
+
+    Spark 应用程序的唯一标识符用于初始化 [SparkUI](webui/SparkUI.md#setAppId) 和 [BlockManager](storage/BlockManager.md#initialize)。
+
+!!! note
+
+    从 `SparkContext` 获取 [Spark 应用程序执行尝试的唯一标识符](SparkContext.md)时，以及[创建](history-server/EventLoggingListener.md#creating-instance) `EventLoggingListener` 时，会使用 `_applicationAttemptId`。
 
 ## <span id="spark.app.id"> 在 SparkConf 中设置 Spark 属性 spark.app.id { #setting-sparkappid-spark-property-in-sparkconf }
 
-`SparkContext` 把属性 SparkConf.md#spark.app.id[spark.app.id] 设为 <<_applicationId, Spark 应用程序的唯一标识符>>，如果启用了 SparkUI，还会 spark-webui-SparkUI.md#setAppId[把它传给 `SparkUI`]。
+`SparkContext` 把属性 [spark.app.id](SparkConf.md) 设为 [Spark 应用程序的唯一标识符](#_applicationId)，如果启用了 SparkUI，还会[把它传给 `SparkUI`](webui/SparkUI.md#setAppId)。
 
 ## <span id="spark.ui.proxyBase"> spark.ui.proxyBase { #sparkuiproxybase }
 
@@ -325,14 +331,14 @@ NOTE: 从 `SparkContext` 获取 SparkContext.md#applicationAttemptId[Spark 应�
 
 ## 初始化 BlockManager { #initializing-blockmanager }
 
-使用 `_applicationId` storage:BlockManager.md#initialize[初始化 driver 的 BlockManager]。
+使用 `_applicationId` [初始化 driver 的 BlockManager](storage/BlockManager.md#initialize)。
 
 ## <span id="metricsSystem"> 启动 MetricsSystem { #starting-metricssystem }
 
 `SparkContext` 以配置属性 [spark.metrics.staticSources.enabled](metrics/configuration-properties.md#spark.metrics.staticSources.enabled) 的值调用 `MetricsSystem` 的 [start](metrics/MetricsSystem.md#start)。
 
 !!! NOTE
-    `SparkContext` 在<<spark.app.id, 设置 Spark 属性 spark.app.id>>之后才启动 `MetricsSystem`，因为 `MetricsSystem` 要用它[为指标源构建唯一标识符](metrics/MetricsSystem.md#buildRegistryName)。
+    `SparkContext` 在[设置 Spark 属性 spark.app.id](#spark.app.id)之后才启动 `MetricsSystem`，因为 `MetricsSystem` 要用它[为指标源构建唯一标识符](metrics/MetricsSystem.md#buildRegistryName)。
 
 ## <span id="attach-handlers"> 把 Servlet 处理器挂载到 Web UI { #attaching-servlet-handlers-to-web-ui }
 
@@ -382,17 +388,19 @@ _executorAllocationManager: Option[ExecutorAllocationManager]
 
 ## <span id="postEnvironmentUpdate"> postEnvironmentUpdate { #postenvironmentupdate }
 
-调用 `postEnvironmentUpdate`，在 scheduler:LiveListenerBus.md[] 上发布 SparkListener.md#SparkListenerEnvironmentUpdate[SparkListenerEnvironmentUpdate] 消息，其中包含任务调度器的调度模式、已添加的 jar 包及其他文件的路径以及其他环境细节。
+调用 `postEnvironmentUpdate`，在 [LiveListenerBus](scheduler/LiveListenerBus.md) 上发布 [SparkListenerEnvironmentUpdate](SparkListener.md) 消息，其中包含任务调度器的调度模式、已添加的 jar 包及其他文件的路径以及其他环境细节。
 
 ## <span id="postApplicationStart"> postApplicationStart { #postapplicationstart }
 
-通过内部方法 `postApplicationStart` 向 scheduler:LiveListenerBus.md[] 发布 SparkListener.md#SparkListenerApplicationStart[SparkListenerApplicationStart] 消息。
+通过内部方法 `postApplicationStart` 向 [LiveListenerBus](scheduler/LiveListenerBus.md) 发布 [SparkListenerApplicationStart](SparkListener.md) 消息。
 
 ## <span id="postStartHook"> postStartHook { #poststarthook }
 
-scheduler:TaskScheduler.md#postStartHook[通知 `TaskScheduler`：`SparkContext` 已基本完成初始化]。
+[通知 `TaskScheduler`：`SparkContext` 已基本完成初始化](scheduler/TaskScheduler.md#postStartHook)。
 
-NOTE: scheduler:TaskScheduler.md#postStartHook[TaskScheduler.postStartHook] 默认什么也不做，但自定义实现会提供更高级的功能，例如 `TaskSchedulerImpl` 会 scheduler:TaskSchedulerImpl.md#postStartHook[阻塞当前线程，直到 `SchedulerBackend` 就绪]。对于 `cluster` 部署模式下的 Spark on YARN，还有 `YarnClusterScheduler`。
+!!! note
+
+    [TaskScheduler.postStartHook](scheduler/TaskScheduler.md#postStartHook) 默认什么也不做，但自定义实现会提供更高级的功能，例如 `TaskSchedulerImpl` 会[阻塞当前线程，直到 `SchedulerBackend` 就绪](scheduler/TaskSchedulerImpl.md#postStartHook)。对于 `cluster` 部署模式下的 Spark on YARN，还有 `YarnClusterScheduler`。
 
 ## 注册指标源 { #registering-metrics-sources }
 
@@ -412,19 +420,27 @@ NOTE: scheduler:TaskScheduler.md#postStartHook[TaskScheduler.postStartHook] 默�
 Adding shutdown hook
 ```
 
-CAUTION: FIXME ShutdownHookManager.addShutdownHook()
+!!! caution
+
+    FIXME ShutdownHookManager.addShutdownHook()
 
 任何非致命异常都会导致 SparkContext 实例终止。
 
-CAUTION: FIXME `NonFatal` 在 Scala 中表示什么？
+!!! caution
 
-CAUTION: FIXME 待完成
+    FIXME `NonFatal` 在 Scala 中表示什么？
+
+!!! caution
+
+    FIXME 待完成
 
 ## <span id="nextShuffleId"><span id="nextRddId"> 初始化内部计数器 nextShuffleId 和 nextRddId { #initializing-nextshuffleid-and-nextrddid-internal-counters }
 
 `nextShuffleId` 和 `nextRddId` 从 `0` 开始。
 
-CAUTION: FIXME `nextShuffleId` 和 `nextRddId` 在哪里使用？
+!!! caution
+
+    FIXME `nextShuffleId` 和 `nextRddId` 在哪里使用？
 
 至此，新的 SparkContext 实例已创建完毕，可以投入使用。
 
@@ -435,7 +451,7 @@ getClusterManager(
   url: String): Option[ExternalClusterManager]
 ```
 
-`getClusterManager` 加载 scheduler:ExternalClusterManager.md#canCreate[能够处理输入 `url`] 的 scheduler:ExternalClusterManager.md[]。
+`getClusterManager` 加载[能够处理输入 `url`](scheduler/ExternalClusterManager.md#canCreate) 的 [ExternalClusterManager](scheduler/ExternalClusterManager.md)。
 
 如果有两个或更多外部集群管理器都能处理 `url`，会抛出 `SparkException`：
 
@@ -443,9 +459,13 @@ getClusterManager(
 Multiple Cluster Managers ([serviceLoaders]) registered for the url [url].
 ```
 
-NOTE: `getClusterManager` 使用 Java 的 [ServiceLoader.load](https://docs.oracle.com/javase/8/docs/api/java/util/ServiceLoader.html#load-java.lang.Class-java.lang.ClassLoader-) 方法。
+!!! note
 
-NOTE: SparkContext.md#createTaskScheduler[为 driver 创建 `SchedulerBackend` 和 `TaskScheduler`] 时，会使用 `getClusterManager` 为 master URL 查找集群管理器。
+    `getClusterManager` 使用 Java 的 [ServiceLoader.load](https://docs.oracle.com/javase/8/docs/api/java/util/ServiceLoader.html#load-java.lang.Class-java.lang.ClassLoader-) 方法。
+
+!!! note
+
+    [为 driver 创建 `SchedulerBackend` 和 `TaskScheduler`](SparkContext.md#createTaskScheduler) 时，会使用 `getClusterManager` 为 master URL 查找集群管理器。
 
 ## <span id="setupAndStartListenerBus"> setupAndStartListenerBus { #setupandstartlistenerbus }
 
@@ -453,14 +473,14 @@ NOTE: SparkContext.md#createTaskScheduler[为 driver 创建 `SchedulerBackend` �
 setupAndStartListenerBus(): Unit
 ```
 
-`setupAndStartListenerBus` 是一个内部方法，它从当前的 SparkConf.md[SparkConf] 读取配置属性 configuration-properties.md#spark.extraListeners[spark.extraListeners]，用来创建并注册 [SparkListenerInterface](SparkListenerInterface.md) 监听器。
+`setupAndStartListenerBus` 是一个内部方法，它从当前的 [SparkConf](SparkConf.md) 读取配置属性 [spark.extraListeners](configuration-properties.md#spark.extraListeners)，用来创建并注册 [SparkListenerInterface](SparkListenerInterface.md) 监听器。
 
 它要求指定的类实现 `SparkListenerInterface` 接口，并具有以下构造函数之一（按此顺序查找）：
 
-* 接受 SparkConf.md[SparkConf] 的单参数构造函数
+* 接受 [SparkConf](SparkConf.md) 的单参数构造函数
 * 无参构造函数
 
-`setupAndStartListenerBus` scheduler:LiveListenerBus.md#ListenerBus-addListener[注册每个监听器类]。
+`setupAndStartListenerBus` [注册每个监听器类](scheduler/LiveListenerBus.md)。
 
 日志中会出现以下 INFO 消息：
 
@@ -468,9 +488,9 @@ setupAndStartListenerBus(): Unit
 INFO Registered listener [className]
 ```
 
-它会 scheduler:LiveListenerBus.md#start[启动 LiveListenerBus]，并把这一状态记录到内部字段 `_listenerBusStarted` 中。
+它会[启动 LiveListenerBus](scheduler/LiveListenerBus.md#start)，并把这一状态记录到内部字段 `_listenerBusStarted` 中。
 
-如果配置属性 configuration-properties.md#spark.extraListeners[spark.extraListeners] 指定的某个类既没有仅接受一个 `SparkConf` 参数的构造函数，也没有无参构造函数，会抛出带有以下消息的 `SparkException`：
+如果配置属性 [spark.extraListeners](configuration-properties.md#spark.extraListeners) 指定的某个类既没有仅接受一个 `SparkConf` 参数的构造函数，也没有无参构造函数，会抛出带有以下消息的 `SparkException`：
 
 ```text
 [className] did not have a zero-argument constructor or a single-argument constructor that accepts SparkConf. Note: if the class is defined inside of another Scala class, then its constructors may accept an implicit parameter that references the enclosing class; in this case, you must define the listener as a top-level class in order to prevent this extra parameter from breaking Spark's ability to find a valid constructor.
