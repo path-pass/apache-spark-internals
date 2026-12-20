@@ -1,303 +1,303 @@
-# SparkListenerInterface
+# SparkListenerInterface { #sparklistenerinterface }
 
-`SparkListenerInterface` is an abstraction of [event listeners](#implementations) (that `SparkListenerBus` notifies about [scheduling events](SparkListenerBus.md#doPostEvent)).
+`SparkListenerInterface` 是[事件监听器](#implementations)的抽象，`SparkListenerBus` 会把[调度事件](SparkListenerBus.md#doPostEvent)通知给这些监听器。
 
-`SparkListenerInterface` is a way to intercept scheduling events from the Spark Scheduler that are emitted over the course of execution of a Spark application.
+`SparkListenerInterface` 用于拦截 Spark 调度器在 Spark 应用程序执行过程中发出的调度事件。
 
-`SparkListenerInterface` is used heavily to manage communication between internal components in the distributed environment for a Spark application (e.g. [web UI](webui/index.md), [event persistence for History Server](history-server/EventLoggingListener.md), [dynamic allocation of executors](dynamic-allocation/ExecutorAllocationManager.md), [keeping track of executors](HeartbeatReceiver.md)).
+在 Spark 应用程序的分布式环境中，`SparkListenerInterface` 被大量用于管理内部组件之间的通信（例如 [web UI](webui/index.md)、[为历史服务器持久化事件](history-server/EventLoggingListener.md)、[Executor 动态分配](dynamic-allocation/ExecutorAllocationManager.md)、[跟踪 executor](HeartbeatReceiver.md)）。
 
-`SparkListenerInterface` can be registered in a Spark application using [SparkContext.addSparkListener](SparkContext.md#addSparkListener) method or [spark.extraListeners](configuration-properties.md#spark.extraListeners) configuration property.
+可以通过 [SparkContext.addSparkListener](SparkContext.md#addSparkListener) 方法或配置属性 [spark.extraListeners](configuration-properties.md#spark.extraListeners)，在 Spark 应用程序中注册 `SparkListenerInterface`。
 
 !!! tip
-    Enable `INFO` logging level for [org.apache.spark.SparkContext](SparkContext.md#logging) logger to see what and when custom Spark listeners are registered.
+    为 [org.apache.spark.SparkContext](SparkContext.md#logging) logger 启用 `INFO` 日志级别，即可查看注册了哪些自定义 Spark 监听器以及注册时间。
 
-## <span id="onApplicationEnd"> onApplicationEnd
+## <span id="onApplicationEnd"> onApplicationEnd { #onapplicationend }
 
 ```scala
 onApplicationEnd(
   applicationEnd: SparkListenerApplicationEnd): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerApplicationEnd event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerApplicationEnd 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onApplicationStart"> onApplicationStart
+## <span id="onApplicationStart"> onApplicationStart { #onapplicationstart }
 
 ```scala
 onApplicationStart(
   applicationStart: SparkListenerApplicationStart): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerApplicationStart event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerApplicationStart 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onBlockManagerAdded"> onBlockManagerAdded
+## <span id="onBlockManagerAdded"> onBlockManagerAdded { #onblockmanageradded }
 
 ```scala
 onBlockManagerAdded(
   blockManagerAdded: SparkListenerBlockManagerAdded): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerBlockManagerAdded event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerBlockManagerAdded 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onBlockManagerRemoved"> onBlockManagerRemoved
+## <span id="onBlockManagerRemoved"> onBlockManagerRemoved { #onblockmanagerremoved }
 
 ```scala
 onBlockManagerRemoved(
   blockManagerRemoved: SparkListenerBlockManagerRemoved): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerBlockManagerRemoved event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerBlockManagerRemoved 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onBlockUpdated"> onBlockUpdated
+## <span id="onBlockUpdated"> onBlockUpdated { #onblockupdated }
 
 ```scala
 onBlockUpdated(
   blockUpdated: SparkListenerBlockUpdated): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerBlockUpdated event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerBlockUpdated 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onEnvironmentUpdate"> onEnvironmentUpdate
+## <span id="onEnvironmentUpdate"> onEnvironmentUpdate { #onenvironmentupdate }
 
 ```scala
 onEnvironmentUpdate(
   environmentUpdate: SparkListenerEnvironmentUpdate): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerEnvironmentUpdate event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerEnvironmentUpdate 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onExecutorAdded"> onExecutorAdded
+## <span id="onExecutorAdded"> onExecutorAdded { #onexecutoradded }
 
 ```scala
 onExecutorAdded(
   executorAdded: SparkListenerExecutorAdded): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerExecutorAdded event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerExecutorAdded 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onExecutorBlacklisted"> onExecutorBlacklisted
+## <span id="onExecutorBlacklisted"> onExecutorBlacklisted { #onexecutorblacklisted }
 
 ```scala
 onExecutorBlacklisted(
   executorBlacklisted: SparkListenerExecutorBlacklisted): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerExecutorBlacklisted event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerExecutorBlacklisted 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onExecutorBlacklistedForStage"> onExecutorBlacklistedForStage
+## <span id="onExecutorBlacklistedForStage"> onExecutorBlacklistedForStage { #onexecutorblacklistedforstage }
 
 ```scala
 onExecutorBlacklistedForStage(
   executorBlacklistedForStage: SparkListenerExecutorBlacklistedForStage): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerExecutorBlacklistedForStage event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerExecutorBlacklistedForStage 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onExecutorMetricsUpdate"> onExecutorMetricsUpdate
+## <span id="onExecutorMetricsUpdate"> onExecutorMetricsUpdate { #onexecutormetricsupdate }
 
 ```scala
 onExecutorMetricsUpdate(
   executorMetricsUpdate: SparkListenerExecutorMetricsUpdate): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerExecutorMetricsUpdate event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerExecutorMetricsUpdate 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onExecutorRemoved"> onExecutorRemoved
+## <span id="onExecutorRemoved"> onExecutorRemoved { #onexecutorremoved }
 
 ```scala
 onExecutorRemoved(
   executorRemoved: SparkListenerExecutorRemoved): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerExecutorRemoved event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerExecutorRemoved 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onExecutorUnblacklisted"> onExecutorUnblacklisted
+## <span id="onExecutorUnblacklisted"> onExecutorUnblacklisted { #onexecutorunblacklisted }
 
 ```scala
 onExecutorUnblacklisted(
   executorUnblacklisted: SparkListenerExecutorUnblacklisted): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerExecutorUnblacklisted event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerExecutorUnblacklisted 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onJobEnd"> onJobEnd
+## <span id="onJobEnd"> onJobEnd { #onjobend }
 
 ```scala
 onJobEnd(
   jobEnd: SparkListenerJobEnd): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerJobEnd event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerJobEnd 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onJobStart"> onJobStart
+## <span id="onJobStart"> onJobStart { #onjobstart }
 
 ```scala
 onJobStart(
   jobStart: SparkListenerJobStart): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerJobStart event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerJobStart 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onNodeBlacklisted"> onNodeBlacklisted
+## <span id="onNodeBlacklisted"> onNodeBlacklisted { #onnodeblacklisted }
 
 ```scala
 onNodeBlacklisted(
   nodeBlacklisted: SparkListenerNodeBlacklisted): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerNodeBlacklisted event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerNodeBlacklisted 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onNodeBlacklistedForStage"> onNodeBlacklistedForStage
+## <span id="onNodeBlacklistedForStage"> onNodeBlacklistedForStage { #onnodeblacklistedforstage }
 
 ```scala
 onNodeBlacklistedForStage(
   nodeBlacklistedForStage: SparkListenerNodeBlacklistedForStage): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerNodeBlacklistedForStage event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerNodeBlacklistedForStage 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onNodeUnblacklisted"> onNodeUnblacklisted
+## <span id="onNodeUnblacklisted"> onNodeUnblacklisted { #onnodeunblacklisted }
 
 ```scala
 onNodeUnblacklisted(
   nodeUnblacklisted: SparkListenerNodeUnblacklisted): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerNodeUnblacklisted event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerNodeUnblacklisted 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onOtherEvent"> onOtherEvent
+## <span id="onOtherEvent"> onOtherEvent { #onotherevent }
 
 ```scala
 onOtherEvent(
   event: SparkListenerEvent): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a custom SparkListenerEvent](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布自定义 SparkListenerEvent](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onSpeculativeTaskSubmitted"> onSpeculativeTaskSubmitted
+## <span id="onSpeculativeTaskSubmitted"> onSpeculativeTaskSubmitted { #onspeculativetasksubmitted }
 
 ```scala
 onSpeculativeTaskSubmitted(
   speculativeTask: SparkListenerSpeculativeTaskSubmitted): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerSpeculativeTaskSubmitted event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerSpeculativeTaskSubmitted 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onStageCompleted"> onStageCompleted
+## <span id="onStageCompleted"> onStageCompleted { #onstagecompleted }
 
 ```scala
 onStageCompleted(
   stageCompleted: SparkListenerStageCompleted): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerStageCompleted event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerStageCompleted 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onStageExecutorMetrics"> onStageExecutorMetrics
+## <span id="onStageExecutorMetrics"> onStageExecutorMetrics { #onstageexecutormetrics }
 
 ```scala
 onStageExecutorMetrics(
   executorMetrics: SparkListenerStageExecutorMetrics): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerStageExecutorMetrics event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerStageExecutorMetrics 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onStageSubmitted"> onStageSubmitted
+## <span id="onStageSubmitted"> onStageSubmitted { #onstagesubmitted }
 
 ```scala
 onStageSubmitted(
   stageSubmitted: SparkListenerStageSubmitted): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerStageSubmitted event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerStageSubmitted 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onTaskEnd"> onTaskEnd
+## <span id="onTaskEnd"> onTaskEnd { #ontaskend }
 
 ```scala
 onTaskEnd(
   taskEnd: SparkListenerTaskEnd): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerTaskEnd event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerTaskEnd 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onTaskGettingResult"> onTaskGettingResult
+## <span id="onTaskGettingResult"> onTaskGettingResult { #ontaskgettingresult }
 
 ```scala
 onTaskGettingResult(
   taskGettingResult: SparkListenerTaskGettingResult): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerTaskGettingResult event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerTaskGettingResult 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onTaskStart"> onTaskStart
+## <span id="onTaskStart"> onTaskStart { #ontaskstart }
 
 ```scala
 onTaskStart(
   taskStart: SparkListenerTaskStart): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerTaskStart event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerTaskStart 事件](SparkListenerBus.md#doPostEvent)时
 
-## <span id="onUnpersistRDD"> onUnpersistRDD
+## <span id="onUnpersistRDD"> onUnpersistRDD { #onunpersistrdd }
 
 ```scala
 onUnpersistRDD(
   unpersistRDD: SparkListenerUnpersistRDD): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkListenerBus` is requested to [post a SparkListenerUnpersistRDD event](SparkListenerBus.md#doPostEvent)
+* 请求 `SparkListenerBus` [发布 SparkListenerUnpersistRDD 事件](SparkListenerBus.md#doPostEvent)时
 
-## Implementations
+## 实现 { #implementations }
 
 * EventFilterBuilder
 * SparkFirehoseListener

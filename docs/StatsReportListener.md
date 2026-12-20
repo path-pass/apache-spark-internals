@@ -3,30 +3,30 @@ tags:
   - DeveloperApi
 ---
 
-# StatsReportListener &mdash; Logging Summary Statistics
+# StatsReportListener：记录汇总统计信息 { #statsreportlistener-logging-summary-statistics }
 
-`org.apache.spark.scheduler.StatsReportListener` (see https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.scheduler.StatsReportListener[the listener's scaladoc]) is a SparkListener.md[] that logs summary statistics when each stage completes.
+`org.apache.spark.scheduler.StatsReportListener`（参见 [该监听器的 scaladoc](https://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.scheduler.StatsReportListener)）是一种 SparkListener.md[]，在每个阶段完成时记录汇总统计信息。
 
-`StatsReportListener` listens to [SparkListenerTaskEnd](SparkListenerTaskEnd.md) and [SparkListenerStageCompleted](SparkListener.md#SparkListenerStageCompleted) events and prints them out at `INFO` logging level.
+`StatsReportListener` 监听 [SparkListenerTaskEnd](SparkListenerTaskEnd.md) 和 [SparkListenerStageCompleted](SparkListener.md#SparkListenerStageCompleted) 事件，并以 `INFO` 日志级别打印出来。
 
 [TIP]
 ====
-Enable `INFO` logging level for `org.apache.spark.scheduler.StatsReportListener` logger to see Spark events.
+为 `org.apache.spark.scheduler.StatsReportListener` logger 启用 `INFO` 日志级别，即可查看 Spark 事件。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```
 log4j.logger.org.apache.spark.scheduler.StatsReportListener=INFO
 ```
 
-Refer to spark-logging.md[Logging].
+参见 spark-logging.md[日志]。 { #refer-to-spark-loggingmdlogging }
 ====
 
-=== [[onStageCompleted]] Intercepting Stage Completed Events -- `onStageCompleted` Callback
+=== [[onStageCompleted]] 拦截阶段完成事件：`onStageCompleted` 回调
 
 CAUTION: FIXME
 
-=== [[example]] Example
+=== [[example]] 示例
 
 ```
 $ ./bin/spark-shell -c spark.extraListeners=org.apache.spark.scheduler.StatsReportListener
