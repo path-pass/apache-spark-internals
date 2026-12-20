@@ -1,58 +1,58 @@
 = DeserializationStream
 
-*DeserializationStream* is an abstraction of streams for reading serialized objects.
+*DeserializationStream* 是用于读取序列化对象的流的抽象。
 
-== [[readObject]] readObject Method
+== [[readObject]] readObject 方法
 
 [source, scala]
 ----
 readObject[T: ClassTag](): T
 ----
 
-readObject...FIXME
+readObject……FIXME
 
-readObject is used when...FIXME
+以下情况会使用 readObject……FIXME
 
-== [[readKey]] readKey Method
+== [[readKey]] readKey 方法
 
 [source, scala]
 ----
 readKey[T: ClassTag](): T
 ----
 
-readKey <<readObject, reads the object>> representing the key of a key-value record.
+readKey <<readObject, 读取>>表示键值记录中键的对象。
 
-readKey is used when...FIXME
+以下情况会使用 readKey……FIXME
 
-== [[readValue]] readValue Method
+== [[readValue]] readValue 方法
 
 [source, scala]
 ----
 readValue[T: ClassTag](): T
 ----
 
-readValue <<readObject, reads the object>> representing the value of a key-value record.
+readValue <<readObject, 读取>>表示键值记录中值的对象。
 
-readValue is used when...FIXME
+以下情况会使用 readValue……FIXME
 
-== [[asIterator]] asIterator Method
+== [[asIterator]] asIterator 方法
 
 [source, scala]
 ----
 asIterator: Iterator[Any]
 ----
 
-asIterator...FIXME
+asIterator……FIXME
 
-asIterator is used when...FIXME
+以下情况会使用 asIterator……FIXME
 
-== [[asKeyValueIterator]] asKeyValueIterator Method
+== [[asKeyValueIterator]] asKeyValueIterator 方法
 
 [source, scala]
 ----
 asKeyValueIterator: Iterator[Any]
 ----
 
-asKeyValueIterator...FIXME
+asKeyValueIterator……FIXME
 
-asKeyValueIterator is used when...FIXME
+以下情况会使用 asKeyValueIterator……FIXME

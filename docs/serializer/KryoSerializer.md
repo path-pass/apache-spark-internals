@@ -1,86 +1,86 @@
-# KryoSerializer
+# KryoSerializer { #kryoserializer }
 
-`KryoSerializer` is a [Serializer](Serializer.md) that uses the [Kryo serialization library](https://github.com/EsotericSoftware/kryo).
+`KryoSerializer` 是使用 [Kryo 序列化库](https://github.com/EsotericSoftware/kryo)的 [Serializer](Serializer.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`KryoSerializer` takes the following to be created:
+创建 `KryoSerializer` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 
-`KryoSerializer` is created when:
+以下情况会创建 `KryoSerializer`：
 
-* `SerializerManager` is [created](SerializerManager.md#kryoSerializer)
-* `SparkConf` is requested to [registerKryoClasses](../SparkConf.md#registerKryoClasses)
-* `SerializerSupport` (Spark SQL) is requested for a [SerializerInstance](SerializerInstance.md)
+* [创建](SerializerManager.md#kryoSerializer) `SerializerManager` 时
+* 调用 `SparkConf` 的 [registerKryoClasses](../SparkConf.md#registerKryoClasses) 时
+* 从 `SerializerSupport`（Spark SQL）获取 [SerializerInstance](SerializerInstance.md) 时
 
-## <span id="useUnsafe"> useUnsafe Flag
+## <span id="useUnsafe"> useUnsafe 标志 { #useunsafe-flag }
 
-`KryoSerializer` uses the [spark.kryo.unsafe](../configuration-properties.md#spark.kryo.unsafe) configuration property for `useUnsafe` flag (initialized when `KryoSerializer` is [created](#creating-instance)).
+`KryoSerializer` 用配置属性 [spark.kryo.unsafe](../configuration-properties.md#spark.kryo.unsafe) 设置 `useUnsafe` 标志，该标志在[创建](#creating-instance) `KryoSerializer` 时初始化。
 
-`useUnsafe` is used when `KryoSerializer` is requested to create the following:
+请求 `KryoSerializer` 创建以下对象时，会使用 `useUnsafe`：
 
 * [KryoSerializerInstance](#newInstance)
 * [KryoOutput](#newKryoOutput)
 
-## <span id="newInstance"> Creating New SerializerInstance
+## <span id="newInstance"> 创建新的 SerializerInstance { #creating-new-serializerinstance }
 
 ```scala
 newInstance(): SerializerInstance
 ```
 
-`newInstance` is part of the [Serializer](Serializer.md#newInstance) abstraction.
+`newInstance` 是 [Serializer](Serializer.md#newInstance) 抽象的一部分。
 
-`newInstance` creates a [KryoSerializerInstance](KryoSerializerInstance.md) with this `KryoSerializer` (and the [useUnsafe](#useUnsafe) and [usePool](#usePool) flags).
+`newInstance` 用该 `KryoSerializer` 以及 [useUnsafe](#useUnsafe) 和 [usePool](#usePool) 标志创建一个 [KryoSerializerInstance](KryoSerializerInstance.md)。
 
-## <span id="newKryoOutput"> newKryoOutput
+## <span id="newKryoOutput"> newKryoOutput { #newkryooutput }
 
 ```scala
 newKryoOutput(): KryoOutput
 ```
 
-`newKryoOutput`...FIXME
+`newKryoOutput`……FIXME
 
-`newKryoOutput` is used when:
+以下情况会使用 `newKryoOutput`：
 
-* `KryoSerializerInstance` is requested for the [output](KryoSerializerInstance.md#output)
+* 从 `KryoSerializerInstance` 获取 [output](KryoSerializerInstance.md#output) 时
 
-## <span id="newKryo"> newKryo
+## <span id="newKryo"> newKryo { #newkryo }
 
 ```scala
 newKryo(): Kryo
 ```
 
-`newKryo`...FIXME
+`newKryo`……FIXME
 
-`newKryo` is used when:
+以下情况会使用 `newKryo`：
 
-* `KryoSerializer` is requested for a [KryoFactory](#factory)
-* `KryoSerializerInstance` is requested to [borrowKryo](KryoSerializerInstance.md#borrowKryo)
+* 从 `KryoSerializer` 获取 [KryoFactory](#factory) 时
+* 调用 `KryoSerializerInstance` 的 [borrowKryo](KryoSerializerInstance.md#borrowKryo) 时
 
-## <span id="factory"> KryoFactory
+## <span id="factory"> KryoFactory { #kryofactory }
 
 ```scala
 factory: KryoFactory
 ```
 
-`KryoSerializer` creates a `KryoFactory` lazily (on demand and once only) for [internalPool](#internalPool).
+`KryoSerializer` 为 [internalPool](#internalPool) 惰性地（按需且只一次）创建一个 `KryoFactory`。
 
-## <span id="internalPool"> KryoPool
+## <span id="internalPool"> KryoPool { #kryopool }
 
-`KryoSerializer` creates a custom `KryoPool` lazily (on demand and once only).
+`KryoSerializer` 惰性地（按需且只一次）创建一个自定义的 `KryoPool`。
 
-`KryoPool` is used when:
+以下情况会使用 `KryoPool`：
 
 * [pool](#pool)
 * [setDefaultClassLoader](#setDefaultClassLoader)
 
-## <span id="supportsRelocationOfSerializedObjects"> supportsRelocationOfSerializedObjects
+## <span id="supportsRelocationOfSerializedObjects"> supportsRelocationOfSerializedObjects { #supportsrelocationofserializedobjects }
 
 ```scala
 supportsRelocationOfSerializedObjects: Boolean
 ```
 
-`supportsRelocationOfSerializedObjects` is part of the [Serializer](Serializer.md#supportsRelocationOfSerializedObjects) abstraction.
+`supportsRelocationOfSerializedObjects` 是 [Serializer](Serializer.md#supportsRelocationOfSerializedObjects) 抽象的一部分。
 
-`supportsRelocationOfSerializedObjects` [creates a new SerializerInstance](#newInstance) (that is assumed to be a [KryoSerializerInstance](KryoSerializerInstance.md)) and requests it to [get the value of the autoReset field](KryoSerializerInstance.md#getAutoReset).
+`supportsRelocationOfSerializedObjects` [创建一个新的 SerializerInstance](#newInstance)（假定它是 [KryoSerializerInstance](KryoSerializerInstance.md)），并请求它[获取 autoReset 字段的值](KryoSerializerInstance.md#getAutoReset)。

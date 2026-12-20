@@ -1,65 +1,65 @@
-# Serializer
+# Serializer { #serializer }
 
-`Serializer` is an [abstraction](#contract) of [serializers](#implementations) for serialization and deserialization of [tasks](#SparkEnv-closureSerializer) (closures) and [data blocks](#SparkEnv-serializer) in a Spark application.
+`Serializer` 是[序列化器](#implementations)的[抽象](#contract)，用于在 Spark 应用程序中序列化和反序列化[任务](#SparkEnv-closureSerializer)（闭包）和[数据块](#SparkEnv-serializer)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="newInstance"> Creating New SerializerInstance
+### <span id="newInstance"> 创建新的 SerializerInstance { #creating-new-serializerinstance }
 
 ```scala
 newInstance(): SerializerInstance
 ```
 
-Creates a new [SerializerInstance](SerializerInstance.md)
+创建一个新的 [SerializerInstance](SerializerInstance.md)
 
-Used when:
+以下情况会使用：
 
-* `Task` is [created](../scheduler/Task.md#serializedTaskMetrics) (only used in tests)
-* `SerializerSupport` (Spark SQL) utility is used to `newSerializer`
-* `RangePartitioner` is requested to [writeObject](../rdd/RangePartitioner.md#writeObject) and [readObject](../rdd/RangePartitioner.md#readObject)
-* `TorrentBroadcast` utility is used to [blockifyObject](../broadcast-variables/TorrentBroadcast.md#blockifyObject) and [unBlockifyObject](../broadcast-variables/TorrentBroadcast.md#unBlockifyObject)
-* `TaskRunner` is requested to [run](../executor/TaskRunner.md#run)
-* `NettyBlockRpcServer` is requested to [deserializeMetadata](../storage/NettyBlockRpcServer.md#deserializeMetadata)
-* `NettyBlockTransferService` is requested to [uploadBlock](../storage/NettyBlockTransferService.md#uploadBlock)
-* `PairRDDFunctions` is requested to...FIXME
-* `ParallelCollectionPartition` is requested to...FIXME
-* `RDD` is requested to...FIXME
-* `ReliableCheckpointRDD` utility is used to...FIXME
-* `NettyRpcEnvFactory` is requested to [create a RpcEnv](../rpc/NettyRpcEnvFactory.md#create)
-* `DAGScheduler` is [created](../scheduler/DAGScheduler.md#closureSerializer)
-* _others_
+* [创建](../scheduler/Task.md#serializedTaskMetrics) `Task` 时（仅用于测试）
+* 使用 `SerializerSupport`（Spark SQL）工具执行 `newSerializer` 时
+* 调用 `RangePartitioner` 的 [writeObject](../rdd/RangePartitioner.md#writeObject) 和 [readObject](../rdd/RangePartitioner.md#readObject) 时
+* 使用 `TorrentBroadcast` 工具执行 [blockifyObject](../broadcast-variables/TorrentBroadcast.md#blockifyObject) 和 [unBlockifyObject](../broadcast-variables/TorrentBroadcast.md#unBlockifyObject) 时
+* 调用 `TaskRunner` 的 [run](../executor/TaskRunner.md#run) 时
+* 调用 `NettyBlockRpcServer` 的 [deserializeMetadata](../storage/NettyBlockRpcServer.md#deserializeMetadata) 时
+* 调用 `NettyBlockTransferService` 的 [uploadBlock](../storage/NettyBlockTransferService.md#uploadBlock) 时
+* 请求 `PairRDDFunctions`……FIXME
+* 请求 `ParallelCollectionPartition`……FIXME
+* 请求 `RDD`……FIXME
+* 使用 `ReliableCheckpointRDD` 工具……FIXME
+* 请求 `NettyRpcEnvFactory` [创建 RpcEnv](../rpc/NettyRpcEnvFactory.md#create)时
+* [创建](../scheduler/DAGScheduler.md#closureSerializer) `DAGScheduler` 时
+* _其他_
 
-## Implementations
+## 实现 { #implementations }
 
 * `JavaSerializer`
 * [KryoSerializer](KryoSerializer.md)
 * `UnsafeRowSerializer` ([Spark SQL]({{ book.spark_sql }}/UnsafeRowSerializer))
 
-## Accessing Serializer
+## 访问 Serializer { #accessing-serializer }
 
-`Serializer` is available using [SparkEnv](../SparkEnv.md) as the [closureSerializer](../SparkEnv.md#closureSerializer) and [serializer](../SparkEnv.md#serializer).
+可以通过 [SparkEnv](../SparkEnv.md) 以 [closureSerializer](../SparkEnv.md#closureSerializer) 和 [serializer](../SparkEnv.md#serializer) 的形式获取 `Serializer`。
 
-### <span id="SparkEnv-closureSerializer"> closureSerializer
+### <span id="SparkEnv-closureSerializer"> closureSerializer { #closureserializer }
 
 ```scala
 SparkEnv.get.closureSerializer
 ```
 
-### <span id="SparkEnv-serializer"> serializer
+### <span id="SparkEnv-serializer"> serializer { #serializer_1 }
 
 ```scala
 SparkEnv.get.serializer
 ```
 
-## <span id="supportsRelocationOfSerializedObjects"> Serialized Objects Relocation Requirements
+## <span id="supportsRelocationOfSerializedObjects"> 序列化对象的重定位要求 { #serialized-objects-relocation-requirements }
 
 ```scala
 supportsRelocationOfSerializedObjects: Boolean
 ```
 
-`supportsRelocationOfSerializedObjects` is disabled (`false`) by default.
+默认情况下，`supportsRelocationOfSerializedObjects` 处于禁用状态（`false`）。
 
-`supportsRelocationOfSerializedObjects` is used when:
+以下情况会使用 `supportsRelocationOfSerializedObjects`：
 
-* `BlockStoreShuffleReader` is requested to [fetchContinuousBlocksInBatch](../shuffle/BlockStoreShuffleReader.md#fetchContinuousBlocksInBatch)
-* `SortShuffleManager` is requested to [create a ShuffleHandle for a given ShuffleDependency](../shuffle/SortShuffleManager.md#registerShuffle) (and [checks out SerializedShuffleHandle requirements](../shuffle/SortShuffleManager.md#canUseSerializedShuffle))
+* 调用 `BlockStoreShuffleReader` 的 [fetchContinuousBlocksInBatch](../shuffle/BlockStoreShuffleReader.md#fetchContinuousBlocksInBatch) 时
+* 请求 `SortShuffleManager` [为给定的 ShuffleDependency 创建 ShuffleHandle](../shuffle/SortShuffleManager.md#registerShuffle)（并[检查 SerializedShuffleHandle 的使用条件](../shuffle/SortShuffleManager.md#canUseSerializedShuffle)）时

@@ -1,5 +1,5 @@
-# Serialization System
+# 序列化系统 { #serialization-system }
 
-**Serialization System** is a core component of Apache Spark with pluggable serializers for task closures and block data.
+**序列化系统** 是 Apache Spark 的核心组件，为任务闭包和数据块内容提供可插拔的序列化器。
 
-Serialization System uses [SerializerManager](SerializerManager.md) to select the [Serializer](Serializer.md) (based on [spark.serializer](../configuration-properties.md#spark.serializer) configuration property).
+序列化系统使用 [SerializerManager](SerializerManager.md)，根据配置属性 [spark.serializer](../configuration-properties.md#spark.serializer) 选择 [Serializer](Serializer.md)。

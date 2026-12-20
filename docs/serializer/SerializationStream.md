@@ -1,88 +1,88 @@
-# SerializationStream
+# SerializationStream { #serializationstream }
 
-`SerializationStream` is an [abstraction](#contract) of [serialized streams](#implementations) for [writing out serialized key-value records](#writeAll).
+`SerializationStream` 是[序列化流](#implementations)的[抽象](#contract)，用于[写出序列化的键值记录](#writeAll)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="close"> Closing Stream
+### <span id="close"> 关闭流 { #closing-stream }
 
 ```scala
 close(): Unit
 ```
 
-### <span id="flush"> Flushing Stream
+### <span id="flush"> 刷新流 { #flushing-stream }
 
 ```scala
 flush(): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `UnsafeShuffleWriter` is requested to [insert a record into a ShuffleExternalSorter](../shuffle/UnsafeShuffleWriter.md#insertRecordIntoSorter)
-* `DiskBlockObjectWriter` is requested to [commitAndGet](../storage/DiskBlockObjectWriter.md#commitAndGet)
+* 请求 `UnsafeShuffleWriter` [把记录插入 ShuffleExternalSorter](../shuffle/UnsafeShuffleWriter.md#insertRecordIntoSorter)时
+* 调用 `DiskBlockObjectWriter` 的 [commitAndGet](../storage/DiskBlockObjectWriter.md#commitAndGet) 时
 
-### <span id="writeObject"> Writing Out Object
+### <span id="writeObject"> 写出对象 { #writing-out-object }
 
 ```scala
 writeObject[T: ClassTag](
   t: T): SerializationStream
 ```
 
-Used when:
+以下情况会使用：
 
-* `MemoryStore` is requested to [putIteratorAsBytes](../storage/MemoryStore.md#putIteratorAsBytes)
-* `JavaSerializerInstance` is requested to [serialize](JavaSerializerInstance.md#serialize)
-* `RequestMessage` is requested to `serialize` (for [NettyRpcEnv](../rpc/NettyRpcEnv.md))
-* `ParallelCollectionPartition` is requested to `writeObject` (for [ParallelCollectionRDD](../rdd/ParallelCollectionRDD.md))
-* `ReliableRDDCheckpointData` is requested to [doCheckpoint](../rdd/ReliableRDDCheckpointData.md#doCheckpoint)
-* `TorrentBroadcast` is [created](../broadcast-variables/TorrentBroadcast.md) (and requested to [writeBlocks](../broadcast-variables/TorrentBroadcast.md#writeBlocks))
-* `RangePartitioner` is requested to [writeObject](../rdd/RangePartitioner.md#writeObject)
-* `SerializationStream` is requested to [writeKey](#writeKey), [writeValue](#writeValue) or [writeAll](#writeAll)
-* `FileSystemPersistenceEngine` is requested to `serializeIntoFile` (for Spark Standalone's `Master`)
+* 调用 `MemoryStore` 的 [putIteratorAsBytes](../storage/MemoryStore.md#putIteratorAsBytes) 时
+* 调用 `JavaSerializerInstance` 的 [serialize](JavaSerializerInstance.md#serialize) 时
+* （为 [NettyRpcEnv](../rpc/NettyRpcEnv.md)）调用 `RequestMessage` 的 `serialize` 时
+* （为 [ParallelCollectionRDD](../rdd/ParallelCollectionRDD.md)）调用 `ParallelCollectionPartition` 的 `writeObject` 时
+* 调用 `ReliableRDDCheckpointData` 的 [doCheckpoint](../rdd/ReliableRDDCheckpointData.md#doCheckpoint) 时
+* [创建](../broadcast-variables/TorrentBroadcast.md) `TorrentBroadcast`（并调用其 [writeBlocks](../broadcast-variables/TorrentBroadcast.md#writeBlocks)）时
+* 调用 `RangePartitioner` 的 [writeObject](../rdd/RangePartitioner.md#writeObject) 时
+* 调用 `SerializationStream` 的 [writeKey](#writeKey)、[writeValue](#writeValue) 或 [writeAll](#writeAll) 时
+* （为 Spark Standalone 的 `Master`）调用 `FileSystemPersistenceEngine` 的 `serializeIntoFile` 时
 
-## Implementations
+## 实现 { #implementations }
 
 * `JavaSerializationStream`
 * `KryoSerializationStream`
 
-## <span id="writeAll"> Writing Out All Records
+## <span id="writeAll"> 写出所有记录 { #writing-out-all-records }
 
 ```scala
 writeAll[T: ClassTag](
   iter: Iterator[T]): SerializationStream
 ```
 
-`writeAll` writes out records of the given iterator ([one by one as objects](#writeObject)).
+`writeAll` 把给定迭代器中的记录[逐个作为对象](#writeObject)写出。
 
-`writeAll` is used when:
+以下情况会使用 `writeAll`：
 
-* `ReliableCheckpointRDD` is requested to [doCheckpoint](../rdd/ReliableCheckpointRDD.md#doCheckpoint)
-* `SerializerManager` is requested to [dataSerializeStream](SerializerManager.md#dataSerializeStream) and [dataSerializeWithExplicitClassTag](SerializerManager.md#dataSerializeWithExplicitClassTag)
+* 调用 `ReliableCheckpointRDD` 的 [doCheckpoint](../rdd/ReliableCheckpointRDD.md#doCheckpoint) 时
+* 调用 `SerializerManager` 的 [dataSerializeStream](SerializerManager.md#dataSerializeStream) 和 [dataSerializeWithExplicitClassTag](SerializerManager.md#dataSerializeWithExplicitClassTag) 时
 
-## <span id="writeKey"> Writing Out Key
+## <span id="writeKey"> 写出键 { #writing-out-key }
 
 ```scala
 writeKey[T: ClassTag](
   key: T): SerializationStream
 ```
 
-[Writes out](#writeObject) the key
+[写出](#writeObject)键
 
-`writeKey` is used when:
+以下情况会使用 `writeKey`：
 
-* `UnsafeShuffleWriter` is requested to [insert a record into a ShuffleExternalSorter](../shuffle/UnsafeShuffleWriter.md#insertRecordIntoSorter)
-* `DiskBlockObjectWriter` is requested to [write the key and value of a record](../storage/DiskBlockObjectWriter.md#write)
+* 请求 `UnsafeShuffleWriter` [把记录插入 ShuffleExternalSorter](../shuffle/UnsafeShuffleWriter.md#insertRecordIntoSorter)时
+* 请求 `DiskBlockObjectWriter` [写入记录的键和值](../storage/DiskBlockObjectWriter.md#write)时
 
-## <span id="writeValue"> Writing Out Value
+## <span id="writeValue"> 写出值 { #writing-out-value }
 
 ```scala
 writeValue[T: ClassTag](
   value: T): SerializationStream
 ```
 
-[Writes out](#writeObject) the value
+[写出](#writeObject)值
 
-`writeValue` is used when:
+以下情况会使用 `writeValue`：
 
-* `UnsafeShuffleWriter` is requested to [insert a record into a ShuffleExternalSorter](../shuffle/UnsafeShuffleWriter.md#insertRecordIntoSorter)
-* `DiskBlockObjectWriter` is requested to [write the key and value of a record](../storage/DiskBlockObjectWriter.md#write)
+* 请求 `UnsafeShuffleWriter` [把记录插入 ShuffleExternalSorter](../shuffle/UnsafeShuffleWriter.md#insertRecordIntoSorter)时
+* 请求 `DiskBlockObjectWriter` [写入记录的键和值](../storage/DiskBlockObjectWriter.md#write)时
