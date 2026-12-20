@@ -1,84 +1,84 @@
-# DiskBlockManager
+# DiskBlockManager { #diskblockmanager }
 
-`DiskBlockManager` manages a logical mapping of logical blocks and their physical on-disk locations for a [BlockManager](BlockManager.md#diskBlockManager).
+`DiskBlockManager` 为 [BlockManager](BlockManager.md#diskBlockManager) 管理逻辑数据块与其在磁盘上的物理位置之间的逻辑映射。
 
-![DiskBlockManager and BlockManager](../images/storage/DiskBlockManager-BlockManager.png)
+![DiskBlockManager 与 BlockManager](../images/storage/DiskBlockManager-BlockManager.png)
 
-By default, one block is mapped to one file with a name given by [BlockId](BlockId.md). It is however possible to have a block to be mapped to a segment of a file only.
+默认情况下，一个数据块映射到一个文件，文件名由 [BlockId](BlockId.md) 给出。不过，也可以让一个数据块只映射到文件的一个片段。
 
-Block files are hashed among the [local directories](#localDirs).
+数据块文件按哈希分布在各[本地目录](#localDirs)中。
 
-`DiskBlockManager` is used to create a [DiskStore](DiskStore.md).
+创建 [DiskStore](DiskStore.md) 时会使用 `DiskBlockManager`。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`DiskBlockManager` takes the following to be created:
+创建 `DiskBlockManager` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
-* <span id="deleteFilesOnStop"> `deleteFilesOnStop` flag
+* <span id="deleteFilesOnStop"> `deleteFilesOnStop` 标志
 
-When created, `DiskBlockManager` [creates the local directories for block storage](#localDirs) and initializes the internal [subDirs](#subDirs) collection of locks for every local directory.
+创建时，`DiskBlockManager` 会[创建用于数据块存储的本地目录](#localDirs)，并初始化内部集合 [subDirs](#subDirs)，用于存放各本地目录的锁。
 
-`DiskBlockManager` [createLocalDirsForMergedShuffleBlocks](#createLocalDirsForMergedShuffleBlocks).
+`DiskBlockManager` 执行 [createLocalDirsForMergedShuffleBlocks](#createLocalDirsForMergedShuffleBlocks)。
 
-In the end, `DiskBlockManager` [registers a shutdown hook](#addShutdownHook) to clean up the local directories for blocks.
+最后，`DiskBlockManager` [注册一个关闭钩子](#addShutdownHook)，用于清理数据块的本地目录。
 
-`DiskBlockManager` is created for [BlockManager](BlockManager.md#diskBlockManager).
+`DiskBlockManager` 是为 [BlockManager](BlockManager.md#diskBlockManager) 创建的。
 
-### <span id="createLocalDirsForMergedShuffleBlocks"> createLocalDirsForMergedShuffleBlocks
+### <span id="createLocalDirsForMergedShuffleBlocks"> createLocalDirsForMergedShuffleBlocks { #createlocaldirsformergedshuffleblocks }
 
 ```scala
 createLocalDirsForMergedShuffleBlocks(): Unit
 ```
 
-`createLocalDirsForMergedShuffleBlocks` is a noop with [isPushBasedShuffleEnabled](../Utils.md#isPushBasedShuffleEnabled) disabled (YARN mode only).
+如果 [isPushBasedShuffleEnabled](../Utils.md#isPushBasedShuffleEnabled) 返回 `false`，`createLocalDirsForMergedShuffleBlocks` 不做任何操作。该功能仅适用于 YARN 模式。
 
-`createLocalDirsForMergedShuffleBlocks`...FIXME
+`createLocalDirsForMergedShuffleBlocks`……FIXME
 
-## Accessing DiskBlockManager
+## 访问 DiskBlockManager { #accessing-diskblockmanager }
 
-`DiskBlockManager` is available using [SparkEnv](../SparkEnv.md).
+可以通过 [SparkEnv](../SparkEnv.md) 获取 `DiskBlockManager`。
 
 ```scala
 org.apache.spark.SparkEnv.get.blockManager.diskBlockManager
 ```
 
-## <span id="localDirs"> Local Directories for Block Storage
+## <span id="localDirs"> 用于数据块存储的本地目录 { #local-directories-for-block-storage }
 
-`DiskBlockManager` [creates blockmgr directory in every local root directory](#createLocalDirs) when [created](#creating-instance).
+[创建](#creating-instance)时，`DiskBlockManager` 会[在每个本地根目录下创建 blockmgr 目录](#createLocalDirs)。
 
-`DiskBlockManager` uses `localDirs` internal registry of all the `blockmgr` directories.
+`DiskBlockManager` 使用内部注册表 `localDirs` 记录所有 `blockmgr` 目录。
 
-`DiskBlockManager` expects at least one local directory or prints out the following ERROR message to the logs and exits the JVM (with exit code 53):
+`DiskBlockManager` 要求至少有一个本地目录，否则会记录如下 ERROR 日志，并以退出码 53 退出 JVM：
 
 ```text
 Failed to create any local dir.
 ```
 
-`localDirs` is used when:
+以下情况会使用 `localDirs`：
 
-* `DiskBlockManager` is created (and creates [localDirsString](#localDirsString) and [subDirs](#subDirs)), requested to [look up a file (among local subdirectories)](#getFile) and [doStop](#doStop)
-* `BlockManager` is requested to [register with an external shuffle server](BlockManager.md#registerWithExternalShuffleServer)
-* `BasePythonRunner` (PySpark) is requested to `compute`
+* 创建 `DiskBlockManager`（同时创建 [localDirsString](#localDirsString) 和 [subDirs](#subDirs)）、请求它[在本地子目录中查找文件](#getFile)，或调用其 [doStop](#doStop) 时
+* 请求 `BlockManager` [向外部 shuffle 服务器注册](BlockManager.md#registerWithExternalShuffleServer)时
+* 调用 `BasePythonRunner`（PySpark）的 `compute` 时
 
-### <span id="localDirsString"> localDirsString
+### <span id="localDirsString"> localDirsString { #localdirsstring }
 
-`DiskBlockManager` uses `localDirsString` internal registry of the paths of the [local blockmgr directories](#localDirs).
+`DiskBlockManager` 使用内部注册表 `localDirsString` 记录各[本地 blockmgr 目录](#localDirs)的路径。
 
-`localDirsString` is used by `BlockManager` when requested for [getLocalDiskDirs](BlockManager.md#getLocalDiskDirs).
+调用 `BlockManager` 的 [getLocalDiskDirs](BlockManager.md#getLocalDiskDirs) 时，`BlockManager` 会使用 `localDirsString`。
 
-### <span id="createLocalDirs"> Creating blockmgr Directory in Every Local Root Directory
+### <span id="createLocalDirs"> 在每个本地根目录下创建 blockmgr 目录 { #creating-blockmgr-directory-in-every-local-root-directory }
 
 ```scala
 createLocalDirs(
   conf: SparkConf): Array[File]
 ```
 
-`createLocalDirs` creates `blockmgr` local directories for storing block data.
+`createLocalDirs` 创建用于存储数据块内容的 `blockmgr` 本地目录。
 
 ---
 
-`createLocalDirs` creates a `blockmgr-[randomUUID]` directory under every [root directory for local storage](../Utils.md#getConfiguredLocalDirs) and prints out the following INFO message to the logs:
+`createLocalDirs` 在每个[本地存储根目录](../Utils.md#getConfiguredLocalDirs)下创建一个 `blockmgr-[randomUUID]` 目录，并记录如下 INFO 日志：
 
 ```text
 Created local directory at [localDir]
@@ -86,29 +86,29 @@ Created local directory at [localDir]
 
 ---
 
-In case of an exception, `createLocalDirs` prints out the following ERROR message to the logs and ignore the directory:
+如果出现异常，`createLocalDirs` 会记录如下 ERROR 日志，并忽略该目录：
 
 ```text
 Failed to create local dir in [rootDir]. Ignoring this directory.
 ```
 
-## <span id="subDirs"><span id="subDirsPerLocalDir"> File Locks for Local Block Store Directories
+## <span id="subDirs"><span id="subDirsPerLocalDir"> 本地数据块存储目录的文件锁 { #file-locks-for-local-block-store-directories }
 
 ```scala
 subDirs: Array[Array[File]]
 ```
 
-`subDirs` is a lookup table for file locks of every [local block directory](#localDirs) (with the first dimension for local directories and the second for locks).
+`subDirs` 是用于查找各[本地数据块目录](#localDirs)的文件锁的表，第一维对应本地目录，第二维对应锁。
 
-The number of block subdirectories is controlled by [spark.diskStore.subDirectories](../configuration-properties.md#spark.diskStore.subDirectories) configuration property.
+数据块子目录的数量由配置属性 [spark.diskStore.subDirectories](../configuration-properties.md#spark.diskStore.subDirectories) 控制。
 
-`subDirs(dirId)(subDirId)` is used to access `subDirId` subdirectory in `dirId` local directory.
+`subDirs(dirId)(subDirId)` 用于访问本地目录 `dirId` 中的子目录 `subDirId`。
 
-`subDirs` is used when:
+以下情况会使用 `subDirs`：
 
-* `DiskBlockManager` is requested for a [block file](#getFile) and [all the block files](#getAllFiles)
+* 从 `DiskBlockManager` 获取[数据块文件](#getFile)和[所有数据块文件](#getAllFiles)时
 
-## <span id="getFile"> Finding Block File (and Creating Parent Directories)
+## <span id="getFile"> 查找数据块文件（并创建父目录） { #finding-block-file-and-creating-parent-directories }
 
 ```scala
 getFile(
@@ -117,126 +117,126 @@ getFile(
   filename: String): File
 ```
 
-`getFile` computes a hash of the file name of the input [BlockId](BlockId.md) that is used for the name of the parent directory and subdirectory.
+`getFile` 计算输入的 [BlockId](BlockId.md) 所对应的文件名的哈希值，用于确定父目录和子目录的名称。
 
-`getFile` creates the subdirectory unless it already exists.
+如果子目录还不存在，`getFile` 会创建它。
 
-`getFile` is used when:
+以下情况会使用 `getFile`：
 
-* `DiskBlockManager` is requested to [containsBlock](#containsBlock), [createTempLocalBlock](#createTempLocalBlock), [createTempShuffleBlock](#createTempShuffleBlock)
+* 调用 `DiskBlockManager` 的 [containsBlock](#containsBlock)、[createTempLocalBlock](#createTempLocalBlock)、[createTempShuffleBlock](#createTempShuffleBlock) 时
 
-* `DiskStore` is requested to [getBytes](DiskStore.md#getBytes), [remove](DiskStore.md#remove), [contains](DiskStore.md#contains), and [put](DiskStore.md#put)
+* 调用 `DiskStore` 的 [getBytes](DiskStore.md#getBytes)、[remove](DiskStore.md#remove)、[contains](DiskStore.md#contains) 和 [put](DiskStore.md#put) 时
 
-* `IndexShuffleBlockResolver` is requested to [getDataFile](../shuffle/IndexShuffleBlockResolver.md#getDataFile) and [getIndexFile](../shuffle/IndexShuffleBlockResolver.md#getIndexFile)
+* 调用 `IndexShuffleBlockResolver` 的 [getDataFile](../shuffle/IndexShuffleBlockResolver.md#getDataFile) 和 [getIndexFile](../shuffle/IndexShuffleBlockResolver.md#getIndexFile) 时
 
-## <span id="createTempShuffleBlock"> createTempShuffleBlock
+## <span id="createTempShuffleBlock"> createTempShuffleBlock { #createtempshuffleblock }
 
 ```scala
 createTempShuffleBlock(): (TempShuffleBlockId, File)
 ```
 
-`createTempShuffleBlock` creates a temporary `TempShuffleBlockId` block.
+`createTempShuffleBlock` 创建一个临时的 `TempShuffleBlockId` 数据块。
 
-`createTempShuffleBlock`...FIXME
+`createTempShuffleBlock`……FIXME
 
-## <span id="addShutdownHook"> Registering Shutdown Hook
+## <span id="addShutdownHook"> 注册关闭钩子 { #registering-shutdown-hook }
 
 ```scala
 addShutdownHook(): AnyRef
 ```
 
-`addShutdownHook` registers a shutdown hook to execute [doStop](#doStop) at shutdown.
+`addShutdownHook` 注册一个关闭钩子，在关闭时执行 [doStop](#doStop)。
 
-When executed, you should see the following DEBUG message in the logs:
+执行时，会记录如下 DEBUG 日志：
 
 ```text
 Adding shutdown hook
 ```
 
-`addShutdownHook` adds the shutdown hook so it prints the following INFO message and executes [doStop](#doStop):
+`addShutdownHook` 添加的关闭钩子会记录如下 INFO 日志，并执行 [doStop](#doStop)：
 
 ```text
 Shutdown hook called
 ```
 
-## <span id="getYarnLocalDirs"> Getting Writable Directories in YARN
+## <span id="getYarnLocalDirs"> 获取 YARN 中的可写目录 { #getting-writable-directories-in-yarn }
 
 ```scala
 getYarnLocalDirs(
   conf: SparkConf): String
 ```
 
-`getYarnLocalDirs` uses `conf` [SparkConf](../SparkConf.md) to read `LOCAL_DIRS` environment variable with comma-separated local directories (that have already been created and secured so that only the user has access to them).
+`getYarnLocalDirs` 通过 [SparkConf](../SparkConf.md) 实例 `conf` 读取环境变量 `LOCAL_DIRS`，其中是用逗号分隔的本地目录。这些目录已经创建好并做了安全设置，只有该用户可以访问。
 
-`getYarnLocalDirs` throws an `Exception` when `LOCAL_DIRS` environment variable was not set:
+如果没有设置环境变量 `LOCAL_DIRS`，`getYarnLocalDirs` 会抛出 `Exception`：
 
 ```text
 Yarn Local dirs can't be empty
 ```
 
-## <span id="isRunningInYarnContainer"> Checking Whether Spark Runs on YARN
+## <span id="isRunningInYarnContainer"> 检查 Spark 是否运行在 YARN 上 { #checking-whether-spark-runs-on-yarn }
 
 ```scala
 isRunningInYarnContainer(
   conf: SparkConf): Boolean
 ```
 
-`isRunningInYarnContainer` uses `conf` [SparkConf](../SparkConf.md) to read Hadoop YARN's [CONTAINER_ID]({{ hadoop.docs }}/hadoop-yarn/hadoop-yarn-api/apidocs/org/apache/hadoop/yarn/api/ApplicationConstants.Environment.html#CONTAINER_ID) environment variable to find out if Spark runs in a YARN container (that is exported by YARN NodeManager).
+`isRunningInYarnContainer` 通过 [SparkConf](../SparkConf.md) 实例 `conf` 读取 Hadoop YARN 的环境变量 [CONTAINER_ID]({{ hadoop.docs }}/hadoop-yarn/hadoop-yarn-api/apidocs/org/apache/hadoop/yarn/api/ApplicationConstants.Environment.html#CONTAINER_ID)，以判断 Spark 是否运行在 YARN 容器中。该环境变量由 YARN NodeManager 导出。
 
-## <span id="getAllBlocks"> Getting All Blocks (From Files Stored On Disk)
+## <span id="getAllBlocks"> 从磁盘上的文件中获取所有数据块 { #getting-all-blocks-from-files-stored-on-disk }
 
 ```scala
 getAllBlocks(): Seq[BlockId]
 ```
 
-`getAllBlocks` gets all the blocks stored on disk.
+`getAllBlocks` 获取存储在磁盘上的所有数据块。
 
-Internally, `getAllBlocks` takes the [block files](#getAllFiles) and returns their names (as `BlockId`).
+在内部，`getAllBlocks` 取得[数据块文件](#getAllFiles)，并以 `BlockId` 的形式返回它们的名称。
 
-`getAllBlocks` is used when `BlockManager` is requested to [find IDs of existing blocks for a given filter](BlockManager.md#getMatchingBlockIds).
+请求 `BlockManager` [按给定过滤器查找现有数据块的 ID](BlockManager.md#getMatchingBlockIds)时，会使用 `getAllBlocks`。
 
-### <span id="getAllFiles"> All Block Files
+### <span id="getAllFiles"> 所有数据块文件 { #all-block-files }
 
 ```scala
 getAllFiles(): Seq[File]
 ```
 
-`getAllFiles` uses the [subDirs](#subDirs) registry to list all the files (in all the directories) that are currently stored on disk by this disk manager.
+`getAllFiles` 借助注册表 [subDirs](#subDirs)，列出该磁盘管理器当前存储在磁盘各目录中的所有文件。
 
-## <span id="stop"> Stopping
+## <span id="stop"> 停止 { #stopping }
 
 ```scala
 stop(): Unit
 ```
 
-`stop`...FIXME
+`stop`……FIXME
 
-`stop` is used when `BlockManager` is requested to [stop](BlockManager.md#stop).
+调用 `BlockManager` 的 [stop](BlockManager.md#stop) 时，会使用 `stop`。
 
-## <span id="doStop"> Stopping DiskBlockManager (Removing Local Directories for Blocks)
+## <span id="doStop"> 停止 DiskBlockManager（移除数据块的本地目录） { #stopping-diskblockmanager-removing-local-directories-for-blocks }
 
 ```scala
 doStop(): Unit
 ```
 
-`doStop` deletes the local directories recursively (only when the constructor's `deleteFilesOnStop` is enabled and the parent directories are not registered to be removed at shutdown).
+`doStop` 递归删除本地目录。只有启用了构造参数 `deleteFilesOnStop`，且父目录没有登记为 JVM 关闭时的清理对象时，才会这样做。
 
-`doStop` is used when:
+以下情况会使用 `doStop`：
 
-* `DiskBlockManager` is requested to [shut down](#addShutdownHook) or [stop](#stop)
+* 请求 `DiskBlockManager` [关闭](#addShutdownHook)或调用其 [stop](#stop) 时
 
-## Demo
+## 演示 { #demo }
 
-[Demo: DiskBlockManager and Block Data](../demo/diskblockmanager-and-block-data.md)
+[演示：DiskBlockManager 与数据块内容](../demo/diskblockmanager-and-block-data.md)
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.storage.DiskBlockManager` logger to see what happens inside.
+为 `org.apache.spark.storage.DiskBlockManager` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.storage.DiskBlockManager=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

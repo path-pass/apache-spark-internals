@@ -1,81 +1,81 @@
-# BlockInfoManager
+# BlockInfoManager { #blockinfomanager }
 
-`BlockInfoManager` is used by [BlockManager](BlockManager.md) (and [MemoryStore](MemoryStore.md#blockInfoManager)) to manage [metadata of memory blocks](#infos) and control concurrent access by [locks](#locks) for [reading](#lockForReading) and [writing](#lockForWriting).
+[BlockManager](BlockManager.md) 和 [MemoryStore](MemoryStore.md#blockInfoManager) 使用 `BlockInfoManager` 管理[内存数据块的元数据](#infos)，并通过[读](#lockForReading)[锁](#locks)和[写](#lockForWriting)锁控制并发访问。
 
-`BlockInfoManager` is used to create a [MemoryStore](MemoryStore.md#blockInfoManager) and a `BlockManagerManagedBuffer`.
+创建 [MemoryStore](MemoryStore.md#blockInfoManager) 和 `BlockManagerManagedBuffer` 时会使用 `BlockInfoManager`。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`BlockInfoManager` takes no arguments to be created.
+创建 `BlockInfoManager` 不需要任何参数。
 
-`BlockInfoManager` is created for [BlockManager](BlockManager.md#blockInfoManager)
+`BlockInfoManager` 是为 [BlockManager](BlockManager.md#blockInfoManager) 创建的
 
-![BlockInfoManager and BlockManager](../images/storage/BlockInfoManager-BlockManager.png)
+![BlockInfoManager 与 BlockManager](../images/storage/BlockInfoManager-BlockManager.png)
 
-## <span id="infos"> Block Metadata
+## <span id="infos"> 数据块元数据 { #block-metadata }
 
 ```scala
 infos: HashMap[BlockId, BlockInfo]
 ```
 
-`BlockInfoManager` uses a registry of [block metadata](BlockInfo.md)s per [block](BlockId.md).
+`BlockInfoManager` 使用一个注册表，按[数据块](BlockId.md)记录[数据块元数据](BlockInfo.md)。
 
-## Locks
+## 锁 { #locks }
 
-**Locks** are the mechanism to control concurrent access to data and prevent destructive interaction between operations that use the same resource.
+**锁** 是一种机制，用于控制对数据的并发访问，防止使用同一资源的操作相互干扰而造成破坏。
 
-`BlockInfoManager` uses [read](#readLocksByTask) and [write](#writeLocksByTask) locks by task attempts.
+`BlockInfoManager` 以任务尝试为单位管理[读](#readLocksByTask)锁和[写](#writeLocksByTask)锁。
 
-### <span id="readLocksByTask"> Read Locks
+### <span id="readLocksByTask"> 读锁 { #read-locks }
 
 ```scala
 readLocksByTask: HashMap[TaskAttemptId, ConcurrentHashMultiset[BlockId]]
 ```
 
-`BlockInfoManager` uses `readLocksByTask` registry to track tasks (by `TaskAttemptId`) and the blocks they locked for reading (as [BlockId](BlockId.md)s).
+`BlockInfoManager` 使用注册表 `readLocksByTask`，按 `TaskAttemptId` 跟踪各任务以及它们加了读锁的数据块（以 [BlockId](BlockId.md) 表示）。
 
-A new entry is added when `BlockInfoManager` is requested to [register a task](#registerTask) (attempt).
+请求 `BlockInfoManager` [注册任务尝试](#registerTask)时，会添加新条目。
 
-A new `BlockId` is added to an existing task attempt in [lockForReading](#lockForReading).
+在 [lockForReading](#lockForReading) 中，会为已有的任务尝试添加新的 `BlockId`。
 
-### <span id="writeLocksByTask"> Write Locks
+### <span id="writeLocksByTask"> 写锁 { #write-locks }
 
-Tracks tasks (by `TaskAttemptId`) and the blocks they locked for writing (as BlockId.md[]).
+按 `TaskAttemptId` 跟踪各任务以及它们加了写锁的数据块（以 BlockId.md[] 表示）。
 
-## <span id="registerTask"> Registering Task (Execution Attempt)
+## <span id="registerTask"> 注册任务（执行尝试） { #registering-task-execution-attempt }
 
 ```scala
 registerTask(
   taskAttemptId: Long): Unit
 ```
 
-`registerTask` registers a new "empty" entry for the given task (by the task attempt ID) to the [readLocksByTask](#readLocksByTask) internal registry.
+`registerTask` 按任务尝试 ID，在内部注册表 [readLocksByTask](#readLocksByTask) 中为给定任务注册一个新的“空”条目。
 
-`registerTask` is used when:
+以下情况会使用 `registerTask`：
 
-* `BlockInfoManager` is [created](#creating-instance)
-* `BlockManager` is requested to [registerTask](BlockManager.md#registerTask)
+* [创建](#creating-instance) `BlockInfoManager` 时
+* 调用 `BlockManager` 的 [registerTask](BlockManager.md#registerTask) 时
 
-## <span id="downgradeLock"> Downgrading Exclusive Write Lock to Shared Read Lock
+## <span id="downgradeLock"> 把排他写锁降级为共享读锁 { #downgrading-exclusive-write-lock-to-shared-read-lock }
 
 ```scala
 downgradeLock(
   blockId: BlockId): Unit
 ```
 
-`downgradeLock` prints out the following TRACE message to the logs:
+`downgradeLock` 会记录如下 TRACE 日志：
 
 ```text
 Task [currentTaskAttemptId] downgrading write lock for [blockId]
 ```
 
-`downgradeLock`...FIXME
+`downgradeLock`……FIXME
 
-`downgradeLock` is used when:
+以下情况会使用 `downgradeLock`：
 
-* `BlockManager` is requested to [doPut](BlockManager.md#doPut) and [downgradeLock](BlockManager.md#downgradeLock)
+* 调用 `BlockManager` 的 [doPut](BlockManager.md#doPut) 和 [downgradeLock](BlockManager.md#downgradeLock) 时
 
-## <span id="lockForReading"> Obtaining Read Lock for Block
+## <span id="lockForReading"> 获取数据块的读锁 { #obtaining-read-lock-for-block }
 
 ```scala
 lockForReading(
@@ -83,45 +83,45 @@ lockForReading(
   blocking: Boolean = true): Option[BlockInfo]
 ```
 
-`lockForReading` locks a given memory block for reading when the block was registered earlier and no writer tasks use it.
+如果给定的内存数据块已经注册，且没有写者任务在使用它，`lockForReading` 就为它加读锁。
 
-When executed, `lockForReading` prints out the following TRACE message to the logs:
+执行时，`lockForReading` 会记录如下 TRACE 日志：
 
 ```text
 Task [currentTaskAttemptId] trying to acquire read lock for [blockId]
 ```
 
-`lockForReading` looks up the metadata of the `blockId` block (in the [infos](#infos) registry).
+`lockForReading` 在注册表 [infos](#infos) 中查找数据块 `blockId` 的元数据。
 
-If no metadata could be found, `lockForReading` returns `None` which means that the block does not exist or was removed (and anybody could acquire a write lock).
+如果找不到元数据，`lockForReading` 返回 `None`，这表示该数据块不存在或已被移除，任何线程都可以获取写锁。
 
-Otherwise, when the metadata was found (i.e. registered) `lockForReading` checks so-called _writerTask_. Only when the [block has no writer tasks](BlockInfo.md#NO_WRITER), a read lock can be acquired. If so, the `readerCount` of the block metadata is incremented and the block is recorded (in the internal [readLocksByTask](#readLocksByTask) registry). `lockForReading` prints out the following TRACE message to the logs:
+如果找到了元数据（即该数据块已注册），`lockForReading` 会检查所谓的 _writerTask_。只有在[数据块没有写者任务](BlockInfo.md#NO_WRITER)时，才能获取读锁。此时，数据块元数据的 `readerCount` 加一，该数据块被记录到内部注册表 [readLocksByTask](#readLocksByTask) 中。`lockForReading` 会记录如下 TRACE 日志：
 
 ```text
 Task [currentTaskAttemptId] acquired read lock for [blockId]
 ```
 
-The `BlockInfo` for the `blockId` block is returned.
+返回数据块 `blockId` 的 `BlockInfo`。
 
 !!! note
-    `-1024` is a special `taskAttemptId` ([NON_TASK_WRITER](BlockInfo.md#NON_TASK_WRITER)) used to mark a non-task thread, e.g. by a driver thread or by unit test code.
+    `-1024` 是一个特殊的 `taskAttemptId`（[NON_TASK_WRITER](BlockInfo.md#NON_TASK_WRITER)），用于标记非任务线程，例如 driver 线程或执行单元测试代码的线程。
 
-For blocks with `writerTask` other than [NO_WRITER](BlockInfo.md#NO_WRITER), when `blocking` is enabled, `lockForReading` waits (until another thread invokes the `Object.notify` method or the `Object.notifyAll` methods for this object).
+对于 `writerTask` 不是 [NO_WRITER](BlockInfo.md#NO_WRITER) 的数据块，如果启用了 `blocking`，`lockForReading` 会一直等待，直到另一个线程调用该对象的 `Object.notify` 或 `Object.notifyAll` 方法。
 
-With `blocking` enabled, it will repeat the waiting-for-read-lock sequence until either `None` or the lock is obtained.
+启用 `blocking` 时，它会反复执行等待读锁的流程，直到返回 `None` 或获取到锁为止。
 
-When `blocking` is disabled and the lock could not be obtained, `None` is returned immediately.
+如果禁用了 `blocking` 且无法获取锁，会立即返回 `None`。
 
 !!! note
-    `lockForReading` is a `synchronized` method, i.e. no two objects can use this and other instance methods.
+    `lockForReading` 是 `synchronized` 方法，即不能有两个对象同时使用该方法及其他实例方法。
 
-`lockForReading` is used when:
+以下情况会使用 `lockForReading`：
 
-* `BlockInfoManager` is requested to [downgradeLock](#downgradeLock) and [lockNewBlockForWriting](#lockNewBlockForWriting)
-* `BlockManager` is requested to [getLocalValues](BlockManager.md#getLocalValues), [getLocalBytes](BlockManager.md#getLocalBytes) and [replicateBlock](BlockManager.md#replicateBlock)
-* `BlockManagerManagedBuffer` is requested to `retain`
+* 调用 `BlockInfoManager` 的 [downgradeLock](#downgradeLock) 和 [lockNewBlockForWriting](#lockNewBlockForWriting) 时
+* 调用 `BlockManager` 的 [getLocalValues](BlockManager.md#getLocalValues)、[getLocalBytes](BlockManager.md#getLocalBytes) 和 [replicateBlock](BlockManager.md#replicateBlock) 时
+* 调用 `BlockManagerManagedBuffer` 的 `retain` 时
 
-## <span id="lockForWriting"> Obtaining Write Lock for Block
+## <span id="lockForWriting"> 获取数据块的写锁 { #obtaining-write-lock-for-block }
 
 ```scala
 lockForWriting(
@@ -129,33 +129,33 @@ lockForWriting(
   blocking: Boolean = true): Option[BlockInfo]
 ```
 
-`lockForWriting` prints out the following TRACE message to the logs:
+`lockForWriting` 会记录如下 TRACE 日志：
 
 ```text
 Task [currentTaskAttemptId] trying to acquire write lock for [blockId]
 ```
 
-`lockForWriting` finds the `blockId` (in the [infos](#infos) registry). When no [BlockInfo](BlockInfo.md) could be found, `None` is returned. Otherwise, [`blockId` block is checked for `writerTask` to be `BlockInfo.NO_WRITER`](BlockInfo.md#NO_WRITER) with no readers (i.e. `readerCount` is `0`) and only then the lock is returned.
+`lockForWriting` 在注册表 [infos](#infos) 中查找 `blockId`。如果找不到 [BlockInfo](BlockInfo.md)，就返回 `None`。否则，会[检查数据块 `blockId` 的 `writerTask` 是否为 `BlockInfo.NO_WRITER`](BlockInfo.md#NO_WRITER)，以及该数据块是否没有读者（即 `readerCount` 为 `0`）；只有满足这些条件时才返回锁。
 
-When the write lock can be returned, `BlockInfo.writerTask` is set to `currentTaskAttemptId` and a new binding is added to the internal [writeLocksByTask](#writeLocksByTask) registry. `lockForWriting` prints out the following TRACE message to the logs:
+如果可以返回写锁，`lockForWriting` 会将 `BlockInfo.writerTask` 设为 `currentTaskAttemptId`，并在内部注册表 [writeLocksByTask](#writeLocksByTask) 中添加一条新的映射。`lockForWriting` 会记录如下 TRACE 日志：
 
 ```text
 Task [currentTaskAttemptId] acquired write lock for [blockId]
 ```
 
-If, for some reason, BlockInfo.md#writerTask[`blockId` has a writer] or the number of readers is positive (i.e. `BlockInfo.readerCount` is greater than `0`), the method will wait (based on the input `blocking` flag) and attempt the write lock acquisition process until it finishes with a write lock.
+如果出于某种原因 BlockInfo.md#writerTask[`blockId` 有写者]，或者读者数量为正，即 `BlockInfo.readerCount` 大于 `0`，如果启用了传入的 `blocking` 标志，该方法会等待并反复尝试获取写锁，直到成功。
 
-NOTE: (deadlock possible) The method is `synchronized` and can block, i.e. `wait` that causes the current thread to wait until another thread invokes `Object.notify` or `Object.notifyAll` methods for this object.
+NOTE:（可能死锁）该方法是 `synchronized` 的，并且可能阻塞，即调用 `wait`，使当前线程一直等待，直到另一个线程调用该对象的 `Object.notify` 或 `Object.notifyAll` 方法。
 
-`lockForWriting` returns `None` for no `blockId` in the internal [infos](#infos) registry or when `blocking` flag is disabled and the write lock could not be acquired.
+如果内部注册表 [infos](#infos) 中没有 `blockId`，或者禁用了 `blocking` 标志且无法获取写锁，`lockForWriting` 返回 `None`。
 
-`lockForWriting` is used when:
+以下情况会使用 `lockForWriting`：
 
-* `BlockInfoManager` is requested to [lockNewBlockForWriting](#lockNewBlockForWriting)
-* `BlockManager` is requested to [removeBlock](BlockManager.md#removeBlock)
-* `MemoryStore` is requested to [evictBlocksToFreeSpace](MemoryStore.md#evictBlocksToFreeSpace)
+* 调用 `BlockInfoManager` 的 [lockNewBlockForWriting](#lockNewBlockForWriting) 时
+* 调用 `BlockManager` 的 [removeBlock](BlockManager.md#removeBlock) 时
+* 调用 `MemoryStore` 的 [evictBlocksToFreeSpace](MemoryStore.md#evictBlocksToFreeSpace) 时
 
-## <span id="lockNewBlockForWriting"> Obtaining Write Lock for New Block
+## <span id="lockNewBlockForWriting"> 获取新数据块的写锁 { #obtaining-write-lock-for-new-block }
 
 ```scala
 lockNewBlockForWriting(
@@ -163,27 +163,27 @@ lockNewBlockForWriting(
   newBlockInfo: BlockInfo): Boolean
 ```
 
-`lockNewBlockForWriting` obtains a write lock for `blockId` but only when the method could register the block.
+仅当成功注册该数据块时，`lockNewBlockForWriting` 才会为 `blockId` 获取写锁。
 
 !!! note
-    `lockNewBlockForWriting` is similar to [lockForWriting](#lockForWriting) method but for brand new blocks.
+    `lockNewBlockForWriting` 与 [lockForWriting](#lockForWriting) 方法类似，但面向全新的数据块。
 
-When executed, `lockNewBlockForWriting` prints out the following TRACE message to the logs:
+执行时，`lockNewBlockForWriting` 会记录如下 TRACE 日志：
 
 ```text
 Task [currentTaskAttemptId] trying to put [blockId]
 ```
 
-If [some other thread has already created the block](#lockForReading), `lockNewBlockForWriting` finishes returning `false`. Otherwise, when the block does not exist, `newBlockInfo` is recorded in the [infos](#infos) internal registry and the block is [locked for this client for writing](#lockForWriting). `lockNewBlockForWriting` then returns `true`.
+如果[其他线程已经创建了该数据块](#lockForReading)，`lockNewBlockForWriting` 返回 `false` 并结束。如果该数据块不存在，会把 `newBlockInfo` 记录到内部注册表 [infos](#infos) 中，并[为当前客户端给该数据块加写锁](#lockForWriting)。然后，`lockNewBlockForWriting` 返回 `true`。
 
 !!! note
-    `lockNewBlockForWriting` executes itself in `synchronized` block so once the `BlockInfoManager` is locked the other internal registries should be available for the current thread only.
+    `lockNewBlockForWriting` 在 `synchronized` 块中执行，因此一旦锁定 `BlockInfoManager`，其他内部注册表应该只有当前线程可以访问。
 
-`lockNewBlockForWriting` is used when:
+以下情况会使用 `lockNewBlockForWriting`：
 
-* `BlockManager` is requested to [doPut](BlockManager.md#doPut)
+* 调用 `BlockManager` 的 [doPut](BlockManager.md#doPut) 时
 
-## <span id="unlock"> Releasing Lock on Block
+## <span id="unlock"> 释放数据块上的锁 { #releasing-lock-on-block }
 
 ```scala
 unlock(
@@ -191,35 +191,35 @@ unlock(
   taskAttemptId: Option[TaskAttemptId] = None): Unit
 ```
 
-`unlock` prints out the following TRACE message to the logs:
+`unlock` 会记录如下 TRACE 日志：
 
 ```text
 Task [currentTaskAttemptId] releasing lock for [blockId]
 ```
 
-`unlock` gets the metadata for `blockId` (and throws an `IllegalStateException` if the block was not found).
+`unlock` 获取 `blockId` 的元数据；如果找不到该数据块，会抛出 `IllegalStateException`。
 
-If the [writer task](BlockInfo.md#writerTask) for the block is not [NO_WRITER](BlockInfo.md#NO_WRITER), it becomes so and the `blockId` block is removed from the internal [writeLocksByTask](#writeLocksByTask) registry for the [current task attempt](#currentTaskAttemptId).
+如果该数据块的[写者任务](BlockInfo.md#writerTask)不是 [NO_WRITER](BlockInfo.md#NO_WRITER)，就把它设为 NO_WRITER，并从内部注册表 [writeLocksByTask](#writeLocksByTask) 中移除[当前任务尝试](#currentTaskAttemptId)的数据块 `blockId`。
 
-Otherwise, if the writer task is indeed `NO_WRITER`, the block is assumed [locked for reading](BlockInfo.md#readerCount). The `readerCount` counter is decremented for the `blockId` block and the read lock removed from the internal [readLocksByTask](#readLocksByTask) registry for the task attempt.
+否则，如果写者任务确实是 `NO_WRITER`，就认为该数据块[加了读锁](BlockInfo.md#readerCount)。数据块 `blockId` 的计数器 `readerCount` 减一，并从内部注册表 [readLocksByTask](#readLocksByTask) 中移除该任务尝试对该数据块持有的读锁。
 
-In the end, `unlock` wakes up all the threads waiting for the `BlockInfoManager`.
+最后，`unlock` 唤醒所有在等待 `BlockInfoManager` 的线程。
 
-`unlock` is used when:
+以下情况会使用 `unlock`：
 
-* `BlockInfoManager` is requested to [downgradeLock](#downgradeLock)
-* `BlockManager` is requested to [releaseLock](BlockManager.md#releaseLock) and [doPut](BlockManager.md#doPut)
-* `BlockManagerManagedBuffer` is requested to `release`
-* `MemoryStore` is requested to [evictBlocksToFreeSpace](MemoryStore.md#evictBlocksToFreeSpace)
+* 调用 `BlockInfoManager` 的 [downgradeLock](#downgradeLock) 时
+* 调用 `BlockManager` 的 [releaseLock](BlockManager.md#releaseLock) 和 [doPut](BlockManager.md#doPut) 时
+* 调用 `BlockManagerManagedBuffer` 的 `release` 时
+* 调用 `MemoryStore` 的 [evictBlocksToFreeSpace](MemoryStore.md#evictBlocksToFreeSpace) 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.storage.BlockInfoManager` logger to see what happens inside.
+为 `org.apache.spark.storage.BlockInfoManager` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.storage.BlockInfoManager=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
