@@ -3,21 +3,21 @@ tags:
   - DeveloperApi
 ---
 
-# ShuffleHandle
+# ShuffleHandle { #shufflehandle }
 
-`ShuffleHandle` is an abstraction of [shuffle handles](#implementations) for [ShuffleManager](ShuffleManager.md) to pass information about shuffles to tasks.
+`ShuffleHandle` 是对 [shuffle 句柄](#implementations)的抽象，[ShuffleManager](ShuffleManager.md) 借助它把有关 shuffle 的信息传给任务。
 
-`ShuffleHandle` is `Serializable` ([Java]({{ java.api }}/java/io/Serializable)).
+`ShuffleHandle` 实现了 `Serializable` 接口（[Java]({{ java.api }}/java/io/Serializable)）。
 
-## Implementations
+## 实现 { #implementations }
 
 * [BaseShuffleHandle](BaseShuffleHandle.md)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ShuffleHandle` takes the following to be created:
+创建 `ShuffleHandle` 需要以下参数：
 
 * <span id="shuffleId"> Shuffle ID
 
-??? note "Abstract Class"
-    `ShuffleHandle` is an abstract class and cannot be created directly. It is created indirectly for the [concrete ShuffleHandles](#implementations).
+??? note "抽象类"
+    `ShuffleHandle` 是一个抽象类，不能直接创建。创建[具体的 ShuffleHandle 实现](#implementations)时，会间接创建它。

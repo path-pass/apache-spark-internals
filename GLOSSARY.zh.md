@@ -66,7 +66,7 @@
 | default value | 默认值 |
 | Demo | 演示 |
 | deploy mode | 部署模式 |
-| driver / executor / worker / master | 保留英文 |
+| driver / executor / worker / master / block manager（作为普通概念）| 保留英文 |
 | event / listener / listener bus | 事件 / 监听器 / 监听器总线 |
 | execution memory / storage memory | 执行内存 / 存储内存 |
 | factory method | 工厂方法 |
@@ -113,4 +113,10 @@
 | Dynamic Allocation of Executors | Executor 动态分配（导航里的 Dynamic Resource Allocation 译“动态资源分配”）|
 | resource offer / revive offers | 资源 offer（不译）/ 重新发起资源 offer |
 | management queue（LiveListenerBus）| 管理队列 |
+| shuffle handle | shuffle 句柄 |
+| shuffle reader / writer | shuffle 读取器 / 写入器 |
+| sorter | 排序器 |
+| (block) resolver | （数据块）解析器 |
+| spillable collection | 可溢写集合 |
+| map output / map task | map 输出 / map 任务（map、reduce 不译）|
 | 功能名（External Shuffle Service、Push-Based Shuffle 等）| 与导航一致：外部 Shuffle 服务、基于推送的 Shuffle；大小写跟原文走，原文小写的普通说法用小写 shuffle |

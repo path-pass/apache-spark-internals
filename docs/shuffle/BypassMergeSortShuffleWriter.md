@@ -1,138 +1,138 @@
-# BypassMergeSortShuffleWriter
+# BypassMergeSortShuffleWriter { #bypassmergesortshufflewriter }
 
-`BypassMergeSortShuffleWriter&lt;K, V&gt;` is a [ShuffleWriter](ShuffleWriter.md) for [ShuffleMapTasks](../scheduler/ShuffleMapTask.md) to [write records into one single shuffle block data file](#write).
+`BypassMergeSortShuffleWriter&lt;K, V&gt;` 是一种 [ShuffleWriter](ShuffleWriter.md)，供 [ShuffleMapTask](../scheduler/ShuffleMapTask.md) [把记录写入同一个 shuffle 数据块的数据文件](#write)。
 
-![BypassMergeSortShuffleWriter and DiskBlockObjectWriters](../images/shuffle/BypassMergeSortShuffleWriter-write.png)
+![BypassMergeSortShuffleWriter 与 DiskBlockObjectWriter](../images/shuffle/BypassMergeSortShuffleWriter-write.png)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`BypassMergeSortShuffleWriter` takes the following to be created:
+创建 `BypassMergeSortShuffleWriter` 需要以下参数：
 
 * <span id="blockManager"> [BlockManager](../storage/BlockManager.md)
-* <span id="handle"> [BypassMergeSortShuffleHandle](BypassMergeSortShuffleHandle.md) (of `K` keys and `V` values)
+* <span id="handle"> [BypassMergeSortShuffleHandle](BypassMergeSortShuffleHandle.md)（键类型为 `K`，值类型为 `V`）
 * <span id="mapId"> Map ID
 * <span id="conf"> [SparkConf](../SparkConf.md)
 * <span id="writeMetrics"> [ShuffleWriteMetricsReporter](ShuffleWriteMetricsReporter.md)
 * <span id="shuffleExecutorComponents"> `ShuffleExecutorComponents`
 
-`BypassMergeSortShuffleWriter` is created when:
+以下情况会创建 `BypassMergeSortShuffleWriter`：
 
-* `SortShuffleManager` is requested for a [ShuffleWriter](SortShuffleManager.md#getWriter) (for a [BypassMergeSortShuffleHandle](#handle))
+* 从 `SortShuffleManager` 获取与 [BypassMergeSortShuffleHandle](#handle) 对应的 [ShuffleWriter](SortShuffleManager.md#getWriter) 时
 
-## <span id="partitionWriters"> DiskBlockObjectWriters
+## <span id="partitionWriters"> DiskBlockObjectWriter { #diskblockobjectwriters }
 
 ```java
 DiskBlockObjectWriter[] partitionWriters
 ```
 
-`BypassMergeSortShuffleWriter` uses a [DiskBlockObjectWriter](../storage/DiskBlockObjectWriter.md) per [partition](#numPartitions) (based on the [Partitioner](#partitioner)).
+`BypassMergeSortShuffleWriter` 为 [Partitioner](#partitioner) 确定的每个[分区](#numPartitions)使用一个 [DiskBlockObjectWriter](../storage/DiskBlockObjectWriter.md)。
 
-`BypassMergeSortShuffleWriter` asserts that no `partitionWriters` are created while [writing out records to a shuffle file](#write).
+[把记录写入 shuffle 文件](#write)时，`BypassMergeSortShuffleWriter` 会断言此前没有创建过 `partitionWriters`。
 
-While [writing](#write), `BypassMergeSortShuffleWriter` requests the [BlockManager](#blockManager) for as many [DiskBlockObjectWriter](../storage/BlockManager.md#getDiskWriter)s as there are [partition](#numPartitions)s (in the [Partitioner](#partitioner)).
+[写入](#write)时，`BypassMergeSortShuffleWriter` 从 [BlockManager](#blockManager) 获取与 [Partitioner](#partitioner) 的[分区](#numPartitions)数相同数量的 [DiskBlockObjectWriter](../storage/BlockManager.md#getDiskWriter)。
 
-While [writing](#write), `BypassMergeSortShuffleWriter` requests the [Partitioner](#partitioner) for a [partition](../rdd/Partitioner.md#getPartition) for records (using keys) and finds the per-partition `DiskBlockObjectWriter` that is requested to [write out the partition records](../storage/DiskBlockObjectWriter.md#write). After all records are written out to their shuffle files, the `DiskBlockObjectWriter`s are requested to [commitAndGet](../storage/DiskBlockObjectWriter.md#commitAndGet).
+[写入](#write)时，`BypassMergeSortShuffleWriter` 根据记录的键从 [Partitioner](#partitioner) 获取[分区](../rdd/Partitioner.md#getPartition)，找到该分区对应的 `DiskBlockObjectWriter`，请求它[写出该分区的记录](../storage/DiskBlockObjectWriter.md#write)。所有记录都写入各自的 shuffle 文件后，会调用这些 `DiskBlockObjectWriter` 的 [commitAndGet](../storage/DiskBlockObjectWriter.md#commitAndGet)。
 
-`BypassMergeSortShuffleWriter` uses the partition writers while [writing out partition data](#writePartitionedData) and removes references to them (`null`ify them) in the end.
+`BypassMergeSortShuffleWriter` 在[写出分区数据](#writePartitionedData)时使用这些分区写入器，最后移除对它们的引用（置为 `null`）。
 
-In other words, after [writing out partition data](#writePartitionedData) `partitionWriters` internal registry is `null`.
+换句话说，[写出分区数据](#writePartitionedData)之后，内部注册表 `partitionWriters` 为 `null`。
 
-`partitionWriters` internal registry becomes `null` after `BypassMergeSortShuffleWriter` has finished:
+`BypassMergeSortShuffleWriter` 完成以下操作后，内部注册表 `partitionWriters` 会变为 `null`：
 
-* [Writing out partition data](#writePartitionedData)
-* [Stopping](#stop)
+* [写出分区数据](#writePartitionedData)
+* [停止](#stop)
 
-## <span id="shuffleBlockResolver"> IndexShuffleBlockResolver
+## <span id="shuffleBlockResolver"> IndexShuffleBlockResolver { #indexshuffleblockresolver }
 
-`BypassMergeSortShuffleWriter` is given a [IndexShuffleBlockResolver](IndexShuffleBlockResolver.md) when [created](#creating-instance).
+`BypassMergeSortShuffleWriter` 在[创建](#creating-instance)时会得到一个 [IndexShuffleBlockResolver](IndexShuffleBlockResolver.md)。
 
-`BypassMergeSortShuffleWriter` uses the `IndexShuffleBlockResolver` for [writing out records](#write) (to [writeIndexFileAndCommit](IndexShuffleBlockResolver.md#writeIndexFileAndCommit) and [getDataFile](IndexShuffleBlockResolver.md#getDataFile)).
+`BypassMergeSortShuffleWriter` 在[写出记录](#write)时使用 `IndexShuffleBlockResolver`（调用 [writeIndexFileAndCommit](IndexShuffleBlockResolver.md#writeIndexFileAndCommit) 和 [getDataFile](IndexShuffleBlockResolver.md#getDataFile)）。
 
-## <span id="serializer"> Serializer
+## <span id="serializer"> Serializer { #serializer }
 
-When created, `BypassMergeSortShuffleWriter` requests the [ShuffleDependency](BaseShuffleHandle.md#dependency) (of the given [BypassMergeSortShuffleHandle](#handle)) for the [Serializer](../rdd/ShuffleDependency.md#serializer).
+创建时，`BypassMergeSortShuffleWriter` 从给定 [BypassMergeSortShuffleHandle](#handle) 所关联的 [ShuffleDependency](BaseShuffleHandle.md#dependency) 获取 [Serializer](../rdd/ShuffleDependency.md#serializer)。
 
-`BypassMergeSortShuffleWriter` creates a new instance of the `Serializer` for [writing out records](#write).
+`BypassMergeSortShuffleWriter` 创建一个新的 `Serializer` 实例，用于[写出记录](#write)。
 
-## Configuration Properties
+## 配置属性 { #configuration-properties }
 
-### <span id="fileBufferSize"><span id="spark.shuffle.file.buffer"> spark.shuffle.file.buffer
+### <span id="fileBufferSize"><span id="spark.shuffle.file.buffer"> spark.shuffle.file.buffer { #sparkshufflefilebuffer }
 
-`BypassMergeSortShuffleWriter` uses [spark.shuffle.file.buffer](../configuration-properties.md#spark.shuffle.file.buffer) configuration property for...FIXME
+`BypassMergeSortShuffleWriter` 使用配置属性 [spark.shuffle.file.buffer](../configuration-properties.md#spark.shuffle.file.buffer) 来……FIXME
 
-### <span id="transferToEnabled"><span id="spark.file.transferTo"> spark.file.transferTo
+### <span id="transferToEnabled"><span id="spark.file.transferTo"> spark.file.transferTo { #sparkfiletransferto }
 
-BypassMergeSortShuffleWriter uses [spark.file.transferTo](../configuration-properties.md#spark.file.transferTo) configuration property to control whether to use Java New I/O while [writing to a partitioned file](#writePartitionedFile).
+BypassMergeSortShuffleWriter 根据配置属性 [spark.file.transferTo](../configuration-properties.md#spark.file.transferTo) 控制在[写入分区文件](#writePartitionedFile)时是否使用 Java New I/O。
 
-## <span id="write"> Writing Out Records to Shuffle File
+## <span id="write"> 把记录写入 Shuffle 文件 { #writing-out-records-to-shuffle-file }
 
 ```scala
 void write(
   Iterator<Product2<K, V>> records)
 ```
 
-`write` is part of the [ShuffleWriter](ShuffleWriter.md#write) abstraction.
+`write` 是 [ShuffleWriter](ShuffleWriter.md#write) 抽象的一部分。
 
-`write` creates a new instance of the [Serializer](#serializer).
+`write` 创建一个新的 [Serializer](#serializer) 实例。
 
-`write` initializes the [partitionWriters](#partitionWriters) and [partitionWriterSegments](#partitionWriterSegments) internal registries (for [DiskBlockObjectWriters](../storage/DiskBlockObjectWriter.md) and FileSegments for [every partition](#numPartitions), respectively).
+`write` 初始化内部注册表 [partitionWriters](#partitionWriters) 和 [partitionWriterSegments](#partitionWriterSegments)（分别为[每个分区](#numPartitions)保存 [DiskBlockObjectWriter](../storage/DiskBlockObjectWriter.md) 和 FileSegment）。
 
-`write` requests the [BlockManager](#blockManager) for the [DiskBlockManager](../storage/BlockManager.md#diskBlockManager) and for [every partition](#numPartitions) `write` requests it for a [shuffle block ID and the file](../storage/DiskBlockManager.md#createTempShuffleBlock). `write` creates a [DiskBlockObjectWriter](../storage/BlockManager.md#getDiskWriter) for the shuffle block (using the [BlockManager](#blockManager)). `write` stores the reference to `DiskBlockObjectWriters` in the [partitionWriters](#partitionWriters) internal registry.
+`write` 从 [BlockManager](#blockManager) 获取 [DiskBlockManager](../storage/BlockManager.md#diskBlockManager)，然后，`write` 为[每个分区](#numPartitions)从中获取一个 [shuffle 数据块 ID 及对应文件](../storage/DiskBlockManager.md#createTempShuffleBlock)。`write`（使用 [BlockManager](#blockManager)）为该 shuffle 数据块创建一个 [DiskBlockObjectWriter](../storage/BlockManager.md#getDiskWriter)。`write` 将对 `DiskBlockObjectWriters` 的引用保存到内部注册表 [partitionWriters](#partitionWriters) 中。
 
-After all `DiskBlockObjectWriters` are created, `write` requests the [ShuffleWriteMetrics](#writeMetrics) to [increment shuffle write time metric](../executor/ShuffleWriteMetrics.md#incWriteTime).
+创建完所有 `DiskBlockObjectWriters` 后，`write` 请求 [ShuffleWriteMetrics](#writeMetrics) [增加 shuffle 写入时间指标](../executor/ShuffleWriteMetrics.md#incWriteTime)。
 
-For every record (a key-value pair), write requests the [Partitioner](#partitioner) for the [partition ID](../rdd/Partitioner.md#getPartition) for the key. The partition ID is then used as an index of the partition writer (among the [DiskBlockObjectWriters](#partitionWriters)) to [write the current record out to a block file](../storage/DiskBlockObjectWriter.md#write).
+对每条记录（一个键值对），write 根据键从 [Partitioner](#partitioner) 获取[分区 ID](../rdd/Partitioner.md#getPartition)。然后以这个分区 ID 为下标，在 [DiskBlockObjectWriter](#partitionWriters) 中找到对应的分区写入器，[把当前记录写入数据块文件](../storage/DiskBlockObjectWriter.md#write)。
 
-Once all records have been writted out to their respective block files, write does the following for every [DiskBlockObjectWriter](#partitionWriters):
+所有记录都写入各自的数据块文件后，write 对每个 [DiskBlockObjectWriter](#partitionWriters) 执行以下操作：
 
-1. Requests the `DiskBlockObjectWriter` to [commit and return a corresponding FileSegment of the shuffle block](../storage/DiskBlockObjectWriter.md#commitAndGet)
+1. 请求 `DiskBlockObjectWriter` [提交并返回 shuffle 数据块对应的 FileSegment](../storage/DiskBlockObjectWriter.md#commitAndGet)
 
-1. Saves the (reference to) `FileSegments` in the [partitionWriterSegments](#partitionWriterSegments) internal registry
+1. 将对 `FileSegments` 的引用保存到内部注册表 [partitionWriterSegments](#partitionWriterSegments) 中
 
-1. Requests the `DiskBlockObjectWriter` to [close](../storage/DiskBlockObjectWriter.md#close)
-
-!!! note
-    At this point, all the records are in shuffle block files on a local disk. The records are split across block files by key.
-
-`write` requests the [IndexShuffleBlockResolver](#shuffleBlockResolver) for the [shuffle file](IndexShuffleBlockResolver.md#getDataFile) for the [shuffle](#shuffleId) and the [map](#mapId)Ds>>.
-
-`write` creates a temporary file (based on the name of the shuffle file) and [writes all the per-partition shuffle files to it](#writePartitionedFile). The size of every per-partition shuffle files is saved as the [partitionLengths](#partitionLengths) internal registry.
+1. 调用 `DiskBlockObjectWriter` 的 [close](../storage/DiskBlockObjectWriter.md#close)
 
 !!! note
-    At this point, all the per-partition shuffle block files are one single map shuffle data file.
+    此时，所有记录都已保存在本地磁盘上的 shuffle 数据块文件中，并按键分布到各个数据块文件里。
 
-`write` requests the [IndexShuffleBlockResolver](#shuffleBlockResolver) to [write shuffle index and data files](IndexShuffleBlockResolver.md#writeIndexFileAndCommit) for the [shuffle](#shuffleId) and the [map IDs](#mapId) (with the [partitionLengths](#partitionLengths) and the temporary shuffle output file).
+`write` 从 [IndexShuffleBlockResolver](#shuffleBlockResolver) 获取该 [shuffle](#shuffleId) 和 [map ID](#mapId) 的 [shuffle 文件](IndexShuffleBlockResolver.md#getDataFile)。
 
-`write` returns a [shuffle map output status](../scheduler/MapStatus.md) (with the [shuffle server ID](../storage/BlockManager.md#shuffleServerId) and the [partitionLengths](#partitionLengths)).
+`write` 根据 shuffle 文件的名称创建一个临时文件，并[把所有按分区划分的 shuffle 文件写入其中](#writePartitionedFile)。每个分区 shuffle 文件的大小保存在内部注册表 [partitionLengths](#partitionLengths) 中。
 
-### <span id="write-no-records"> No Records
+!!! note
+    此时，所有按分区划分的 shuffle 数据块文件已合并为一个 map shuffle 数据文件。
 
-When there is no records to write out, `write` initializes the [partitionLengths](#partitionLengths) internal array (of [numPartitions](#numPartitions) size) with all elements being 0.
+`write` 请求 [IndexShuffleBlockResolver](#shuffleBlockResolver) 使用 [partitionLengths](#partitionLengths) 和临时 shuffle 输出文件，为该 [shuffle](#shuffleId) 和 [map ID](#mapId) [写入 shuffle 索引文件和数据文件](IndexShuffleBlockResolver.md#writeIndexFileAndCommit)。
 
-`write` requests the [IndexShuffleBlockResolver](#shuffleBlockResolver) to [write shuffle index and data files](IndexShuffleBlockResolver.md#writeIndexFileAndCommit), but the difference (compared to when there are records to write) is that the `dataTmp` argument is simply `null`.
+`write` 返回一个 [shuffle map 输出状态](../scheduler/MapStatus.md)（包含 [shuffle 服务器 ID](../storage/BlockManager.md#shuffleServerId) 和 [partitionLengths](#partitionLengths)）。
 
-`write` sets the internal `mapStatus` (with the address of [BlockManager](../storage/BlockManager.md) in use and [partitionLengths](#partitionLengths)).
+### <span id="write-no-records"> 没有记录 { #no-records }
 
-### <span id="write-requirements"> Requirements
+没有要写出的记录时，`write` 把内部数组 [partitionLengths](#partitionLengths)（大小为 [numPartitions](#numPartitions)）的所有元素初始化为 0。
 
-`write` requires that there are no [DiskBlockObjectWriters](#partitionWriters).
+`write` 请求 [IndexShuffleBlockResolver](#shuffleBlockResolver) [写入 shuffle 索引文件和数据文件](IndexShuffleBlockResolver.md#writeIndexFileAndCommit)，与有记录要写时的区别在于，`dataTmp` 参数直接为 `null`。
 
-### <span id="writePartitionedData"> Writing Out Partitioned Data
+`write` 设置内部的 `mapStatus`（包含所用 [BlockManager](../storage/BlockManager.md) 的地址和 [partitionLengths](#partitionLengths)）。
+
+### <span id="write-requirements"> 前提条件 { #requirements }
+
+`write` 要求当前不存在 [DiskBlockObjectWriter](#partitionWriters)。
+
+### <span id="writePartitionedData"> 写出分区数据 { #writing-out-partitioned-data }
 
 ```java
 long[] writePartitionedData(
   ShuffleMapOutputWriter mapOutputWriter)
 ```
 
-`writePartitionedData` makes sure that [DiskBlockObjectWriter](#partitionWriters)s are available (`partitionWriters != null`).
+`writePartitionedData` 确保 [DiskBlockObjectWriter](#partitionWriters) 可用（`partitionWriters != null`）。
 
-For [every partition](#numPartitions), `writePartitionedData` takes the partition file (from the [FileSegment](#partitionWriterSegments)s). Only when the partition file exists, `writePartitionedData` requests the given [ShuffleMapOutputWriter](ShuffleMapOutputWriter.md) for a [ShufflePartitionWriter](ShuffleMapOutputWriter.md#getPartitionWriter) and writes out the partitioned data. At the end, `writePartitionedData` deletes the file.
+对[每个分区](#numPartitions)，`writePartitionedData` 从 [FileSegment](#partitionWriterSegments) 中取出分区文件。只有分区文件存在时，`writePartitionedData` 才会从给定的 [ShuffleMapOutputWriter](ShuffleMapOutputWriter.md) 获取一个 [ShufflePartitionWriter](ShuffleMapOutputWriter.md#getPartitionWriter)，并写出分区数据。最后，`writePartitionedData` 删除该文件。
 
-`writePartitionedData` requests the [ShuffleWriteMetricsReporter](#writeMetrics) to [increment the write time](ShuffleWriteMetricsReporter.md#incWriteTime).
+`writePartitionedData` 请求 [ShuffleWriteMetricsReporter](#writeMetrics) [增加写入时间](ShuffleWriteMetricsReporter.md#incWriteTime)。
 
-In the end, `writePartitionedData` requests the `ShuffleMapOutputWriter` to [commitAllPartitions](ShuffleMapOutputWriter.md#commitAllPartitions) and returns the size of each partition of the output map file.
+最后，`writePartitionedData` 调用 `ShuffleMapOutputWriter` 的 [commitAllPartitions](ShuffleMapOutputWriter.md#commitAllPartitions)，并返回 map 输出文件中每个分区的大小。
 
-## <span id="copyStream"> Copying Raw Bytes Between Input Streams
+## <span id="copyStream"> 在输入流之间复制原始字节 { #copying-raw-bytes-between-input-streams }
 
 ```scala
 copyStream(
@@ -142,64 +142,64 @@ copyStream(
   transferToEnabled: Boolean = false): Long
 ```
 
-copyStream branches off depending on the type of `in` and `out` streams, i.e. whether they are both `FileInputStream` with `transferToEnabled` input flag is enabled.
+copyStream 根据 `in` 和 `out` 流的类型分两种情况处理，即它们是否都是 `FileInputStream` 且启用了输入标志 `transferToEnabled`。
 
-If they are both `FileInputStream` with `transferToEnabled` enabled, copyStream gets their `FileChannels` and transfers bytes from the input file to the output file and counts the number of bytes, possibly zero, that were actually transferred.
+如果两者都是 `FileInputStream` 且启用了 `transferToEnabled`，copyStream 会获取它们的 `FileChannels`，把字节从输入文件传输到输出文件，并统计实际传输的字节数（可能为零）。
 
-NOTE: copyStream uses Java's {java-javadoc-url}/java/nio/channels/FileChannel.html[java.nio.channels.FileChannel] to manage file channels.
+NOTE: copyStream 使用 Java 的 {java-javadoc-url}/java/nio/channels/FileChannel.html[java.nio.channels.FileChannel] 管理文件通道。
 
-If either `in` and `out` input streams are not `FileInputStream` or `transferToEnabled` flag is disabled (default), copyStream reads data from `in` to write to `out` and counts the number of bytes written.
+如果 `in` 和 `out` 输入流不都是 `FileInputStream`，或者关闭了 `transferToEnabled` 标志（默认），copyStream 会从 `in` 读取数据写入 `out`，并统计写入的字节数。
 
-copyStream can optionally close `in` and `out` streams (depending on the input `closeStreams` -- disabled by default).
+copyStream 可以选择关闭 `in` 和 `out` 流：是否关闭由输入参数 `closeStreams` 决定，默认不关闭。
 
-NOTE: `Utils.copyStream` is used when <<writePartitionedFile, BypassMergeSortShuffleWriter writes records into one single shuffle block data file>> (among other places).
+NOTE: <<writePartitionedFile, BypassMergeSortShuffleWriter 把记录写入同一个 shuffle 数据块的数据文件>>时（以及其他一些地方）会使用 `Utils.copyStream`。
 
 !!! tip
-    Visit the official web site of [JSR 51: New I/O APIs for the Java Platform](https://jcp.org/jsr/detail/51.jsp) and read up on [java.nio package]({{ java.api }}/java/nio/package-summary.html).
+    访问 [JSR 51: New I/O APIs for the Java Platform](https://jcp.org/jsr/detail/51.jsp) 官网，并阅读 [java.nio 包]({{ java.api }}/java/nio/package-summary.html)的文档。
 
-## <span id="stop"> Stopping ShuffleWriter
+## <span id="stop"> 停止 ShuffleWriter { #stopping-shufflewriter }
 
 ```java
 Option<MapStatus> stop(
   boolean success)
 ```
 
-`stop`...FIXME
+`stop`……FIXME
 
-`stop` is part of the [ShuffleWriter](ShuffleWriter.md#stop) abstraction.
+`stop` 是 [ShuffleWriter](ShuffleWriter.md#stop) 抽象的一部分。
 
-## <span id="partitionLengths"> Temporary Array of Partition Lengths
+## <span id="partitionLengths"> 分区长度临时数组 { #temporary-array-of-partition-lengths }
 
 ```java
 long[] partitionLengths
 ```
 
-Temporary array of partition lengths after records are [written to a shuffle system](#write).
+记录[写入 shuffle 系统](#write)后得到的分区长度临时数组。
 
-Initialized every time `BypassMergeSortShuffleWriter` [writes out records](#write) (before passing it in to [IndexShuffleBlockResolver](IndexShuffleBlockResolver.md#writeIndexFileAndCommit)). After `IndexShuffleBlockResolver` finishes, it is used to initialize [mapStatus](#mapStatus) internal property.
+每次 `BypassMergeSortShuffleWriter` [写出记录](#write)时都会初始化（之后传给 [IndexShuffleBlockResolver](IndexShuffleBlockResolver.md#writeIndexFileAndCommit)）。`IndexShuffleBlockResolver` 处理完成后，使用该数组初始化内部属性 [mapStatus](#mapStatus)。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter` logger to see what happens inside.
+为 `org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
 
-## Internal Properties
+## 内部属性 { #internal-properties }
 
-### <span id="numPartitions"> numPartitions
+### <span id="numPartitions"> numPartitions { #numpartitions }
 
-### <span id="partitionWriterSegments"> partitionWriterSegments
+### <span id="partitionWriterSegments"> partitionWriterSegments { #partitionwritersegments }
 
-### <span id="mapStatus"> mapStatus
+### <span id="mapStatus"> mapStatus { #mapstatus }
 
-[MapStatus](../scheduler/MapStatus.md) that [BypassMergeSortShuffleWriter returns when stopped](#stop)
+[BypassMergeSortShuffleWriter 停止时返回](#stop)的 [MapStatus](../scheduler/MapStatus.md)
 
-Initialized every time `BypassMergeSortShuffleWriter` [writes out records](#write).
+每次 `BypassMergeSortShuffleWriter` [写出记录](#write)时初始化。
 
-Used when [BypassMergeSortShuffleWriter stops](#stop) (with `success` enabled) as a marker if [any records were written](#write) and [returned if they did](#stop).
+[BypassMergeSortShuffleWriter 停止](#stop)时，如果 `success` 为 `true`，就用它判断[是否写入了记录](#write)；如果写入过记录，就[返回该状态](#stop)。

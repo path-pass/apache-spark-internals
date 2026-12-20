@@ -1,32 +1,32 @@
-# IndexShuffleBlockResolver
+# IndexShuffleBlockResolver { #indexshuffleblockresolver }
 
-`IndexShuffleBlockResolver` is a [ShuffleBlockResolver](ShuffleBlockResolver.md) that manages shuffle block data and uses **shuffle index files** for faster shuffle data access.
+`IndexShuffleBlockResolver` 是一种 [ShuffleBlockResolver](ShuffleBlockResolver.md)，它管理 shuffle 数据块的数据，并借助 **shuffle 索引文件** 加快对 shuffle 数据的访问。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`IndexShuffleBlockResolver` takes the following to be created:
+创建 `IndexShuffleBlockResolver` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 * <span id="_blockManager"><span id="blockManager"> [BlockManager](../storage/BlockManager.md)
 
-`IndexShuffleBlockResolver` is created when:
+以下情况会创建 `IndexShuffleBlockResolver`：
 
-* `SortShuffleManager` is [created](SortShuffleManager.md#shuffleBlockResolver)
-* `LocalDiskShuffleExecutorComponents` is requested to [initializeExecutor](LocalDiskShuffleExecutorComponents.md#initializeExecutor)
+* [创建](SortShuffleManager.md#shuffleBlockResolver) `SortShuffleManager` 时
+* 调用 `LocalDiskShuffleExecutorComponents` 的 [initializeExecutor](LocalDiskShuffleExecutorComponents.md#initializeExecutor) 时
 
-![IndexShuffleBlockResolver and SortShuffleManager](../images/shuffle/IndexShuffleBlockResolver-SortShuffleManager.png)
+![IndexShuffleBlockResolver 与 SortShuffleManager](../images/shuffle/IndexShuffleBlockResolver-SortShuffleManager.png)
 
-## <span id="getStoredShuffles"> getStoredShuffles
+## <span id="getStoredShuffles"> getStoredShuffles { #getstoredshuffles }
 
 ```scala
 getStoredShuffles(): Seq[ShuffleBlockInfo]
 ```
 
-`getStoredShuffles` is part of the [MigratableResolver](MigratableResolver.md#getStoredShuffles) abstraction.
+`getStoredShuffles` 是 [MigratableResolver](MigratableResolver.md#getStoredShuffles) 抽象的一部分。
 
-`getStoredShuffles`...FIXME
+`getStoredShuffles`……FIXME
 
-## <span id="putShuffleBlockAsStream"> putShuffleBlockAsStream
+## <span id="putShuffleBlockAsStream"> putShuffleBlockAsStream { #putshuffleblockasstream }
 
 ```scala
 putShuffleBlockAsStream(
@@ -34,22 +34,22 @@ putShuffleBlockAsStream(
   serializerManager: SerializerManager): StreamCallbackWithID
 ```
 
-`putShuffleBlockAsStream` is part of the [MigratableResolver](MigratableResolver.md#putShuffleBlockAsStream) abstraction.
+`putShuffleBlockAsStream` 是 [MigratableResolver](MigratableResolver.md#putShuffleBlockAsStream) 抽象的一部分。
 
-`putShuffleBlockAsStream`...FIXME
+`putShuffleBlockAsStream`……FIXME
 
-## <span id="getMigrationBlocks"> getMigrationBlocks
+## <span id="getMigrationBlocks"> getMigrationBlocks { #getmigrationblocks }
 
 ```scala
 getMigrationBlocks(
   shuffleBlockInfo: ShuffleBlockInfo): List[(BlockId, ManagedBuffer)]
 ```
 
-`getMigrationBlocks` is part of the [MigratableResolver](MigratableResolver.md#getMigrationBlocks) abstraction.
+`getMigrationBlocks` 是 [MigratableResolver](MigratableResolver.md#getMigrationBlocks) 抽象的一部分。
 
-`getMigrationBlocks`...FIXME
+`getMigrationBlocks`……FIXME
 
-## <span id="writeIndexFileAndCommit"> Writing Shuffle Index and Data Files
+## <span id="writeIndexFileAndCommit"> 写入 Shuffle 索引文件和数据文件 { #writing-shuffle-index-and-data-files }
 
 ```scala
 writeIndexFileAndCommit(
@@ -59,43 +59,43 @@ writeIndexFileAndCommit(
   dataTmp: File): Unit
 ```
 
-`writeIndexFileAndCommit` finds the [index](#getIndexFile) and [data](#getDataFile) files for the input `shuffleId` and `mapId`.
+`writeIndexFileAndCommit` 查找输入的 `shuffleId` 和 `mapId` 对应的[索引](#getIndexFile)文件和[数据](#getDataFile)文件。
 
-`writeIndexFileAndCommit` creates a temporary file for the index file (in the same directory) and writes offsets (as the moving sum of the input `lengths` starting from 0 to the final offset at the end for the end of the output file).
+`writeIndexFileAndCommit` 在索引文件所在的目录中创建一个临时文件，并写入偏移量。偏移量从 0 开始，依次累加输入 `lengths` 中的值，最后一个偏移量对应输出文件的末尾。
 
 !!! NOTE
-    The offsets are the sizes in the input `lengths` exactly.
+    这些偏移量恰好就是输入 `lengths` 中的大小。
 
-![writeIndexFileAndCommit and offsets in a shuffle index file](../images/shuffle/IndexShuffleBlockResolver-writeIndexFileAndCommit.png)
+![writeIndexFileAndCommit 与 shuffle 索引文件中的偏移量](../images/shuffle/IndexShuffleBlockResolver-writeIndexFileAndCommit.png)
 
-`writeIndexFileAndCommit`...FIXME (Review me)
+`writeIndexFileAndCommit`……FIXME（待审校）
 
-`writeIndexFileAndCommit` <<getDataFile, requests a shuffle block data file>> for the input `shuffleId` and `mapId`.
+`writeIndexFileAndCommit` 为输入的 `shuffleId` 和 `mapId` <<getDataFile, 获取 shuffle 数据块的数据文件>>。
 
-`writeIndexFileAndCommit` <<checkIndexAndDataFile, checks if the given index and data files match each other>> (aka _consistency check_).
+`writeIndexFileAndCommit` <<checkIndexAndDataFile, 检查给定的索引文件和数据文件是否相互匹配>>（即 _一致性检查_）。
 
-If the consistency check fails, it means that another attempt for the same task has already written the map outputs successfully and so the input `dataTmp` and temporary index files are deleted (as no longer correct).
+如果一致性检查失败，说明同一任务的另一次尝试已经成功写入了 map 输出，因此会删除输入的 `dataTmp` 和临时索引文件（它们已不再正确）。
 
-If the consistency check succeeds, the existing index and data files are deleted (if they exist) and the temporary index and data files become "official", i.e. renamed to their final names.
+如果一致性检查成功，已存在的索引文件和数据文件会被删除，临时索引文件和数据文件则“转正”，即重命名为最终名称。
 
-In case of any IO-related exception, `writeIndexFileAndCommit` throws a `IOException` with the messages:
+如果发生任何与 IO 相关的异常，`writeIndexFileAndCommit` 会抛出 `IOException`，消息为：
 
 ```text
 fail to rename file [indexTmp] to [indexFile]
 ```
 
-or
+或
 
 ```text
 fail to rename file [dataTmp] to [dataFile]
 ```
 
-`writeIndexFileAndCommit` is used when:
+以下情况会使用 `writeIndexFileAndCommit`：
 
-* `LocalDiskShuffleMapOutputWriter` is requested to [commitAllPartitions](LocalDiskShuffleMapOutputWriter.md#commitAllPartitions)
-* `LocalDiskSingleSpillMapOutputWriter` is requested to [transferMapSpillFile](LocalDiskSingleSpillMapOutputWriter.md#transferMapSpillFile)
+* 调用 `LocalDiskShuffleMapOutputWriter` 的 [commitAllPartitions](LocalDiskShuffleMapOutputWriter.md#commitAllPartitions) 时
+* 调用 `LocalDiskSingleSpillMapOutputWriter` 的 [transferMapSpillFile](LocalDiskSingleSpillMapOutputWriter.md#transferMapSpillFile) 时
 
-## <span id="removeDataByMap"> Removing Shuffle Index and Data Files
+## <span id="removeDataByMap"> 删除 Shuffle 索引文件和数据文件 { #removing-shuffle-index-and-data-files }
 
 ```scala
 removeDataByMap(
@@ -103,13 +103,13 @@ removeDataByMap(
   mapId: Long): Unit
 ```
 
-`removeDataByMap` [finds](#getDataFile) and deletes the shuffle data file (for the input `shuffleId` and `mapId`) followed by [finding](#getIndexFile) and deleting the shuffle data index file.
+`removeDataByMap` 先[查找](#getDataFile)并删除输入的 `shuffleId` 和 `mapId` 所对应的 shuffle 数据文件，再[查找](#getIndexFile)并删除 shuffle 数据索引文件。
 
-`removeDataByMap` is used when:
+以下情况会使用 `removeDataByMap`：
 
-* `SortShuffleManager` is requested to [unregister a shuffle](SortShuffleManager.md#unregisterShuffle) (and remove a shuffle from a shuffle system)
+* 请求 `SortShuffleManager` [注销 shuffle](SortShuffleManager.md#unregisterShuffle)（并从 shuffle 系统中移除该 shuffle）时
 
-## <span id="getIndexFile"> Creating Shuffle Block Index File
+## <span id="getIndexFile"> 创建 Shuffle 数据块索引文件 { #creating-shuffle-block-index-file }
 
 ```scala
 getIndexFile(
@@ -118,18 +118,18 @@ getIndexFile(
   dirs: Option[Array[String]] = None): File
 ```
 
-`getIndexFile` creates a [ShuffleIndexBlockId](../storage/BlockId.md#ShuffleIndexBlockId).
+`getIndexFile` 创建一个 [ShuffleIndexBlockId](../storage/BlockId.md#ShuffleIndexBlockId)。
 
-With `dirs` local directories defined, `getIndexFile` [places the index file](ExecutorDiskUtils.md#getFile) of the `ShuffleIndexBlockId` (by the name) in the local directories (with the [spark.diskStore.subDirectories](../configuration-properties.md#DISKSTORE_SUB_DIRECTORIES)).
+定义了本地目录 `dirs` 时，`getIndexFile` 根据文件名和 [spark.diskStore.subDirectories](../configuration-properties.md#DISKSTORE_SUB_DIRECTORIES) 的设置，把 `ShuffleIndexBlockId` 的[索引文件放到](ExecutorDiskUtils.md#getFile)这些本地目录中。
 
-Otherwise, with no local directories, `getIndexFile` requests the [DiskBlockManager](../storage/BlockManager.md#diskBlockManager) (of the [BlockManager](#blockManager)) to [get the data file](../storage/DiskBlockManager.md#getFile).
+否则（没有本地目录时），`getIndexFile` 请求 [BlockManager](#blockManager) 中的 [DiskBlockManager](../storage/BlockManager.md#diskBlockManager) [获取数据文件](../storage/DiskBlockManager.md#getFile)。
 
-`getIndexFile` is used when:
+以下情况会使用 `getIndexFile`：
 
-* `IndexShuffleBlockResolver` is requested to [getBlockData](#getBlockData), [removeDataByMap](#removeDataByMap), [putShuffleBlockAsStream](#putShuffleBlockAsStream), [getMigrationBlocks](#getMigrationBlocks), [writeIndexFileAndCommit](#writeIndexFileAndCommit)
-* `FallbackStorage` is requested to [copy](../storage/FallbackStorage.md#copy)
+* 调用 `IndexShuffleBlockResolver` 的 [getBlockData](#getBlockData)、[removeDataByMap](#removeDataByMap)、[putShuffleBlockAsStream](#putShuffleBlockAsStream)、[getMigrationBlocks](#getMigrationBlocks)、[writeIndexFileAndCommit](#writeIndexFileAndCommit) 时
+* 调用 `FallbackStorage` 的 [copy](../storage/FallbackStorage.md#copy) 时
 
-## <span id="getDataFile"> Creating Shuffle Block Data File
+## <span id="getDataFile"> 创建 Shuffle 数据块的数据文件 { #creating-shuffle-block-data-file }
 
 ``` { .scala .annotate }
 getDataFile(
@@ -141,22 +141,22 @@ getDataFile(
   dirs: Option[Array[String]]): File
 ```
 
-1. `dirs` is `None` (undefined)
+1. `dirs` 为 `None`（未定义）
 
-`getDataFile` creates a [ShuffleDataBlockId](../storage/BlockId.md#ShuffleDataBlockId).
+`getDataFile` 创建一个 [ShuffleDataBlockId](../storage/BlockId.md#ShuffleDataBlockId)。
 
-With `dirs` local directories defined, `getDataFile` [places the data file](ExecutorDiskUtils.md#getFile) of the `ShuffleDataBlockId` (by the name) in the local directories (with the [spark.diskStore.subDirectories](../configuration-properties.md#DISKSTORE_SUB_DIRECTORIES)).
+定义了本地目录 `dirs` 时，`getDataFile` 根据文件名和 [spark.diskStore.subDirectories](../configuration-properties.md#DISKSTORE_SUB_DIRECTORIES) 的设置，把 `ShuffleDataBlockId` 的[数据文件放到](ExecutorDiskUtils.md#getFile)这些本地目录中。
 
-Otherwise, with no local directories, `getDataFile` requests the [DiskBlockManager](../storage/BlockManager.md#diskBlockManager) (of the [BlockManager](#blockManager)) to [get the data file](../storage/DiskBlockManager.md#getFile).
+否则（没有本地目录时），`getDataFile` 请求 [BlockManager](#blockManager) 中的 [DiskBlockManager](../storage/BlockManager.md#diskBlockManager) [获取数据文件](../storage/DiskBlockManager.md#getFile)。
 
-`getDataFile` is used when:
+以下情况会使用 `getDataFile`：
 
-* `IndexShuffleBlockResolver` is requested to [getBlockData](#getBlockData), [removeDataByMap](#removeDataByMap), [putShuffleBlockAsStream](#putShuffleBlockAsStream), [getMigrationBlocks](#getMigrationBlocks), [writeIndexFileAndCommit](#writeIndexFileAndCommit)
-* `LocalDiskShuffleMapOutputWriter` is [created](LocalDiskShuffleMapOutputWriter.md#outputFile)
-* `LocalDiskSingleSpillMapOutputWriter` is requested to [transferMapSpillFile](LocalDiskSingleSpillMapOutputWriter.md#transferMapSpillFile)
-* `FallbackStorage` is requested to [copy](../storage/FallbackStorage.md#copy)
+* 调用 `IndexShuffleBlockResolver` 的 [getBlockData](#getBlockData)、[removeDataByMap](#removeDataByMap)、[putShuffleBlockAsStream](#putShuffleBlockAsStream)、[getMigrationBlocks](#getMigrationBlocks)、[writeIndexFileAndCommit](#writeIndexFileAndCommit) 时
+* [创建](LocalDiskShuffleMapOutputWriter.md#outputFile) `LocalDiskShuffleMapOutputWriter` 时
+* 调用 `LocalDiskSingleSpillMapOutputWriter` 的 [transferMapSpillFile](LocalDiskSingleSpillMapOutputWriter.md#transferMapSpillFile) 时
+* 调用 `FallbackStorage` 的 [copy](../storage/FallbackStorage.md#copy) 时
 
-## <span id="getBlockData"> Creating ManagedBuffer to Read Shuffle Block Data File
+## <span id="getBlockData"> 创建用于读取 Shuffle 数据块的数据文件的 ManagedBuffer { #creating-managedbuffer-to-read-shuffle-block-data-file }
 
 ```scala
 getBlockData(
@@ -164,11 +164,11 @@ getBlockData(
   dirs: Option[Array[String]]): ManagedBuffer
 ```
 
-`getBlockData` is part of the [ShuffleBlockResolver](ShuffleBlockResolver.md#getBlockData) abstraction.
+`getBlockData` 是 [ShuffleBlockResolver](ShuffleBlockResolver.md#getBlockData) 抽象的一部分。
 
-`getBlockData`...FIXME
+`getBlockData`……FIXME
 
-## <span id="checkIndexAndDataFile"> Checking Consistency of Shuffle Index and Data Files
+## <span id="checkIndexAndDataFile"> 检查 Shuffle 索引文件和数据文件的一致性 { #checking-consistency-of-shuffle-index-and-data-files }
 
 ```scala
 checkIndexAndDataFile(
@@ -178,32 +178,32 @@ checkIndexAndDataFile(
 ```
 
 !!! danger
-    Review Me
+    待审校
 
-`checkIndexAndDataFile` first checks if the size of the input `index` file is exactly the input `blocks` multiplied by `8`.
+`checkIndexAndDataFile` 首先检查输入的 `index` 文件大小是否恰好等于输入的 `blocks` 乘以 `8`。
 
-`checkIndexAndDataFile` returns `null` when the numbers, and hence the shuffle index and data files, don't match.
+如果这两个数不一致，也就是 shuffle 索引文件和数据文件不匹配，`checkIndexAndDataFile` 返回 `null`。
 
-`checkIndexAndDataFile` reads the shuffle `index` file and converts the offsets into lengths of each block.
+`checkIndexAndDataFile` 读取 shuffle `index` 文件，把偏移量转换为每个数据块的长度。
 
-`checkIndexAndDataFile` makes sure that the size of the input shuffle `data` file is exactly the sum of the block lengths.
+`checkIndexAndDataFile` 确保输入的 shuffle `data` 文件大小恰好等于各数据块长度之和。
 
-`checkIndexAndDataFile` returns the block lengths if the numbers match, and `null` otherwise.
+如果数据文件大小与各数据块长度之和相等，`checkIndexAndDataFile` 返回各数据块的长度，否则返回 `null`。
 
-## <span id="transportConf"> TransportConf
+## <span id="transportConf"> TransportConf { #transportconf }
 
-`IndexShuffleBlockResolver` [creates a TransportConf](../network/SparkTransportConf.md#fromSparkConf) (for **shuffle** module) when [created](#creating-instance).
+`IndexShuffleBlockResolver` 在[创建](#creating-instance)时为 **shuffle** 模块[创建一个 TransportConf](../network/SparkTransportConf.md#fromSparkConf)。
 
-`transportConf` is used in [getMigrationBlocks](#getMigrationBlocks) and [getBlockData](#getBlockData).
+`transportConf` 用于 [getMigrationBlocks](#getMigrationBlocks) 和 [getBlockData](#getBlockData)。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.shuffle.IndexShuffleBlockResolver` logger to see what happens inside.
+为 `org.apache.spark.shuffle.IndexShuffleBlockResolver` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.shuffle.IndexShuffleBlockResolver=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

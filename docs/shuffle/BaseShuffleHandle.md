@@ -1,18 +1,18 @@
-# BaseShuffleHandle
+# BaseShuffleHandle { #baseshufflehandle }
 
-`BaseShuffleHandle` is a [ShuffleHandle](ShuffleHandle.md) that is used to capture the parameters when `SortShuffleManager` is requested for a [ShuffleHandle](SortShuffleManager.md#registerShuffle) (and the other specialized [ShuffleHandles](#extensions) could not be selected):
+`BaseShuffleHandle` 是一种 [ShuffleHandle](ShuffleHandle.md)，从 `SortShuffleManager` 获取 [ShuffleHandle](SortShuffleManager.md#registerShuffle) 时，如果无法选用其他专用的 [ShuffleHandle](#extensions)，就使用 `BaseShuffleHandle` 记录以下参数：
 
 * <span id="shuffleId"> Shuffle ID
 * <span id="dependency"> [ShuffleDependency](../rdd/ShuffleDependency.md)
 
-## Extensions
+## 扩展 { #extensions }
 
 * [BypassMergeSortShuffleHandle](BypassMergeSortShuffleHandle.md)
 * [SerializedShuffleHandle](SerializedShuffleHandle.md)
 
-## Demo
+## 演示 { #demo }
 
-Start a Spark application (e.g., spark-shell) with the following Spark properties to trigger selection of `BaseShuffleHandle`:
+用以下 Spark 属性启动一个 Spark 应用程序（例如 spark-shell），使 Spark 选用 `BaseShuffleHandle`：
 
 * `spark.shuffle.spill.numElementsForceSpillThreshold=1`
 * `spark.shuffle.sort.bypassMergeThreshold=1`
@@ -23,7 +23,7 @@ Start a Spark application (e.g., spark-shell) with the following Spark propertie
     --conf spark.shuffle.sort.bypassMergeThreshold=1
 ```
 
-Create an RDD with the number of partitions (`numSlices`) greater than the value of [spark.shuffle.sort.bypassMergeThreshold](../configuration-properties.md#spark.shuffle.sort.bypassMergeThreshold) configuration property.
+创建一个 RDD，使其分区数（`numSlices`）大于配置属性 [spark.shuffle.sort.bypassMergeThreshold](../configuration-properties.md#spark.shuffle.sort.bypassMergeThreshold) 的值。
 
 ```scala
 val rdd = sc.parallelize(0 to 4, numSlices = 2).groupBy(_ % 2)
@@ -59,7 +59,7 @@ scala> shuffleDep.aggregator.get.getClass
 val res11: Class[_ <: org.apache.spark.Aggregator[Int,Int,Int]] = class org.apache.spark.Aggregator
 ```
 
-Note the number of reduce partitions that is smaller than [spark.shuffle.sort.bypassMergeThreshold](../configuration-properties.md#spark.shuffle.sort.bypassMergeThreshold) configuration property.
+注意 reduce 分区数小于配置属性 [spark.shuffle.sort.bypassMergeThreshold](../configuration-properties.md#spark.shuffle.sort.bypassMergeThreshold)。
 
 ```scala
 assert(shuffleDep.partitioner.numPartitions == 2)

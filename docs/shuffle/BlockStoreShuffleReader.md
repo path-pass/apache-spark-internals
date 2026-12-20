@@ -1,25 +1,25 @@
 # BlockStoreShuffleReader
 
-`BlockStoreShuffleReader[K, C]` is a [ShuffleReader](ShuffleReader.md) of `K` keys and `C` values.
+`BlockStoreShuffleReader[K, C]` 是一种 [ShuffleReader](ShuffleReader.md)，键类型为 `K`，值类型为 `C`。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`BlockStoreShuffleReader` takes the following to be created:
+创建 `BlockStoreShuffleReader` 需要以下参数：
 
 * <span id="handle"> [BaseShuffleHandle](BaseShuffleHandle.md)
-* <span id="blocksByAddress"> [Block](../storage/BlockId.md)s by [Address](../storage/BlockManagerId.md) (`Iterator[(BlockManagerId, Seq[(BlockId, Long, Int)])]`)
+* <span id="blocksByAddress"> 按[地址](../storage/BlockManagerId.md)分组的[数据块](../storage/BlockId.md)（`Iterator[(BlockManagerId, Seq[(BlockId, Long, Int)])]`）
 * <span id="context"> [TaskContext](../scheduler/TaskContext.md)
 * <span id="readMetrics"> [ShuffleReadMetricsReporter](ShuffleReadMetricsReporter.md)
 * <span id="serializerManager"> [SerializerManager](../serializer/SerializerManager.md)
 * <span id="blockManager"> [BlockManager](../storage/BlockManager.md)
 * <span id="mapOutputTracker"> [MapOutputTracker](../scheduler/MapOutputTracker.md)
-* <span id="shouldBatchFetch"> `shouldBatchFetch` flag (default: `false`)
+* <span id="shouldBatchFetch"> `shouldBatchFetch` 标志（默认：`false`）
 
-`BlockStoreShuffleReader` is created when:
+以下情况会创建 `BlockStoreShuffleReader`：
 
-* `SortShuffleManager` is requested for a [ShuffleReader](SortShuffleManager.md#getReader) (for a `ShuffleHandle` and a range of reduce partitions)
+* 从 `SortShuffleManager` 获取与给定 `ShuffleHandle` 和 reduce 分区范围对应的 [ShuffleReader](SortShuffleManager.md#getReader) 时
 
-## Reading Combined Records (for Reduce Task) { #read }
+## 为 reduce 任务读取合并后的记录 { #read }
 
 ??? note "ShuffleReader"
 
@@ -27,11 +27,11 @@
     read(): Iterator[Product2[K, C]]
     ```
 
-    `read` is part of the [ShuffleReader](ShuffleReader.md#read) abstraction.
+    `read` 是 [ShuffleReader](ShuffleReader.md#read) 抽象的一部分。
 
-`read` creates a [ShuffleBlockFetcherIterator](../storage/ShuffleBlockFetcherIterator.md).
+`read` 创建一个 [ShuffleBlockFetcherIterator](../storage/ShuffleBlockFetcherIterator.md)。
 
-`read`...FIXME
+`read`……FIXME
 
 ### fetchContinuousBlocksInBatch { #fetchContinuousBlocksInBatch }
 
@@ -39,14 +39,14 @@
 fetchContinuousBlocksInBatch: Boolean
 ```
 
-`fetchContinuousBlocksInBatch` reads the following configuration properties to determine whether continuous shuffle block fetching could be used or not:
+`fetchContinuousBlocksInBatch` 读取以下配置属性，以判断能否批量拉取连续的 shuffle 数据块：
 
 * [spark.io.encryption.enabled](../configuration-properties.md#spark.io.encryption.enabled)
 * [spark.shuffle.compress](../configuration-properties.md#spark.shuffle.compress)
 * [spark.shuffle.useOldFetchProtocol](../configuration-properties.md#spark.shuffle.useOldFetchProtocol)
-* [supportsRelocationOfSerializedObjects](../serializer/Serializer.md#supportsRelocationOfSerializedObjects) (of the [Serializer](../rdd/ShuffleDependency.md#serializer) of the [ShuffleDependency](BaseShuffleHandle.md#dependency) of this [BaseShuffleHandle](#handle))
+* 这个 [BaseShuffleHandle](#handle) 所关联的 [ShuffleDependency](BaseShuffleHandle.md#dependency) 所用 [Serializer](../rdd/ShuffleDependency.md#serializer) 的 [supportsRelocationOfSerializedObjects](../serializer/Serializer.md#supportsRelocationOfSerializedObjects)
 
-`fetchContinuousBlocksInBatch` prints out the following DEBUG message when continuous shuffle block fetching is requested yet not satisfied by the configuration:
+请求批量拉取连续的 shuffle 数据块，但当前配置不满足条件时，`fetchContinuousBlocksInBatch` 会记录如下 DEBUG 日志：
 
 ```text
 The feature tag of continuous shuffle block fetching is set to true, but

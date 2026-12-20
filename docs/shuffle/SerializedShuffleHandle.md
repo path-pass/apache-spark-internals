@@ -1,16 +1,16 @@
-# SerializedShuffleHandle
+# SerializedShuffleHandle { #serializedshufflehandle }
 
-`SerializedShuffleHandle` is a [BaseShuffleHandle](BaseShuffleHandle.md) that `SortShuffleManager` uses when [canUseSerializedShuffle](SortShuffleWriter.md#canUseSerializedShuffle) (when requested to [register a shuffle](SortShuffleManager.md#registerShuffle) and [BypassMergeSortShuffleHandles](BypassMergeSortShuffleHandle.md) could not be selected).
+`SerializedShuffleHandle` 是一种 [BaseShuffleHandle](BaseShuffleHandle.md)，`SortShuffleManager` 在[注册 shuffle](SortShuffleManager.md#registerShuffle) 时，如果无法选用 [BypassMergeSortShuffleHandle](BypassMergeSortShuffleHandle.md)，且 [canUseSerializedShuffle](SortShuffleWriter.md#canUseSerializedShuffle) 返回 `true`，就会使用它。
 
-`SerializedShuffleHandle` tells `SortShuffleManager` to use [UnsafeShuffleWriter](UnsafeShuffleWriter.md) when requested for a [ShuffleWriter](SortShuffleManager.md#getWriter).
+`SerializedShuffleHandle` 指示 `SortShuffleManager` 在收到获取 [ShuffleWriter](SortShuffleManager.md#getWriter) 的请求时使用 [UnsafeShuffleWriter](UnsafeShuffleWriter.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`SerializedShuffleHandle` takes the following to be created:
+创建 `SerializedShuffleHandle` 需要以下参数：
 
 * <span id="shuffleId"> Shuffle ID
 * <span id="dependency"> [ShuffleDependency](../rdd/ShuffleDependency.md)
 
-`SerializedShuffleHandle` is created when:
+以下情况会创建 `SerializedShuffleHandle`：
 
-* `SortShuffleManager` is requested for a [ShuffleHandle](SortShuffleManager.md#registerShuffle) (for the [ShuffleDependency](#dependency))
+* 从 `SortShuffleManager` 获取与该 [ShuffleDependency](#dependency) 对应的 [ShuffleHandle](SortShuffleManager.md#registerShuffle) 时

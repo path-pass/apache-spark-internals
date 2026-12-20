@@ -1,18 +1,18 @@
 = [[ShuffleBlockResolver]] ShuffleBlockResolver
 
-*ShuffleBlockResolver* is an <<contract, abstraction>> of <<implementations, shuffle block resolvers>> that storage:BlockManager.md[BlockManager] uses to <<getBlockData, retrieve a shuffle block data>> for a logical shuffle block identifier (i.e. map, reduce, and shuffle).
+*ShuffleBlockResolver* 是对 <<implementations, shuffle 数据块解析器>>的 <<contract, 抽象>>，storage:BlockManager.md[BlockManager] 用它根据逻辑 shuffle 数据块标识符（即 map、reduce 和 shuffle）<<getBlockData, 获取 shuffle 数据块的数据>>。
 
-NOTE: Shuffle block data files are often referred to as *map outputs files*.
+NOTE: shuffle 数据块的数据文件通常称为 *map 输出文件*。
 
 [[implementations]]
-NOTE: shuffle:IndexShuffleBlockResolver.md[IndexShuffleBlockResolver] is the default and only known ShuffleBlockResolver in Apache Spark.
+NOTE: shuffle:IndexShuffleBlockResolver.md[IndexShuffleBlockResolver] 是 Apache Spark 中默认且唯一已知的 ShuffleBlockResolver。
 
 [[contract]]
-.ShuffleBlockResolver Contract
+.ShuffleBlockResolver 契约
 [cols="1m,3",options="header",width="100%"]
 |===
-| Method
-| Description
+| 方法
+| 说明
 
 | getBlockData
 a| [[getBlockData]]
@@ -23,9 +23,9 @@ getBlockData(
   blockId: ShuffleBlockId): ManagedBuffer
 ----
 
-Retrieves the data (as a `ManagedBuffer`) for the given storage:BlockId.md#ShuffleBlockId[block] (a tuple of `shuffleId`, `mapId` and `reduceId`).
+以 `ManagedBuffer` 的形式获取给定 storage:BlockId.md#ShuffleBlockId[数据块]的数据（该数据块由 `shuffleId`、`mapId` 和 `reduceId` 组成的元组标识）。
 
-Used when `BlockManager` is requested to retrieve a storage:BlockManager.md#getLocalBytes[block data from a local block manager] and storage:BlockManager.md#getBlockData[block data]
+请求 `BlockManager` 获取 storage:BlockManager.md#getLocalBytes[本地 block manager 中的数据块内容]和 storage:BlockManager.md#getBlockData[数据块内容]时会使用
 
 | stop
 a| [[stop]]
@@ -35,8 +35,8 @@ a| [[stop]]
 stop(): Unit
 ----
 
-Stops the `ShuffleBlockResolver`
+停止 `ShuffleBlockResolver`
 
-Used when `SortShuffleManager` is requested to SortShuffleManager.md#stop[stop]
+调用 `SortShuffleManager` 的 SortShuffleManager.md#stop[stop] 时会使用
 
 |===

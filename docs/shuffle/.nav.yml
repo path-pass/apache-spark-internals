@@ -1,12 +1,12 @@
 # https://lukasgeiter.github.io/mkdocs-awesome-nav/
 nav:
   - index.md
-  - Shuffle Handles:
+  - Shuffle 句柄:
     - BaseShuffleHandle.md
     - BypassMergeSortShuffleHandle.md
     - SerializedShuffleHandle.md
     - ShuffleHandle.md
-  - Shuffle Readers:
+  - Shuffle 读取器:
     - BlockStoreShuffleReader.md
     - ShuffleReader.md
   - BypassMergeSortShuffleWriter: BypassMergeSortShuffleWriter.md
@@ -26,7 +26,7 @@ nav:
   - SortShuffleManager: SortShuffleManager.md
   - SortShuffleWriter: SortShuffleWriter.md
   - UnsafeShuffleWriter: UnsafeShuffleWriter.md
-  - Spillable Collections:
+  - 可溢写集合:
     - Spillable: Spillable.md
     - ExternalAppendOnlyMap: ExternalAppendOnlyMap.md
     - ExternalSorter: ExternalSorter.md

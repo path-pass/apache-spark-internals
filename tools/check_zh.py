@@ -76,6 +76,13 @@ def main() -> int:
         new = pathlib.Path(md).read_text(encoding="utf-8")
         if FENCE.findall(orig) != FENCE.findall(new):
             problems.append("code: 代码块与原文不一致")
+        heads = lambda t: len(re.findall(r"^#{1,6} ", FENCE.sub("", t.replace("\xa0", " ")), re.M))
+        if heads(orig) != heads(new):
+            problems.append(f"heading: 标题数 {heads(orig)}→{heads(new)}")
+        inline = lambda t: collections.Counter(re.findall(r"(?<!`)`[^`\n]+`(?!`)", FENCE.sub("", t.replace("\xa0", " "))))
+        gone = sorted(set(inline(orig)) - set(inline(new)))  # 次数减少可能是省略重复主语,整个消失才是被改动
+        if gone:
+            problems.append(f"code: 行内代码缺失 {gone}")
         lo, ln = collections.Counter(MDLINK.findall(orig)), collections.Counter(MDLINK.findall(new))
         if lo - ln:
             problems.append(f"links: 缺失 {dict(lo - ln)}")

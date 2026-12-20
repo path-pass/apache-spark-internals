@@ -1,21 +1,21 @@
-# BypassMergeSortShuffleHandle
+# BypassMergeSortShuffleHandle { #bypassmergesortshufflehandle }
 
-`BypassMergeSortShuffleHandle` is a [BaseShuffleHandle](BaseShuffleHandle.md) that `SortShuffleManager` uses when [can avoid merge-sorting data](SortShuffleWriter.md#shouldBypassMergeSort) (when requested to [register a shuffle](SortShuffleManager.md#registerShuffle)).
+`BypassMergeSortShuffleHandle` 是一种 [BaseShuffleHandle](BaseShuffleHandle.md)，`SortShuffleManager` 在[注册 shuffle](SortShuffleManager.md#registerShuffle) 时，如果[可以跳过数据的归并排序](SortShuffleWriter.md#shouldBypassMergeSort)，就会使用它。
 
-`SerializedShuffleHandle` tells `SortShuffleManager` to use [BypassMergeSortShuffleWriter](BypassMergeSortShuffleWriter.md) when requested for a [ShuffleWriter](SortShuffleManager.md#getWriter).
+`SerializedShuffleHandle` 指示 `SortShuffleManager` 在收到获取 [ShuffleWriter](SortShuffleManager.md#getWriter) 的请求时使用 [BypassMergeSortShuffleWriter](BypassMergeSortShuffleWriter.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`BypassMergeSortShuffleHandle` takes the following to be created:
+创建 `BypassMergeSortShuffleHandle` 需要以下参数：
 
 * <span id="shuffleId"> Shuffle ID
 * <span id="dependency"> [ShuffleDependency](../rdd/ShuffleDependency.md)
 
-`BypassMergeSortShuffleHandle` is created when:
+以下情况会创建 `BypassMergeSortShuffleHandle`：
 
-* `SortShuffleManager` is requested for a [ShuffleHandle](SortShuffleManager.md#registerShuffle) (for the [ShuffleDependency](#dependency))
+* 从 `SortShuffleManager` 获取与该 [ShuffleDependency](#dependency) 对应的 [ShuffleHandle](SortShuffleManager.md#registerShuffle) 时
 
-## Demo
+## 演示 { #demo }
 
 ```scala
 val rdd = sc.parallelize(0 to 8).groupBy(_ % 3)

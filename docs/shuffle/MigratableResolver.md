@@ -1,31 +1,31 @@
-# MigratableResolver
+# MigratableResolver { #migratableresolver }
 
-`MigratableResolver` is an [abstraction](#contract) of [resolvers](#implementations) that allow Spark to migrate shuffle blocks.
+`MigratableResolver` 是对[解析器](#implementations)的[抽象](#contract)，这些解析器让 Spark 能够迁移 shuffle 数据块。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="getMigrationBlocks"> getMigrationBlocks
+### <span id="getMigrationBlocks"> getMigrationBlocks { #getmigrationblocks }
 
 ```scala
 getMigrationBlocks(
   shuffleBlockInfo: ShuffleBlockInfo): List[(BlockId, ManagedBuffer)]
 ```
 
-Used when:
+以下情况会使用：
 
-* `ShuffleMigrationRunnable` is requested to [run](../storage/ShuffleMigrationRunnable.md#run)
+* 调用 `ShuffleMigrationRunnable` 的 [run](../storage/ShuffleMigrationRunnable.md#run) 时
 
-### <span id="getStoredShuffles"> getStoredShuffles
+### <span id="getStoredShuffles"> getStoredShuffles { #getstoredshuffles }
 
 ```scala
 getStoredShuffles(): Seq[ShuffleBlockInfo]
 ```
 
-Used when:
+以下情况会使用：
 
-* `BlockManagerDecommissioner` is requested to [refreshOffloadingShuffleBlocks](../storage/BlockManagerDecommissioner.md#refreshOffloadingShuffleBlocks)
+* 调用 `BlockManagerDecommissioner` 的 [refreshOffloadingShuffleBlocks](../storage/BlockManagerDecommissioner.md#refreshOffloadingShuffleBlocks) 时
 
-### <span id="putShuffleBlockAsStream"> putShuffleBlockAsStream
+### <span id="putShuffleBlockAsStream"> putShuffleBlockAsStream { #putshuffleblockasstream }
 
 ```scala
 putShuffleBlockAsStream(
@@ -33,10 +33,10 @@ putShuffleBlockAsStream(
   serializerManager: SerializerManager): StreamCallbackWithID
 ```
 
-Used when:
+以下情况会使用：
 
-* `BlockManager` is requested to [putBlockDataAsStream](../storage/BlockManager.md#putBlockDataAsStream)
+* 调用 `BlockManager` 的 [putBlockDataAsStream](../storage/BlockManager.md#putBlockDataAsStream) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [IndexShuffleBlockResolver](IndexShuffleBlockResolver.md)

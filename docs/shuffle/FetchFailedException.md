@@ -1,38 +1,38 @@
-# FetchFailedException
+# FetchFailedException { #fetchfailedexception }
 
-`FetchFailedException` exception [may be thrown when a task runs](../executor/TaskRunner.md#run-FetchFailedException) (and `ShuffleBlockFetcherIterator` could not [fetch shuffle blocks](../storage/ShuffleBlockFetcherIterator.md#throwFetchFailedException)).
+任务运行期间，如果 `ShuffleBlockFetcherIterator` 无法[拉取 shuffle 数据块](../storage/ShuffleBlockFetcherIterator.md#throwFetchFailedException)，就[可能抛出](../executor/TaskRunner.md#run-FetchFailedException) `FetchFailedException` 异常。
 
-When `FetchFailedException` is reported, `TaskRunner` [catches it and notifies the ExecutorBackend](../executor/TaskRunner.md#run-FetchFailedException) (with `TaskState.FAILED` task state).
+报告 `FetchFailedException` 时，`TaskRunner` 会[捕获它并通知 ExecutorBackend](../executor/TaskRunner.md#run-FetchFailedException)（任务状态为 `TaskState.FAILED`）。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`FetchFailedException` takes the following to be created:
+创建 `FetchFailedException` 需要以下参数：
 
 * <span id="bmAddress"> [BlockManagerId](../storage/BlockManagerId.md)
 * <span id="shuffleId"> Shuffle ID
 * <span id="mapId"> Map ID
-* <span id="mapIndex"> Map Index
+* <span id="mapIndex"> Map 索引
 * <span id="reduceId"> Reduce ID
-* <span id="message"> Error Message
-* [Error Cause](#cause)
+* <span id="message"> 错误消息
+* [错误原因](#cause)
 
-While being created, `FetchFailedException` requests the current [TaskContext](../scheduler/TaskContext.md#get) to [setFetchFailed](../scheduler/TaskContext.md#setFetchFailed).
+创建时，`FetchFailedException` 会调用当前 [TaskContext](../scheduler/TaskContext.md#get) 的 [setFetchFailed](../scheduler/TaskContext.md#setFetchFailed)。
 
-`FetchFailedException` is created when:
+以下情况会创建 `FetchFailedException`：
 
-* `ShuffleBlockFetcherIterator` is requested to [throw a FetchFailedException](../storage/ShuffleBlockFetcherIterator.md#throwFetchFailedException) (for a `ShuffleBlockId` or a `ShuffleBlockBatchId`)
+* 请求 `ShuffleBlockFetcherIterator` 针对 `ShuffleBlockId` 或 `ShuffleBlockBatchId` [抛出 FetchFailedException](../storage/ShuffleBlockFetcherIterator.md#throwFetchFailedException) 时
 
-## <span id="cause"> Error Cause
+## <span id="cause"> 错误原因 { #error-cause }
 
-`FetchFailedException` can be given an error cause when [created](#creating-instance).
+[创建](#creating-instance) `FetchFailedException` 时可以传入一个错误原因。
 
-The root cause of the `FetchFailedException` is usually because the [Executor](../executor/Executor.md) (with the [BlockManager](../storage/BlockManager.md) for requested shuffle blocks) is lost and no longer available due to the following:
+`FetchFailedException` 的根本原因通常是：管理所请求 shuffle 数据块的 [BlockManager](../storage/BlockManager.md) 所在的 [Executor](../executor/Executor.md) 已丢失、不再可用，原因有以下几种：
 
-1. `OutOfMemoryError` could be thrown (aka _OOMed_) or some other unhandled exception
-1. The cluster manager that manages the workers with the executors of your Spark application (e.g. Kubernetes, Hadoop YARN) enforces the container memory limits and eventually decides to kill the executor due to excessive memory usage
+1. 可能抛出了 `OutOfMemoryError`（即 _OOM_）或其他未处理的异常
+1. Spark 应用程序的 executor 运行在 worker 上。管理这些 worker 的集群管理器（例如 Kubernetes、Hadoop YARN）会强制执行容器内存限制，并最终因该 executor 占用内存过多而决定杀死它
 
-A solution is usually to tune the memory of your Spark application.
+解决办法通常是调整 Spark 应用程序的内存配置。
 
-## <span id="TaskContext"> TaskContext
+## <span id="TaskContext"> TaskContext { #taskcontext }
 
-[TaskContext](../scheduler/TaskContext.md) comes with [setFetchFailed](../scheduler/TaskContext.md#setFetchFailed) and [fetchFailed](../scheduler/TaskContext.md#fetchFailed) to hold a `FetchFailedException` unmodified (regardless of what happens in a user code).
+[TaskContext](../scheduler/TaskContext.md) 提供 [setFetchFailed](../scheduler/TaskContext.md#setFetchFailed) 和 [fetchFailed](../scheduler/TaskContext.md#fetchFailed)，用来原样保存 `FetchFailedException`（不论用户代码中发生了什么）。
