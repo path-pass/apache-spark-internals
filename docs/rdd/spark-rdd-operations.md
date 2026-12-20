@@ -1,11 +1,11 @@
-== Operators - Transformations and Actions
+== 算子：转换操作与行动操作
 
-RDDs have two types of operations: spark-rdd-transformations.md[transformations] and spark-rdd-actions.md[actions].
+RDD 有两类操作：spark-rdd-transformations.md[转换操作]和 spark-rdd-actions.md[行动操作]。
 
-NOTE: Operators are also called *operations*.
+NOTE: 算子也称为 *操作*。
 
-=== Gotchas - things to watch for
+=== 陷阱：需要注意的事项
 
-Even if you don't access it explicitly it cannot be referenced inside a closure as it is serialized and carried around across executors.
+即使没有显式访问 RDD，也不能在闭包中引用它，因为闭包会被序列化并在各 executor 之间传递。
 
-See https://issues.apache.org/jira/browse/SPARK-5063
+参见 https://issues.apache.org/jira/browse/SPARK-5063

@@ -3,64 +3,64 @@ tags:
   - DeveloperApi
 ---
 
-# ShuffledRDD
+# ShuffledRDD { #shuffledrdd }
 
-`ShuffledRDD` is an [RDD](RDD.md) of key-value pairs that represents a **shuffle step** in a [RDD lineage](lineage.md) (and indicates start of a new stage).
+`ShuffledRDD` 是一种由键值对构成的 [RDD](RDD.md)，表示 [RDD 血缘关系](lineage.md)中的一个 **shuffle 步骤**（也标志着一个新阶段的开始）。
 
-When requested to [compute a partition](#compute), `ShuffledRDD` uses the one and only [ShuffleDependency](#getDependencies) for a [ShuffleHandle](ShuffleDependency.md#shuffleHandle) for a [ShuffleReader](../shuffle/ShuffleManager.md#getReader) (from the system [ShuffleManager](../shuffle/ShuffleManager.md)) that is used to [read](../shuffle/ShuffleReader.md#read) the (combined) key-value pairs.
+请求 `ShuffledRDD` [计算分区](#compute)时，它会通过唯一的 [ShuffleDependency](#getDependencies) 获取 [ShuffleHandle](ShuffleDependency.md#shuffleHandle)，再凭该句柄从系统的 [ShuffleManager](../shuffle/ShuffleManager.md) 获取 [ShuffleReader](../shuffle/ShuffleManager.md#getReader)，最后调用 ShuffleReader 的 [read](../shuffle/ShuffleReader.md#read) 读取（合并后的）键值对。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ShuffledRDD` takes the following to be created:
+创建 `ShuffledRDD` 需要以下参数：
 
-* <span id="prev"> [RDD](RDD.md) (of `K` keys and `V` values)
+* <span id="prev"> [RDD](RDD.md)（键为 `K`、值为 `V`）
 * [Partitioner](#part)
 
-`ShuffledRDD` is created for the following RDD operators:
+以下 RDD 算子会创建 `ShuffledRDD`：
 
-* [OrderedRDDFunctions.sortByKey](OrderedRDDFunctions.md#sortByKey) and [OrderedRDDFunctions.repartitionAndSortWithinPartitions](OrderedRDDFunctions.md#repartitionAndSortWithinPartitions)
+* [OrderedRDDFunctions.sortByKey](OrderedRDDFunctions.md#sortByKey) 和 [OrderedRDDFunctions.repartitionAndSortWithinPartitions](OrderedRDDFunctions.md#repartitionAndSortWithinPartitions)
 
-* [PairRDDFunctions.combineByKeyWithClassTag](PairRDDFunctions.md#combineByKeyWithClassTag) and [PairRDDFunctions.partitionBy](PairRDDFunctions.md#partitionBy)
+* [PairRDDFunctions.combineByKeyWithClassTag](PairRDDFunctions.md#combineByKeyWithClassTag) 和 [PairRDDFunctions.partitionBy](PairRDDFunctions.md#partitionBy)
 
-* [RDD.coalesce](spark-rdd-transformations.md#coalesce) (with `shuffle` flag enabled)
+* [RDD.coalesce](spark-rdd-transformations.md#coalesce)（打开标志 `shuffle` 时）
 
-### <span id="part"> Partitioner
+### <span id="part"> Partitioner { #partitioner }
 
-`ShuffledRDD` is given a [Partitioner](Partitioner.md) when [created](#creating-instance):
+[创建](#creating-instance) `ShuffledRDD` 时需要传入一个 [Partitioner](Partitioner.md)：
 
-* [RangePartitioner](RangePartitioner.md) for [sortByKey](OrderedRDDFunctions.md#sortByKey)
-* [HashPartitioner](HashPartitioner.md) for [coalesce](RDD.md#coalesce)
-* Whatever passed in to the following high-level RDD operators when different from the current `Partitioner` (of the RDD):
+* [sortByKey](OrderedRDDFunctions.md#sortByKey) 使用 [RangePartitioner](RangePartitioner.md)
+* [coalesce](RDD.md#coalesce) 使用 [HashPartitioner](HashPartitioner.md)
+* 以下高层 RDD 算子使用传入的分区器（当它与 RDD 当前的 `Partitioner` 不同时）：
     * [repartitionAndSortWithinPartitions](OrderedRDDFunctions.md#repartitionAndSortWithinPartitions)
     * [combineByKeyWithClassTag](PairRDDFunctions.md#combineByKeyWithClassTag)
     * [partitionBy](PairRDDFunctions.md#partitionBy)
 
-The given `Partitioner` is the [partitioner](#partitioner) of this `ShuffledRDD`.
+给定的 `Partitioner` 就是这个 `ShuffledRDD` 的 [partitioner](#partitioner)。
 
-The `Partitioner` is also used when:
+以下情况也会使用该 `Partitioner`：
 
-* [getDependencies](#getDependencies) (to create the only [ShuffleDependency](ShuffleDependency.md#partitioner))
-* [getPartitions](#getPartitions) (to create as many `ShuffledRDDPartition`s as the [numPartitions](Partitioner.md#numPartitions) of the `Partitioner`)
+* [getDependencies](#getDependencies)（创建唯一的 [ShuffleDependency](ShuffleDependency.md#partitioner)）
+* [getPartitions](#getPartitions)（按 `Partitioner` 的 [numPartitions](Partitioner.md#numPartitions) 创建相同数量的 `ShuffledRDDPartition`）
 
-## <span id="getDependencies"> Dependencies
+## <span id="getDependencies"> 依赖 { #dependencies }
 
-??? note "Signature"
+??? note "签名"
 
     ```scala
     getDependencies: Seq[Dependency[_]]
     ```
 
-    `getDependencies` is part of the [RDD](RDD.md#getDependencies) abstraction.
+    `getDependencies` 是 [RDD](RDD.md#getDependencies) 抽象的一部分。
 
-`getDependencies` uses the [user-specified Serializer](#userSpecifiedSerializer), if defined, or requests the current [SerializerManager](../serializer/SerializerManager.md) for [one](../serializer/SerializerManager.md#getSerializer).
+如果定义了[用户指定的 Serializer](#userSpecifiedSerializer)，`getDependencies` 就使用它，否则从当前的 [SerializerManager](../serializer/SerializerManager.md) [获取一个](../serializer/SerializerManager.md#getSerializer)。
 
-`getDependencies` uses the [mapSideCombine](#mapSideCombine) internal flag for the types of the keys and values (i.e. `K` and `C` or `K` and `V` when the flag is enabled or not, respectively).
+`getDependencies` 根据内部标志 [mapSideCombine](#mapSideCombine) 确定键和值的类型（标志打开时为 `K` 和 `C`，否则为 `K` 和 `V`）。
 
-In the end, `getDependencies` creates a single [ShuffleDependency](ShuffleDependency.md) (with the [previous RDD](#prev), the [Partitioner](#part), and the `Serializer`).
+最后，`getDependencies`（用[前一个 RDD](#prev)、[Partitioner](#part) 和该 `Serializer`）创建唯一的 [ShuffleDependency](ShuffleDependency.md)。
 
-## <span id="compute"> Computing Partition
+## <span id="compute"> 计算分区 { #computing-partition }
 
-??? note "Signature"
+??? note "签名"
 
     ```scala
     compute(
@@ -68,79 +68,79 @@ In the end, `getDependencies` creates a single [ShuffleDependency](ShuffleDepend
       context: TaskContext): Iterator[(K, C)]
     ```
 
-    `compute` is part of the [RDD](RDD.md#compute) abstraction.
+    `compute` 是 [RDD](RDD.md#compute) 抽象的一部分。
 
-`compute` assumes that [ShuffleDependency](ShuffleDependency.md) is the first dependency among the [dependencies](RDD.md#dependencies) (and the only one per [getDependencies](#getDependencies)).
+`compute` 假定 [ShuffleDependency](ShuffleDependency.md) 是 [dependencies](RDD.md#dependencies) 中的第一个依赖（按 [getDependencies](#getDependencies) 也是唯一的一个）。
 
-`compute` uses the [SparkEnv](../SparkEnv.md) to access the [ShuffleManager](../SparkEnv.md#shuffleManager). `compute` requests the [ShuffleManager](../shuffle/ShuffleManager.md) for the [ShuffleReader](../shuffle/ShuffleManager.md#getReader) based on the following:
+`compute` 通过 [SparkEnv](../SparkEnv.md) 访问 [ShuffleManager](../SparkEnv.md#shuffleManager)，并根据以下内容从 [ShuffleManager](../shuffle/ShuffleManager.md) 获取 [ShuffleReader](../shuffle/ShuffleManager.md#getReader)：
 
-ShuffleReader | Value
+ShuffleReader | 值
 --------------|------
- [ShuffleHandle](../shuffle/ShuffleHandle.md) | [ShuffleHandle](ShuffleDependency.md#shuffleHandle) of the `ShuffleDependency`
- `startPartition` | The [index](Partition.md#index) of the given `split` partition
+ [ShuffleHandle](../shuffle/ShuffleHandle.md) | `ShuffleDependency` 的 [ShuffleHandle](ShuffleDependency.md#shuffleHandle)
+ `startPartition` | 给定分区 `split` 的[索引](Partition.md#index)
  `endPartition` | `index + 1`
 
-In the end, `compute` requests the `ShuffleReader` to [read](../shuffle/ShuffleReader.md#read) the (combined) key-value pairs (of type `(K, C)`).
+最后，`compute` 调用 `ShuffleReader` 的 [read](../shuffle/ShuffleReader.md#read) 读取类型为 `(K, C)` 的（合并后的）键值对。
 
-## Key, Value and Combiner Types
+## 键、值和合并值的类型 { #key-value-and-combiner-types }
 
 ```scala
 class ShuffledRDD[K: ClassTag, V: ClassTag, C: ClassTag]
 ```
 
-`ShuffledRDD` is given an [RDD](#prev) of `K` keys and `V` values to be [created](#creating-instance).
+[创建](#creating-instance) `ShuffledRDD` 时需要传入一个键为 `K`、值为 `V` 的 [RDD](#prev)。
 
-When [computed](#compute), `ShuffledRDD` produces pairs of `K` keys and `C` values.
+[计算](#compute)时，`ShuffledRDD` 生成键为 `K`、值为 `C` 的键值对。
 
-## <span id="isBarrier"> isBarrier Flag
+## <span id="isBarrier"> 标志 isBarrier { #isbarrier-flag }
 
-`ShuffledRDD` has [isBarrier](RDD.md#isBarrier) flag always disabled (`false`).
+`ShuffledRDD` 的标志 [isBarrier](RDD.md#isBarrier) 始终为 `false`。
 
-## <span id="mapSideCombine"><span id="setMapSideCombine"> Map-Side Combine Flag
+## <span id="mapSideCombine"><span id="setMapSideCombine"> map 端合并标志 { #map-side-combine-flag }
 
-`ShuffledRDD` uses a **map-side combine** flag to create a [ShuffleDependency](ShuffleDependency.md) when requested for the [dependencies](#getDependencies) (there is always only one).
+从 `ShuffledRDD` 获取[依赖](#getDependencies)（始终只有一个）时，`ShuffledRDD` 用 **map 端合并** 标志创建 [ShuffleDependency](ShuffleDependency.md)。
 
-The flag is disabled (`false`) by default and can be changed using `setMapSideCombine` method.
+该标志默认关闭（`false`），可以用方法 `setMapSideCombine` 修改。
 
 ```scala
 setMapSideCombine(
   mapSideCombine: Boolean): ShuffledRDD[K, V, C]
 ```
 
-`setMapSideCombine` is used for [PairRDDFunctions.combineByKeyWithClassTag](PairRDDFunctions.md#combineByKeyWithClassTag) transformation (which defaults to the flag enabled).
+转换操作 [PairRDDFunctions.combineByKeyWithClassTag](PairRDDFunctions.md#combineByKeyWithClassTag) 会使用 `setMapSideCombine`，该转换操作默认打开此标志。
 
-## <span id="getPreferredLocations"> Placement Preferences of Partition
+## <span id="getPreferredLocations"> 分区的放置偏好 { #placement-preferences-of-partition }
 
-??? note "Signature"
+??? note "签名"
 
     ```scala
     getPreferredLocations(
       partition: Partition): Seq[String]
     ```
 
-    `getPreferredLocations` is part of the [RDD](RDD.md#compute) abstraction.
+    `getPreferredLocations` 是 [RDD](RDD.md#compute) 抽象的一部分。
 
-`getPreferredLocations` requests `MapOutputTrackerMaster` for the [preferred locations](../scheduler/MapOutputTrackerMaster.md#getPreferredLocationsForShuffle) of the given [partition](Partition.md) ([BlockManagers](../storage/BlockManager.md) with the most map outputs).
+`getPreferredLocations` 从 `MapOutputTrackerMaster` 获取给定[分区](Partition.md)的[首选位置](../scheduler/MapOutputTrackerMaster.md#getPreferredLocationsForShuffle)（即 map 输出最多的 [BlockManager](../storage/BlockManager.md)）。
 
-`getPreferredLocations` uses `SparkEnv` to access the current [MapOutputTrackerMaster](../SparkEnv.md#mapOutputTracker).
+`getPreferredLocations` 通过 `SparkEnv` 访问当前的 [MapOutputTrackerMaster](../SparkEnv.md#mapOutputTracker)。
 
-## <span id="ShuffledRDDPartition"> ShuffledRDDPartition
+## <span id="ShuffledRDDPartition"> ShuffledRDDPartition { #shuffledrddpartition }
 
-`ShuffledRDDPartition` gets an `index` to be created (that in turn is the index of partitions as calculated by the [Partitioner](#part)).
+创建 `ShuffledRDDPartition` 时需要传入一个 `index`（即由 [Partitioner](#part) 计算出的分区索引）。
 
-## <span id="userSpecifiedSerializer"> User-Specified Serializer
+## <span id="userSpecifiedSerializer"> 用户指定的 Serializer { #user-specified-serializer }
 
-User-specified [Serializer](../serializer/Serializer.md) for the single [ShuffleDependency](ShuffleDependency.md) dependency
+唯一的 [ShuffleDependency](ShuffleDependency.md) 依赖所用的、用户指定的 [Serializer](../serializer/Serializer.md)
 
 ```scala
 userSpecifiedSerializer: Option[Serializer] = None
 ```
 
-`userSpecifiedSerializer` is undefined (`None`) by default and can be changed using `setSerializer` method (that is used for [PairRDDFunctions.combineByKeyWithClassTag](PairRDDFunctions.md#combineByKeyWithClassTag) transformation).
+`userSpecifiedSerializer` 默认未定义（`None`），可以用方法 `setSerializer` 修改（转换操作 [PairRDDFunctions.combineByKeyWithClassTag](PairRDDFunctions.md#combineByKeyWithClassTag) 会使用该方法）。
 
-## Demos
+## 演示 { #demos }
 
-### ShuffledRDD and coalesce
+### ShuffledRDD 与 coalesce { #shuffledrdd-and-coalesce }
 
 ```text
 val data = sc.parallelize(0 to 9)
@@ -153,7 +153,7 @@ scala> println(coalesced.toDebugString)
     |   ParallelCollectionRDD[5] at parallelize at <pastie>:74 []
 ```
 
-### ShuffledRDD and sortByKey
+### ShuffledRDD 与 sortByKey { #shuffledrdd-and-sortbykey }
 
 ```text
 val data = sc.parallelize(0 to 9)
