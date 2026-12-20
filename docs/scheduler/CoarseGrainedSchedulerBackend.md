@@ -1,59 +1,59 @@
-# CoarseGrainedSchedulerBackend
+# CoarseGrainedSchedulerBackend { #coarsegrainedschedulerbackend }
 
-`CoarseGrainedSchedulerBackend` is a base [SchedulerBackend](SchedulerBackend.md) for [coarse-grained schedulers](#implementations).
+`CoarseGrainedSchedulerBackend` 是[粗粒度调度器](#implementations)的基础 [SchedulerBackend](SchedulerBackend.md)。
 
-`CoarseGrainedSchedulerBackend` is an [ExecutorAllocationClient](../dynamic-allocation/ExecutorAllocationClient.md).
+`CoarseGrainedSchedulerBackend` 是一种 [ExecutorAllocationClient](../dynamic-allocation/ExecutorAllocationClient.md)。
 
-`CoarseGrainedSchedulerBackend` is responsible for requesting resources from a cluster manager for executors that it in turn uses to [launch tasks](DriverEndpoint.md#launchTasks) (on [CoarseGrainedExecutorBackend](../executor/CoarseGrainedExecutorBackend.md)).
+`CoarseGrainedSchedulerBackend` 负责为 executor 向集群管理器申请资源，然后用这些 executor 在 [CoarseGrainedExecutorBackend](../executor/CoarseGrainedExecutorBackend.md) 上[启动任务](DriverEndpoint.md#launchTasks)。
 
-`CoarseGrainedSchedulerBackend` holds executors for the duration of the Spark job rather than relinquishing executors whenever a task is done and asking the scheduler to launch a new executor for each new task.
+`CoarseGrainedSchedulerBackend` 在 Spark 作业的整个运行期间都持有 executor，而不是每完成一个任务就释放 executor，再为每个新任务请求调度器启动新的 executor。
 
-`CoarseGrainedSchedulerBackend` registers [CoarseGrainedScheduler RPC Endpoint](#CoarseGrainedScheduler) that executors use for RPC communication.
+`CoarseGrainedSchedulerBackend` 会注册 [CoarseGrainedScheduler RPC 端点](#CoarseGrainedScheduler)，executor 通过它进行 RPC 通信。
 
 !!! note
-    **Active executors** are executors that are not [pending to be removed](#executorsPendingToRemove) or [lost](DriverEndpoint.md#executorsPendingLossReason).
+    **活跃 executor** 是指既没有[等待移除](#executorsPendingToRemove)、也没有[丢失](DriverEndpoint.md#executorsPendingLossReason)的 executor。
 
-## Implementations
+## 实现 { #implementations }
 
 * `KubernetesClusterSchedulerBackend` ([Spark on Kubernetes]({{ book.spark_k8s }}/KubernetesClusterSchedulerBackend))
 * `MesosCoarseGrainedSchedulerBackend` (Spark on Mesos)
 * `StandaloneSchedulerBackend` (Spark Standalone)
 * `YarnSchedulerBackend` (Spark on YARN)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`CoarseGrainedSchedulerBackend` takes the following to be created:
+创建 `CoarseGrainedSchedulerBackend` 需要以下参数：
 
 * <span id="scheduler"> [TaskSchedulerImpl](TaskSchedulerImpl.md)
 * <span id="rpcEnv"> [RpcEnv](../rpc/RpcEnv.md)
 
-## CoarseGrainedScheduler RPC Endpoint { #driverEndpoint }
+## CoarseGrainedScheduler RPC 端点 { #driverEndpoint }
 
 ```scala
 driverEndpoint: RpcEndpointRef
 ```
 
-`CoarseGrainedSchedulerBackend` registers a [DriverEndpoint](DriverEndpoint.md) RPC endpoint known as **CoarseGrainedScheduler** when [created](#creating-instance).
+[创建](#creating-instance)时，`CoarseGrainedSchedulerBackend` 会注册一个名为 **CoarseGrainedScheduler** 的 [DriverEndpoint](DriverEndpoint.md) RPC 端点。
 
-### Creating DriverEndpoint { #createDriverEndpoint }
+### 创建 DriverEndpoint { #createDriverEndpoint }
 
 ```scala
 createDriverEndpoint(): DriverEndpoint
 ```
 
-`createDriverEndpoint` creates a new [DriverEndpoint](DriverEndpoint.md).
+`createDriverEndpoint` 创建一个新的 [DriverEndpoint](DriverEndpoint.md)。
 
 !!! note
-    The purpose of `createDriverEndpoint` is to let [CoarseGrainedSchedulerBackends](#implementations) to provide their own custom implementations:
+    `createDriverEndpoint` 的作用是让各个 [CoarseGrainedSchedulerBackend 子类](#implementations)提供自己的定制实现：
     
     * `KubernetesClusterSchedulerBackend` ([Spark on Kubernetes]({{ book.spark_k8s }}/KubernetesClusterSchedulerBackend/#createDriverEndpoint))
     * `StandaloneSchedulerBackend`
 
-`createDriverEndpoint` is used when:
+以下情况会使用 `createDriverEndpoint`：
 
-* `CoarseGrainedSchedulerBackend` is [created](#creating-instance) (and [registers CoarseGrainedScheduler RPC endpoint](#driverEndpoint))
+* [创建](#creating-instance) `CoarseGrainedSchedulerBackend` 并[注册 CoarseGrainedScheduler RPC 端点](#driverEndpoint)时
 
-## Maximum Number of Concurrent Tasks { #maxNumConcurrentTasks }
+## 最大并发任务数 { #maxNumConcurrentTasks }
 
 ??? note "SchedulerBackend"
 
@@ -62,85 +62,85 @@ createDriverEndpoint(): DriverEndpoint
       rp: ResourceProfile): Int
     ```
 
-    `maxNumConcurrentTasks` is part of the [SchedulerBackend](SchedulerBackend.md#maxNumConcurrentTasks) abstraction.
+    `maxNumConcurrentTasks` 是 [SchedulerBackend](SchedulerBackend.md#maxNumConcurrentTasks) 抽象的一部分。
 
-`maxNumConcurrentTasks` uses the [Available Executors](#executorDataMap) registry to find out about available [ResourceProfile](../stage-level-scheduling/ResourceProfile.md)s, total number of CPU cores and [ExecutorResourceInfo](../stage-level-scheduling/ExecutorResourceInfo.md)s of every active [executor](ExecutorData.md).
+`maxNumConcurrentTasks` 通过[可用 executor](#executorDataMap) 注册表，获取每个活跃 [executor](ExecutorData.md) 的可用 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md)、CPU 核总数和 [ExecutorResourceInfo](../stage-level-scheduling/ExecutorResourceInfo.md)。
 
-In the end, `maxNumConcurrentTasks` [calculates the available (parallel) slots](TaskSchedulerImpl.md#calculateAvailableSlots) for the given [ResourceProfile](../stage-level-scheduling/ResourceProfile.md#id) (and given the available executor resources).
+最后，`maxNumConcurrentTasks` 根据可用的 executor 资源，为给定的 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md#id) [计算可用的并行槽位](TaskSchedulerImpl.md#calculateAvailableSlots)。
 
-## <span id="totalRegisteredExecutors"> totalRegisteredExecutors Registry
+## <span id="totalRegisteredExecutors"> totalRegisteredExecutors 内部字段 { #totalregisteredexecutors-registry }
 
 ```scala
 totalRegisteredExecutors: AtomicInteger
 ```
 
-`totalRegisteredExecutors` is an internal registry of the number of registered executors (a Java [AtomicInteger]({{ java.api }}/java/util/concurrent/atomic/AtomicInteger.html)).
+`totalRegisteredExecutors` 是一个内部字段，用于记录已注册 executor 的数量，类型为 Java [AtomicInteger]({{ java.api }}/java/util/concurrent/atomic/AtomicInteger.html)。
 
-`totalRegisteredExecutors` starts from `0`.
+`totalRegisteredExecutors` 从 `0` 开始。
 
-`totalRegisteredExecutors` is incremented when:
+以下情况会递增 `totalRegisteredExecutors`：
 
-* `DriverEndpoint` is requested to [handle a RegisterExecutor message](DriverEndpoint.md#RegisterExecutor)
+* 请求 `DriverEndpoint` [处理 RegisterExecutor 消息](DriverEndpoint.md#RegisterExecutor)时
 
-`totalRegisteredExecutors` is decremented when:
+以下情况会递减 `totalRegisteredExecutors`：
 
-* `DriverEndpoint` is requested to [remove an executor](DriverEndpoint.md#removeExecutor)
+* 请求 `DriverEndpoint` [移除 executor](DriverEndpoint.md#removeExecutor) 时
 
-### <span id="sufficientResourcesRegistered"> Sufficient Resources Registered
+### <span id="sufficientResourcesRegistered"> 是否已注册足够的资源 { #sufficient-resources-registered }
 
 ```scala
 sufficientResourcesRegistered(): Boolean
 ```
 
-`sufficientResourcesRegistered` is `true` (and is supposed to be overriden by [custom CoarseGrainedSchedulerBackends](#implementations)).
+`sufficientResourcesRegistered` 为 `true`，应由[自定义的 CoarseGrainedSchedulerBackend](#implementations) 重写。
 
-### <span id="minRegisteredRatio"><span id="_minRegisteredRatio"> Minimum Resources Available Ratio
+### <span id="minRegisteredRatio"><span id="_minRegisteredRatio"> 最小可用资源比例 { #minimum-resources-available-ratio }
 
 ```scala
 minRegisteredRatio: Double
 ```
 
-`minRegisteredRatio` is a ratio of the minimum resources available to the total expected resources for the `CoarseGrainedSchedulerBackend` to be ready for scheduling tasks (for execution).
+`minRegisteredRatio` 表示 `CoarseGrainedSchedulerBackend` 判断能否开始调度任务时，可用资源占预期资源总量的最低比例。
 
-`minRegisteredRatio` uses [spark.scheduler.minRegisteredResourcesRatio](../configuration-properties.md#spark.scheduler.minRegisteredResourcesRatio) configuration property if defined or defaults to `0.0`.
+如果定义了配置属性 [spark.scheduler.minRegisteredResourcesRatio](../configuration-properties.md#spark.scheduler.minRegisteredResourcesRatio)，`minRegisteredRatio` 就使用它的值，否则默认为 `0.0`。
 
-`minRegisteredRatio` can be between `0.0` and `1.0` (inclusive).
+`minRegisteredRatio` 的取值范围为 `0.0` 到 `1.0`，包含两端。
 
-`minRegisteredRatio` is used when:
+以下情况会使用 `minRegisteredRatio`：
 
-* `CoarseGrainedSchedulerBackend` is requested to [isReady](#isReady)
-* `StandaloneSchedulerBackend` is requested to `sufficientResourcesRegistered`
-* `KubernetesClusterSchedulerBackend` is requested to `sufficientResourcesRegistered`
-* `MesosCoarseGrainedSchedulerBackend` is requested to `sufficientResourcesRegistered`
-* `YarnSchedulerBackend` is requested to `sufficientResourcesRegistered`
+* 调用 `CoarseGrainedSchedulerBackend` 的 [isReady](#isReady) 时
+* 调用 `StandaloneSchedulerBackend` 的 `sufficientResourcesRegistered` 时
+* 调用 `KubernetesClusterSchedulerBackend` 的 `sufficientResourcesRegistered` 时
+* 调用 `MesosCoarseGrainedSchedulerBackend` 的 `sufficientResourcesRegistered` 时
+* 调用 `YarnSchedulerBackend` 的 `sufficientResourcesRegistered` 时
 
-## <span id="executorDataMap"> Available Executors Registry
+## <span id="executorDataMap"> 可用 Executor 注册表 { #available-executors-registry }
 
 ```scala
 executorDataMap: HashMap[String, ExecutorData]
 ```
 
-`CoarseGrainedSchedulerBackend` tracks available executors using `executorDataMap` registry (of [ExecutorData](ExecutorData.md)s by executor id).
+`CoarseGrainedSchedulerBackend` 使用注册表 `executorDataMap` 跟踪可用的 executor，该注册表按 executor ID 保存 [ExecutorData](ExecutorData.md)。
 
-A new entry is added when `DriverEndpoint` is requested to handle [RegisterExecutor](DriverEndpoint.md#RegisterExecutor) message.
+请求 `DriverEndpoint` 处理 [RegisterExecutor](DriverEndpoint.md#RegisterExecutor) 消息时，会添加一个新条目。
 
-An entry is removed when `DriverEndpoint` is requested to handle [RemoveExecutor](DriverEndpoint.md#RemoveExecutor) message or [a remote host (with one or many executors) disconnects](DriverEndpoint.md#onDisconnected).
+请求 `DriverEndpoint` 处理 [RemoveExecutor](DriverEndpoint.md#RemoveExecutor) 消息，或者[运行着一个或多个 executor 的远程主机断开连接](DriverEndpoint.md#onDisconnected)时，会移除相应条目。
 
-## <span id="reviveThread"> Revive Messages Scheduler Service
+## <span id="reviveThread"> 用于重新发起资源 offer 的消息调度服务 { #revive-messages-scheduler-service }
 
 ```scala
 reviveThread: ScheduledExecutorService
 ```
 
-`CoarseGrainedSchedulerBackend` creates a Java [ScheduledExecutorService]({{ java.api }}/java/util/concurrent/ScheduledExecutorService.html) when [created](#creating-instance).
+[创建](#creating-instance)时，`CoarseGrainedSchedulerBackend` 会创建一个 Java [ScheduledExecutorService]({{ java.api }}/java/util/concurrent/ScheduledExecutorService.html)。
 
-The `ScheduledExecutorService` is used by `DriverEndpoint` RPC Endpoint to [post ReviveOffers messages regularly](DriverEndpoint.md#onStart).
+`DriverEndpoint` RPC 端点使用该 `ScheduledExecutorService` [定期发送 ReviveOffers 消息](DriverEndpoint.md#onStart)。
 
-## <span id="maxRpcMessageSize"><span id="spark.rpc.message.maxSize"> Maximum Size of RPC Message
+## <span id="maxRpcMessageSize"><span id="spark.rpc.message.maxSize"> RPC 消息大小上限 { #maximum-size-of-rpc-message }
 
-`maxRpcMessageSize` is the value of [spark.rpc.message.maxSize](../configuration-properties.md#spark.rpc.message.maxSize) configuration property.
+`maxRpcMessageSize` 是配置属性 [spark.rpc.message.maxSize](../configuration-properties.md#spark.rpc.message.maxSize) 的值。
 
-## <span id="makeOffers"> Making Fake Resource Offers on Executors
+## <span id="makeOffers"> 在 Executor 上生成伪资源 offer { #making-fake-resource-offers-on-executors }
 
 ```scala
 makeOffers(): Unit
@@ -148,51 +148,51 @@ makeOffers(
   executorId: String): Unit
 ```
 
-`makeOffers` takes the active executors (out of the <<executorDataMap, executorDataMap>> internal registry) and creates `WorkerOffer` resource offers for each (one per executor with the executor's id, host and free cores).
+`makeOffers` 从内部注册表 <<executorDataMap, executorDataMap>> 中取出活跃的 executor，为每个 executor 创建一个 `WorkerOffer` 资源 offer，其中包含该 executor 的 ID、主机和空闲核数。
 
-CAUTION: Only free cores are considered in making offers. Memory is not! Why?!
+CAUTION: 生成资源 offer 时只考虑空闲核数，不考虑内存！为什么？！
 
-It then requests TaskSchedulerImpl.md#resourceOffers[`TaskSchedulerImpl` to process the resource offers] to create a collection of [TaskDescription](TaskDescription.md) collections that it in turn uses to [launch tasks](DriverEndpoint.md#launchTasks).
+然后，它请求 TaskSchedulerImpl.md#resourceOffers[`TaskSchedulerImpl` 处理这些资源 offer]，得到一组 [TaskDescription](TaskDescription.md) 集合，再用它们[启动任务](DriverEndpoint.md#launchTasks)。
 
-## <span id="getExecutorIds"> Getting Executor Ids
+## <span id="getExecutorIds"> 获取 Executor ID { #getting-executor-ids }
 
-When called, `getExecutorIds` simply returns executor ids from the internal <<executorDataMap, executorDataMap>> registry.
+调用时，`getExecutorIds` 只是返回内部注册表 <<executorDataMap, executorDataMap>> 中的 executor ID。
 
-NOTE: It is called when SparkContext.md#getExecutorIds[SparkContext calculates executor ids].
+NOTE: SparkContext.md#getExecutorIds[SparkContext 计算 executor ID] 时会调用它。
 
-## <span id="requestExecutors"> Requesting Executors
+## <span id="requestExecutors"> 申请 Executor { #requesting-executors }
 
 ```scala
 requestExecutors(
   numAdditionalExecutors: Int): Boolean
 ```
 
-`requestExecutors` is a "decorator" method that ultimately calls a cluster-specific [doRequestTotalExecutors](#doRequestTotalExecutors) method and returns whether the request was acknowledged or not (it is assumed `false` by default).
+`requestExecutors` 是一个“装饰器”方法，最终调用特定于集群的 [doRequestTotalExecutors](#doRequestTotalExecutors) 方法。如果请求得到确认，则返回 `true`，否则返回 `false`，默认假定请求未得到确认。
 
-`requestExecutors` method is part of the [ExecutorAllocationClient](../dynamic-allocation/ExecutorAllocationClient.md#requestExecutors) abstraction.
+`requestExecutors` 方法是 [ExecutorAllocationClient](../dynamic-allocation/ExecutorAllocationClient.md#requestExecutors) 抽象的一部分。
 
-When called, you should see the following INFO message followed by DEBUG message in the logs:
+调用时，日志中会依次出现以下 INFO 消息和 DEBUG 消息：
 
 ```text
 Requesting [numAdditionalExecutors] additional executor(s) from the cluster manager
 Number of pending executors is now [numPendingExecutors]
 ```
 
-<<numPendingExecutors, numPendingExecutors>> is increased by the input `numAdditionalExecutors`.
+将输入的 `numAdditionalExecutors` 加到 <<numPendingExecutors, numPendingExecutors>> 上。
 
-`requestExecutors` [requests executors from a cluster manager](#doRequestTotalExecutors) (that reflects the current computation needs). The "new executor total" is a sum of the internal <<numExistingExecutors, numExistingExecutors>> and <<numPendingExecutors, numPendingExecutors>> decreased by the <<executorsPendingToRemove, number of executors pending to be removed>>.
+`requestExecutors` 按当前的计算需求[向集群管理器申请 executor](#doRequestTotalExecutors)。“新的 executor 总数”等于内部的 <<numExistingExecutors, numExistingExecutors>> 与 <<numPendingExecutors, numPendingExecutors>> 之和，再减去<<executorsPendingToRemove, 等待移除的 executor 数>>。
 
-If `numAdditionalExecutors` is negative, a `IllegalArgumentException` is thrown:
+如果 `numAdditionalExecutors` 为负数，会抛出 `IllegalArgumentException`：
 
 ```text
 Attempted to request a negative number of additional executor(s) [numAdditionalExecutors] from the cluster manager. Please specify a positive number!
 ```
 
-NOTE: It is a final method that no other scheduler backends could customize further.
+NOTE: 这是一个 final 方法，其他调度后端无法进一步定制。
 
-NOTE: The method is a synchronized block that makes multiple concurrent requests be handled in a serial fashion, i.e. one by one.
+NOTE: 该方法是一个同步块，会把多个并发请求串行处理，即逐个处理。
 
-## <span id="requestTotalExecutors"> Requesting Exact Number of Executors
+## <span id="requestTotalExecutors"> 申请确切数量的 Executor { #requesting-exact-number-of-executors }
 
 ```scala
 requestTotalExecutors(
@@ -201,35 +201,35 @@ requestTotalExecutors(
   hostToLocalTaskCount: Map[String, Int]): Boolean
 ```
 
-`requestTotalExecutors` is a "decorator" method that ultimately calls a cluster-specific [doRequestTotalExecutors](#doRequestTotalExecutors) method and returns whether the request was acknowledged or not (it is assumed `false` by default).
+`requestTotalExecutors` 是一个“装饰器”方法，最终调用特定于集群的 [doRequestTotalExecutors](#doRequestTotalExecutors) 方法。如果请求得到确认，则返回 `true`，否则返回 `false`，默认假定请求未得到确认。
 
-`requestTotalExecutors` is part of the [ExecutorAllocationClient](../dynamic-allocation/ExecutorAllocationClient.md#requestTotalExecutors) abstraction.
+`requestTotalExecutors` 是 [ExecutorAllocationClient](../dynamic-allocation/ExecutorAllocationClient.md#requestTotalExecutors) 抽象的一部分。
 
-It sets the internal <<localityAwareTasks, localityAwareTasks>> and <<hostToLocalTaskCount, hostToLocalTaskCount>> registries. It then calculates the exact number of executors which is the input `numExecutors` and the <<executorsPendingToRemove, executors pending removal>> decreased by the number of <<numExistingExecutors, already-assigned executors>>.
+它设置内部字段 <<localityAwareTasks, localityAwareTasks>> 和内部注册表 <<hostToLocalTaskCount, hostToLocalTaskCount>>，然后计算确切的 executor 数量：输入的 `numExecutors` 加上<<executorsPendingToRemove, 等待移除的 executor>> 数，再减去<<numExistingExecutors, 已分配的 executor>> 数。
 
-If `numExecutors` is negative, a `IllegalArgumentException` is thrown:
+如果 `numExecutors` 为负数，会抛出 `IllegalArgumentException`：
 
 ```text
 Attempted to request a negative number of executor(s) [numExecutors] from the cluster manager. Please specify a positive number!
 ```
 
-NOTE: It is a final method that no other scheduler backends could customize further.
+NOTE: 这是一个 final 方法，其他调度后端无法进一步定制。
 
-NOTE: The method is a synchronized block that makes multiple concurrent requests be handled in a serial fashion, i.e. one by one.
+NOTE: 该方法是一个同步块，会把多个并发请求串行处理，即逐个处理。
 
-## <span id="defaultParallelism"> Finding Default Level of Parallelism
+## <span id="defaultParallelism"> 获取默认并行度 { #finding-default-level-of-parallelism }
 
 ```scala
 defaultParallelism(): Int
 ```
 
-`defaultParallelism` is part of the [SchedulerBackend](SchedulerBackend.md#defaultParallelism) abstraction.
+`defaultParallelism` 是 [SchedulerBackend](SchedulerBackend.md#defaultParallelism) 抽象的一部分。
 
-`defaultParallelism` is [spark.default.parallelism](../configuration-properties.md#spark.default.parallelism) configuration property if defined.
+如果定义了配置属性 [spark.default.parallelism](../configuration-properties.md#spark.default.parallelism)，`defaultParallelism` 就取它的值。
 
-Otherwise, `defaultParallelism` is the maximum of [totalCoreCount](#totalCoreCount) or `2`.
+否则，`defaultParallelism` 取 [totalCoreCount](#totalCoreCount) 和 `2` 中的较大值。
 
-## <span id="killTask"> Killing Task
+## <span id="killTask"> 杀死任务 { #killing-task }
 
 ```scala
 killTask(
@@ -238,183 +238,183 @@ killTask(
   interruptThread: Boolean): Unit
 ```
 
-`killTask` is part of the [SchedulerBackend](SchedulerBackend.md#killTask) abstraction.
+`killTask` 是 [SchedulerBackend](SchedulerBackend.md#killTask) 抽象的一部分。
 
-`killTask` simply sends a [KillTask](DriverEndpoint.md#KillTask) message to <<driverEndpoint, driverEndpoint>>.
+`killTask` 只是向 <<driverEndpoint, driverEndpoint>> 发送一条 [KillTask](DriverEndpoint.md#KillTask) 消息。
 
-## <span id="stopExecutors"> Stopping All Executors
+## <span id="stopExecutors"> 停止所有 Executor { #stopping-all-executors }
 
-`stopExecutors` sends a blocking <<StopExecutors, StopExecutors>> message to <<driverEndpoint, driverEndpoint>> (if already initialized).
+如果 <<driverEndpoint, driverEndpoint>> 已经初始化，`stopExecutors` 会向它发送一条阻塞的 <<StopExecutors, StopExecutors>> 消息。
 
-NOTE: It is called exclusively while `CoarseGrainedSchedulerBackend` is <<stop, being stopped>>.
+NOTE: 只有在 `CoarseGrainedSchedulerBackend` <<stop, 停止>>过程中才会调用它。
 
-You should see the following INFO message in the logs:
+日志中会出现以下 INFO 消息：
 
 ```text
 Shutting down all executors
 ```
 
-## <span id="reset"> Reset State
+## <span id="reset"> 重置状态 { #reset-state }
 
-`reset` resets the internal state:
+`reset` 重置内部状态：
 
-1. Sets <<numPendingExecutors, numPendingExecutors>> to 0
-2. Clears `executorsPendingToRemove`
-3. Sends a blocking <<RemoveExecutor, RemoveExecutor>> message to <<driverEndpoint, driverEndpoint>> for every executor (in the internal `executorDataMap`) to inform it about `SlaveLost` with the message:
+1. 把 <<numPendingExecutors, numPendingExecutors>> 设为 0
+2. 清空 `executorsPendingToRemove`
+3. 针对内部 `executorDataMap` 中的每个 executor，向 <<driverEndpoint, driverEndpoint>> 发送一条阻塞的 <<RemoveExecutor, RemoveExecutor>> 消息，告知该端点 executor 的丢失原因为 `SlaveLost`，具体消息如下：
 +
 ```
 Stale executor after cluster manager re-registered.
 ```
 
-`reset` is a method that is defined in `CoarseGrainedSchedulerBackend`, but used and overriden exclusively by yarn/spark-yarn-yarnschedulerbackend.md[YarnSchedulerBackend].
+`reset` 方法定义在 `CoarseGrainedSchedulerBackend` 中，但只有 yarn/spark-yarn-yarnschedulerbackend.md[YarnSchedulerBackend] 使用并重写它。
 
-## <span id="removeExecutor"> Remove Executor
+## <span id="removeExecutor"> 移除 Executor { #remove-executor }
 
 ```scala
 removeExecutor(executorId: String, reason: ExecutorLossReason)
 ```
 
-`removeExecutor` sends a blocking <<RemoveExecutor, RemoveExecutor>> message to <<driverEndpoint, driverEndpoint>>.
+`removeExecutor` 向 <<driverEndpoint, driverEndpoint>> 发送一条阻塞的 <<RemoveExecutor, RemoveExecutor>> 消息。
 
-NOTE: It is called by subclasses spark-standalone.md#SparkDeploySchedulerBackend[SparkDeploySchedulerBackend], spark-mesos/spark-mesos.md#CoarseMesosSchedulerBackend[CoarseMesosSchedulerBackend], and yarn/spark-yarn-yarnschedulerbackend.md[YarnSchedulerBackend].
+NOTE: 子类 spark-standalone.md#SparkDeploySchedulerBackend[SparkDeploySchedulerBackend]、spark-mesos/spark-mesos.md#CoarseMesosSchedulerBackend[CoarseMesosSchedulerBackend] 和 yarn/spark-yarn-yarnschedulerbackend.md[YarnSchedulerBackend] 会调用它。
 
-## <span id="CoarseGrainedScheduler"> CoarseGrainedScheduler RPC Endpoint
+## <span id="CoarseGrainedScheduler"> CoarseGrainedScheduler RPC 端点 { #coarsegrainedscheduler-rpc-endpoint }
 
-When <<start, CoarseGrainedSchedulerBackend starts>>, it registers *CoarseGrainedScheduler* RPC endpoint to be the driver's communication endpoint.
+<<start, CoarseGrainedSchedulerBackend 启动>>时，会注册 *CoarseGrainedScheduler* RPC 端点，作为 driver 的通信端点。
 
-`driverEndpoint` is a [DriverEndpoint](DriverEndpoint.md).
+`driverEndpoint` 是一个 [DriverEndpoint](DriverEndpoint.md)。
 
 !!! note
-    `CoarseGrainedSchedulerBackend` is created while [SparkContext is being created](../SparkContext.md#createTaskScheduler) that in turn lives inside a [Spark driver](../driver.md). That explains the name `driverEndpoint` (at least partially).
+    `CoarseGrainedSchedulerBackend` 是在[创建 SparkContext](../SparkContext.md#createTaskScheduler) 的过程中创建的，而 SparkContext 运行在 [Spark driver](../driver.md) 中。这至少部分解释了 `driverEndpoint` 这个名字的由来。
 
-It is called *standalone scheduler's driver endpoint* internally.
+内部称之为 *standalone 调度器的 driver 端点*。
 
-It tracks:
+它跟踪：
 
-It uses `driver-revive-thread` daemon single-thread thread pool for ...FIXME
+它使用由单个守护线程组成的线程池 `driver-revive-thread` 来……FIXME
 
-CAUTION: FIXME A potential issue with `driverEndpoint.asInstanceOf[NettyRpcEndpointRef].toURI` - doubles `spark://` prefix.
+CAUTION: FIXME `driverEndpoint.asInstanceOf[NettyRpcEndpointRef].toURI` 可能存在问题：`spark://` 前缀会重复。
 
-## <span id="start"> Starting CoarseGrainedSchedulerBackend
+## <span id="start"> 启动 CoarseGrainedSchedulerBackend { #starting-coarsegrainedschedulerbackend }
 
 ```scala
 start(): Unit
 ```
 
-`start` is part of the [SchedulerBackend](SchedulerBackend.md#start) abstraction.
+`start` 是 [SchedulerBackend](SchedulerBackend.md#start) 抽象的一部分。
 
-`start` takes all ``spark.``-prefixed properties and registers the <<driverEndpoint, `CoarseGrainedScheduler` RPC endpoint>> (backed by [DriverEndpoint ThreadSafeRpcEndpoint](DriverEndpoint.md)).
+`start` 取出所有以 ``spark.`` 为前缀的属性，并注册由 [DriverEndpoint ThreadSafeRpcEndpoint](DriverEndpoint.md) 支持的 <<driverEndpoint, `CoarseGrainedScheduler` RPC 端点>>。
 
-![CoarseGrainedScheduler Endpoint](../images/CoarseGrainedScheduler-rpc-endpoint.png)
+![CoarseGrainedScheduler 端点](../images/CoarseGrainedScheduler-rpc-endpoint.png)
 
-NOTE: `start` uses <<scheduler, TaskSchedulerImpl>> to access the current SparkContext.md[SparkContext] and in turn SparkConf.md[SparkConf].
+NOTE: `start` 通过 <<scheduler, TaskSchedulerImpl>> 访问当前的 SparkContext.md[SparkContext]，进而访问 SparkConf.md[SparkConf]。
 
-NOTE: `start` uses <<rpcEnv, RpcEnv>> that was given when <<creating-instance, `CoarseGrainedSchedulerBackend` was created>>.
+NOTE: `start` 使用<<creating-instance, 创建 `CoarseGrainedSchedulerBackend`>> 时传入的 <<rpcEnv, RpcEnv>>。
 
-## <span id="isReady"> Checking If Sufficient Compute Resources Available Or Waiting Time PassedMethod
+## <span id="isReady"> 检查是否有足够的计算资源或等待时间是否已过 { #checking-if-sufficient-compute-resources-available-or-waiting-time-passedmethod }
 
 ```scala
 isReady(): Boolean
 ```
 
-`isReady` is part of the [SchedulerBackend](SchedulerBackend.md#isReady) abstraction.
+`isReady` 是 [SchedulerBackend](SchedulerBackend.md#isReady) 抽象的一部分。
 
-`isReady` allows to delay task launching until <<sufficientResourcesRegistered, sufficient resources are available>> or <<spark.scheduler.maxRegisteredResourcesWaitingTime, spark.scheduler.maxRegisteredResourcesWaitingTime>> passes.
+`isReady` 用于推迟任务启动，直到<<sufficientResourcesRegistered, 有足够的可用资源>>，或者经过了 <<spark.scheduler.maxRegisteredResourcesWaitingTime, spark.scheduler.maxRegisteredResourcesWaitingTime>> 指定的时间。
 
-Internally, `isReady` <<sufficientResourcesRegistered, checks whether there are sufficient resources available>>.
+在内部，`isReady` <<sufficientResourcesRegistered, 检查是否有足够的可用资源>>。
 
-NOTE: <<sufficientResourcesRegistered, sufficientResourcesRegistered>> by default responds that sufficient resources are available.
+NOTE: <<sufficientResourcesRegistered, sufficientResourcesRegistered>> 默认认为可用资源充足。
 
-If the <<sufficientResourcesRegistered, resources are available>>, you should see the following INFO message in the logs and `isReady` is positive.
+如果<<sufficientResourcesRegistered, 资源可用>>，日志中会出现以下 INFO 消息，`isReady` 返回 true。
 
 ```text
 SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: [minRegisteredRatio]
 ```
 
-If there are no sufficient resources available yet (the above requirement does not hold), `isReady` checks whether the time since <<createTime, startup>> passed <<spark.scheduler.maxRegisteredResourcesWaitingTime, spark.scheduler.maxRegisteredResourcesWaitingTime>> to give a way to launch tasks (even when <<minRegisteredRatio, minRegisteredRatio>> not being reached yet).
+如果可用资源仍然不足，即上述条件不成立，`isReady` 会检查自<<createTime, 启动>>以来经过的时间是否已超过 <<spark.scheduler.maxRegisteredResourcesWaitingTime, spark.scheduler.maxRegisteredResourcesWaitingTime>>。这样即使尚未达到 <<minRegisteredRatio, minRegisteredRatio>>，也可以启动任务。
 
-You should see the following INFO message in the logs and `isReady` is positive.
+日志中会出现以下 INFO 消息，`isReady` 返回 true。
 
 ```text
 SchedulerBackend is ready for scheduling beginning after waiting maxRegisteredResourcesWaitingTime: [maxRegisteredWaitingTimeMs](ms)
 ```
 
-Otherwise, when <<sufficientResourcesRegistered, no sufficient resources are available>> and <<spark.scheduler.maxRegisteredResourcesWaitingTime, spark.scheduler.maxRegisteredResourcesWaitingTime>> has not elapsed, `isReady` is negative.
+否则，如果<<sufficientResourcesRegistered, 可用资源不足>>且 <<spark.scheduler.maxRegisteredResourcesWaitingTime, spark.scheduler.maxRegisteredResourcesWaitingTime>> 指定的时间尚未过去，`isReady` 返回 false。
 
-## <span id="reviveOffers"> Reviving Resource Offers
+## <span id="reviveOffers"> 重新发起资源 offer { #reviving-resource-offers }
 
 ```scala
 reviveOffers(): Unit
 ```
 
-`reviveOffers` is part of the [SchedulerBackend](SchedulerBackend.md#reviveOffers) abstraction.
+`reviveOffers` 是 [SchedulerBackend](SchedulerBackend.md#reviveOffers) 抽象的一部分。
 
-`reviveOffers` simply sends a [ReviveOffers](DriverEndpoint.md#ReviveOffers) message to [CoarseGrainedSchedulerBackend RPC endpoint](#driverEndpoint).
+`reviveOffers` 只是向 [CoarseGrainedSchedulerBackend RPC 端点](#driverEndpoint)发送一条 [ReviveOffers](DriverEndpoint.md#ReviveOffers) 消息。
 
-![CoarseGrainedExecutorBackend Revives Offers](../images/CoarseGrainedExecutorBackend-reviveOffers.png)
+![CoarseGrainedExecutorBackend 重新发起资源 offer](../images/CoarseGrainedExecutorBackend-reviveOffers.png)
 
-## <span id="stop"> Stopping SchedulerBackend
+## <span id="stop"> 停止 SchedulerBackend { #stopping-schedulerbackend }
 
 ```scala
 stop(): Unit
 ```
 
-`stop` is part of the [SchedulerBackend](SchedulerBackend.md#stop) abstraction.
+`stop` 是 [SchedulerBackend](SchedulerBackend.md#stop) 抽象的一部分。
 
-`stop` <<stopExecutors, stops all executors>> and <<driverEndpoint, `CoarseGrainedScheduler` RPC endpoint>> (by sending a blocking [StopDriver](DriverEndpoint.md#StopDriver) message).
+`stop` <<stopExecutors, 停止所有 executor>>，并通过发送阻塞的 [StopDriver](DriverEndpoint.md#StopDriver) 消息停止 <<driverEndpoint, `CoarseGrainedScheduler` RPC 端点>>。
 
-In case of any `Exception`, `stop` reports a `SparkException` with the message:
+发生任何 `Exception` 时，`stop` 会报告一个带有以下消息的 `SparkException`：
 
 ```text
 Error stopping standalone scheduler's driver endpoint
 ```
 
-## <span id="createDriverEndpointRef"> createDriverEndpointRef
+## <span id="createDriverEndpointRef"> createDriverEndpointRef { #createdriverendpointref }
 
 ```scala
 createDriverEndpointRef(
   properties: ArrayBuffer[(String, String)]): RpcEndpointRef
 ```
 
-`createDriverEndpointRef` <<createDriverEndpoint, creates DriverEndpoint>> and rpc:index.md#setupEndpoint[registers it] as *CoarseGrainedScheduler*.
+`createDriverEndpointRef` <<createDriverEndpoint, 创建 DriverEndpoint>>，并以 *CoarseGrainedScheduler* 为名 rpc:index.md#setupEndpoint[注册它]。
 
-`createDriverEndpointRef` is used when `CoarseGrainedSchedulerBackend` is requested to <<start, start>>.
+调用 `CoarseGrainedSchedulerBackend` 的 <<start, start>> 时会使用 `createDriverEndpointRef`。
 
-## <span id="isExecutorActive"> Checking Whether Executor is Active
+## <span id="isExecutorActive"> 检查 Executor 是否活跃 { #checking-whether-executor-is-active }
 
 ```scala
 isExecutorActive(
   id: String): Boolean
 ```
 
-`isExecutorActive` is part of the [ExecutorAllocationClient](../dynamic-allocation/ExecutorAllocationClient.md#isExecutorActive) abstraction.
+`isExecutorActive` 是 [ExecutorAllocationClient](../dynamic-allocation/ExecutorAllocationClient.md#isExecutorActive) 抽象的一部分。
 
-`isExecutorActive`...FIXME
+`isExecutorActive`……FIXME
 
-## <span id="doRequestTotalExecutors"> Requesting Executors from Cluster Manager
+## <span id="doRequestTotalExecutors"> 向集群管理器申请 Executor { #requesting-executors-from-cluster-manager }
 
 ```scala
 doRequestTotalExecutors(
   requestedTotal: Int): Future[Boolean]
 ```
 
-`doRequestTotalExecutors` returns a completed `Future` with `false` value.
+`doRequestTotalExecutors` 返回一个值为 `false` 的已完成 `Future`。
 
-`doRequestTotalExecutors` is used when:
+以下情况会使用 `doRequestTotalExecutors`：
 
-* `CoarseGrainedSchedulerBackend` is requested to [requestExecutors](#requestExecutors), [requestTotalExecutors](#requestTotalExecutors) and [killExecutors](#killExecutors)
+* 调用 `CoarseGrainedSchedulerBackend` 的 [requestExecutors](#requestExecutors)、[requestTotalExecutors](#requestTotalExecutors) 和 [killExecutors](#killExecutors) 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.scheduler.cluster.CoarseGrainedSchedulerBackend` logger to see what happens inside.
+为 `org.apache.spark.scheduler.cluster.CoarseGrainedSchedulerBackend` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.scheduler.cluster.CoarseGrainedSchedulerBackend=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
 
 <!---
 ## Review Me
