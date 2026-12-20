@@ -10,7 +10,7 @@
 2. `sparkr-shell-main`
 3. `run-example`
 
-`SparkSubmitCommandBuilder` 用 `OptionParser`（一种 spark-submit-SparkSubmitOptionParser.md[SparkSubmitOptionParser]）解析命令行参数。`OptionParser` 提供以下方法：
+`SparkSubmitCommandBuilder` 用 `OptionParser`（一种 [SparkSubmitOptionParser](SparkSubmitOptionParser.md)）解析命令行参数。`OptionParser` 提供以下方法：
 
 1. `handle`：处理已知选项（见下表），设置内部属性 `master`、`deployMode`、`propertiesFile`、`conf`、`mainClass`、`sparkArgs`。
 
@@ -149,88 +149,237 @@ SparkSubmitCommandBuilder 属性 | SparkSubmitOptionParser 属性
 <!---
 ## Review Me
 
-==== [[getEffectiveConfig]] `getEffectiveConfig` Internal Method
+### `getEffectiveConfig` Internal Method { #getEffectiveConfig }
 
-[source, java]
-----
+```java
 Map<String, String> getEffectiveConfig()
-----
+```
 
-`getEffectiveConfig` internal method builds `effectiveConfig` that is `conf` with the Spark properties file loaded (using spark-AbstractCommandBuilder.md#loadPropertiesFile[loadPropertiesFile] internal method) skipping keys that have already been loaded (it happened when the command-line options were parsed in <<SparkSubmitCommandBuilder, handle>> method).
+`getEffectiveConfig` internal method builds `effectiveConfig` that is `conf` with the Spark properties file loaded (using [loadPropertiesFile](../AbstractCommandBuilder.md#loadPropertiesFile) internal method) skipping keys that have already been loaded (it happened when the command-line options were parsed in handle method).
 
-NOTE: Command-line options (e.g. `--driver-class-path`) have higher precedence than their corresponding Spark settings in a Spark properties file (e.g. `spark.driver.extraClassPath`). You can therefore control the final settings by overriding Spark settings on command line using the command-line options.
-charset and trims white spaces around values.
+!!! note
 
-==== [[isClientMode]] `isClientMode` Internal Method
+    Command-line options (e.g. `--driver-class-path`) have higher precedence than their corresponding Spark settings in a Spark properties file (e.g. `spark.driver.extraClassPath`). You can therefore control the final settings by overriding Spark settings on command line using the command-line options.
+    charset and trims white spaces around values.
 
-[source, java]
-----
+### `isClientMode` Internal Method { #isClientMode }
+
+```java
 private boolean isClientMode(Map<String, String> userProps)
-----
+```
 
 `isClientMode` checks `master` first (from the command-line options) and then `spark.master` Spark property. Same with `deployMode` and `spark.submit.deployMode`.
 
-CAUTION: FIXME Review `master` and `deployMode`. How are they set?
+!!! caution
+
+    FIXME Review `master` and `deployMode`. How are they set?
 
 `isClientMode` responds positive when no explicit master and `client` deploy mode set explicitly.
 
-=== [[OptionParser]] OptionParser
+## OptionParser { #OptionParser }
 
-`OptionParser` is a custom spark-submit-SparkSubmitOptionParser.md[SparkSubmitOptionParser] that `SparkSubmitCommandBuilder` uses to parse command-line arguments. It defines all the spark-submit-SparkSubmitOptionParser.md#callbacks[SparkSubmitOptionParser callbacks], i.e. <<OptionParser-handle, handle>>, <<OptionParser-handleUnknown, handleUnknown>>, and <<OptionParser-handleExtraArgs, handleExtraArgs>>, for command-line argument handling.
+`OptionParser` is a custom [SparkSubmitOptionParser](SparkSubmitOptionParser.md) that `SparkSubmitCommandBuilder` uses to parse command-line arguments. It defines all the [SparkSubmitOptionParser callbacks](SparkSubmitOptionParser.md), i.e. handle, handleUnknown, and handleExtraArgs, for command-line argument handling.
 
-==== [[OptionParser-handle]] OptionParser's `handle` Callback
+### OptionParser's `handle` Callback { #OptionParser-handle }
 
-[source, scala]
-----
+```scala
 boolean handle(String opt, String value)
-----
+```
 
-`OptionParser` comes with a custom `handle` callback (from the spark-submit-SparkSubmitOptionParser.md#callbacks[SparkSubmitOptionParser callbacks]).
+`OptionParser` comes with a custom `handle` callback (from the [SparkSubmitOptionParser callbacks](SparkSubmitOptionParser.md)).
 
-.`handle` Method
-[options="header",width="100%"]
-|===
-| Command-Line Option | Property / Behaviour
-| `--master` | `master`
-| `--deploy-mode` | `deployMode`
-| `--properties-file` | `propertiesFile`
-| `--driver-memory` | Sets `spark.driver.memory` (in `conf`)
-| `--driver-java-options` | Sets `spark.driver.extraJavaOptions` (in `conf`)
-| `--driver-library-path` | Sets `spark.driver.extraLibraryPath` (in `conf`)
-| `--driver-class-path` | Sets `spark.driver.extraClassPath` (in `conf`)
-| `--conf` | Expects a `key=value` pair that it puts in `conf`
-| `--class` | Sets `mainClass` (in `conf`).
+**`handle` Method**
 
-It may also set `allowsMixedArguments` and `appResource` if the execution is for one of the special classes, i.e. spark-shell.md[spark-shell], `SparkSQLCLIDriver`, or spark-sql-thrift-server.md[HiveThriftServer2].
-| `--kill` \| `--status` | Disables `isAppResourceReq` and adds itself with the value to `sparkArgs`.
-| `--help` \| `--usage-error` | Disables `isAppResourceReq` and adds itself to `sparkArgs`.
-| `--version` | Disables `isAppResourceReq` and adds itself to `sparkArgs`.
-| _anything else_ | Adds an element to `sparkArgs`
-|===
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">Command-Line Option</th>
+<th markdown="span">Property / Behaviour</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-==== [[OptionParser-handleUnknown]] OptionParser's `handleUnknown` Method
+`--master`
 
-[source, scala]
-----
+</td>
+<td markdown="block">
+
+`master`
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`--deploy-mode`
+
+</td>
+<td markdown="block">
+
+`deployMode`
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`--properties-file`
+
+</td>
+<td markdown="block">
+
+`propertiesFile`
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`--driver-memory`
+
+</td>
+<td markdown="block">
+
+Sets `spark.driver.memory` (in `conf`)
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`--driver-java-options`
+
+</td>
+<td markdown="block">
+
+Sets `spark.driver.extraJavaOptions` (in `conf`)
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`--driver-library-path`
+
+</td>
+<td markdown="block">
+
+Sets `spark.driver.extraLibraryPath` (in `conf`)
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`--driver-class-path`
+
+</td>
+<td markdown="block">
+
+Sets `spark.driver.extraClassPath` (in `conf`)
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`--conf`
+
+</td>
+<td markdown="block">
+
+Expects a `key=value` pair that it puts in `conf`
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`--class`
+
+</td>
+<td markdown="block">
+
+Sets `mainClass` (in `conf`).
+
+It may also set `allowsMixedArguments` and `appResource` if the execution is for one of the special classes, i.e. [spark-shell](../spark-shell.md), `SparkSQLCLIDriver`, or HiveThriftServer2.
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`--kill` | `--status`
+
+</td>
+<td markdown="block">
+
+Disables `isAppResourceReq` and adds itself with the value to `sparkArgs`.
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`--help` | `--usage-error`
+
+</td>
+<td markdown="block">
+
+Disables `isAppResourceReq` and adds itself to `sparkArgs`.
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`--version`
+
+</td>
+<td markdown="block">
+
+Disables `isAppResourceReq` and adds itself to `sparkArgs`.
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+_anything else_
+
+</td>
+<td markdown="block">
+
+Adds an element to `sparkArgs`
+
+</td>
+</tr>
+</table>
+
+### OptionParser's `handleUnknown` Method { #OptionParser-handleUnknown }
+
+```scala
 boolean handleUnknown(String opt)
-----
+```
 
-If `allowsMixedArguments` is enabled, `handleUnknown` simply adds the input `opt` to `appArgs` and allows for further spark-submit-SparkSubmitOptionParser.md#parse[parsing of the argument list].
+If `allowsMixedArguments` is enabled, `handleUnknown` simply adds the input `opt` to `appArgs` and allows for further [parsing of the argument list](SparkSubmitOptionParser.md#parse).
 
-CAUTION: FIXME Where's `allowsMixedArguments` enabled?
+!!! caution
 
-If `isExample` is enabled, `handleUnknown` sets `mainClass` to be `org.apache.spark.examples.[opt]` (unless the input `opt` has already the package prefix) and stops further spark-submit-SparkSubmitOptionParser.md#parse[parsing of the argument list].
+    FIXME Where's `allowsMixedArguments` enabled?
 
-CAUTION: FIXME Where's `isExample` enabled?
+If `isExample` is enabled, `handleUnknown` sets `mainClass` to be `org.apache.spark.examples.[opt]` (unless the input `opt` has already the package prefix) and stops further [parsing of the argument list](SparkSubmitOptionParser.md#parse).
 
-Otherwise, `handleUnknown` sets `appResource` and stops further spark-submit-SparkSubmitOptionParser.md#parse[parsing of the argument list].
+!!! caution
 
-==== [[OptionParser-handleExtraArgs]] OptionParser's `handleExtraArgs` Method
+    FIXME Where's `isExample` enabled?
 
-[source, scala]
-----
+Otherwise, `handleUnknown` sets `appResource` and stops further [parsing of the argument list](SparkSubmitOptionParser.md#parse).
+
+### OptionParser's `handleExtraArgs` Method { #OptionParser-handleExtraArgs }
+
+```scala
 void handleExtraArgs(List<String> extra)
-----
+```
 
 `handleExtraArgs` adds all the `extra` arguments to `appArgs`.
 -->

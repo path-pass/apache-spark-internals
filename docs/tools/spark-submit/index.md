@@ -118,10 +118,10 @@ Spark Command: /Library/Ja...
 | `--conf` | | | | `sparkProperties`
 | `--driver-java-options` | `spark.driver.extraJavaOptions` | | The driver's JVM options | `driverExtraJavaOptions`
 | `--driver-library-path` | `spark.driver.extraLibraryPath` | | The driver's native library path | `driverExtraLibraryPath`
-| [[driver-memory]] `--driver-memory` | [[spark_driver_memory]] `spark.driver.memory` | `SPARK_DRIVER_MEMORY` | The driver's memory | `driverMemory`
+| <span id="driver-memory"></span> `--driver-memory` | <span id="spark_driver_memory"></span> `spark.driver.memory` | `SPARK_DRIVER_MEMORY` | The driver's memory | `driverMemory`
 | `--exclude-packages` | `spark.jars.excludes` | | | `packagesExclusions`
 | `--executor-cores` | `spark.executor.cores` | `SPARK_EXECUTOR_CORES` | The number of executor CPU cores | `executorCores`
-| [[executor-memory]] `--executor-memory` | [[spark.executor.memory]] `spark.executor.memory` | `SPARK_EXECUTOR_MEMORY` | An executor's memory | `executorMemory`
+| <span id="executor-memory"></span> `--executor-memory` | <span id="spark.executor.memory"></span> `spark.executor.memory` | `SPARK_EXECUTOR_MEMORY` | An executor's memory | `executorMemory`
 | `--files` | `spark.files` | | | `files`
 | `ivyRepoPath` | `spark.jars.ivy` | | |
 | `--jars` | `spark.jars` | | | `jars`
@@ -130,8 +130,8 @@ Spark Command: /Library/Ja...
 | `--master` | `spark.master` | `MASTER` | Master URL. Defaults to `local[*]` | `master`
 | `--class` | | | | `mainClass`
 | `--name` | `spark.app.name` | `SPARK_YARN_APP_NAME` (YARN only) | Uses `mainClass` or the directory off `primaryResource` when no other ways set it | `name`
-| `--num-executors` | executor:Executor.md#spark.executor.instances[spark.executor.instances] | | | `numExecutors`
-| [[packages]] `--packages` | `spark.jars.packages` | | | `packages`
+| `--num-executors` | [spark.executor.instances](../../executor/Executor.md) | | | `numExecutors`
+| <span id="packages"></span> `--packages` | `spark.jars.packages` | | | `packages`
 | `--principal` | `spark.yarn.principal` | | | `principal`
 | `--properties-file` | `spark.yarn.principal` | | | `propertiesFile`
 | `--proxy-user` | | | | `proxyUser`
@@ -235,34 +235,34 @@ Options:
 
 * `--class`
 * `--conf` or `-c`
-* `--deploy-mode` (see <<deploy-mode, Deploy Mode>>)
-* `--driver-class-path` (see <<driver-class-path, `--driver-class-path` command-line option>>)
-* `--driver-cores`  (see <<driver-cores, Driver Cores in Cluster Deploy Mode>>)
+* `--deploy-mode` (see [Deploy Mode](#deploy-mode))
+* `--driver-class-path` (see [`--driver-class-path` command-line option](#driver-class-path))
+* `--driver-cores`  (see [Driver Cores in Cluster Deploy Mode](#driver-cores))
 * `--driver-java-options`
 * `--driver-library-path`
 * `--driver-memory`
 * `--executor-memory`
 * `--files`
 * `--jars`
-* `--kill` for spark-standalone.md[Standalone cluster mode] only
+* `--kill` for Standalone cluster mode only
 * `--master`
 * `--name`
 * `--packages`
 * `--exclude-packages`
-* `--properties-file` (see <<properties-file, Custom Spark Properties File>>)
+* `--properties-file` (see [Custom Spark Properties File](#properties-file))
 * `--proxy-user`
 * `--py-files`
 * `--repositories`
-* `--status` for spark-standalone.md[Standalone cluster mode] only
+* `--status` for Standalone cluster mode only
 * `--total-executor-cores`
 
 List of switches, i.e. command-line options that do not take parameters:
 
 * `--help` or `-h`
-* `--supervise` for spark-standalone.md[Standalone cluster mode] only
+* `--supervise` for Standalone cluster mode only
 * `--usage-error`
-* `--verbose` or `-v` (see <<verbose-mode, Verbose Mode>>)
-* `--version` (see <<version, Version>>)
+* `--verbose` or `-v` (see Verbose Mode)
+* `--version` (see [Version](#version))
 
 ## Environment Variables
 
@@ -270,7 +270,7 @@ The following is the list of environment variables that are considered when comm
 
 * `MASTER` for `--master`
 * `SPARK_DRIVER_MEMORY` for `--driver-memory`
-* `SPARK_EXECUTOR_MEMORY` (see SparkContext.md#environment-variables[Environment Variables] in the SparkContext document)
+* `SPARK_EXECUTOR_MEMORY` (see [Environment Variables](../../SparkContext.md) in the SparkContext document)
 * `SPARK_EXECUTOR_CORES`
 * `DEPLOY_MODE`
 * `SPARK_YARN_APP_NAME`

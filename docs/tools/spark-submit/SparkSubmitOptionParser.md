@@ -40,68 +40,67 @@ boolean handle(
 
 ## Others
 
-.`spark-submit` Command-Line Options
-[cols="1,2",options="header",width="100%"]
-|===
-| Command-Line Option | Description
-| `--archives` |
-| `--class` | The main class to run (as `mainClass` internal attribute).
-| `--conf [prop=value]` or `-c [prop=value]` | All ``=``-separated values end up in `conf` potentially overriding existing settings. Order on command-line matters.
-| `--deploy-mode`| `deployMode` internal property
-| `--driver-class-path`| `spark.driver.extraClassPath` in `conf` -- the driver class path
-| `--driver-cores`|
-| `--driver-java-options`| `spark.driver.extraJavaOptions` in `conf` -- the driver VM options
-| `--driver-library-path`| `spark.driver.extraLibraryPath` in `conf` -- the driver native library path
-| `--driver-memory` | `spark.driver.memory` in `conf`
-| `--exclude-packages` |
-| `--executor-cores` |
-| `--executor-memory` |
-| `--files` |
-| `--help` or `-h` | The option is added to `sparkArgs`
-| `--jars` |
-| `--keytab` |
-| `--kill` | The option and a value are added to `sparkArgs`
-| `--master` | `master` internal property
-| `--name` |
-| `--num-executors` |
-| `--packages` |
-| `--principal` |
-| `--properties-file [FILE]` | `propertiesFile` internal property. Refer to spark-submit/index.md#properties-file[Custom Spark Properties File -- `--properties-file` command-line option].
-| `--proxy-user` |
-| `--py-files` |
-| `--queue` |
-| `--repositories` |
-| `--status` | The option and a value are added to `sparkArgs`
-| `--supervise` |
-| `--total-executor-cores` |
-| `--usage-error` | The option is added to `sparkArgs`
-| `--verbose` or `-v` |
-| `--version` | The option is added to `sparkArgs`
-|===
+**`spark-submit` Command-Line Options**
 
-=== [[callbacks]] SparkSubmitOptionParser Callbacks
+| Command-Line Option | Description |
+|---|---|
+| `--archives` |  |
+| `--class` | The main class to run (as `mainClass` internal attribute). |
+| `--conf [prop=value]` or `-c [prop=value]` | All ``=``-separated values end up in `conf` potentially overriding existing settings. Order on command-line matters. |
+| `--deploy-mode` | `deployMode` internal property |
+| `--driver-class-path` | `spark.driver.extraClassPath` in `conf` -- the driver class path |
+| `--driver-cores` |  |
+| `--driver-java-options` | `spark.driver.extraJavaOptions` in `conf` -- the driver VM options |
+| `--driver-library-path` | `spark.driver.extraLibraryPath` in `conf` -- the driver native library path |
+| `--driver-memory` | `spark.driver.memory` in `conf` |
+| `--exclude-packages` |  |
+| `--executor-cores` |  |
+| `--executor-memory` |  |
+| `--files` |  |
+| `--help` or `-h` | The option is added to `sparkArgs` |
+| `--jars` |  |
+| `--keytab` |  |
+| `--kill` | The option and a value are added to `sparkArgs` |
+| `--master` | `master` internal property |
+| `--name` |  |
+| `--num-executors` |  |
+| `--packages` |  |
+| `--principal` |  |
+| `--properties-file [FILE]` | `propertiesFile` internal property. Refer to [Custom Spark Properties File -- `--properties-file` command-line option](index.md#properties-file). |
+| `--proxy-user` |  |
+| `--py-files` |  |
+| `--queue` |  |
+| `--repositories` |  |
+| `--status` | The option and a value are added to `sparkArgs` |
+| `--supervise` |  |
+| `--total-executor-cores` |  |
+| `--usage-error` | The option is added to `sparkArgs` |
+| `--verbose` or `-v` |  |
+| `--version` | The option is added to `sparkArgs` |
+
+## SparkSubmitOptionParser Callbacks { #callbacks }
 
 `SparkSubmitOptionParser` is supposed to be overriden for the following capabilities (as callbacks).
 
-.Callbacks
-[cols="1,3",options="header",width="100%"]
-|===
-| Callback | Description
-| `handle` | Executed when an option with an argument is parsed.
-| `handleUnknown` | Executed when an unrecognized option is parsed.
-| `handleExtraArgs` | Executed for the command-line arguments that `handle` and `handleUnknown` callbacks have not processed.
-|===
+**Callbacks**
+
+| Callback | Description |
+|---|---|
+| `handle` | Executed when an option with an argument is parsed. |
+| `handleUnknown` | Executed when an unrecognized option is parsed. |
+| `handleExtraArgs` | Executed for the command-line arguments that `handle` and `handleUnknown` callbacks have not processed. |
 
 `SparkSubmitOptionParser` belongs to `org.apache.spark.launcher` Scala package and `spark-launcher` Maven/sbt module.
 
-NOTE: `org.apache.spark.launcher.SparkSubmitArgumentsParser` is a custom `SparkSubmitOptionParser`.
+!!! note
 
-=== [[parse]] Parsing Command-Line Arguments -- `parse` Method
+    `org.apache.spark.launcher.SparkSubmitArgumentsParser` is a custom `SparkSubmitOptionParser`.
 
-[source, scala]
-----
+## Parsing Command-Line Arguments -- `parse` Method { #parse }
+
+```scala
 final void parse(List<String> args)
-----
+```
 
 `parse` parses a list of command-line arguments.
 
