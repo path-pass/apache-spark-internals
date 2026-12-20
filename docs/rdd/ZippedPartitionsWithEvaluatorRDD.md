@@ -1,3 +1,3 @@
-# ZippedPartitionsWithEvaluatorRDD
+# ZippedPartitionsWithEvaluatorRDD { #zippedpartitionswithevaluatorrdd }
 
-`ZippedPartitionsWithEvaluatorRDD` is...FIXME
+`ZippedPartitionsWithEvaluatorRDD` 是……FIXME

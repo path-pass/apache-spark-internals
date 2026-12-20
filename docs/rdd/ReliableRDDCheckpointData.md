@@ -1,42 +1,42 @@
-# ReliableRDDCheckpointData
+# ReliableRDDCheckpointData { #reliablerddcheckpointdata }
 
-`ReliableRDDCheckpointData` is a [RDDCheckpointData](RDDCheckpointData.md) for [Reliable Checkpointing](checkpointing.md#reliable-checkpointing).
+`ReliableRDDCheckpointData` 是用于[可靠检查点](checkpointing.md#reliable-checkpointing)的 [RDDCheckpointData](RDDCheckpointData.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-ReliableRDDCheckpointData takes the following to be created:
+创建 ReliableRDDCheckpointData 需要以下参数：
 
 * [[rdd]] rdd:RDD.md[++RDD[T]++]
 
-ReliableRDDCheckpointData is created for rdd:RDD.md#checkpoint[RDD.checkpoint] operator.
+算子 rdd:RDD.md#checkpoint[RDD.checkpoint] 会创建 ReliableRDDCheckpointData。
 
-== [[cpDir]][[checkpointPath]] Checkpoint Directory
+== [[cpDir]][[checkpointPath]] 检查点目录
 
-ReliableRDDCheckpointData creates a subdirectory of the SparkContext.md#checkpointDir[application-wide checkpoint directory] for <<doCheckpoint, checkpointing>> the given <<rdd, RDD>>.
+ReliableRDDCheckpointData 会在 SparkContext.md#checkpointDir[应用程序范围的检查点目录]下创建一个子目录，用于为给定的 <<rdd, RDD>> <<doCheckpoint, 设置检查点>>。
 
-The name of the subdirectory uses the rdd:RDD.md#id[unique identifier] of the <<rdd, RDD>>:
+子目录的名称使用 <<rdd, RDD>> 的 rdd:RDD.md#id[唯一标识符]：
 
 [source,plaintext]
 ----
 rdd-[id]
 ----
 
-== [[doCheckpoint]] Checkpointing RDD
+== [[doCheckpoint]] 为 RDD 设置检查点
 
 [source, scala]
 ----
 doCheckpoint(): CheckpointRDD[T]
 ----
 
-doCheckpoint rdd:ReliableCheckpointRDD.md#writeRDDToCheckpointDirectory[writes] the <<rdd, RDD>> to the <<cpDir, checkpoint directory>> (that creates a new RDD).
+doCheckpoint 把 <<rdd, RDD>> rdd:ReliableCheckpointRDD.md#writeRDDToCheckpointDirectory[写入]<<cpDir, 检查点目录>>（这会创建一个新的 RDD）。
 
-With configuration-properties.md#spark.cleaner.referenceTracking.cleanCheckpoints[spark.cleaner.referenceTracking.cleanCheckpoints] configuration property enabled, doCheckpoint requests the SparkContext.md#cleaner[ContextCleaner] to core:ContextCleaner.md#registerRDDCheckpointDataForCleanup[registerRDDCheckpointDataForCleanup] for the new RDD.
+启用配置属性 configuration-properties.md#spark.cleaner.referenceTracking.cleanCheckpoints[spark.cleaner.referenceTracking.cleanCheckpoints] 时，doCheckpoint 会针对新 RDD 调用 SparkContext.md#cleaner[ContextCleaner] 的 core:ContextCleaner.md#registerRDDCheckpointDataForCleanup[registerRDDCheckpointDataForCleanup]。
 
-In the end, doCheckpoint prints out the following INFO message to the logs and returns the new RDD.
+最后，doCheckpoint 记录如下 INFO 日志，并返回新的 RDD。
 
 [source,plaintext]
 ----
 Done checkpointing RDD [id] to [cpDir], new parent is RDD [id]
 ----
 
-doCheckpoint is part of the rdd:RDDCheckpointData.md#doCheckpoint[RDDCheckpointData] abstraction.
+doCheckpoint 是 rdd:RDDCheckpointData.md#doCheckpoint[RDDCheckpointData] 抽象的一部分。

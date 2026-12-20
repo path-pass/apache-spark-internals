@@ -1,20 +1,20 @@
-# MapPartitionsWithEvaluatorRDD
+# MapPartitionsWithEvaluatorRDD { #mappartitionswithevaluatorrdd }
 
-`MapPartitionsWithEvaluatorRDD` is an [RDD](RDD.md).
+`MapPartitionsWithEvaluatorRDD` 是一种 [RDD](RDD.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`MapPartitionsWithEvaluatorRDD` takes the following to be created:
+创建 `MapPartitionsWithEvaluatorRDD` 需要以下参数：
 
-* <span id="prev"> Previous [RDD](RDD.md)
+* <span id="prev"> 前一个 [RDD](RDD.md)
 * <span id="evaluatorFactory"> [PartitionEvaluatorFactory](../PartitionEvaluatorFactory.md)
 
-`MapPartitionsWithEvaluatorRDD` is created when:
+以下情况会创建 `MapPartitionsWithEvaluatorRDD`：
 
-* [RDD.mapPartitionsWithEvaluator](RDD.md#mapPartitionsWithEvaluator) operator is used
-* [RDDBarrier.mapPartitionsWithEvaluator](../barrier-execution-mode/RDDBarrier.md#mapPartitionsWithEvaluator) operator is used
+* 使用算子 [RDD.mapPartitionsWithEvaluator](RDD.md#mapPartitionsWithEvaluator) 时
+* 使用算子 [RDDBarrier.mapPartitionsWithEvaluator](../barrier-execution-mode/RDDBarrier.md#mapPartitionsWithEvaluator) 时
 
-## Computing Partition { #compute }
+## 计算分区 { #compute }
 
 ??? note "RDD"
 
@@ -24,10 +24,10 @@
       context: TaskContext): Iterator[U]
     ```
 
-    `compute` is part of the [RDD](RDD.md#compute) abstraction.
+    `compute` 是 [RDD](RDD.md#compute) 抽象的一部分。
 
-`compute` requests the [PartitionEvaluatorFactory](#evaluatorFactory) to [create a PartitionEvaluator](../PartitionEvaluatorFactory.md#createEvaluator).
+`compute` 请求 [PartitionEvaluatorFactory](#evaluatorFactory) [创建一个 PartitionEvaluator](../PartitionEvaluatorFactory.md#createEvaluator)。
 
-`compute` requests the [first parent RDD](RDD.md#firstParent) to [iterator](RDD.md#iterator).
+`compute` 调用[第一个父 RDD](RDD.md#firstParent) 的 [iterator](RDD.md#iterator)。
 
-In the end, `compute` requests the [PartitionEvaluator](../PartitionEvaluator.md) to [evaluate the partition](../PartitionEvaluator.md#eval).
+最后，`compute` 请求 [PartitionEvaluator](../PartitionEvaluator.md) [对该分区求值](../PartitionEvaluator.md#eval)。
