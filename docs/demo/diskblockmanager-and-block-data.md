@@ -3,36 +3,36 @@ hide:
   - navigation
 ---
 
-# Demo: DiskBlockManager and Block Data
+# 演示：DiskBlockManager 与数据块内容 { #demo-diskblockmanager-and-block-data }
 
-The demo shows how Spark stores data blocks on local disk (using [DiskBlockManager](../storage/DiskBlockManager.md) and [DiskStore](../storage/DiskStore.md) among the services).
+本演示展示 Spark 如何把数据块存储在本地磁盘上（用到的服务包括 [DiskBlockManager](../storage/DiskBlockManager.md) 和 [DiskStore](../storage/DiskStore.md)）。
 
-## Configure Local Directories
+## 配置本地目录 { #configure-local-directories }
 
-Spark uses [spark.local.dir](../configuration-properties.md#spark.local.dir) configuration property for one or more local directories to store data blocks.
+Spark 用配置属性 [spark.local.dir](../configuration-properties.md#spark.local.dir) 指定一个或多个存储数据块的本地目录。
 
-Start `spark-shell` with the property set to a directory of your choice (say `local-dirs`). Use one directory for easier monitoring.
+启动 `spark-shell`，并把该属性设为你选择的目录（比如 `local-dirs`）。只用一个目录，便于观察。
 
 ```text
 $SPARK_HOME/bin/spark-shell --conf spark.local.dir=local-dirs
 ```
 
-When started, Spark will create a proper directory layout. You are interested in `blockmgr-[uuid]` directory.
+启动后，Spark 会创建相应的目录结构。我们关注的是目录 `blockmgr-[uuid]`。
 
-## "Create" Data Blocks
+## “创建”数据块 { #create-data-blocks }
 
-Execute the following Spark application that forces persisting (_caching_) data to disk.
+执行以下 Spark 应用程序，强制把数据持久化（*缓存*）到磁盘。
 
 ```text
 import org.apache.spark.storage.StorageLevel
 spark.range(2).persist(StorageLevel.DISK_ONLY).count
 ```
 
-## Observe Block Files
+## 观察数据块文件 { #observe-block-files }
 
-### Command Line
+### 命令行 { #command-line }
 
-Go to the `blockmgr-[uuid]` directory and observe the block files. There should be a few. Do you know how many and why?
+进入目录 `blockmgr-[uuid]`，观察其中的数据块文件。应该会有几个。你知道有多少个，以及为什么吗？
 
 ```text
 $ tree local-dirs/blockmgr-b7167b5a-ae8d-404b-8de2-1a0fb101fe00/
@@ -56,26 +56,26 @@ local-dirs/blockmgr-b7167b5a-ae8d-404b-8de2-1a0fb101fe00/
 47 directories, 48 files
 ```
 
-### DiskBlockManager
+### DiskBlockManager { #diskblockmanager }
 
-The files are managed by [DiskBlockManager](../storage/DiskBlockManager.md) that is available to access all the files as well.
+这些文件由 [DiskBlockManager](../storage/DiskBlockManager.md) 管理，也可以通过它访问所有文件。
 
 ```scala
 import org.apache.spark.SparkEnv
 SparkEnv.get.blockManager.diskBlockManager.getAllFiles()
 ```
 
-## Use web UI
+## 使用 Web UI { #use-web-ui }
 
-Open http://localhost:4040 and switch to Storage tab (at http://localhost:4040/storage/). You should see one RDD cached.
+打开 <http://localhost:4040>，切换到 Storage 标签页（位于 <http://localhost:4040/storage/>），页面中会出现一个已缓存的 RDD。
 
-![Storage tab in web UI](../images/storage/demo-DiskBlockManager-and-Block-Data-webui-storage.png)
+![Web UI 中的 Storage 标签页](../images/storage/demo-DiskBlockManager-and-Block-Data-webui-storage.png)
 
-Click the link in RDD Name column and review the information.
+点击 RDD Name 列中的链接，查看相关信息。
 
-## Enable Logging
+## 启用日志 { #enable-logging }
 
-Enable ALL logging level for [org.apache.spark.storage.DiskStore](../storage/DiskStore.md#logging) and [org.apache.spark.storage.DiskBlockManager](../storage/DiskBlockManager.md#logging) loggers to have an even deeper insight on the block storage internals.
+为 logger [org.apache.spark.storage.DiskStore](../storage/DiskStore.md#logging) 和 [org.apache.spark.storage.DiskBlockManager](../storage/DiskBlockManager.md#logging) 启用 ALL 日志级别，可以更深入地了解数据块存储的内部机制。
 
 ```text
 log4j.logger.org.apache.spark.storage.DiskBlockManager=ALL

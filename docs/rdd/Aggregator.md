@@ -1,19 +1,19 @@
-# Aggregator
+# Aggregator { #aggregator }
 
-`Aggregator` is a set of <<aggregation-functions, aggregation functions>> used to aggregate data using rdd:PairRDDFunctions.md#combineByKeyWithClassTag[PairRDDFunctions.combineByKeyWithClassTag] transformation.
+`Aggregator` 是一组<<aggregation-functions, 聚合函数>>，转换操作 rdd:PairRDDFunctions.md#combineByKeyWithClassTag[PairRDDFunctions.combineByKeyWithClassTag] 用它们来聚合数据。
 
-`Aggregator[K, V, C]` is a parameterized type of `K` keys, `V` values, and `C` combiner (partial) values.
+`Aggregator[K, V, C]` 是一个参数化类型，其中 `K` 为键类型，`V` 为值类型，`C` 表示（部分）合并值的类型。
 
 [[creating-instance]][[aggregation-functions]]
-Aggregator transforms an `RDD[(K, V)]` into an `RDD[(K, C)]` (for a "combined type" C) using the functions:
+Aggregator 用以下函数把 `RDD[(K, V)]` 转换为 `RDD[(K, C)]`（C 为“合并类型”）：
 
 * [[createCombiner]] `createCombiner: V => C`
 * [[mergeValue]] `mergeValue: (C, V) => C`
 * [[mergeCombiners]] `mergeCombiners: (C, C) => C`
 
-Aggregator is used to create a [ShuffleDependency](ShuffleDependency.md) and [ExternalSorter](../shuffle/ExternalSorter.md).
+创建 [ShuffleDependency](ShuffleDependency.md) 和 [ExternalSorter](../shuffle/ExternalSorter.md) 时会使用 Aggregator。
 
-== [[combineValuesByKey]] combineValuesByKey Method
+== [[combineValuesByKey]] 方法 combineValuesByKey
 
 [source, scala]
 ----
@@ -22,21 +22,21 @@ combineValuesByKey(
   context: TaskContext): Iterator[(K, C)]
 ----
 
-combineValuesByKey creates a new shuffle:ExternalAppendOnlyMap.md[ExternalAppendOnlyMap] (with the <<aggregation-functions, aggregation functions>>).
+combineValuesByKey 用<<aggregation-functions, 聚合函数>>创建一个新的 shuffle:ExternalAppendOnlyMap.md[ExternalAppendOnlyMap]。
 
-combineValuesByKey requests the ExternalAppendOnlyMap to shuffle:ExternalAppendOnlyMap.md#insertAll[insert all key-value pairs] from the given iterator (that is the values of a partition).
+combineValuesByKey 请求该 ExternalAppendOnlyMap shuffle:ExternalAppendOnlyMap.md#insertAll[插入]给定迭代器中的所有键值对（即一个分区的值）。
 
-combineValuesByKey <<updateMetrics, updates the task metrics>>.
+combineValuesByKey <<updateMetrics, 更新任务指标>>。
 
-In the end, combineValuesByKey requests the ExternalAppendOnlyMap for an shuffle:ExternalAppendOnlyMap.md#iterator[iterator of "combined" pairs].
+最后，combineValuesByKey 从该 ExternalAppendOnlyMap 获取一个 shuffle:ExternalAppendOnlyMap.md#iterator[“合并后”键值对的迭代器]。
 
-combineValuesByKey is used when:
+以下情况会使用 combineValuesByKey：
 
-* rdd:PairRDDFunctions.md#combineByKeyWithClassTag[PairRDDFunctions.combineByKeyWithClassTag] transformation is used (with the same Partitioner as the RDD's)
+* 使用转换操作 rdd:PairRDDFunctions.md#combineByKeyWithClassTag[PairRDDFunctions.combineByKeyWithClassTag] 时（传入的分区器与 RDD 的分区器相同）
 
-* BlockStoreShuffleReader is requested to shuffle:BlockStoreShuffleReader.md#read[read combined records for a reduce task] (with the [Map-Size Partial Aggregation Flag](ShuffleDependency.md#mapSideCombine) off)
+* 请求 BlockStoreShuffleReader shuffle:BlockStoreShuffleReader.md#read[为 reduce 任务读取合并后的记录]时（[map 端部分聚合标志](ShuffleDependency.md#mapSideCombine)关闭）
 
-== [[combineCombinersByKey]] combineCombinersByKey Method
+== [[combineCombinersByKey]] 方法 combineCombinersByKey
 
 [source, scala]
 ----
@@ -45,11 +45,11 @@ combineCombinersByKey(
   context: TaskContext): Iterator[(K, C)]
 ----
 
-combineCombinersByKey...FIXME
+combineCombinersByKey……FIXME
 
-combineCombinersByKey is used when BlockStoreShuffleReader is requested to shuffle:BlockStoreShuffleReader.md#read[read combined records for a reduce task] (with the [Map-Size Partial Aggregation Flag](ShuffleDependency.md#mapSideCombine) on).
+请求 BlockStoreShuffleReader shuffle:BlockStoreShuffleReader.md#read[为 reduce 任务读取合并后的记录]时（[map 端部分聚合标志](ShuffleDependency.md#mapSideCombine)打开），会使用 combineCombinersByKey。
 
-== [[updateMetrics]] Updating Task Metrics
+== [[updateMetrics]] 更新任务指标
 
 [source, scala]
 ----
@@ -58,12 +58,12 @@ updateMetrics(
   map: ExternalAppendOnlyMap[_, _, _]): Unit
 ----
 
-updateMetrics requests the input [TaskContext](../scheduler/TaskContext.md) for the [TaskMetrics](../scheduler/TaskContext.md#taskMetrics) to update the metrics based on the metrics of the input [ExternalAppendOnlyMap](../shuffle/ExternalAppendOnlyMap.md):
+updateMetrics 从输入的 [TaskContext](../scheduler/TaskContext.md) 获取 [TaskMetrics](../scheduler/TaskContext.md#taskMetrics)，并根据输入的 [ExternalAppendOnlyMap](../shuffle/ExternalAppendOnlyMap.md) 的指标更新以下指标：
 
-* executor:TaskMetrics.md#incMemoryBytesSpilled[Increment memory bytes spilled]
+* executor:TaskMetrics.md#incMemoryBytesSpilled[增加内存溢写字节数]
 
-* executor:TaskMetrics.md#incDiskBytesSpilled[Increment disk bytes spilled]
+* executor:TaskMetrics.md#incDiskBytesSpilled[增加磁盘溢写字节数]
 
-* executor:TaskMetrics.md#incPeakExecutionMemory[Increment peak execution memory]
+* executor:TaskMetrics.md#incPeakExecutionMemory[累加执行内存峰值]
 
-updateMetrics is used when Aggregator is requested to <<combineValuesByKey, combineValuesByKey>> and <<combineCombinersByKey, combineCombinersByKey>>.
+调用 Aggregator 的 <<combineValuesByKey, combineValuesByKey>> 和 <<combineCombinersByKey, combineCombinersByKey>> 时，会使用 updateMetrics。

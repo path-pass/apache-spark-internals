@@ -4,8 +4,8 @@ hide:
   - navigation
 ---
 
-# Demos
+# 演示 { #demos }
 
-The following demos are available:
+可用的演示如下：
 
-- [DiskBlockManager and Block Data](diskblockmanager-and-block-data.md)
+- [DiskBlockManager 与数据块内容](diskblockmanager-and-block-data.md)

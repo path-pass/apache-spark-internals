@@ -7,7 +7,7 @@
 * Spark 应用程序的 driver
 * Spark Standalone 的 `Master` 和 `Worker`
 
-默认可以通过 URI [/metrics/json](#path) 访问 `MetricsServlet` 提供的指标。完整的 URL 取决于指标实例，例如运行中的 Spark 应用程序是 http://localhost:4040/metrics/json/。
+默认可以通过 URI [/metrics/json](#path) 访问 `MetricsServlet` 提供的指标。完整的 URL 取决于指标实例，例如运行中的 Spark 应用程序是 <http://localhost:4040/metrics/json/>。
 
 ```text
 $ http http://localhost:4040/metrics/json/
