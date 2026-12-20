@@ -1,6 +1,6 @@
-# ResourceUtils
+# ResourceUtils { #resourceutils }
 
-## Registering Task Resource Requests (from SparkConf) { #addTaskResourceRequests }
+## 注册 SparkConf 中的任务资源请求 { #addTaskResourceRequests }
 
 ```scala
 addTaskResourceRequests(
@@ -8,25 +8,25 @@ addTaskResourceRequests(
   treqs: TaskResourceRequests): Unit
 ```
 
-`addTaskResourceRequests` registers all task resource requests in the given [SparkConf](../SparkConf.md) with the given [TaskResourceRequests](TaskResourceRequests.md).
+`addTaskResourceRequests` 把给定 [SparkConf](../SparkConf.md) 中的所有任务资源请求注册到给定的 [TaskResourceRequests](TaskResourceRequests.md) 中。
 
 ---
 
-`addTaskResourceRequests` [listResourceIds](#listResourceIds) with `spark.task` component name in the given [SparkConf](../SparkConf.md).
+`addTaskResourceRequests` 调用 [listResourceIds](#listResourceIds)，传入给定的 [SparkConf](../SparkConf.md) 和组件名 `spark.task`。
 
-For every [ResourceID](ResourceID.md) discovered, `addTaskResourceRequests` does the following:
+对每个发现的 [ResourceID](ResourceID.md)，`addTaskResourceRequests` 执行以下操作：
 
-1. [Finds all the settings](../SparkConf.md#getAllWithPrefix) with the [confPrefix](ResourceID.md#confPrefix)
-1. Looks up `amount` setting (or throws a `SparkException`)
-1. [Registers](TaskResourceRequests.md#resource) the [resourceName](ResourceID.md#resourceName) with the `amount` in the given [TaskResourceRequests](TaskResourceRequests.md)
+1. [查找所有](../SparkConf.md#getAllWithPrefix)以 [confPrefix](ResourceID.md#confPrefix) 为前缀的设置
+1. 查找 `amount` 设置（找不到则抛出 `SparkException`）
+1. 在给定的 [TaskResourceRequests](TaskResourceRequests.md) 中[注册](TaskResourceRequests.md#resource)名为 [resourceName](ResourceID.md#resourceName)、数量为 `amount` 的资源请求
 
 ---
 
-`addTaskResourceRequests` is used when:
+以下情况会使用 `addTaskResourceRequests`：
 
-* `ResourceProfile` is requested for the [default task resource requests](ResourceProfile.md#getDefaultTaskResources)
+* 从 `ResourceProfile` 获取[默认任务资源请求](ResourceProfile.md#getDefaultTaskResources)时
 
-## Listing All Configured Resources { #listResourceIds }
+## 列出所有已配置的资源 { #listResourceIds }
 
 ```scala
 listResourceIds(
@@ -34,14 +34,14 @@ listResourceIds(
   componentName: String): Seq[ResourceID]
 ```
 
-`listResourceIds` requests the given [SparkConf](../SparkConf.md) to [find all Spark settings with the keys with the prefix](../SparkConf.md#getAllWithPrefix) of the following pattern:
+`listResourceIds` 请求给定的 [SparkConf](../SparkConf.md) [查找键以如下模式为前缀的所有 Spark 设置](../SparkConf.md#getAllWithPrefix)：
 
 ```text
 [componentName].resource.
 ```
 
-??? note "Internals"
-    `listResourceIds` gets resource-related settings (from [SparkConf](../SparkConf.md)) with the prefix removed (e.g., `spark.my_component.resource.gpu.amount` becomes just `gpu.amount`).
+??? note "内部细节"
+    `listResourceIds` 从 [SparkConf](../SparkConf.md) 获取已去掉前缀的资源相关设置（例如，`spark.my_component.resource.gpu.amount` 变成 `gpu.amount`）。
 
     ```scala title="Example"
     // Use the following to start spark-shell
@@ -60,14 +60,14 @@ listResourceIds(
     // (gpu.amount,5)
     ```
 
-`listResourceIds` asserts that resource settings include a `.` (dot) to separate their resource names from configs or throws the following `SparkException`:
+`listResourceIds` 断言资源设置中包含 `.`（点号），用来分隔资源名称和配置项，否则抛出以下 `SparkException`：
 
 ```text
 You must specify an amount config for resource: [key] config: [componentName].resource.[key]
 ```
 
 ??? note "SPARK-43947"
-    Although the exception says `You must specify an amount config for resource`, only the dot is checked.
+    虽然异常消息说的是 `You must specify an amount config for resource`，但实际上只检查了点号。
 
     ```text
     // Use the following to start spark-shell
@@ -76,15 +76,15 @@ You must specify an amount config for resource: [key] config: [componentName].re
     // ./bin/spark-shell -c spark.driver.resource.gpu=5
     ```
 
-    Reported as [SPARK-43947](https://issues.apache.org/jira/browse/SPARK-43947).
+    该问题已提交至 JIRA，参见 [SPARK-43947](https://issues.apache.org/jira/browse/SPARK-43947)。
 
-In the end, `listResourceIds` creates a [ResourceID](ResourceID.md) for every resource (with the given`componentName` and resource names discovered).
+最后，`listResourceIds` 使用给定的 `componentName` 和发现的资源名称，为每个资源创建一个 [ResourceID](ResourceID.md)。
 
 ---
 
-`listResourceIds` is used when:
+以下情况会使用 `listResourceIds`：
 
-* `ResourceUtils` is requested to [parseAllResourceRequests](#parseAllResourceRequests), [addTaskResourceRequests](#addTaskResourceRequests), [parseResourceRequirements](#parseResourceRequirements), [parseAllocatedOrDiscoverResources](#parseAllocatedOrDiscoverResources)
+* 调用 `ResourceUtils` 的 [parseAllResourceRequests](#parseAllResourceRequests)、[addTaskResourceRequests](#addTaskResourceRequests)、[parseResourceRequirements](#parseResourceRequirements)、[parseAllocatedOrDiscoverResources](#parseAllocatedOrDiscoverResources) 时
 
 ## parseAllResourceRequests { #parseAllResourceRequests }
 
@@ -94,9 +94,9 @@ parseAllResourceRequests(
   componentName: String): Seq[ResourceRequest]
 ```
 
-`parseAllResourceRequests`...FIXME
+`parseAllResourceRequests`……FIXME
 
-When | componentName
+使用时机 | componentName
 -----|--------------
  [ResourceProfile](ResourceProfile.md#getDefaultExecutorResources) | `spark.executor`
  [ResourceUtils](#getOrDiscoverAllResources) |
@@ -104,11 +104,11 @@ When | componentName
 
 ---
 
-`parseAllResourceRequests` is used when:
+以下情况会使用 `parseAllResourceRequests`：
 
-* `ResourceProfile` is requested for the [default executor resource requests](ResourceProfile.md#getDefaultExecutorResources)
-* `ResourceUtils` is requested to [getOrDiscoverAllResources](#getOrDiscoverAllResources)
-* `KubernetesUtils` ([Spark on Kubernetes]({{ book.spark_k8s }}/KubernetesUtils)) is requested to `buildResourcesQuantities`
+* 从 `ResourceProfile` 获取[默认 executor 资源请求](ResourceProfile.md#getDefaultExecutorResources)时
+* 调用 `ResourceUtils` 的 [getOrDiscoverAllResources](#getOrDiscoverAllResources) 时
+* 调用 `KubernetesUtils`（[Spark on Kubernetes]({{ book.spark_k8s }}/KubernetesUtils)）的 `buildResourcesQuantities` 时
 
 ## getOrDiscoverAllResources { #getOrDiscoverAllResources }
 
@@ -119,19 +119,19 @@ getOrDiscoverAllResources(
   resourcesFileOpt: Option[String]): Map[String, ResourceInformation]
 ```
 
-`getOrDiscoverAllResources`...FIXME
+`getOrDiscoverAllResources`……FIXME
 
-When | componentName | resourcesFileOpt
+使用时机 | componentName | resourcesFileOpt
 -----|---------------|-----------------
  `SparkContext` | `spark.driver` | [spark.driver.resourcesFile](../configuration-properties.md#spark.driver.resourcesFile)
  `Worker` ([Spark Standalone]({{ book.spark_standalone }}/Worker)) | `spark.worker` | [spark.worker.resourcesFile](../configuration-properties.md#spark.worker.resourcesFile)
 
 ---
 
-`getOrDiscoverAllResources` is used when:
+以下情况会使用 `getOrDiscoverAllResources`：
 
-* `SparkContext` is created (and initializes [_resources](../SparkContext.md#_resources))
-* `Worker` ([Spark Standalone]({{ book.spark_standalone }}/Worker)) is requested to `setupWorkerResources`
+* 创建 `SparkContext`（并初始化 [_resources](../SparkContext.md#_resources)）时
+* 调用 `Worker`（[Spark Standalone]({{ book.spark_standalone }}/Worker)）的 `setupWorkerResources` 时
 
 ### parseAllocatedOrDiscoverResources { #parseAllocatedOrDiscoverResources }
 
@@ -142,9 +142,9 @@ parseAllocatedOrDiscoverResources(
   resourcesFileOpt: Option[String]): Seq[ResourceAllocation]
 ```
 
-`parseAllocatedOrDiscoverResources`...FIXME
+`parseAllocatedOrDiscoverResources`……FIXME
 
-## parseResourceRequirements (Spark Standalone) { #parseResourceRequirements }
+## parseResourceRequirements（Spark Standalone） { #parseResourceRequirements }
 
 ```scala
 parseResourceRequirements(
@@ -152,14 +152,14 @@ parseResourceRequirements(
   componentName: String): Seq[ResourceRequirement]
 ```
 
-`parseResourceRequirements`...FIXME
+`parseResourceRequirements`……FIXME
 
 !!! note "componentName"
-    `componentName` seems to be always `spark.driver` for the use cases that seems to be [Spark Standalone]({{ book.spark_standalone }}) only.
+    这些用例似乎仅适用于 [Spark Standalone]({{ book.spark_standalone }})，其中 `componentName` 似乎总是 `spark.driver`。
 
 ---
 
-`parseResourceRequirements` is used when:
+以下情况会使用 `parseResourceRequirements`：
 
-* `ClientEndpoint` ([Spark Standalone]({{ book.spark_standalone }}/ClientEndpoint)) is requested to `onStart`
-* `StandaloneSubmitRequestServlet` ([Spark Standalone]({{ book.spark_standalone }}/StandaloneRestServer#StandaloneSubmitRequestServlet)) is requested to `buildDriverDescription`
+* 调用 `ClientEndpoint`（[Spark Standalone]({{ book.spark_standalone }}/ClientEndpoint)）的 `onStart` 时
+* 调用 `StandaloneSubmitRequestServlet`（[Spark Standalone]({{ book.spark_standalone }}/StandaloneRestServer#StandaloneSubmitRequestServlet)）的 `buildDriverDescription` 时

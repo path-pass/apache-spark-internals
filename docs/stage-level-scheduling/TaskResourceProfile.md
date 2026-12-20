@@ -1,17 +1,17 @@
-# TaskResourceProfile
+# TaskResourceProfile { #taskresourceprofile }
 
-`TaskResourceProfile` is a [ResourceProfile](ResourceProfile.md).
+`TaskResourceProfile` 是一种 [ResourceProfile](ResourceProfile.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`TaskResourceProfile` takes the following to be created:
+创建 `TaskResourceProfile` 需要以下参数：
 
-* <span id="taskResources"> [Task Resources](ResourceProfile.md#taskResources)
+* <span id="taskResources"> [任务资源](ResourceProfile.md#taskResources)
 
-`TaskResourceProfile` is created when:
+以下情况会创建 `TaskResourceProfile`：
 
-* `ResourceProfileBuilder` is requested to [build a ResourceProfile](ResourceProfileBuilder.md#build)
-* `DAGScheduler` is requested to [merge ResourceProfiles](../scheduler/DAGScheduler.md#mergeResourceProfiles)
+* 请求 `ResourceProfileBuilder` [构建 ResourceProfile](ResourceProfileBuilder.md#build) 时
+* 请求 `DAGScheduler` [合并 ResourceProfile](../scheduler/DAGScheduler.md#mergeResourceProfiles) 时
 
 ## getCustomExecutorResources { #getCustomExecutorResources }
 
@@ -21,6 +21,6 @@
     getCustomExecutorResources(): Map[String, ExecutorResourceRequest]
     ```
 
-    `getCustomExecutorResources` is part of the [ResourceProfile](ResourceProfile.md#getCustomExecutorResources) abstraction.
+    `getCustomExecutorResources` 是 [ResourceProfile](ResourceProfile.md#getCustomExecutorResources) 抽象的一部分。
 
-`getCustomExecutorResources`...FIXME
+`getCustomExecutorResources`……FIXME

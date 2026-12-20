@@ -1,98 +1,98 @@
-# ResourceProfileManager
+# ResourceProfileManager { #resourceprofilemanager }
 
-`ResourceProfileManager` manages [ResourceProfiles](#resourceProfileIdToResourceProfile).
+`ResourceProfileManager` 管理 [ResourceProfile](#resourceProfileIdToResourceProfile)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ResourceProfileManager` takes the following to be created:
+创建 `ResourceProfileManager` 需要以下参数：
 
 * <span id="sparkConf"> [SparkConf](../SparkConf.md)
 * <span id="listenerBus"> [LiveListenerBus](../scheduler/LiveListenerBus.md)
 
-`ResourceProfileManager` is created when:
+以下情况会创建 `ResourceProfileManager`：
 
-* `SparkContext` is [created](../SparkContext.md#_resourceProfileManager)
+* [创建](../SparkContext.md#_resourceProfileManager) `SparkContext` 时
 
-## Accessing ResourceProfileManager
+## 访问 ResourceProfileManager { #accessing-resourceprofilemanager }
 
-`ResourceProfileManager` is available to other Spark services using [SparkContext](../SparkContext.md#ResourceProfileManager).
+其他 Spark 服务可以通过 [SparkContext](../SparkContext.md#ResourceProfileManager) 访问 `ResourceProfileManager`。
 
-## Registered ResourceProfiles { #resourceProfileIdToResourceProfile }
+## 已注册的 ResourceProfile { #resourceProfileIdToResourceProfile }
 
 ```scala
 resourceProfileIdToResourceProfile: HashMap[Int, ResourceProfile]
 ```
 
-`ResourceProfileManager` creates `resourceProfileIdToResourceProfile` registry of [ResourceProfile](ResourceProfile.md)s by their [ID](ResourceProfile.md#id).
+`ResourceProfileManager` 创建注册表 `resourceProfileIdToResourceProfile`，按 [ID](ResourceProfile.md#id) 保存 [ResourceProfile](ResourceProfile.md)。
 
-A new `ResourceProfile` is added when [addResourceProfile](#addResourceProfile).
+执行 [addResourceProfile](#addResourceProfile) 时会添加新的 `ResourceProfile`。
 
-`ResourceProfile`s are resolved (_looked up_) using [resourceProfileFromId](#resourceProfileFromId).
+通过 [resourceProfileFromId](#resourceProfileFromId) 解析（_查找_）`ResourceProfile`。
 
-`ResourceProfile`s can be [equivalent](#getEquivalentProfile) when they specify the [same resources](ResourceProfile.md#resourcesEqual).
+如果两个 `ResourceProfile` 指定了[相同的资源](ResourceProfile.md#resourcesEqual)，就可以将它们视为[等价](#getEquivalentProfile)。
 
-`resourceProfileIdToResourceProfile` is used when:
+以下情况会使用 `resourceProfileIdToResourceProfile`：
 
 * [canBeScheduled](#canBeScheduled)
 
-## Default ResourceProfile { #defaultProfile }
+## 默认 ResourceProfile { #defaultProfile }
 
-`ResourceProfileManager` [gets or creates the default ResourceProfile](ResourceProfile.md#getOrCreateDefaultProfile) when [created](#creating-instance) and [registers it](#addResourceProfile) immediately.
+[创建](#creating-instance)时，`ResourceProfileManager` 会[获取或创建默认 ResourceProfile](ResourceProfile.md#getOrCreateDefaultProfile)，并立即[注册它](#addResourceProfile)。
 
-The default profile is available as [defaultResourceProfile](#defaultResourceProfile).
+默认资源配置可以通过 [defaultResourceProfile](#defaultResourceProfile) 访问。
 
-### Accessing Default ResourceProfile { #defaultResourceProfile }
+### 访问默认 ResourceProfile { #defaultResourceProfile }
 
 ```scala
 defaultResourceProfile: ResourceProfile
 ```
 
-`defaultResourceProfile` returns the [default ResourceProfile](#defaultProfile).
+`defaultResourceProfile` 返回[默认 ResourceProfile](#defaultProfile)。
 
 ---
 
-`defaultResourceProfile` is used when:
+以下情况会使用 `defaultResourceProfile`：
 
-* `ExecutorAllocationManager` is [created](../dynamic-allocation/ExecutorAllocationManager.md#defaultProfileId)
-* `SparkContext` is requested to [requestTotalExecutors](../SparkContext.md#requestTotalExecutors) and [createTaskScheduler](../SparkContext.md#createTaskScheduler)
-* `DAGScheduler` is requested to [mergeResourceProfilesForStage](../scheduler/DAGScheduler.md#mergeResourceProfilesForStage)
-* `CoarseGrainedSchedulerBackend` is requested to [requestExecutors](../scheduler/CoarseGrainedSchedulerBackend.md#requestExecutors)
-* `StandaloneSchedulerBackend` ([Spark Standalone]({{ book.spark_standalone }}/StandaloneSchedulerBackend)) is created
-* `KubernetesClusterSchedulerBackend` ([Spark on Kubernetes]({{ book.spark_k8s}}/KubernetesClusterSchedulerBackend)) is created
-* `MesosCoarseGrainedSchedulerBackend` (Spark on Mesos) is created
+* [创建](../dynamic-allocation/ExecutorAllocationManager.md#defaultProfileId) `ExecutorAllocationManager` 时
+* 调用 `SparkContext` 的 [requestTotalExecutors](../SparkContext.md#requestTotalExecutors) 和 [createTaskScheduler](../SparkContext.md#createTaskScheduler) 时
+* 调用 `DAGScheduler` 的 [mergeResourceProfilesForStage](../scheduler/DAGScheduler.md#mergeResourceProfilesForStage) 时
+* 调用 `CoarseGrainedSchedulerBackend` 的 [requestExecutors](../scheduler/CoarseGrainedSchedulerBackend.md#requestExecutors) 时
+* 创建 `StandaloneSchedulerBackend`（[Spark Standalone]({{ book.spark_standalone }}/StandaloneSchedulerBackend)）时
+* 创建 `KubernetesClusterSchedulerBackend`（[Spark on Kubernetes]({{ book.spark_k8s}}/KubernetesClusterSchedulerBackend)）时
+* 创建 `MesosCoarseGrainedSchedulerBackend`（Spark on Mesos）时
 
-## Registering ResourceProfile { #addResourceProfile }
+## 注册 ResourceProfile { #addResourceProfile }
 
 ```scala
 addResourceProfile(
   rp: ResourceProfile): Unit
 ```
 
-`addResourceProfile` [checks if the given ResourceProfile is supported](#isSupported).
+`addResourceProfile` [检查给定的 ResourceProfile 是否受支持](#isSupported)。
 
-`addResourceProfile` registers the given [ResourceProfile](ResourceProfile.md) (in the [resourceProfileIdToResourceProfile](#resourceProfileIdToResourceProfile) registry) unless done earlier (by [ResourceProfile ID](ResourceProfile.md#id)).
+`addResourceProfile` 根据 [ResourceProfile ID](ResourceProfile.md#id) 判断给定的 [ResourceProfile](ResourceProfile.md) 是否已注册。如果尚未注册，就将其加入注册表 [resourceProfileIdToResourceProfile](#resourceProfileIdToResourceProfile)。
 
-With a new `ResourceProfile`, `addResourceProfile` requests the given [ResourceProfile](ResourceProfile.md) for the [limiting resource](ResourceProfile.md#limitingResource) (for no reason but to calculate it upfront) and prints out the following INFO message to the logs:
+对于新的 `ResourceProfile`，`addResourceProfile` 会从给定的 [ResourceProfile](ResourceProfile.md) 获取[限制性资源](ResourceProfile.md#limitingResource)（这样做只是为了提前计算限制性资源），并记录如下 INFO 日志：
 
 ```text
 Added ResourceProfile id: [id]
 ```
 
-In the end (for a new `ResourceProfile`), `addResourceProfile` requests the [LiveListenerBus](#listenerBus) to [post](../scheduler/LiveListenerBus.md#post) a [SparkListenerResourceProfileAdded](../SparkListenerEvent.md#SparkListenerResourceProfileAdded).
+最后（对于新的 `ResourceProfile`），`addResourceProfile` 调用 [LiveListenerBus](#listenerBus) 的 [post](../scheduler/LiveListenerBus.md#post) 方法发布一个 [SparkListenerResourceProfileAdded](../SparkListenerEvent.md#SparkListenerResourceProfileAdded) 事件。
 
 ---
 
-`addResourceProfile` is used when:
+以下情况会使用 `addResourceProfile`：
 
-* [RDD.withResources](../rdd/RDD.md#withResources) operator is used
-* `ResourceProfileManager` is created (and registers the [default profile](#defaultProfile))
-* `DAGScheduler` is requested to [mergeResourceProfilesForStage](../scheduler/DAGScheduler.md#mergeResourceProfilesForStage)
+* 使用 [RDD.withResources](../rdd/RDD.md#withResources) 算子时
+* 创建 `ResourceProfileManager`（并注册[默认资源配置](#defaultProfile)）时
+* 调用 `DAGScheduler` 的 [mergeResourceProfilesForStage](../scheduler/DAGScheduler.md#mergeResourceProfilesForStage) 时
 
-## Dynamic Allocation { #dynamicEnabled }
+## 动态分配 { #dynamicEnabled }
 
-`ResourceProfileManager` initializes `dynamicEnabled` flag to be [isDynamicAllocationEnabled](../Utils.md#isDynamicAllocationEnabled) when [created](#creating-instance).
+[创建](#creating-instance)时，`ResourceProfileManager` 把 `dynamicEnabled` 标志初始化为 [isDynamicAllocationEnabled](../Utils.md#isDynamicAllocationEnabled) 的结果。
 
-`dynamicEnabled` flag is used when:
+以下情况会使用 `dynamicEnabled` 标志：
 
 * [isSupported](#isSupported)
 * [canBeScheduled](#canBeScheduled)
@@ -104,7 +104,7 @@ isSupported(
   rp: ResourceProfile): Boolean
 ```
 
-`isSupported`...FIXME
+`isSupported`……FIXME
 
 ## canBeScheduled { #canBeScheduled }
 
@@ -114,34 +114,34 @@ canBeScheduled(
   executorRpId: Int): Boolean
 ```
 
-`canBeScheduled` asserts that the given `taskRpId` and `executorRpId` are [valid ResourceProfile IDs](#resourceProfileIdToResourceProfile) or throws an `AssertionError`:
+`canBeScheduled` 断言给定的 `taskRpId` 和 `executorRpId` 都是[有效的 ResourceProfile ID](#resourceProfileIdToResourceProfile)，否则抛出 `AssertionError`：
 
 ```text
 Tasks and executors must have valid resource profile id
 ```
 
-`canBeScheduled` [finds the ResourceProfile](#resourceProfileFromId).
+`canBeScheduled` [查找 ResourceProfile](#resourceProfileFromId)。
 
-`canBeScheduled` holds positive (`true`) when either holds:
+满足以下任一条件时，`canBeScheduled` 返回 `true`：
 
-1. The given `taskRpId` and `executorRpId` are the same
-1. [Dynamic Allocation](#dynamicEnabled) is disabled and the `ResourceProfile` is a [TaskResourceProfile](TaskResourceProfile.md)
+1. 给定的 `taskRpId` 和 `executorRpId` 相同
+1. 禁用了[动态分配](#dynamicEnabled)，且该 `ResourceProfile` 是 [TaskResourceProfile](TaskResourceProfile.md)
 
 ---
 
-`canBeScheduled` is used when:
+以下情况会使用 `canBeScheduled`：
 
-* `TaskSchedulerImpl` is requested to [resourceOfferSingleTaskSet](../scheduler/TaskSchedulerImpl.md#resourceOfferSingleTaskSet) and [calculateAvailableSlots](../scheduler/TaskSchedulerImpl.md#calculateAvailableSlots)
+* 调用 `TaskSchedulerImpl` 的 [resourceOfferSingleTaskSet](../scheduler/TaskSchedulerImpl.md#resourceOfferSingleTaskSet) 和 [calculateAvailableSlots](../scheduler/TaskSchedulerImpl.md#calculateAvailableSlots) 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.resource.ResourceProfileManager` logger to see what happens inside.
+为 `org.apache.spark.resource.ResourceProfileManager` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j2.properties`:
+在 `conf/log4j2.properties` 中添加以下内容：
 
 ```text
 logger.ResourceProfileManager.name = org.apache.spark.resource.ResourceProfileManager
 logger.ResourceProfileManager.level = all
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

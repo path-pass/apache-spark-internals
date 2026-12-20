@@ -1,52 +1,52 @@
-# ResourceProfileBuilder
+# ResourceProfileBuilder { #resourceprofilebuilder }
 
-`ResourceProfileBuilder` is a fluent API for Spark developers to [build ResourceProfiles](#build) (to associate with an RDD).
+`ResourceProfileBuilder` 是一个支持链式调用的 API，供 Spark 开发者[构建 ResourceProfile](#build)（以便与 RDD 关联）。
 
-??? note "Available in Scala and Python APIs"
-    `ResourceProfileBuilder` is available in Scala and Python APIs.
+??? note "Scala 和 Python API 中均可用"
+    `ResourceProfileBuilder` 在 Scala 和 Python API 中均可用。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ResourceProfileBuilder` takes no arguments to be created.
+创建 `ResourceProfileBuilder` 不需要参数。
 
-## Building ResourceProfile { #build }
+## 构建 ResourceProfile { #build }
 
 ```scala
 build: ResourceProfile
 ```
 
-`build` creates a [ResourceProfile](ResourceProfile.md):
+`build` 创建一个 [ResourceProfile](ResourceProfile.md)：
 
-* [TaskResourceProfile](TaskResourceProfile.md) when [_executorResources](#_executorResources) are undefined
-* [ResourceProfile](ResourceProfile.md) with the [executorResources](#executorResources) and the [taskResources](#taskResources)
+* 如果 [_executorResources](#_executorResources) 未定义，创建 [TaskResourceProfile](TaskResourceProfile.md)
+* 否则，使用 [executorResources](#executorResources) 和 [taskResources](#taskResources) 创建 [ResourceProfile](ResourceProfile.md)
 
-### Executor Resources { #executorResources }
+### executor 资源 { #executorResources }
 
 ```scala
 executorResources: Map[String, ExecutorResourceRequest]
 ```
 
-`executorResources`...FIXME
+`executorResources`……FIXME
 
-### <span id="_taskResources"> Task Resources { #taskResources }
+### <span id="_taskResources"> 任务资源 { #taskResources }
 
 ```scala
 taskResources: Map[String, TaskResourceRequest]
 ```
 
-`taskResources` is [TaskResourceRequest](TaskResourceRequest.md)s specified by users (by their resource names)
+`taskResources` 是用户指定的 [TaskResourceRequest](TaskResourceRequest.md) 集合，按资源名称索引。
 
-`taskResources` are specified using [require](#require) method.
+`taskResources` 通过 [require](#require) 方法指定。
 
-`taskResources` can be removed using [clearTaskResourceRequests](#clearTaskResourceRequests) method.
+可以使用 [clearTaskResourceRequests](#clearTaskResourceRequests) 方法移除 `taskResources`。
 
-`taskResources` can be printed out using [toString](#toString) method.
+可以使用 [toString](#toString) 方法打印 `taskResources`。
 
-`taskResources` is used when:
+以下情况会使用 `taskResources`：
 
-* `ResourceProfileBuilder` is requested to [build a ResourceProfile](#build)
+* 请求 `ResourceProfileBuilder` [构建 ResourceProfile](#build) 时
 
-## Demo
+## 演示 { #demo }
 
 ```scala
 import org.apache.spark.resource.ResourceProfileBuilder
@@ -67,4 +67,4 @@ val rpManager = sc.resourceProfileManager // (1)!
 rpManager.addResourceProfile(rprof1)
 ```
 
-1. NOTE: `resourceProfileManager` is `private[spark]`
+1. 注意：`resourceProfileManager` 是 `private[spark]`

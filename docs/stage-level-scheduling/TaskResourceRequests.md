@@ -1,45 +1,45 @@
-# TaskResourceRequests
+# TaskResourceRequests { #taskresourcerequests }
 
-`TaskResourceRequests` is a convenience API to work with [TaskResourceRequests](#_taskResources) (and hence the name 😉).
+`TaskResourceRequests` 是一个便捷 API，用于处理 [TaskResourceRequests](#_taskResources)（名字也由此而来 😉）。
 
-`TaskResourceRequests` can be defined as [required](ResourceProfileBuilder.md#require) using [ResourceProfileBuilder](ResourceProfileBuilder.md).
+可以通过 [ResourceProfileBuilder](ResourceProfileBuilder.md) 将 `TaskResourceRequests` [指定](ResourceProfileBuilder.md#require)为所需的任务资源请求。
 
-`TaskResourceRequests` can be specified using [configuration properties](ResourceUtils.md#addTaskResourceRequests) (using `spark.task` prefix).
+`TaskResourceRequests` 可以通过以 `spark.task` 为前缀的[配置属性](ResourceUtils.md#addTaskResourceRequests)指定。
 
-Resource Name | Registerer
+资源名称 | 注册方法
 --------------|-----------
  `cpus` | [cpus](#cpus)
- user-defined name | [resource](#resource), [addRequest](#addRequest)
+ 用户定义的名称 | [resource](#resource)、[addRequest](#addRequest)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`TaskResourceRequests` takes no arguments to be created.
+创建 `TaskResourceRequests` 不需要参数。
 
-`TaskResourceRequests` is created when:
+以下情况会创建 `TaskResourceRequests`：
 
-* `ResourceProfile` is requested for the [default task resource requests](ResourceProfile.md#getDefaultTaskResources)
+* 从 `ResourceProfile` 获取[默认任务资源请求](ResourceProfile.md#getDefaultTaskResources)时
 
-## Serializable
+## Serializable { #serializable }
 
-`TaskResourceRequests` is `Serializable` ([Java]({{ java.api }}/java/io/Serializable.html)).
+`TaskResourceRequests` 实现了 `Serializable` 接口（[Java]({{ java.api }}/java/io/Serializable.html)）。
 
-## cpus
+## cpus { #cpus }
 
 ```scala
 cpus(
   amount: Int): this.type
 ```
 
-`cpus` registers a [TaskResourceRequest](TaskResourceRequest.md) with `cpus` resource name and the given `amount` (in the [_taskResources](#_taskResources) registry) under the name `cpus`.
+`cpus` 在注册表 [_taskResources](#_taskResources) 中以 `cpus` 为名注册一个 [TaskResourceRequest](TaskResourceRequest.md)，其资源名称为 `cpus`，数量为给定的 `amount`。
 
-!!! note "Fluent API"
-    `cpus` is part of the fluent API of (and hence this strange-looking `this.type` return type).
+!!! note "支持链式调用的 API"
+    `cpus` 是支持链式调用的 API 的一部分（这也是返回类型 `this.type` 看起来有些奇怪的原因）。
 
 ---
 
-`cpus` is used when:
+以下情况会使用 `cpus`：
 
-* `ResourceProfile` is requested for the [default task resource requests](#getDefaultTaskResources)
+* 从 `ResourceProfile` 获取[默认任务资源请求](#getDefaultTaskResources)时
 
 ## _taskResources { #_taskResources }
 
@@ -47,22 +47,22 @@ cpus(
 _taskResources: ConcurrentHashMap[String, TaskResourceRequest]
 ```
 
-`_taskResources` is a collection of [TaskResourceRequest](TaskResourceRequest.md)s by their resource name.
+`_taskResources` 是按资源名称保存 [TaskResourceRequest](TaskResourceRequest.md) 的集合。
 
-`_taskResources` is available as [requests](#requests).
+`_taskResources` 可以通过 [requests](#requests) 访问。
 
-## requests
+## requests { #requests }
 
 ```scala
 requests: Map[String, TaskResourceRequest]
 ```
 
-`requests` returns the [_taskResources](#_taskResources) (converted to Scala).
+`requests` 将 [_taskResources](#_taskResources) 转换为 Scala 集合后返回。
 
 ---
 
-`requests` is used when:
+以下情况会使用 `requests`：
 
-* `ResourceProfile` is requested for the [default task resource requests](#getDefaultTaskResources)
-* `ResourceProfileBuilder` is requested to [require](ResourceProfileBuilder.md#require)
-* `TaskResourceRequests` is requested for the [string representation](#toString)
+* 从 `ResourceProfile` 获取[默认任务资源请求](#getDefaultTaskResources)时
+* 调用 `ResourceProfileBuilder` 的 [require](ResourceProfileBuilder.md#require) 时
+* 获取 `TaskResourceRequests` 的[字符串表示](#toString)时

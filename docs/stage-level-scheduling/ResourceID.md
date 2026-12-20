@@ -3,6 +3,6 @@ tags:
   - DeveloperApi
 ---
 
-# ResourceID
+# ResourceID { #resourceid }
 
-`ResourceID` is...FIXME
+`ResourceID` 是……FIXME

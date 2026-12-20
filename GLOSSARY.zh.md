@@ -102,6 +102,8 @@
 | shuffle / shuffle dependency | shuffle（不译）/ shuffle 依赖 |
 | signature | 签名 |
 | speculative execution | 推测执行 |
+| fluent API | 支持链式调用的 API（不用“流式 API”，避免与流处理混淆）|
+| Spark History Server | Spark 历史服务器（与导航一致）|
 | resource profile / ResourceProfile | 资源配置（类名 `ResourceProfile` 保留）；不译“配置文件” |
 | spill | 溢写 |
 | stage | 阶段 |

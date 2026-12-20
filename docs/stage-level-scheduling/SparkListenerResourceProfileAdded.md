@@ -3,31 +3,31 @@ tags:
   - DeveloperApi
 ---
 
-# SparkListenerResourceProfileAdded
+# SparkListenerResourceProfileAdded { #sparklistenerresourceprofileadded }
 
-`SparkListenerResourceProfileAdded` is a [SparkListenerEvent](../SparkListenerEvent.md).
+`SparkListenerResourceProfileAdded` 是一种 [SparkListenerEvent](../SparkListenerEvent.md)。
 
-`SparkListenerResourceProfileAdded` can be intercepted using the following Spark listeners:
+可以使用以下 Spark 监听器拦截 `SparkListenerResourceProfileAdded`：
 
 * `SparkFirehoseListener`
 * [SparkListenerInterface](../SparkListenerInterface.md#onResourceProfileAdded)
 * [SparkListener](../SparkListener.md#onResourceProfileAdded)
 
-`SparkListenerResourceProfileAdded` is recorded using [AppStatusListener](../status/AppStatusListener.md#onResourceProfileAdded) for [status reporting and monitoring](../status/index.md).
+[AppStatusListener](../status/AppStatusListener.md#onResourceProfileAdded) 会记录 `SparkListenerResourceProfileAdded`，用于[状态报告和监控](../status/index.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`SparkListenerResourceProfileAdded` takes the following to be created:
+创建 `SparkListenerResourceProfileAdded` 需要以下参数：
 
 * <span id="resourceProfile"> ResourceProfile
 
-`SparkListenerResourceProfileAdded` is created when:
+以下情况会创建 `SparkListenerResourceProfileAdded`：
 
-* `ResourceProfileManager` is requested to [register a new ResourceProfile](ResourceProfileManager.md#addResourceProfile)
-* `JsonProtocol` ([Spark History Server](../history-server/index.md)) is requested to [resourceProfileAddedFromJson](../history-server/JsonProtocol.md#resourceProfileAddedFromJson)
+* 请求 `ResourceProfileManager` [注册新的 ResourceProfile](ResourceProfileManager.md#addResourceProfile) 时
+* 调用 `JsonProtocol`（[Spark 历史服务器](../history-server/index.md)）的 [resourceProfileAddedFromJson](../history-server/JsonProtocol.md#resourceProfileAddedFromJson) 时
 
-## Spark History Server
+## Spark 历史服务器 { #spark-history-server }
 
-`SparkListenerResourceProfileAdded` is logged in [Spark History Server](../history-server/index.md) using [EventLoggingListener](../history-server/EventLoggingListener.md#onResourceProfileAdded).
+[Spark 历史服务器](../history-server/index.md) 通过 [EventLoggingListener](../history-server/EventLoggingListener.md#onResourceProfileAdded) 记录 `SparkListenerResourceProfileAdded`。
 
-`SparkListenerResourceProfileAdded` is converted from and to JSON format using [JsonProtocol](../history-server/JsonProtocol.md) ([resourceProfileAddedFromJson](../history-server/JsonProtocol.md#resourceProfileAddedFromJson) and [resourceProfileAddedToJson](../history-server/JsonProtocol.md#resourceProfileAddedToJson), respectively).
+[JsonProtocol](../history-server/JsonProtocol.md) 使用 [resourceProfileAddedFromJson](../history-server/JsonProtocol.md#resourceProfileAddedFromJson) 将 JSON 转换为 `SparkListenerResourceProfileAdded`，使用 [resourceProfileAddedToJson](../history-server/JsonProtocol.md#resourceProfileAddedToJson) 将该事件转换为 JSON。

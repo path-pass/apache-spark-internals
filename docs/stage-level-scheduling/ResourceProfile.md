@@ -1,26 +1,26 @@
-# ResourceProfile
+# ResourceProfile { #resourceprofile }
 
-`ResourceProfile` is a resource profile that describes [executor](#executorResources) and [task](#taskResources) requirements of an [RDD](../rdd/RDD.md) in [Stage-Level Scheduling](index.md).
+`ResourceProfile` 是一种资源配置，在[阶段级调度](index.md)中描述 [RDD](../rdd/RDD.md) 对 [executor](#executorResources) 和[任务](#taskResources)的资源需求。
 
-`ResourceProfile` can be associated with an `RDD` using [RDD.withResources](../rdd/RDD.md#withResources) method.
+可以使用 [RDD.withResources](../rdd/RDD.md#withResources) 方法把 `ResourceProfile` 与 `RDD` 关联。
 
-The `ResourceProfile` of an `RDD` is available using [RDD.getResourceProfile](#getResourceProfile) method.
+可以使用 [RDD.getResourceProfile](#getResourceProfile) 方法获取 `RDD` 的 `ResourceProfile`。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ResourceProfile` takes the following to be created:
+创建 `ResourceProfile` 需要以下参数：
 
-* <span id="executorResources"> Executor Resources (`Map[String, ExecutorResourceRequest]`)
-* <span id="taskResources"> Task Resources (`Map[String, TaskResourceRequest]`)
+* <span id="executorResources"> executor 资源（`Map[String, ExecutorResourceRequest]`）
+* <span id="taskResources"> 任务资源（`Map[String, TaskResourceRequest]`）
 
-`ResourceProfile` is created (directly or using [getOrCreateDefaultProfile](#getOrCreateDefaultProfile)) when:
+以下情况会（直接或通过 [getOrCreateDefaultProfile](#getOrCreateDefaultProfile)）创建 `ResourceProfile`：
 
-* `DriverEndpoint` is requested to [handle a RetrieveSparkAppConfig message](../scheduler/DriverEndpoint.md#RetrieveSparkAppConfig)
-* `ResourceProfileBuilder` utility is requested to [build](ResourceProfileBuilder.md#build)
+* 请求 `DriverEndpoint` [处理 RetrieveSparkAppConfig 消息](../scheduler/DriverEndpoint.md#RetrieveSparkAppConfig)时
+* 调用 `ResourceProfileBuilder` 工具的 [build](ResourceProfileBuilder.md#build) 时
 
-## Built-In Executor Resources { #allSupportedExecutorResources }
+## 内置 executor 资源 { #allSupportedExecutorResources }
 
-`ResourceProfile` defines the following names as the **Supported Executor Resources** (among the specified [executorResources](#executorResources)):
+在指定的 [executorResources](#executorResources) 中，`ResourceProfile` 将具有以下名称的资源定义为 **受支持的 executor 资源**：
 
 * `cores`
 * `memory`
@@ -28,40 +28,40 @@ The `ResourceProfile` of an `RDD` is available using [RDD.getResourceProfile](#g
 * `pyspark.memory`
 * `offHeap`
 
-All other executor resources (names) are considered [Custom Executor Resources](#getCustomExecutorResources).
+其他所有 executor 资源（名称）都视为[自定义 executor 资源](#getCustomExecutorResources)。
 
-## Custom Executor Resources { #getCustomExecutorResources }
+## 自定义 executor 资源 { #getCustomExecutorResources }
 
 ```scala
 getCustomExecutorResources(): Map[String, ExecutorResourceRequest]
 ```
 
-`getCustomExecutorResources` is the [Executor Resources](#executorResources) that are not [supported executor resources](ResourceProfile.md#allSupportedExecutorResources).
+`getCustomExecutorResources` 返回 [executor 资源](#executorResources)中除[受支持的 executor 资源](ResourceProfile.md#allSupportedExecutorResources)以外的所有资源。
 
 ---
 
-`getCustomExecutorResources` is used when:
+以下情况会使用 `getCustomExecutorResources`：
 
-* `ApplicationDescription` is requested to `resourceReqsPerExecutor`
-* `ApplicationInfo` is requested to `createResourceDescForResourceProfile`
-* `ResourceProfile` is requested to [calculateTasksAndLimitingResource](#calculateTasksAndLimitingResource)
-* `ResourceUtils` is requested to [getOrDiscoverAllResourcesForResourceProfile](ResourceUtils.md#getOrDiscoverAllResourcesForResourceProfile), [warnOnWastedResources](ResourceUtils.md#warnOnWastedResources)
+* 调用 `ApplicationDescription` 的 `resourceReqsPerExecutor` 时
+* 调用 `ApplicationInfo` 的 `createResourceDescForResourceProfile` 时
+* 调用 `ResourceProfile` 的 [calculateTasksAndLimitingResource](#calculateTasksAndLimitingResource) 时
+* 调用 `ResourceUtils` 的 [getOrDiscoverAllResourcesForResourceProfile](ResourceUtils.md#getOrDiscoverAllResourcesForResourceProfile)、[warnOnWastedResources](ResourceUtils.md#warnOnWastedResources) 时
 
-## Limiting Resource { #limitingResource }
+## 限制性资源 { #limitingResource }
 
 ```scala
 limitingResource(
   sparkConf: SparkConf): String
 ```
 
-`limitingResource` takes the [_limitingResource](#_limitingResource), if calculated earlier, or [calculateTasksAndLimitingResource](#calculateTasksAndLimitingResource).
+如果之前已经计算过，`limitingResource` 直接取 [_limitingResource](#_limitingResource)；否则执行 [calculateTasksAndLimitingResource](#calculateTasksAndLimitingResource)。
 
 ---
 
-`limitingResource` is used when:
+以下情况会使用 `limitingResource`：
 
-* `ResourceProfileManager` is requested to [add a new ResourceProfile](ResourceProfileManager.md#addResourceProfile) (to recompute a limiting resource eagerly)
-* `ResourceUtils` is requested to [warnOnWastedResources](ResourceUtils.md#warnOnWastedResources) (for reporting purposes only)
+* 请求 `ResourceProfileManager` [添加新的 ResourceProfile](ResourceProfileManager.md#addResourceProfile) 时（用于提前重新计算限制性资源）
+* 调用 `ResourceUtils` 的 [warnOnWastedResources](ResourceUtils.md#warnOnWastedResources) 时（仅用于报告）
 
 ### _limitingResource { #_limitingResource }
 
@@ -69,23 +69,23 @@ limitingResource(
 _limitingResource: Option[String] = None
 ```
 
-`ResourceProfile` defines `_limitingResource` variable that is determined (if there is one) while [calculateTasksAndLimitingResource](#calculateTasksAndLimitingResource).
+`ResourceProfile` 定义了变量 `_limitingResource`。如果存在限制性资源，则在执行 [calculateTasksAndLimitingResource](#calculateTasksAndLimitingResource) 时确定该变量的值。
 
-`_limitingResource` can be the following:
+`_limitingResource` 可以是以下之一：
 
-* A "special" empty resource identifier (that is assumed `cpus` in [TaskSchedulerImpl](../scheduler/TaskSchedulerImpl.md#calculateAvailableSlots))
-* `cpus` built-in task resource identifier
-* any [custom resource identifier](#getCustomExecutorResources)
+* 一个“特殊”的空资源标识符（[TaskSchedulerImpl](../scheduler/TaskSchedulerImpl.md#calculateAvailableSlots) 中将其视为 `cpus`）
+* 内置任务资源标识符 `cpus`
+* 任意[自定义资源标识符](#getCustomExecutorResources)
 
-## Default Profile { #defaultProfile }
+## 默认资源配置 { #defaultProfile }
 
-`ResourceProfile` (Scala object) defines `defaultProfile` internal registry for the default [ResourceProfile](ResourceProfile.md) (per JVM instance).
+`ResourceProfile`（Scala 对象）定义了内部字段 `defaultProfile`，用于保存每个 JVM 实例的默认 [ResourceProfile](ResourceProfile.md)。
 
-`defaultProfile` is undefined (`None`) and gets a new `ResourceProfile` when first [requested](#getOrCreateDefaultProfile).
+`defaultProfile` 一开始未定义（`None`），首次[请求](#getOrCreateDefaultProfile)默认资源配置时，才会为它赋予一个新的 `ResourceProfile` 实例。
 
-`defaultProfile` can be accessed using [getOrCreateDefaultProfile](#getOrCreateDefaultProfile).
+可以通过 [getOrCreateDefaultProfile](#getOrCreateDefaultProfile) 访问 `defaultProfile`。
 
-`defaultProfile` is cleared (_removed_) in [clearDefaultProfile](#clearDefaultProfile).
+[clearDefaultProfile](#clearDefaultProfile) 会清除（_移除_）`defaultProfile`。
 
 ### getOrCreateDefaultProfile { #getOrCreateDefaultProfile }
 
@@ -94,11 +94,11 @@ getOrCreateDefaultProfile(
   conf: SparkConf): ResourceProfile
 ```
 
-`getOrCreateDefaultProfile` returns the [default profile](#defaultProfile) (if already defined) or creates a new one.
+如果已经定义了[默认资源配置](#defaultProfile)，`getOrCreateDefaultProfile` 直接返回它；否则创建一个新的。
 
-Unless defined, `getOrCreateDefaultProfile` creates a [ResourceProfile](#creating-instance) with the default [task](#getDefaultTaskResources) and [executor](#getDefaultExecutorResources) resource descriptions and makes it the [defaultProfile](#defaultProfile).
+如果尚未定义，`getOrCreateDefaultProfile` 使用默认的[任务](#getDefaultTaskResources)和 [executor](#getDefaultExecutorResources) 资源描述创建一个 [ResourceProfile](#creating-instance)，并将其设为 [defaultProfile](#defaultProfile)。
 
-`getOrCreateDefaultProfile` prints out the following INFO message to the logs:
+`getOrCreateDefaultProfile` 会记录如下 INFO 日志：
 
 ```text
 Default ResourceProfile created,
@@ -107,23 +107,23 @@ executor resources: [executorResources], task resources: [taskResources]
 
 ---
 
-`getOrCreateDefaultProfile` is used when:
+以下情况会使用 `getOrCreateDefaultProfile`：
 
-* `TaskResourceProfile` is requested to [getCustomExecutorResources](TaskResourceProfile.md#getCustomExecutorResources)
-* `ResourceProfile` is requested to [getDefaultProfileExecutorResources](#getDefaultProfileExecutorResources)
-* `ResourceProfileManager` is [created](ResourceProfileManager.md#defaultProfile)
-* `YarnAllocator` (Spark on YARN) is requested to `initDefaultProfile`
+* 调用 `TaskResourceProfile` 的 [getCustomExecutorResources](TaskResourceProfile.md#getCustomExecutorResources) 时
+* 调用 `ResourceProfile` 的 [getDefaultProfileExecutorResources](#getDefaultProfileExecutorResources) 时
+* [创建](ResourceProfileManager.md#defaultProfile) `ResourceProfileManager` 时
+* 调用 `YarnAllocator`（Spark on YARN）的 `initDefaultProfile` 时
 
-### Default Executor Resource Requests { #getDefaultExecutorResources }
+### 默认 executor 资源请求 { #getDefaultExecutorResources }
 
 ```scala
 getDefaultExecutorResources(
   conf: SparkConf): Map[String, ExecutorResourceRequest]
 ```
 
-`getDefaultExecutorResources` creates an [ExecutorResourceRequests](ExecutorResourceRequests.md) with the following:
+`getDefaultExecutorResources` 按以下对应关系创建一个 [ExecutorResourceRequests](ExecutorResourceRequests.md)：
 
-Property | Configuration Property
+属性 | 配置属性
 ---------|----------
  [cores](ExecutorResourceRequests.md#cores)   | [spark.executor.cores](../configuration-properties.md#spark.executor.cores)
  [memory](ExecutorResourceRequests.md#memory) | [spark.executor.memory](../configuration-properties.md#spark.executor.memory)
@@ -131,26 +131,26 @@ Property | Configuration Property
  [pysparkMemory](ExecutorResourceRequests.md#pysparkMemory)   | [spark.executor.pyspark.memory](../configuration-properties.md#spark.executor.pyspark.memory)
  [offHeapMemory](ExecutorResourceRequests.md#offHeapMemory)   | [spark.memory.offHeap.size](../Utils.md#executorOffHeapMemorySizeAsMb)
 
-`getDefaultExecutorResources` [finds executor resource requests](ResourceUtils.md#parseAllResourceRequests) (with the `spark.executor` component name in the given [SparkConf](../SparkConf.md)) for [ExecutorResourceRequests](ExecutorResourceRequests.md#resource).
+`getDefaultExecutorResources` 根据组件名 `spark.executor`，在给定的 [SparkConf](../SparkConf.md) 中为 [ExecutorResourceRequests](ExecutorResourceRequests.md#resource) [查找 executor 资源请求](ResourceUtils.md#parseAllResourceRequests)。
 
-`getDefaultExecutorResources` initializes the [defaultProfileExecutorResources](#defaultProfileExecutorResources) (with the executor resource requests).
+`getDefaultExecutorResources` 用这些 executor 资源请求初始化 [defaultProfileExecutorResources](#defaultProfileExecutorResources)。
 
-In the end, `getDefaultExecutorResources` requests the `ExecutorResourceRequests` for [all the resource requests](ExecutorResourceRequests.md#requests)
+最后，`getDefaultExecutorResources` 从 `ExecutorResourceRequests` 获取[全部资源请求](ExecutorResourceRequests.md#requests)
 
-### Default Task Resource Requests { #getDefaultTaskResources }
+### 默认任务资源请求 { #getDefaultTaskResources }
 
 ```scala
 getDefaultTaskResources(
   conf: SparkConf): Map[String, TaskResourceRequest]
 ```
 
-`getDefaultTaskResources` creates a new [TaskResourceRequests](TaskResourceRequests.md) with the [cpus](TaskResourceRequests.md#cpus) based on [spark.task.cpus](../configuration-properties.md#spark.task.cpus) configuration property.
+`getDefaultTaskResources` 创建一个新的 [TaskResourceRequests](TaskResourceRequests.md)，其 [cpus](TaskResourceRequests.md#cpus) 取自配置属性 [spark.task.cpus](../configuration-properties.md#spark.task.cpus)。
 
-`getDefaultTaskResources` [adds task resource requests](ResourceUtils.md#addTaskResourceRequests) (configured in the given [SparkConf](../SparkConf.md) using `spark.task.resource`-prefixed properties).
+`getDefaultTaskResources` [添加任务资源请求](ResourceUtils.md#addTaskResourceRequests)，这些请求是在给定的 [SparkConf](../SparkConf.md) 中通过以 `spark.task.resource` 为前缀的属性配置的。
 
-In the end, `getDefaultTaskResources` requests the `TaskResourceRequests` for the [requests](TaskResourceRequests.md#requests).
+最后，`getDefaultTaskResources` 从 `TaskResourceRequests` 获取 [requests](TaskResourceRequests.md#requests)。
 
-## <span id="getResourcesForClusterManager"> getResourcesForClusterManager
+## <span id="getResourcesForClusterManager"> getResourcesForClusterManager { #getresourcesforclustermanager }
 
 ```scala
 getResourcesForClusterManager(
@@ -162,25 +162,25 @@ getResourcesForClusterManager(
   resourceMappings: Map[String, String]): ExecutorResourcesOrDefaults
 ```
 
-`getResourcesForClusterManager` [takes the DefaultProfileExecutorResources](#getDefaultProfileExecutorResources).
+`getResourcesForClusterManager` [获取 DefaultProfileExecutorResources](#getDefaultProfileExecutorResources)。
 
-`getResourcesForClusterManager` [calculates the overhead memory](#calculateOverHeadMemory) with the following:
+`getResourcesForClusterManager` 根据以下内容[计算内存开销](#calculateOverHeadMemory)：
 
-* `memoryOverheadMiB` and `executorMemoryMiB` of the `DefaultProfileExecutorResources`
-* Given `overheadFactor`
+* `DefaultProfileExecutorResources` 的 `memoryOverheadMiB` 和 `executorMemoryMiB`
+* 给定的 `overheadFactor`
 
-If the given `rpId` resource profile ID is not the default ID (`0`), `getResourcesForClusterManager`...FIXME (_there is so much to "digest"_)
+如果给定的资源配置 ID `rpId` 不是默认 ID（`0`），`getResourcesForClusterManager`……FIXME（_要“消化”的内容太多了_）
 
-`getResourcesForClusterManager`...FIXME
+`getResourcesForClusterManager`……FIXME
 
-In the end, `getResourcesForClusterManager` creates a `ExecutorResourcesOrDefaults`.
+最后，`getResourcesForClusterManager` 创建一个 `ExecutorResourcesOrDefaults`。
 
 ---
 
-`getResourcesForClusterManager` is used when:
+以下情况会使用 `getResourcesForClusterManager`：
 
-* `BasicExecutorFeatureStep` ([Spark on Kubernetes]({{ book.spark_k8s }}/BasicExecutorFeatureStep#execResources)) is created
-* `YarnAllocator` (Spark on YARN) is requested to `createYarnResourceForResourceProfile`
+* 创建 `BasicExecutorFeatureStep`（[Spark on Kubernetes]({{ book.spark_k8s }}/BasicExecutorFeatureStep#execResources)）时
+* 调用 `YarnAllocator`（Spark on YARN）的 `createYarnResourceForResourceProfile` 时
 
 ## getDefaultProfileExecutorResources { #getDefaultProfileExecutorResources }
 
@@ -189,28 +189,28 @@ getDefaultProfileExecutorResources(
   conf: SparkConf): DefaultProfileExecutorResources
 ```
 
-`getDefaultProfileExecutorResources`...FIXME
+`getDefaultProfileExecutorResources`……FIXME
 
 ---
 
-`getDefaultProfileExecutorResources` is used when:
+以下情况会使用 `getDefaultProfileExecutorResources`：
 
-* `ResourceProfile` is requested to [getResourcesForClusterManager](#getResourcesForClusterManager)
-* `YarnAllocator` (Spark on YARN) is requested to `runAllocatedContainers`
+* 调用 `ResourceProfile` 的 [getResourcesForClusterManager](#getResourcesForClusterManager) 时
+* 调用 `YarnAllocator`（Spark on YARN）的 `runAllocatedContainers` 时
 
-## Serializable
+## Serializable { #serializable }
 
-`ResourceProfile` is a Java [Serializable]({{ java.api }}/java/io/Serializable.html).
+`ResourceProfile` 实现了 Java 的 [Serializable]({{ java.api }}/java/io/Serializable.html) 接口。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.resource.ResourceProfile` logger to see what happens inside.
+为 `org.apache.spark.resource.ResourceProfile` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j2.properties`:
+在 `conf/log4j2.properties` 中添加以下内容：
 
 ```text
 logger.ResourceProfile.name = org.apache.spark.resource.ResourceProfile
 logger.ResourceProfile.level = all
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
