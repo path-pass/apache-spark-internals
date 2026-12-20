@@ -1,73 +1,73 @@
-# SparkSubmitArguments
+# SparkSubmitArguments { #sparksubmitarguments }
 
-`SparkSubmitArguments` is created  for `SparkSubmit` to [parseArguments](SparkSubmit.md#parseArguments).
+调用 `SparkSubmit` 的 [parseArguments](SparkSubmit.md#parseArguments) 时，会创建 `SparkSubmitArguments`。
 
-`SparkSubmitArguments` is a custom `SparkSubmitArgumentsParser` to [handle](#handle) the command-line arguments of [spark-submit](index.md) script that the [actions](index.md#actions) use for execution (possibly with the explicit `env` environment).
+`SparkSubmitArguments` 是一种自定义的 `SparkSubmitArgumentsParser`，通过 [handle](#handle) 处理脚本 [spark-submit](index.md) 的命令行参数，[各操作](index.md#actions)执行时会用到这些参数（可能还会显式传入环境 `env`）。
 
-`SparkSubmitArguments` is created when [launching spark-submit script](#main) with only `args` passed in and later used for printing the arguments in [verbose mode](#verbose-mode).
+[启动脚本 spark-submit](#main) 时，会只传入 `args` 创建 `SparkSubmitArguments`，之后在 [verbose 模式](#verbose-mode)下用它打印参数。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`SparkSubmitArguments` takes the following to be created:
+创建 `SparkSubmitArguments` 需要以下参数：
 
-* <span id="args"> Arguments (`Seq[String]`)
-* <span id="env"> Environment Variables (default: `sys.env`)
+* <span id="args"> 参数（`Seq[String]`）
+* <span id="env"> 环境变量（默认值：`sys.env`）
 
-`SparkSubmitArguments` is created when:
+以下情况会创建 `SparkSubmitArguments`：
 
-* `SparkSubmit` is requested to [parseArguments](SparkSubmit.md#parseArguments)
+* 调用 `SparkSubmit` 的 [parseArguments](SparkSubmit.md#parseArguments) 时
 
-## Action
+## 操作 { #action }
 
 ```scala
 action: SparkSubmitAction
 ```
 
-`action` is used by [SparkSubmit](SparkSubmit.md) to determine what to do when [executed](SparkSubmit.md#doSubmit).
+[SparkSubmit](SparkSubmit.md) 用 `action` 决定[执行](SparkSubmit.md#doSubmit)时要做什么。
 
-`action` can be one of the following `SparkSubmitAction`s:
+`action` 可以是以下 `SparkSubmitAction` 之一：
 
-Action | Description
+操作 | 说明
 -------|------------
- `SUBMIT` | The default action if none specified
- `KILL` | Indicates [--kill](SparkSubmitOptionParser.md#KILL_SUBMISSION) switch
- `REQUEST_STATUS` | Indicates [--status](SparkSubmitOptionParser.md#STATUS) switch
- `PRINT_VERSION` | Indicates [--version](SparkSubmitOptionParser.md#VERSION) switch
+ `SUBMIT` | 未指定时的默认操作
+ `KILL` | 对应开关 [--kill](SparkSubmitOptionParser.md#KILL_SUBMISSION)
+ `REQUEST_STATUS` | 对应开关 [--status](SparkSubmitOptionParser.md#STATUS)
+ `PRINT_VERSION` | 对应开关 [--version](SparkSubmitOptionParser.md#VERSION)
 
-`action` is undefined (`null`) by default (when `SparkSubmitAction` is [created](#creating-instance)).
+默认情况下（[创建](#creating-instance) `SparkSubmitAction` 时），`action` 未定义（`null`）。
 
-`action` is validated when [validateArguments](#validateArguments).
+执行 [validateArguments](#validateArguments) 时会校验 `action`。
 
-## Command-Line Options
+## 命令行选项 { #command-line-options }
 
-### <span id="files"> --files
+### <span id="files"> --files { #-files }
 
-* Configuration Property: [spark.files](../../configuration-properties.md#spark.files)
-* Configuration Property (Spark on YARN): `spark.yarn.dist.files`
+* 配置属性：[spark.files](../../configuration-properties.md#spark.files)
+* 配置属性（Spark on YARN）：`spark.yarn.dist.files`
 
-Printed out to standard output for `--verbose` option
+使用选项 `--verbose` 时会打印到标准输出
 
-When `SparkSubmit` is requested to [prepareSubmitEnvironment](SparkSubmit.md#prepareSubmitEnvironment), the files are:
+调用 `SparkSubmit` 的 [prepareSubmitEnvironment](SparkSubmit.md#prepareSubmitEnvironment) 时，这些文件会经过：
 
 * [resolveGlobPaths](../DependencyUtils.md#resolveGlobPaths)
 * [downloadFileList](../DependencyUtils.md#downloadFileList)
 * [renameResourcesToLocalFS](SparkSubmit.md#renameResourcesToLocalFS)
 * [downloadResource](SparkSubmit.md#downloadResource)
 
-## <span id="loadEnvironmentArguments"> Loading Spark Properties
+## <span id="loadEnvironmentArguments"> 加载 Spark 属性 { #loading-spark-properties }
 
 ```scala
 loadEnvironmentArguments(): Unit
 ```
 
-`loadEnvironmentArguments` loads the Spark properties for the current execution of [spark-submit](index.md).
+`loadEnvironmentArguments` 为 [spark-submit](index.md) 的本次执行加载 Spark 属性。
 
-`loadEnvironmentArguments` reads command-line options first followed by Spark properties and System's environment variables.
+`loadEnvironmentArguments` 先读取命令行选项，然后读取 Spark 属性和系统环境变量。
 
 !!! note
-    Spark config properties start with `spark.` prefix and can be set using `--conf [key=value]` command-line option.
+    Spark 配置属性以 `spark.` 为前缀，可以用命令行选项 `--conf [key=value]` 设置。
 
-## Option Handling { #handle }
+## 处理选项 { #handle }
 
 ??? note "SparkSubmitOptionParser"
 
@@ -77,13 +77,13 @@ loadEnvironmentArguments(): Unit
       value: String): Boolean
     ```
 
-    `handle` is part of the [SparkSubmitOptionParser](SparkSubmitOptionParser.md#handle) abstraction.
+    `handle` 是 [SparkSubmitOptionParser](SparkSubmitOptionParser.md#handle) 抽象的一部分。
 
-`handle` parses the input `opt` argument and assigns the given `value` to corresponding properties.
+`handle` 解析输入参数 `opt`，并把给定的 `value` 赋给相应的属性。
 
-In the end, `handle` returns whether it was executed for any [action](#action) but [PRINT_VERSION](#action).
+最后，如果本次处理的[操作](#action)不是 [PRINT_VERSION](#action)，`handle` 就返回 `true`，否则返回 `false`。
 
- User Option (`opt`) | Property
+ 用户选项（`opt`）| 属性
 ----|---------
  `--kill` | [action](#action)
  `--name` | [name](#name)
@@ -98,26 +98,26 @@ In the end, `handle` returns whether it was executed for any [action](#action) b
 maybeRemote: Option[String]
 ```
 
-`maybeRemote` is the value of the following (in this order of precedence):
+`maybeRemote` 按以下优先级顺序取值：
 
-1. [--remote](SparkSubmitOptionParser.md#REMOTE) command-line option
-1. `spark.remote` configuration property
-1. `SPARK_REMOTE` environment variable
+1. 命令行选项 [--remote](SparkSubmitOptionParser.md#REMOTE)
+1. 配置属性 `spark.remote`
+1. 环境变量 `SPARK_REMOTE`
 
-`maybeRemote` must not be used alongside [master](#maybeMaster) or [deploy mode](#deployMode).
-They are exclusive.
+`maybeRemote` 不能与 [master](#maybeMaster) 或[部署模式](#deployMode)同时使用。
+它们是互斥的。
 
-If `maybeRemote` is not specified, [maybeMaster](#maybeMaster) is used.
+如果没有指定 `maybeRemote`，就使用 [maybeMaster](#maybeMaster)。
 
-`maybeRemote` can be displayed when `SparkSubmitArguments` is requested to [toString](#toString).
+调用 `SparkSubmitArguments` 的 [toString](#toString) 时，可能会显示 `maybeRemote`。
 
-## <span id="mergeDefaultSparkProperties"> mergeDefaultSparkProperties
+## <span id="mergeDefaultSparkProperties"> mergeDefaultSparkProperties { #mergedefaultsparkproperties }
 
 ```scala
 mergeDefaultSparkProperties(): Unit
 ```
 
-`mergeDefaultSparkProperties` merges Spark properties from the [default Spark properties file, i.e. `spark-defaults.conf`](../../spark-properties.md#spark-defaults-conf) with those specified through `--conf` command-line option.
+`mergeDefaultSparkProperties` 把[默认 Spark 属性文件（即 `spark-defaults.conf`）](../../spark-properties.md#spark-defaults-conf)中的 Spark 属性与通过命令行选项 `--conf` 指定的属性合并。
 
 ## isPython { #isPython }
 
@@ -125,15 +125,15 @@ mergeDefaultSparkProperties(): Unit
 isPython: Boolean = false
 ```
 
-`isPython` indicates whether the application resource is a [PySpark application](SparkSubmit.md#isPython) (a Python script or [pyspark](../pyspark.md) shell).
+`isPython` 表示应用程序资源是否为 [PySpark 应用程序](SparkSubmit.md#isPython)（Python 脚本或 [pyspark](../pyspark.md) shell）。
 
-`isPython` is [isPython](SparkSubmit.md#isPython) when `SparkSubmitArguments` is requested to [handle a unknown option](#handleUnknown).
+请求 `SparkSubmitArguments` [处理未知选项](#handleUnknown)时，`isPython` 取 [isPython](SparkSubmit.md#isPython) 的结果。
 
-### Client Deploy Mode
+### Client 部署模式 { #client-deploy-mode }
 
-With [isPython](#isPython) flag enabled, [SparkSubmit](SparkSubmit.md#prepareSubmitEnvironment) determines the [mainClass](#mainClass) (and the [childArgs](#childArgs)) based on the [primaryResource](#primaryResource).
+启用标志 [isPython](#isPython) 时，[SparkSubmit](SparkSubmit.md#prepareSubmitEnvironment) 根据 [primaryResource](#primaryResource) 确定 [mainClass](#mainClass)（以及 [childArgs](#childArgs)）。
 
 primaryResource | mainClass
 ----------------|----------
  `pyspark-shell` | `org.apache.spark.api.python.PythonGatewayServer` ([PySpark]({{ book.pyspark }}/PythonGatewayServer/))
- _anything else_ | `org.apache.spark.deploy.PythonRunner` ([PySpark]({{ book.pyspark }}/PythonRunner/))
+ *其他任何值* | `org.apache.spark.deploy.PythonRunner`（[PySpark]({{ book.pyspark }}/PythonRunner/)）
