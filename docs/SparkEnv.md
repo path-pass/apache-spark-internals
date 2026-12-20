@@ -56,7 +56,7 @@ driverTmpDir: Option[String]
 
 `SparkEnv` 定义了内部字段 `driverTmpDir`，供 driver 用作通过 [SparkContext.addFile](SparkContext.md#addFile) 添加的文件的[根目录](SparkFiles.md#getRootDirectory)。
 
-`driverTmpDir` 初始时未定义，只有在使用 `SparkEnv` 工具[创建"基础" SparkEnv](#create) 时，才会为 driver 定义它。
+`driverTmpDir` 初始时未定义，只有在使用 `SparkEnv` 工具[创建“基础” SparkEnv](#create) 时，才会为 driver 定义它。
 
 ### <span id="driverTmpDir-demo"> 演示 { #demo }
 
@@ -140,7 +140,7 @@ NOTE: 核数 `numCores` 通过 `CoarseGrainedExecutorBackend` 的 `--cores` 命�
 
 `CoarseGrainedExecutorBackend` 工具执行 `run` 时会调用 `createExecutorEnv`。
 
-## <span id="create"> 创建"基础" SparkEnv { #creating-base-sparkenv }
+## <span id="create"> 创建“基础” SparkEnv { #creating-base-sparkenv }
 
 ```scala
 create(
@@ -156,11 +156,11 @@ create(
   mockOutputCommitCoordinator: Option[OutputCommitCoordinator] = None): SparkEnv
 ```
 
-`create` 创建"基础" `SparkEnv`（driver 和 executor 共用的部分）。
+`create` 创建“基础” `SparkEnv`（driver 和 executor 共用的部分）。
 
 `create` [创建一个 RpcEnv](rpc/RpcEnv.md#create)：在 driver 上名为 **sparkDriver**，在 executor 上名为 **sparkExecutor**。
 
-`create` 创建一个 [Serializer](serializer/Serializer.md)（依据 [spark.serializer](configuration-properties.md#spark.serializer) 配置属性）。`create` 会向日志打印如下 DEBUG 消息：
+`create` 创建一个 [Serializer](serializer/Serializer.md)（依据 [spark.serializer](configuration-properties.md#spark.serializer) 配置属性）。`create` 会记录如下 DEBUG 日志：
 
 ```text
 Using serializer: [serializer]
@@ -172,7 +172,7 @@ Using serializer: [serializer]
 
 `creates` 创建一个 [BroadcastManager](broadcast-variables/BroadcastManager.md)。
 
-`creates` 创建一个 [MapOutputTrackerMaster](scheduler/MapOutputTrackerMaster.md)（在 driver 上）或 [MapOutputTrackerWorker](scheduler/MapOutputTrackerWorker.md)（在 executor 上）。`creates` 以 **MapOutputTracker** 为名注册或查找一个 [MapOutputTrackerMasterEndpoint](scheduler/MapOutputTrackerMasterEndpoint.md)。`creates` 会向日志打印如下 INFO 消息（仅在 driver 上）：
+`creates` 创建一个 [MapOutputTrackerMaster](scheduler/MapOutputTrackerMaster.md)（在 driver 上）或 [MapOutputTrackerWorker](scheduler/MapOutputTrackerWorker.md)（在 executor 上）。`creates` 以 **MapOutputTracker** 为名注册或查找一个 [MapOutputTrackerMasterEndpoint](scheduler/MapOutputTrackerMasterEndpoint.md)。`creates` 会记录如下 INFO 日志（仅在 driver 上）：
 
 ```text
 Registering MapOutputTracker
@@ -198,13 +198,13 @@ Registering MapOutputTracker
 
 `create` 创建一个 [OutputCommitCoordinator](OutputCommitCoordinator.md)，并以 **OutputCommitCoordinator** 为名注册或查找一个 `OutputCommitCoordinatorEndpoint`。
 
-`create` 创建一个 [SparkEnv](#creating-instance)（把所有服务"缝合"在一起）。
+`create` 创建一个 [SparkEnv](#creating-instance)（把所有服务“缝合”在一起）。
 
 ## 日志 { #logging }
 
-为 `org.apache.spark.SparkEnv` logger 启用 `ALL` 日志级别，即可查看其内部发生了什么。
+为 `org.apache.spark.SparkEnv` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-在 `conf/log4j.properties` 中添加如下一行：
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.SparkEnv=ALL

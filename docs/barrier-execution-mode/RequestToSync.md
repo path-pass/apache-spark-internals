@@ -2,30 +2,30 @@
 title: RequestToSync
 ---
 
-# RequestToSync RPC Message
+# RequestToSync RPC 消息 { #requesttosync-rpc-message }
 
-`RequestToSync` is a [BarrierCoordinatorMessage](BarrierCoordinatorMessage.md) to start [Global Sync](BarrierTaskContext.md#runBarrier) phase.
+`RequestToSync` 是一种 [BarrierCoordinatorMessage](BarrierCoordinatorMessage.md)，用来开始[全局同步](BarrierTaskContext.md#runBarrier)阶段。
 
-`RequestToSync` is sent out from [BarrierTaskContext](BarrierTaskContext.md) (i.e., barrier tasks on executors) to a [BarrierCoordinator](BarrierCoordinator.md) (on the driver) to [handle](ContextBarrierState.md#handleRequest).
+executor 上的屏障任务通过 [BarrierTaskContext](BarrierTaskContext.md) 把 `RequestToSync` 发送给 driver 上的 [BarrierCoordinator](BarrierCoordinator.md)，由后者[处理](ContextBarrierState.md#handleRequest)。
 
- Operation | Message | Request Message
+ 操作 | 消息 | 请求消息
 -----------|---------|----------------
- [allGather](BarrierTaskContext.md#allGather) | User-defined message | [ALL_GATHER](RequestMethod.md#ALL_GATHER)
- [barrier](BarrierTaskContext.md#barrier) | _empty_ | [BARRIER](RequestMethod.md#BARRIER)
+ [allGather](BarrierTaskContext.md#allGather) | 用户自定义消息 | [ALL_GATHER](RequestMethod.md#ALL_GATHER)
+ [barrier](BarrierTaskContext.md#barrier) | _空_ | [BARRIER](RequestMethod.md#BARRIER)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`RequestToSync` takes the following to be created:
+创建 `RequestToSync` 需要以下参数：
 
-* <span id="numTasks"> Number of tasks (_partitions_)
-* <span id="stageId"> Stage ID
-* <span id="stageAttemptId"> Stage Attempt ID
-* <span id="taskAttemptId"> Task Attempt ID
+* <span id="numTasks"> 任务数（_分区数_）
+* <span id="stageId"> 阶段 ID
+* <span id="stageAttemptId"> 阶段尝试 ID
+* <span id="taskAttemptId"> 任务尝试 ID
 * <span id="barrierEpoch"> [BarrierEpoch](BarrierTaskContext.md#barrierEpoch)
-* <span id="partitionId"> Partition ID
-* <span id="message"> Message
+* <span id="partitionId"> 分区 ID
+* <span id="message"> 消息
 * <span id="requestMethod"> [RequestMethod](RequestMethod.md)
 
-`RequestToSync` is created when:
+以下情况会创建 `RequestToSync`：
 
-* `BarrierTaskContext` is requested for a [Global Sync](BarrierTaskContext.md#runBarrier)
+* 请求 `BarrierTaskContext` 执行[全局同步](BarrierTaskContext.md#runBarrier)时

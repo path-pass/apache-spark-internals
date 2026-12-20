@@ -1,33 +1,33 @@
-# ExecutorAllocationClient
+# ExecutorAllocationClient { #executorallocationclient }
 
-`ExecutorAllocationClient` is an [abstraction](#contract) of [schedulers](#implementations) that can communicate with a cluster manager to request or kill executors.
+`ExecutorAllocationClient` 是对[调度器](#implementations)的[抽象](#contract)，这些调度器能与集群管理器通信，以申请或杀死 executor。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="getExecutorIds"> Active Executor IDs
+### <span id="getExecutorIds"> 活跃的 Executor ID { #active-executor-ids }
 
 ```scala
 getExecutorIds(): Seq[String]
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkContext` is requested for [active executors](../SparkContext.md#getExecutorIds)
+* 从 `SparkContext` 获取[活跃的 executor](../SparkContext.md#getExecutorIds) 时
 
-### <span id="isExecutorActive"> isExecutorActive
+### <span id="isExecutorActive"> isExecutorActive { #isexecutoractive }
 
 ```scala
 isExecutorActive(
   id: String): Boolean
 ```
 
-Whether a given executor (by ID) is active (and can be used to execute tasks)
+给定的 executor（按 ID）是否处于活跃状态（可以用来执行任务）
 
-Used when:
+以下情况会使用：
 
 * FIXME
 
-### <span id="killExecutors"> Killing Executors
+### <span id="killExecutors"> 杀死 Executor { #killing-executors }
 
 ```scala
 killExecutors(
@@ -37,41 +37,41 @@ killExecutors(
   force: Boolean = false): Seq[String]
 ```
 
-Requests a cluster manager to kill given executors and returns whether the request has been acknowledged by the cluster manager (`true`) or not (`false`).
+请求集群管理器杀死给定的 executor。如果集群管理器已确认该请求，则返回 `true`，否则返回 `false`。
 
-Used when:
+以下情况会使用：
 
-* `ExecutorAllocationClient` is requested to [kill an executor](#killExecutor)
-* `ExecutorAllocationManager` is requested to [removeExecutors](ExecutorAllocationManager.md#removeExecutors)
-* `SparkContext` is requested to [kill executors](../SparkContext.md#killExecutors) and [killAndReplaceExecutor](../SparkContext.md#killAndReplaceExecutor)
-* `BlacklistTracker` is requested to [kill an executor](../scheduler/BlacklistTracker.md#killExecutor)
-* `DriverEndpoint` is requested to [handle a KillExecutorsOnHost message](../scheduler/DriverEndpoint.md#KillExecutorsOnHost)
+* 请求 `ExecutorAllocationClient` [杀死某个 executor](#killExecutor) 时
+* 调用 `ExecutorAllocationManager` 的 [removeExecutors](ExecutorAllocationManager.md#removeExecutors) 时
+* 请求 `SparkContext` [杀死 executor](../SparkContext.md#killExecutors) 以及调用其 [killAndReplaceExecutor](../SparkContext.md#killAndReplaceExecutor) 时
+* 请求 `BlacklistTracker` [杀死某个 executor](../scheduler/BlacklistTracker.md#killExecutor) 时
+* 请求 `DriverEndpoint` [处理 KillExecutorsOnHost 消息](../scheduler/DriverEndpoint.md#KillExecutorsOnHost)时
 
-### <span id="killExecutorsOnHost"> Killing Executors on Host
+### <span id="killExecutorsOnHost"> 杀死主机上的 Executor { #killing-executors-on-host }
 
 ```scala
 killExecutorsOnHost(
   host: String): Boolean
 ```
 
-Used when:
+以下情况会使用：
 
-* `BlacklistTracker` is requested to [kill executors on a blacklisted node](../scheduler/BlacklistTracker.md#killExecutorsOnBlacklistedNode)
+* 请求 `BlacklistTracker` [杀死被列入黑名单的节点上的 executor](../scheduler/BlacklistTracker.md#killExecutorsOnBlacklistedNode) 时
 
-### <span id="requestExecutors"> Requesting Additional Executors
+### <span id="requestExecutors"> 申请额外的 Executor { #requesting-additional-executors }
 
 ```scala
 requestExecutors(
   numAdditionalExecutors: Int): Boolean
 ```
 
-Requests additional executors from a cluster manager and returns whether the request has been acknowledged by the cluster manager (`true`) or not (`false`).
+向集群管理器申请额外的 executor。如果集群管理器已确认该请求，则返回 `true`，否则返回 `false`。
 
-Used when:
+以下情况会使用：
 
-* `SparkContext` is requested for [additional executors](../SparkContext.md#requestExecutors)
+* 向 `SparkContext` 申请[额外的 executor](../SparkContext.md#requestExecutors) 时
 
-### <span id="requestTotalExecutors"> Updating Total Executors
+### <span id="requestTotalExecutors"> 更新 Executor 总数 { #updating-total-executors }
 
 ```scala
 requestTotalExecutors(
@@ -80,37 +80,37 @@ requestTotalExecutors(
   hostToLocalTaskCount: Map[Int, Map[String, Int]]): Boolean
 ```
 
-Updates a cluster manager with the exact number of executors desired. Returns whether the request has been acknowledged by the cluster manager (`true`) or not (`false`).
+将所需的 executor 确切数量告知集群管理器。如果集群管理器已确认该请求，则返回 `true`，否则返回 `false`。
 
-Used when:
+以下情况会使用：
 
-* `SparkContext` is requested to [update the number of total executors](../SparkContext.md#requestTotalExecutors)
+* 请求 `SparkContext` [更新 executor 总数](../SparkContext.md#requestTotalExecutors)时
 
-* `ExecutorAllocationManager` is requested to [start](ExecutorAllocationManager.md#start), [updateAndSyncNumExecutorsTarget](ExecutorAllocationManager.md#updateAndSyncNumExecutorsTarget), [addExecutors](ExecutorAllocationManager.md#addExecutors), [removeExecutors](ExecutorAllocationManager.md#removeExecutors)
+* 调用 `ExecutorAllocationManager` 的 [start](ExecutorAllocationManager.md#start)、[updateAndSyncNumExecutorsTarget](ExecutorAllocationManager.md#updateAndSyncNumExecutorsTarget)、[addExecutors](ExecutorAllocationManager.md#addExecutors)、[removeExecutors](ExecutorAllocationManager.md#removeExecutors) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [CoarseGrainedSchedulerBackend](../scheduler/CoarseGrainedSchedulerBackend.md)
-* `KubernetesClusterSchedulerBackend` ([Spark on Kubernetes]({{ book.spark_k8s }}/KubernetesClusterSchedulerBackend))
+* `KubernetesClusterSchedulerBackend`（[Spark on Kubernetes]({{ book.spark_k8s }}/KubernetesClusterSchedulerBackend)）
 * `MesosCoarseGrainedSchedulerBackend`
-* `StandaloneSchedulerBackend` ([Spark Standalone]{{ book.spark_standalone }}/StandaloneSchedulerBackend))
+* `StandaloneSchedulerBackend`（[Spark Standalone]({{ book.spark_standalone }}/StandaloneSchedulerBackend)）
 * `YarnSchedulerBackend`
 
-## <span id="killExecutor"> Killing Single Executor
+## <span id="killExecutor"> 杀死单个 Executor { #killing-single-executor }
 
 ```scala
 killExecutor(
   executorId: String): Boolean
 ```
 
-`killExecutor` [kill the given executor](#killExecutors).
+`killExecutor` 会[杀死给定的 executor](#killExecutors)。
 
-`killExecutor` is used when:
+以下情况会使用 `killExecutor`：
 
-* `ExecutorAllocationManager` [removes an executor](ExecutorAllocationManager.md#removeExecutor).
-* `SparkContext` [is requested to kill executors](../SparkContext.md#killExecutors).
+* `ExecutorAllocationManager` [移除某个 executor](ExecutorAllocationManager.md#removeExecutor) 时
+* [请求 `SparkContext` 杀死 executor](../SparkContext.md#killExecutors) 时
 
-## <span id="decommissionExecutors"> Decommissioning Executors
+## <span id="decommissionExecutors"> 下线 Executor { #decommissioning-executors }
 
 ```scala
 decommissionExecutors(
@@ -119,15 +119,15 @@ decommissionExecutors(
   triggeredByExecutor: Boolean): Seq[String]
 ```
 
-`decommissionExecutors` [kills](#killExecutors) the given executors.
+`decommissionExecutors` 会[杀死](#killExecutors)给定的 executor。
 
-`decommissionExecutors` is used when:
+以下情况会使用 `decommissionExecutors`：
 
-* `ExecutorAllocationClient` is requested to [decommission a single executor](#decommissionExecutor)
-* `ExecutorAllocationManager` is requested to [remove executors](ExecutorAllocationManager.md#removeExecutors)
-* `StandaloneSchedulerBackend` ([Spark Standalone]({{ book.spark_standalone }}/StandaloneSchedulerBackend)) is requested to `executorDecommissioned`
+* 请求 `ExecutorAllocationClient` [下线单个 executor](#decommissionExecutor) 时
+* 请求 `ExecutorAllocationManager` [移除 executor](ExecutorAllocationManager.md#removeExecutors) 时
+* 调用 `StandaloneSchedulerBackend`（[Spark Standalone]({{ book.spark_standalone }}/StandaloneSchedulerBackend)）的 `executorDecommissioned` 时
 
-## <span id="decommissionExecutor"> Decommissioning Single Executor
+## <span id="decommissionExecutor"> 下线单个 Executor { #decommissioning-single-executor }
 
 ```scala
 decommissionExecutor(
@@ -137,8 +137,8 @@ decommissionExecutor(
   triggeredByExecutor: Boolean = false): Boolean
 ```
 
-`decommissionExecutor`...FIXME
+`decommissionExecutor`……FIXME
 
-`decommissionExecutor` is used when:
+以下情况会使用 `decommissionExecutor`：
 
-* `DriverEndpoint` is requested to [handle a ExecutorDecommissioning message](../scheduler/DriverEndpoint.md#ExecutorDecommissioning)
+* 请求 `DriverEndpoint` [处理 ExecutorDecommissioning 消息](../scheduler/DriverEndpoint.md#ExecutorDecommissioning)时

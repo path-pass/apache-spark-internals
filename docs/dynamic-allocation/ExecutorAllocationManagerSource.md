@@ -1,29 +1,29 @@
-# ExecutorAllocationManagerSource
+# ExecutorAllocationManagerSource { #executorallocationmanagersource }
 
-`ExecutorAllocationManagerSource` is a [metric source](../metrics/Source.md) for [Dynamic Allocation of Executors](index.md).
+`ExecutorAllocationManagerSource` 是 [Executor 动态分配](index.md)的[指标源](../metrics/Source.md)。
 
-## <span id="sourceName"> Source Name
+## <span id="sourceName"> 指标源名称 { #source-name }
 
-`ExecutorAllocationManagerSource` is registered under the name **ExecutorAllocationManager**.
+`ExecutorAllocationManagerSource` 以 **ExecutorAllocationManager** 为名注册。
 
-## Gauges
+## Gauge 指标 { #gauges }
 
-### <span id="numberExecutorsToAdd"> numberExecutorsToAdd
+### <span id="numberExecutorsToAdd"> numberExecutorsToAdd { #numberexecutorstoadd }
 
-`executors/numberExecutorsToAdd` for [numExecutorsToAdd](ExecutorAllocationManager.md#numExecutorsToAdd)
+`executors/numberExecutorsToAdd`，对应 [numExecutorsToAdd](ExecutorAllocationManager.md#numExecutorsToAdd)
 
-### <span id="numberExecutorsPendingToRemove"> numberExecutorsPendingToRemove
+### <span id="numberExecutorsPendingToRemove"> numberExecutorsPendingToRemove { #numberexecutorspendingtoremove }
 
-`executors/numberExecutorsPendingToRemove` for [pendingRemovalCount](ExecutorMonitor.md#pendingRemovalCount)
+`executors/numberExecutorsPendingToRemove`，对应 [pendingRemovalCount](ExecutorMonitor.md#pendingRemovalCount)
 
-### <span id="numberAllExecutors"> numberAllExecutors
+### <span id="numberAllExecutors"> numberAllExecutors { #numberallexecutors }
 
-`executors/numberAllExecutors` for [executorCount](ExecutorMonitor.md#executorCount)
+`executors/numberAllExecutors`，对应 [executorCount](ExecutorMonitor.md#executorCount)
 
-### <span id="numberTargetExecutors"> numberTargetExecutors
+### <span id="numberTargetExecutors"> numberTargetExecutors { #numbertargetexecutors }
 
-`executors/numberTargetExecutors` for [numExecutorsTarget](ExecutorAllocationManager.md#numExecutorsTarget)
+`executors/numberTargetExecutors`，对应 [numExecutorsTarget](ExecutorAllocationManager.md#numExecutorsTarget)
 
-### <span id="numberMaxNeededExecutors"> numberMaxNeededExecutors
+### <span id="numberMaxNeededExecutors"> numberMaxNeededExecutors { #numbermaxneededexecutors }
 
-`executors/numberMaxNeededExecutors` for [maxNumExecutorsNeeded](ExecutorAllocationManager.md#maxNumExecutorsNeeded)
+`executors/numberMaxNeededExecutors`，对应 [maxNumExecutorsNeeded](ExecutorAllocationManager.md#maxNumExecutorsNeeded)

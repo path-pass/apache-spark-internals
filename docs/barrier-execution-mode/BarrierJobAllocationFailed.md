@@ -1,3 +1,3 @@
 # BarrierJobAllocationFailed
 
-`BarrierJobAllocationFailed` is...FIXME
+`BarrierJobAllocationFailed` 是……FIXME

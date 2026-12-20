@@ -33,7 +33,7 @@ Apache Spark 的 [Structured Streaming](https://jaceklaskowski.gitbooks.io/spark
 
 Spark 的目标是成为一个通用计算平台，在单一的统一引擎之上承载各种专门的应用框架。
 
-NOTE: 当你听到 "Apache Spark" 时，它可能指两样东西——Spark 引擎，即 *Spark Core*；或者 Apache Spark 开源项目，这是一个"总称"，涵盖 Spark Core 以及位于其上的配套 Spark 应用框架，即 Spark SQL、spark-streaming/spark-streaming.md[Spark Streaming]、spark-mllib/spark-mllib.md[Spark MLlib] 和 spark-graphx.md[Spark GraphX]，还有 Spark 中主要的数据抽象 rdd:index.md[RDD——弹性分布式数据集]。
+NOTE: 当你听到 "Apache Spark" 时，它可能指两样东西——Spark 引擎，即 *Spark Core*；或者 Apache Spark 开源项目，这是一个“总称”，涵盖 Spark Core 以及位于其上的配套 Spark 应用框架，即 Spark SQL、spark-streaming/spark-streaming.md[Spark Streaming]、spark-mllib/spark-mllib.md[Spark MLlib] 和 spark-graphx.md[Spark GraphX]，还有 Spark 中主要的数据抽象 rdd:index.md[RDD——弹性分布式数据集]。
 
 ## 为什么选择 Spark { #why-spark }
 
@@ -75,7 +75,7 @@ Spark 从 Hadoop MapReduce 中汲取了许多思想。它们可以很好地协�
 
 对很多人来说，Spark 就是 Hadoop++，即更好的 MapReduce。
 
-这 *并不* 令人意外：没有 Hadoop MapReduce（它的进步与不足）,Spark 根本就不会诞生。
+这 *并不* 令人意外：没有 Hadoop MapReduce（它的进步与不足），Spark 根本就不会诞生。
 
 === RDD——分布式并行 Scala 集合
 

@@ -1,477 +1,477 @@
-# Configuration Properties
+# 配置属性 { #configuration-properties }
 
 ## <span id="spark.app.id"> spark.app.id
 
-Unique identifier of a Spark application that Spark uses to uniquely identify [metric sources](metrics/MetricsSystem.md#buildRegistryName).
+Spark 应用程序的唯一标识符，Spark 用它来唯一标识[指标源](metrics/MetricsSystem.md#buildRegistryName)。
 
-Default: [TaskScheduler.applicationId()](scheduler/TaskScheduler.md#applicationId)
+默认值：[TaskScheduler.applicationId()](scheduler/TaskScheduler.md#applicationId)
 
-Set when [SparkContext](SparkContext.md) is created
+在 [SparkContext](SparkContext.md) 创建时设置
 
 ## <span id="spark.broadcast.blockSize"><span id="BROADCAST_BLOCKSIZE"> spark.broadcast.blockSize
 
-The size of each piece of a block  (in kB unless the unit is specified)
+数据块中每个分片的大小（除非指定了单位，否则以 kB 为单位）
 
-Default: `4m`
+默认值：`4m`
 
-Too large a value decreases parallelism during broadcast (makes it slower); however, if it is too small, BlockManager might take a performance hit
+值太大会降低广播时的并行度（使广播变慢）；但值太小的话，BlockManager 的性能可能会受影响
 
-Used when:
+以下情况会使用：
 
-* `TorrentBroadcast` is requested to [setConf](broadcast-variables/TorrentBroadcast.md#blockSize)
+* 调用 `TorrentBroadcast` 的 [setConf](broadcast-variables/TorrentBroadcast.md#blockSize) 时
 
 ## <span id="spark.broadcast.compress"><span id="BROADCAST_COMPRESS"> spark.broadcast.compress
 
-Controls broadcast variable compression (before sending them over the wire)
+控制是否压缩广播变量（在通过网络发送之前）
 
-Default: `true`
+默认值：`true`
 
-Generally a good idea. Compression will use [spark.io.compression.codec](#spark.io.compression.codec)
+通常建议开启。压缩会使用 [spark.io.compression.codec](#spark.io.compression.codec)
 
-Used when:
+以下情况会使用：
 
-* `TorrentBroadcast` is requested to [setConf](broadcast-variables/TorrentBroadcast.md#compressionCodec)
-* `SerializerManager` is [created](serializer/SerializerManager.md#compressBroadcast)
+* 调用 `TorrentBroadcast` 的 [setConf](broadcast-variables/TorrentBroadcast.md#compressionCodec) 时
+* [创建](serializer/SerializerManager.md#compressBroadcast) `SerializerManager` 时
 
 ## <span id="BUFFER_PAGESIZE"> spark.buffer.pageSize { #spark.buffer.pageSize }
 
 **spark.buffer.pageSize**
 
-The amount of memory used per page (in bytes)
+每页使用的内存量（以字节为单位）
 
-Default: (undefined)
+默认值：（未定义）
 
-Used when:
+以下情况会使用：
 
-* `MemoryManager` is [created](memory/MemoryManager.md#pageSizeBytes)
+* [创建](memory/MemoryManager.md#pageSizeBytes) `MemoryManager` 时
 
 ## <span id="spark.cleaner.referenceTracking"><span id="CLEANER_REFERENCE_TRACKING"> spark.cleaner.referenceTracking
 
-Controls whether to enable [ContextCleaner](core/ContextCleaner.md)
+控制是否启用 [ContextCleaner](core/ContextCleaner.md)
 
-Default: `true`
+默认值：`true`
 
 ## <span id="spark.diskStore.subDirectories"><span id="DISKSTORE_SUB_DIRECTORIES"> spark.diskStore.subDirectories
 
-Number of subdirectories inside each path listed in [spark.local.dir](#spark.local.dir) for hashing block files into.
+[spark.local.dir](#spark.local.dir) 所列各路径下的子目录数量。数据块文件按哈希值分散存放在这些子目录中。
 
-Default: `64`
+默认值：`64`
 
-Used by [BlockManager](storage/BlockManager.md#subDirsPerLocalDir) and [DiskBlockManager](storage/DiskBlockManager.md#subDirsPerLocalDir)
+由 [BlockManager](storage/BlockManager.md#subDirsPerLocalDir) 和 [DiskBlockManager](storage/DiskBlockManager.md#subDirsPerLocalDir) 使用
 
 ## <span id="spark.driver.host"><span id="DRIVER_HOST_ADDRESS"> spark.driver.host
 
-Address of the driver (endpoints)
+driver（各端点）的地址
 
-Default: [Utils.localCanonicalHostName](Utils.md#localCanonicalHostName)
+默认值：[Utils.localCanonicalHostName](Utils.md#localCanonicalHostName)
 
 ## <span id="spark.driver.log.allowErasureCoding"><span id="DRIVER_LOG_ALLOW_EC"> spark.driver.log.allowErasureCoding
 
-Default: `false`
+默认值：`false`
 
-Used when:
+以下情况会使用：
 
-* `DfsAsyncWriter` is requested to `init`
+* 调用 `DfsAsyncWriter` 的 `init` 时
 
 ## <span id="spark.driver.log.dfsDir"><span id="DRIVER_LOG_DFS_DIR"> spark.driver.log.dfsDir
 
-The directory on a Hadoop DFS-compliant file system where [DriverLogger](DriverLogger.md) copies driver logs to
+兼容 Hadoop DFS 的文件系统上的一个目录，[DriverLogger](DriverLogger.md) 会把 driver 日志复制到这里
 
-Default: (undefined)
+默认值：（未定义）
 
-Used when:
+以下情况会使用：
 
-* `FsHistoryProvider` is requested to [startPolling](history-server/FsHistoryProvider.md#startPolling) (and [cleanDriverLogs](history-server/FsHistoryProvider.md#cleanDriverLogs))
-* `DfsAsyncWriter` is requested to `init`
-* `DriverLogger` utility is used to [create a DriverLogger](DriverLogger.md#apply) (for a [SparkContext](SparkContext.md#_driverLogger))
+* 调用 `FsHistoryProvider` 的 [startPolling](history-server/FsHistoryProvider.md#startPolling)（以及 [cleanDriverLogs](history-server/FsHistoryProvider.md#cleanDriverLogs)）时
+* 调用 `DfsAsyncWriter` 的 `init` 时
+* 使用 `DriverLogger` 工具[创建 DriverLogger](DriverLogger.md#apply)（用于 [SparkContext](SparkContext.md#_driverLogger)）时
 
 ## <span id="spark.driver.log.persistToDfs.enabled"><span id="DRIVER_LOG_PERSISTTODFS"> spark.driver.log.persistToDfs.enabled
 
-Enables [DriverLogger](DriverLogger.md)
+启用 [DriverLogger](DriverLogger.md)
 
-Default: `false`
+默认值：`false`
 
-Used when:
+以下情况会使用：
 
-* `DriverLogger` utility is used to [create a DriverLogger](DriverLogger.md#apply) (for a [SparkContext](SparkContext.md#_driverLogger))
+* 使用 `DriverLogger` 工具[创建 DriverLogger](DriverLogger.md#apply)（用于 [SparkContext](SparkContext.md#_driverLogger)）时
 
 ## <span id="spark.driver.maxResultSize"><span id="MAX_RESULT_SIZE"> spark.driver.maxResultSize
 
-Maximum size of task results (in bytes)
+任务结果的大小上限（以字节为单位）
 
-Default: `1g`
+默认值：`1g`
 
-Used when:
+以下情况会使用：
 
-* `TaskRunner` is requested to [run a task](executor/TaskRunner.md#run) (and [decide on the type of a serialized task result](executor/TaskRunner.md#run-serializedResult))
+* 请求 `TaskRunner` [运行任务](executor/TaskRunner.md#run)（并[决定序列化任务结果的类型](executor/TaskRunner.md#run-serializedResult)）时
 
-* `TaskSetManager` is requested to [check available memory for task results](scheduler/TaskSetManager.md#canFetchMoreResults)
+* 请求 `TaskSetManager` [检查任务结果的可用内存](scheduler/TaskSetManager.md#canFetchMoreResults)时
 
 ## <span id="spark.driver.port"><span id="DRIVER_PORT"> spark.driver.port
 
-Port of the driver (endpoints)
+driver（各端点）的端口
 
-Default: `0`
+默认值：`0`
 
 ## <span id="spark.executor.cores"><span id="EXECUTOR_CORES"> spark.executor.cores
 
-Number of CPU cores for [Executor](executor/Executor.md)
+[Executor](executor/Executor.md) 的 CPU 核数
 
-Default: `1`
+默认值：`1`
 
 ## <span id="spark.executor.heartbeat.maxFailures"><span id="EXECUTOR_HEARTBEAT_MAX_FAILURES"> spark.executor.heartbeat.maxFailures
 
-Number of times an [Executor](executor/Executor.md) tries sending heartbeats to the driver before it gives up and exits (with exit code `56`).
+[Executor](executor/Executor.md) 向 driver 发送心跳的最大尝试次数，达到该次数后便放弃并退出（退出码为 `56`）。
 
-Default: `60`
+默认值：`60`
 
-For example, with max failures `60` (the default) and [spark.executor.heartbeatInterval](#spark.executor.heartbeatInterval) `10s`, then `Executor` will try to send heartbeats for up to `600s` (10 minutes).
+例如，最大失败次数为 `60`（默认值）、[spark.executor.heartbeatInterval](#spark.executor.heartbeatInterval) 为 `10s` 时，`Executor` 最多会尝试发送心跳 `600s`（10 分钟）。
 
-Used when:
+以下情况会使用：
 
-* `Executor` is [created](executor/Executor.md#HEARTBEAT_MAX_FAILURES) (and [reportHeartBeat](executor/Executor.md#reportHeartBeat))
+* [创建](executor/Executor.md#HEARTBEAT_MAX_FAILURES) `Executor`（以及执行 [reportHeartBeat](executor/Executor.md#reportHeartBeat)）时
 
 ## <span id="spark.executor.heartbeatInterval"><span id="EXECUTOR_HEARTBEAT_INTERVAL"> spark.executor.heartbeatInterval
 
-Interval between [Executor](executor/Executor.md#heartbeats-and-active-task-metrics) heartbeats (to the driver)
+[Executor](executor/Executor.md#heartbeats-and-active-task-metrics) 心跳（发往 driver）的间隔
 
-Default: `10s`
+默认值：`10s`
 
-Used when:
+以下情况会使用：
 
-* `SparkContext` is [created](SparkContext.md#_heartbeater)
-* `Executor` is [created](executor/Executor.md#HEARTBEAT_INTERVAL_MS) and requested to [reportHeartBeat](executor/Executor.md#reportHeartBeat)
-* `HeartbeatReceiver` is [created](HeartbeatReceiver.md#executorHeartbeatIntervalMs)
+* [创建](SparkContext.md#_heartbeater) `SparkContext` 时
+* [创建](executor/Executor.md#HEARTBEAT_INTERVAL_MS) `Executor` 以及调用其 [reportHeartBeat](executor/Executor.md#reportHeartBeat) 时
+* [创建](HeartbeatReceiver.md#executorHeartbeatIntervalMs) `HeartbeatReceiver` 时
 
 ## <span id="spark.executor.id"> spark.executor.id
 
-Default: (undefined)
+默认值：（未定义）
 
 ## <span id="spark.executor.instances"><span id="EXECUTOR_INSTANCES"> spark.executor.instances
 
-Number of [executors](executor/Executor.md) to use
+要使用的 [executor](executor/Executor.md) 数量
 
-Default: (undefined)
+默认值：（未定义）
 
 ## <span id="spark.executor.memory"> spark.executor.memory
 
-Amount of memory to use for an [Executor](executor/Executor.md#memory)
+[Executor](executor/Executor.md#memory) 使用的内存量
 
-Default: `1g`
+默认值：`1g`
 
-Equivalent to [SPARK_EXECUTOR_MEMORY](SparkContext.md#environment-variables) environment variable.
+等同于环境变量 [SPARK_EXECUTOR_MEMORY](SparkContext.md#environment-variables)。
 
 ## <span id="spark.executor.memoryOverhead"><span id="EXECUTOR_MEMORY_OVERHEAD"> spark.executor.memoryOverhead
 
-The amount of non-heap memory (in MiB) to be allocated per executor
+为每个 executor 分配的非堆内存量（单位 MiB）
 
-Used when:
+以下情况会使用：
 
-* `ResourceProfile` is requested for the [default executor resources](stage-level-scheduling/ResourceProfile.md#getDefaultExecutorResources)
-* `Client` (Spark on YARN) is created
+* 从 `ResourceProfile` 获取[默认 executor 资源](stage-level-scheduling/ResourceProfile.md#getDefaultExecutorResources)时
+* 创建 `Client`（Spark on YARN）时
 
 ## <span id="spark.executor.metrics.fileSystemSchemes"><span id="EXECUTOR_METRICS_FILESYSTEM_SCHEMES"> spark.executor.metrics.fileSystemSchemes
 
-A comma-separated list of the file system schemes to report in [executor metrics](executor/ExecutorSource.md#fileSystemSchemes)
+逗号分隔的文件系统 scheme 列表，这些 scheme 会在 [executor 指标](executor/ExecutorSource.md#fileSystemSchemes)中上报
 
-Default: `file,hdfs`
+默认值：`file,hdfs`
 
 ## <span id="spark.executor.metrics.pollingInterval"><span id="EXECUTOR_METRICS_POLLING_INTERVAL"> spark.executor.metrics.pollingInterval
 
-How often to collect executor metrics (in ms):
+收集 executor 指标的时间间隔（单位毫秒）：
 
-* `0` - the polling is done on executor heartbeats
-* A positive number - the polling is done at this interval
+* `0` - 在 executor 心跳时进行轮询
+* 正数 - 按这个间隔进行轮询
 
-Default: `0`
+默认值：`0`
 
-Used when:
+以下情况会使用：
 
-* `Executor` is [created](executor/Executor.md#METRICS_POLLING_INTERVAL_MS)
+* [创建](executor/Executor.md#METRICS_POLLING_INTERVAL_MS) `Executor` 时
 
 ## <span id="spark.executor.userClassPathFirst"><span id="EXECUTOR_USER_CLASS_PATH_FIRST"> spark.executor.userClassPathFirst
 
-Controls whether to load classes in user-defined jars before those in Spark jars
+控制是否优先加载用户自定义 jar 包中的类，再加载 Spark jar 包中的类
 
-Default: `false`
+默认值：`false`
 
-Used when:
+以下情况会使用：
 
-* `CoarseGrainedExecutorBackend` is requested to [create a ClassLoader](executor/CoarseGrainedExecutorBackend.md#createClassLoader)
-* `Executor` is [created](executor/Executor.md#userClassPathFirst)
-* `Client` utility (Spark on YARN) is used to `isUserClassPathFirst`
+* 请求 `CoarseGrainedExecutorBackend` [创建 ClassLoader](executor/CoarseGrainedExecutorBackend.md#createClassLoader) 时
+* [创建](executor/Executor.md#userClassPathFirst) `Executor` 时
+* 使用 `Client` 工具（Spark on YARN）执行 `isUserClassPathFirst` 时
 
 ## <span id="spark.extraListeners"> spark.extraListeners
 
-A comma-separated list of fully-qualified class names of [SparkListener](SparkListener.md)s (to be registered when [SparkContext](SparkContext.md) is created)
+逗号分隔的 [SparkListener](SparkListener.md) 全限定类名列表（在 [SparkContext](SparkContext.md) 创建时注册）
 
-Default: (empty)
+默认值：（空）
 
 ## <span id="spark.file.transferTo"> spark.file.transferTo
 
-Controls whether to use Java [FileChannel]({{ java.api }}/java/nio/channels/FileChannel.html)s (Java NIO) for copying data between two Java `FileInputStream`s to improve copy performance
+控制是否使用 Java [FileChannel]({{ java.api }}/java/nio/channels/FileChannel.html)（Java NIO）在两个 Java `FileInputStream` 之间复制数据，以提升复制性能
 
-Default: `true`
+默认值：`true`
 
-Used when:
+以下情况会使用：
 
-* [BypassMergeSortShuffleWriter](shuffle/BypassMergeSortShuffleWriter.md#transferToEnabled) and [UnsafeShuffleWriter](shuffle/UnsafeShuffleWriter.md#transferToEnabled) are created
+* 创建 [BypassMergeSortShuffleWriter](shuffle/BypassMergeSortShuffleWriter.md#transferToEnabled) 和 [UnsafeShuffleWriter](shuffle/UnsafeShuffleWriter.md#transferToEnabled) 时
 
 ## <span id="spark.files"> spark.files
 
-The files [to be added](SparkContext.md#addFile) to a Spark application (that can be defined directly as a configuration property or indirectly using `--files` option of `spark-submit` script)
+[要添加](SparkContext.md#addFile)到 Spark 应用程序中的文件（可以直接作为配置属性定义，也可以通过 `spark-submit` 脚本的 `--files` 选项间接定义）
 
-Default: (empty)
+默认值：（空）
 
-Used when:
+以下情况会使用：
 
-* `SparkContext` is [created](SparkContext-creating-instance-internals.md#files)
+* [创建](SparkContext-creating-instance-internals.md#files) `SparkContext` 时
 
 ## <span id="spark.io.encryption.enabled"><span id="IO_ENCRYPTION_ENABLED"> spark.io.encryption.enabled
 
-Controls local disk I/O encryption
+控制是否对本地磁盘 I/O 加密
 
-Default: `false`
+默认值：`false`
 
-Used when:
+以下情况会使用：
 
-* `SparkEnv` utility is used to [create a SparkEnv for the driver](SparkEnv.md#createDriverEnv) (to create a IO encryption key)
-* `BlockStoreShuffleReader` is requested to [read combined records](shuffle/BlockStoreShuffleReader.md#read) (and [fetchContinuousBlocksInBatch](shuffle/BlockStoreShuffleReader.md#fetchContinuousBlocksInBatch))
+* 使用 `SparkEnv` 工具[为 driver 创建 SparkEnv](SparkEnv.md#createDriverEnv)（以创建 IO 加密密钥）时
+* 请求 `BlockStoreShuffleReader` [读取合并后的记录](shuffle/BlockStoreShuffleReader.md#read)（以及执行 [fetchContinuousBlocksInBatch](shuffle/BlockStoreShuffleReader.md#fetchContinuousBlocksInBatch)）时
 
 ## <span id="spark.jars"> spark.jars
 
-Default: (empty)
+默认值：（空）
 
 ## <span id="spark.kryo.pool"><span id="KRYO_USE_POOL"> spark.kryo.pool
 
-Default: `true`
+默认值：`true`
 
-Used when:
+以下情况会使用：
 
-* `KryoSerializer` is [created](serializer/KryoSerializer.md#usePool)
+* [创建](serializer/KryoSerializer.md#usePool) `KryoSerializer` 时
 
 ## <span id="spark.kryo.unsafe"><span id="KRYO_USE_UNSAFE"> spark.kryo.unsafe
 
-Whether [KryoSerializer](serializer/KryoSerializer.md#useUnsafe) should use Unsafe-based IO for serialization
+[KryoSerializer](serializer/KryoSerializer.md#useUnsafe) 是否使用基于 Unsafe 的 IO 进行序列化
 
-Default: `false`
+默认值：`false`
 
 ## <span id="spark.local.dir"> spark.local.dir
 
-A comma-separated list of directory paths for "scratch" space (a temporary storage for map output files, RDDs that get stored on disk, etc.). It is recommended to use paths on fast local disks in your system (e.g. SSDs).
+逗号分隔的目录路径列表，用作“暂存”空间（用于临时存放 map 输出文件、存储在磁盘上的 RDD 等）。建议使用系统中快速本地磁盘（例如 SSD）上的路径。
 
-Default: `java.io.tmpdir` System property
+默认值：`java.io.tmpdir` 系统属性
 
 ## <span id="spark.locality.wait"><span id="LOCALITY_WAIT"> spark.locality.wait
 
-How long to wait until an executor is available for locality-aware delay scheduling (for `PROCESS_LOCAL`, `NODE_LOCAL`, and `RACK_LOCAL` [TaskLocalities](scheduler/TaskSchedulerImpl.md#TaskLocality)) unless locality-specific setting is set (i.e., [spark.locality.wait.process](#spark.locality.wait.process), [spark.locality.wait.node](#spark.locality.wait.node), and [spark.locality.wait.rack](#spark.locality.wait.rack), respectively)
+在基于本地性的延迟调度中等待 executor 可用的时长（适用于 `PROCESS_LOCAL`、`NODE_LOCAL` 和 `RACK_LOCAL` 这几种 [TaskLocality](scheduler/TaskSchedulerImpl.md#TaskLocality)），除非设置了针对具体本地性级别的配置（即分别对应的 [spark.locality.wait.process](#spark.locality.wait.process)、[spark.locality.wait.node](#spark.locality.wait.node) 和 [spark.locality.wait.rack](#spark.locality.wait.rack)）
 
-Default: `3s`
+默认值：`3s`
 
 ## <span id="spark.locality.wait.legacyResetOnTaskLaunch"><span id="LEGACY_LOCALITY_WAIT_RESET"> spark.locality.wait.legacyResetOnTaskLaunch
 
-**(internal)** Whether to use the legacy behavior of locality wait, which resets the delay timer anytime a task is scheduled.
+**（内部）** 是否使用本地性等待的旧行为：每当有任务被调度时就重置延迟计时器。
 
-Default: `false`
+默认值：`false`
 
-Used when:
+以下情况会使用：
 
-* `TaskSchedulerImpl` is [created](scheduler/TaskSchedulerImpl.md#legacyLocalityWaitReset)
-* `TaskSetManager` is [created](scheduler/TaskSetManager.md#legacyLocalityWaitReset)
+* [创建](scheduler/TaskSchedulerImpl.md#legacyLocalityWaitReset) `TaskSchedulerImpl` 时
+* [创建](scheduler/TaskSetManager.md#legacyLocalityWaitReset) `TaskSetManager` 时
 
 ## <span id="spark.locality.wait.node"><span id="LOCALITY_WAIT_NODE"> spark.locality.wait.node
 
-Scheduling delay for [TaskLocality.NODE_LOCAL](scheduler/TaskSchedulerImpl.md#TaskLocality)
+[TaskLocality.NODE_LOCAL](scheduler/TaskSchedulerImpl.md#TaskLocality) 的调度延迟
 
-Default: [spark.locality.wait](#spark.locality.wait)
+默认值：[spark.locality.wait](#spark.locality.wait)
 
-Used when:
+以下情况会使用：
 
-* `TaskSetManager` is requested for the [locality wait](scheduler/TaskSetManager.md#getLocalityWait) (of `TaskLocality.NODE_LOCAL`)
+* 从 `TaskSetManager` 获取 `TaskLocality.NODE_LOCAL` 对应的[本地性等待时长](scheduler/TaskSetManager.md#getLocalityWait)时
 
 ## <span id="spark.locality.wait.process"><span id="LOCALITY_WAIT_PROCESS"> spark.locality.wait.process
 
-Scheduling delay for [TaskLocality.PROCESS_LOCAL](scheduler/TaskSchedulerImpl.md#TaskLocality)
+[TaskLocality.PROCESS_LOCAL](scheduler/TaskSchedulerImpl.md#TaskLocality) 的调度延迟
 
-Default: [spark.locality.wait](#spark.locality.wait)
+默认值：[spark.locality.wait](#spark.locality.wait)
 
-Used when:
+以下情况会使用：
 
-* `TaskSetManager` is requested for the [locality wait](scheduler/TaskSetManager.md#getLocalityWait) (of `TaskLocality.PROCESS_LOCAL`)
+* 从 `TaskSetManager` 获取 `TaskLocality.PROCESS_LOCAL` 对应的[本地性等待时长](scheduler/TaskSetManager.md#getLocalityWait)时
 
 ## <span id="spark.locality.wait.rack"><span id="LOCALITY_WAIT_RACK"> spark.locality.wait.rack
 
-Scheduling delay for [TaskLocality.RACK_LOCAL](scheduler/TaskSchedulerImpl.md#TaskLocality)
+[TaskLocality.RACK_LOCAL](scheduler/TaskSchedulerImpl.md#TaskLocality) 的调度延迟
 
-Default: [spark.locality.wait](#spark.locality.wait)
+默认值：[spark.locality.wait](#spark.locality.wait)
 
-Used when:
+以下情况会使用：
 
-* `TaskSetManager` is requested for the [locality wait](scheduler/TaskSetManager.md#getLocalityWait) (of `TaskLocality.RACK_LOCAL`)
+* 从 `TaskSetManager` 获取 `TaskLocality.RACK_LOCAL` 对应的[本地性等待时长](scheduler/TaskSetManager.md#getLocalityWait)时
 
 ## <span id="spark.logConf"> spark.logConf
 
-Default: `false`
+默认值：`false`
 
 ## <span id="spark.logLineage"> spark.logLineage
 
-Enables printing out the RDD lineage graph (using [RDD.toDebugString](rdd/RDD.md#toDebugString)) when executing an action (and [running a job](SparkContext.md#runJob))
+启用后，在执行行动操作（并[运行作业](SparkContext.md#runJob)）时打印 RDD 血缘图（使用 [RDD.toDebugString](rdd/RDD.md#toDebugString)）
 
-Default: `false`
+默认值：`false`
 
 ## <span id="spark.master"> spark.master
 
-**Master URL** of the cluster manager to connect the Spark application to
+Spark 应用程序要连接的集群管理器的 **Master URL**
 
 ## <span id="spark.memory.fraction"> spark.memory.fraction
 
-Fraction of JVM heap space used for execution and storage.
+JVM 堆空间中用于执行和存储的比例。
 
-Default: `0.6`
+默认值：`0.6`
 
-The lower the more frequent spills and cached data eviction. The purpose of this config is to set aside memory for internal metadata, user data structures, and imprecise size estimation in the case of sparse, unusually large records. Leaving this at the default value is recommended.
+这个值越低，溢写和缓存数据驱逐就越频繁。这项配置的目的是为内部元数据和用户数据结构预留内存，并为估算稀疏且异常庞大的记录大小时可能出现的误差留出余量。建议保留默认值。
 
 ## <span id="spark.memory.offHeap.enabled"><span id="MEMORY_OFFHEAP_ENABLED"> spark.memory.offHeap.enabled
 
-Controls whether Tungsten memory will be allocated on the JVM heap (`false`) or off-heap (`true` / using `sun.misc.Unsafe`).
+控制 Tungsten 内存是在 JVM 堆上分配（`false`）还是在堆外分配（`true` / 使用 `sun.misc.Unsafe`）。
 
-Default: `false`
+默认值：`false`
 
-When enabled, [spark.memory.offHeap.size](#spark.memory.offHeap.size) must be [greater than 0](memory/MemoryManager.md#tungstenMemoryMode).
+启用后，[spark.memory.offHeap.size](#spark.memory.offHeap.size) 必须[大于 0](memory/MemoryManager.md#tungstenMemoryMode)。
 
-Used when:
+以下情况会使用：
 
-* `MemoryManager` is requested for [tungstenMemoryMode](memory/MemoryManager.md#tungstenMemoryMode)
+* 从 `MemoryManager` 获取 [tungstenMemoryMode](memory/MemoryManager.md#tungstenMemoryMode) 时
 
 ## <span id="spark.memory.offHeap.size"><span id="MEMORY_OFFHEAP_SIZE"> spark.memory.offHeap.size
 
-Maximum memory (in bytes) for off-heap memory allocation
+可分配的堆外内存上限（以字节为单位）
 
-Default: `0`
+默认值：`0`
 
-This setting has no impact on heap memory usage, so if your executors' total memory consumption must fit within some hard limit then be sure to shrink your JVM heap size accordingly.
+这项设置不影响堆内存的使用，所以如果 executor 的总内存消耗必须控制在某个硬性上限之内，请相应地调小 JVM 堆大小。
 
-Must not be negative and be set to a positive value when [spark.memory.offHeap.enabled](#spark.memory.offHeap.enabled) is enabled
+不能为负数；启用 [spark.memory.offHeap.enabled](#spark.memory.offHeap.enabled) 时必须设为正数
 
 ## <span id="spark.memory.storageFraction"><span id="MEMORY_STORAGE_FRACTION"> spark.memory.storageFraction
 
-Amount of storage memory immune to eviction, expressed as a fraction of the size of the region set aside by [spark.memory.fraction](#spark.memory.fraction).
+不会被驱逐的存储内存占 [spark.memory.fraction](#spark.memory.fraction) 所预留内存区域的比例。
 
-Default: `0.5`
+默认值：`0.5`
 
-The higher the less working memory may be available to execution and tasks may spill to disk more often. The default value is recommended.
+这个值越高，可供执行使用的工作内存就可能越少，任务也可能更频繁地溢写到磁盘。建议使用默认值。
 
-Must be in `[0,1)`
+必须在 `[0,1)` 范围内
 
-Used when:
+以下情况会使用：
 
-* `UnifiedMemoryManager` is [created](memory/UnifiedMemoryManager.md#apply)
-* `MemoryManager` is [created](memory/MemoryManager.md#offHeapStorageMemory)
+* [创建](memory/UnifiedMemoryManager.md#apply) `UnifiedMemoryManager` 时
+* [创建](memory/MemoryManager.md#offHeapStorageMemory) `MemoryManager` 时
 
 ## <span id="spark.network.io.preferDirectBufs"> spark.network.io.preferDirectBufs
 
-Default: `true`
+默认值：`true`
 
 ## <span id="spark.network.maxRemoteBlockSizeFetchToMem"><span id="MAX_REMOTE_BLOCK_SIZE_FETCH_TO_MEM"> spark.network.maxRemoteBlockSizeFetchToMem
 
-Remote block will be fetched to disk when size of the block is above this threshold in bytes
+远程数据块的大小超过这个阈值（以字节为单位）时，会被拉取到磁盘上
 
-This is to avoid a giant request takes too much memory. Note this configuration will affect both shuffle fetch and block manager remote block fetch.
+这是为了避免单个巨大的请求占用过多内存。注意，这项配置同时影响 shuffle 拉取和 block manager 的远程数据块拉取。
 
-With an external shuffle service use at least 2.3.0
+使用外部 shuffle 服务时，版本至少为 2.3.0
 
-Default: `200m`
+默认值：`200m`
 
-Used when:
+以下情况会使用：
 
-* `BlockStoreShuffleReader` is requested to [read combined records for a reduce task](shuffle/BlockStoreShuffleReader.md#read)
-* `NettyBlockTransferService` is requested to [uploadBlock](storage/NettyBlockTransferService.md#uploadBlock)
-* `BlockManager` is requested to [fetchRemoteManagedBuffer](storage/BlockManager.md#fetchRemoteManagedBuffer)
+* 请求 `BlockStoreShuffleReader` [为 reduce 任务读取合并后的记录](shuffle/BlockStoreShuffleReader.md#read)时
+* 调用 `NettyBlockTransferService` 的 [uploadBlock](storage/NettyBlockTransferService.md#uploadBlock) 时
+* 调用 `BlockManager` 的 [fetchRemoteManagedBuffer](storage/BlockManager.md#fetchRemoteManagedBuffer) 时
 
 ## <span id="spark.network.sharedByteBufAllocators.enabled"> spark.network.sharedByteBufAllocators.enabled
 
-Default: `true`
+默认值：`true`
 
 ## <span id="spark.network.timeout"><span id="NETWORK_TIMEOUT"> spark.network.timeout
 
-Network timeout (in seconds) to use for RPC remote endpoint lookup
+RPC 远程端点查找使用的网络超时时间（单位秒）
 
-Default: `120s`
+默认值：`120s`
 
 ## <span id="spark.network.timeoutInterval"><span id="NETWORK_TIMEOUT_INTERVAL"> spark.network.timeoutInterval
 
-(in millis)
+（单位毫秒）
 
-Default: [spark.storage.blockManagerTimeoutIntervalMs](#STORAGE_BLOCKMANAGER_TIMEOUTINTERVAL)
+默认值：[spark.storage.blockManagerTimeoutIntervalMs](#STORAGE_BLOCKMANAGER_TIMEOUTINTERVAL)
 
 ## <span id="spark.rdd.compress"> spark.rdd.compress
 
-Controls whether to compress RDD partitions when stored serialized
+控制以序列化形式存储 RDD 分区时是否压缩
 
-Default: `false`
+默认值：`false`
 
 ## <span id="spark.reducer.maxBlocksInFlightPerAddress"><span id="REDUCER_MAX_BLOCKS_IN_FLIGHT_PER_ADDRESS"> spark.reducer.maxBlocksInFlightPerAddress
 
-Maximum number of remote blocks being fetched per reduce task from a given host port
+每个 reduce 任务从同一主机端口同时拉取的远程数据块数量上限
 
-When a large number of blocks are being requested from a given address in a single fetch or simultaneously, this could crash the serving executor or a Node Manager. This is especially useful to reduce the load on the Node Manager when external shuffle is enabled. You can mitigate the issue by setting it to a lower value.
+如果在一次拉取中或同时从某个地址请求大量数据块，可能会导致提供服务的 executor 或 Node Manager 崩溃。启用外部 shuffle 时，这项配置对于降低 Node Manager 的负载尤其有用。可以把它设为较低的值来缓解这个问题。
 
-Default: (unlimited)
+默认值：（不限）
 
-Used when:
+以下情况会使用：
 
-* `BlockStoreShuffleReader` is requested to [read combined records for a reduce task](shuffle/BlockStoreShuffleReader.md#read)
+* 请求 `BlockStoreShuffleReader` [为 reduce 任务读取合并后的记录](shuffle/BlockStoreShuffleReader.md#read)时
 
 ## <span id="spark.reducer.maxReqsInFlight"><span id="REDUCER_MAX_REQS_IN_FLIGHT"> spark.reducer.maxReqsInFlight
 
-Maximum number of remote requests to fetch blocks at any given point
+任一时刻用于拉取数据块的远程请求的最大数量
 
-When the number of hosts in the cluster increase, it might lead to very large number of inbound connections to one or more nodes, causing the workers to fail under load. By allowing it to limit the number of fetch requests, this scenario can be mitigated
+集群中的主机数量增加时，可能会导致一个或多个节点收到非常多的入站连接，导致 worker 因负载过重而出故障。限制拉取请求的数量可以缓解这种情况
 
-Default: (unlimited)
+默认值：（不限）
 
-Used when:
+以下情况会使用：
 
-* `BlockStoreShuffleReader` is requested to [read combined records for a reduce task](shuffle/BlockStoreShuffleReader.md#read)
+* 请求 `BlockStoreShuffleReader` [为 reduce 任务读取合并后的记录](shuffle/BlockStoreShuffleReader.md#read)时
 
 ## <span id="spark.reducer.maxSizeInFlight"><span id="REDUCER_MAX_SIZE_IN_FLIGHT"> spark.reducer.maxSizeInFlight
 
-Maximum size of all map outputs to fetch simultaneously from each reduce task (in MiB unless otherwise specified)
+每个 reduce 任务同时拉取的 map 输出的总大小上限（除非另行指定，否则单位为 MiB）
 
-Since each output requires us to create a buffer to receive it, this represents a fixed memory overhead per reduce task, so keep it small unless you have a large amount of memory
+由于每份输出都需要创建一个缓冲区来接收，这相当于每个 reduce 任务的固定内存开销，所以除非内存很充裕，否则请保持较小的值
 
-Default: `48m`
+默认值：`48m`
 
-Used when:
+以下情况会使用：
 
-* `BlockStoreShuffleReader` is requested to [read combined records for a reduce task](shuffle/BlockStoreShuffleReader.md#read)
+* 请求 `BlockStoreShuffleReader` [为 reduce 任务读取合并后的记录](shuffle/BlockStoreShuffleReader.md#read)时
 
 ## <span id="spark.repl.class.uri"> spark.repl.class.uri
 
-Controls whether to compress RDD partitions when stored serialized
+控制以序列化形式存储 RDD 分区时是否压缩
 
-Default: `false`
+默认值：`false`
 
 ## <span id="spark.rpc.lookupTimeout"> spark.rpc.lookupTimeout
 
-[Default Endpoint Lookup Timeout](rpc/RpcEnv.md#defaultLookupTimeout)
+[默认的端点查找超时时间](rpc/RpcEnv.md#defaultLookupTimeout)
 
-Default: `120s`
+默认值：`120s`
 
 ## <span id="spark.rpc.message.maxSize"><span id="RPC_MESSAGE_MAX_SIZE"> spark.rpc.message.maxSize
 
-Maximum allowed message size for RPC communication (in `MB` unless specified)
+RPC 通信允许的最大消息大小（除非指定，否则单位为 `MB`）
 
-Default: `128`
+默认值：`128`
 
-Must be below [2047MB](rpc/RpcUtils.md#MAX_MESSAGE_SIZE_IN_MB) (`Int.MaxValue / 1024 / 1024`)
+必须小于 [2047MB](rpc/RpcUtils.md#MAX_MESSAGE_SIZE_IN_MB)（`Int.MaxValue / 1024 / 1024`）
 
-Used when:
+以下情况会使用：
 
-* `CoarseGrainedSchedulerBackend` is requested to [launch tasks](scheduler/CoarseGrainedSchedulerBackend.md#launchTasks)
-* `RpcUtils` is requested for the [maximum message size](rpc/RpcUtils.md#maxMessageSizeBytes)
-    * `Executor` is [created](executor/Executor.md#maxDirectResultSize)
-    * `MapOutputTrackerMaster` is [created](scheduler/MapOutputTrackerMaster.md#maxRpcMessageSize) (and makes sure that [spark.shuffle.mapOutput.minSizeForBroadcast](#spark.shuffle.mapOutput.minSizeForBroadcast) is below the threshold)
+* 请求 `CoarseGrainedSchedulerBackend` [启动任务](scheduler/CoarseGrainedSchedulerBackend.md#launchTasks)时
+* 从 `RpcUtils` 获取[最大消息大小](rpc/RpcUtils.md#maxMessageSizeBytes)时
+    * [创建](executor/Executor.md#maxDirectResultSize) `Executor` 时
+    * [创建](scheduler/MapOutputTrackerMaster.md#maxRpcMessageSize) `MapOutputTrackerMaster` 时（并确保 [spark.shuffle.mapOutput.minSizeForBroadcast](#spark.shuffle.mapOutput.minSizeForBroadcast) 低于这个阈值）
 
 ## spark.scheduler
 
@@ -487,32 +487,32 @@ Used when:
 
 **spark.scheduler.minRegisteredResourcesRatio**
 
-Minimum ratio of (registered resources / total expected resources) before submitting tasks
+提交任务之前（已注册资源 / 预期总资源）的最小比例
 
-Default: (undefined)
+默认值：（未定义）
 
 ### <span id="SCHEDULER_REVIVE_INTERVAL"> spark.scheduler.revive.interval { #spark.scheduler.revive.interval }
 
 **spark.scheduler.revive.interval**
 
-The time (in millis) between resource offers revives
+两次重新发起资源 offer（revive）之间的时间间隔（单位毫秒）
 
-Default: `1s`
+默认值：`1s`
 
-Used when:
+以下情况会使用：
 
-* `DriverEndpoint` is requested to [onStart](scheduler/DriverEndpoint.md#onStart)
+* 调用 `DriverEndpoint` 的 [onStart](scheduler/DriverEndpoint.md#onStart) 时
 
 ## <span id="spark.serializer"> spark.serializer
 
-The fully-qualified class name of the [Serializer](serializer/Serializer.md) (of the [driver and executors](SparkEnv.md#create))
+（[driver 和 executor](SparkEnv.md#create) 所用）[Serializer](serializer/Serializer.md) 的全限定类名
 
-Default: `org.apache.spark.serializer.JavaSerializer`
+默认值：`org.apache.spark.serializer.JavaSerializer`
 
-Used when:
+以下情况会使用：
 
-* `SparkEnv` utility is used to [create a SparkEnv](SparkEnv.md#create)
-* `SparkConf` is requested to [registerKryoClasses](SparkConf.md#registerKryoClasses) (as a side-effect)
+* 使用 `SparkEnv` 工具[创建 SparkEnv](SparkEnv.md#create) 时
+* 调用 `SparkConf` 的 [registerKryoClasses](SparkConf.md#registerKryoClasses) 时（作为副作用）
 
 ## spark.shuffle
 
@@ -520,67 +520,67 @@ Used when:
 
 **spark.shuffle.sort.io.plugin.class**
 
-Name of the class to use for [shuffle IO](shuffle/ShuffleDataIO.md)
+用于 [shuffle IO](shuffle/ShuffleDataIO.md) 的类名
 
-Default: [LocalDiskShuffleDataIO](shuffle/LocalDiskShuffleDataIO.md)
+默认值：[LocalDiskShuffleDataIO](shuffle/LocalDiskShuffleDataIO.md)
 
-Used when:
+以下情况会使用：
 
-* `ShuffleDataIOUtils` is requested to [loadShuffleDataIO](shuffle/ShuffleDataIOUtils.md#loadShuffleDataIO)
+* 调用 `ShuffleDataIOUtils` 的 [loadShuffleDataIO](shuffle/ShuffleDataIOUtils.md#loadShuffleDataIO) 时
 
 ### <span id="SHUFFLE_CHECKSUM_ENABLED"> checksum.enabled { #spark.shuffle.checksum.enabled }
 
 **spark.shuffle.checksum.enabled**
 
-Controls checksuming of shuffle data.
-If enabled, Spark will calculate the checksum values for each partition data within the map output file and store the values in a checksum file on the disk.
-When there's shuffle data corruption detected, Spark will try to diagnose the cause (e.g., network issue, disk issue, etc.) of the corruption by using the checksum file.
+控制是否对 shuffle 数据计算校验和。
+启用后，Spark 会为 map 输出文件中每个分区的数据计算校验和，并把这些值存放在磁盘上的校验和文件中。
+检测到 shuffle 数据损坏时，Spark 会借助校验和文件尝试诊断损坏的原因（例如网络问题、磁盘问题等）。
 
-Default: `true`
+默认值：`true`
 
 ### compress { #spark.shuffle.compress }
 
 **spark.shuffle.compress**
 
-Enables compressing shuffle output when stored
+启用后，shuffle 输出在存储时会被压缩
 
-Default: `true`
+默认值：`true`
 
 ### <span id="SHUFFLE_DETECT_CORRUPT"> detectCorrupt { #spark.shuffle.detectCorrupt }
 
 **spark.shuffle.detectCorrupt**
 
-Controls corruption detection in fetched blocks
+控制是否检查已拉取的数据块有无损坏
 
-Default: `true`
+默认值：`true`
 
-Used when:
+以下情况会使用：
 
-* `BlockStoreShuffleReader` is requested to [read combined records for a reduce task](shuffle/BlockStoreShuffleReader.md#read)
+* 请求 `BlockStoreShuffleReader` [为 reduce 任务读取合并后的记录](shuffle/BlockStoreShuffleReader.md#read)时
 
 ### <span id="SHUFFLE_DETECT_CORRUPT_MEMORY"> detectCorrupt.useExtraMemory { #spark.shuffle.detectCorrupt.useExtraMemory }
 
 **spark.shuffle.detectCorrupt.useExtraMemory**
 
-If enabled, part of a compressed/encrypted stream will be de-compressed/de-crypted by using extra memory to detect early corruption. Any `IOException` thrown will cause the task to be retried once and if it fails again with same exception, then `FetchFailedException` will be thrown to retry previous stage
+启用后，会借助额外的内存对压缩/加密流的一部分进行解压/解密，以便尽早发现损坏。抛出的任何 `IOException` 都会使任务重试一次；如果再次因同样的异常失败，就会抛出 `FetchFailedException`，以重试上一个阶段
 
-Default: `false`
+默认值：`false`
 
-Used when:
+以下情况会使用：
 
-* `BlockStoreShuffleReader` is requested to [read combined records for a reduce task](shuffle/BlockStoreShuffleReader.md#read)
+* 请求 `BlockStoreShuffleReader` [为 reduce 任务读取合并后的记录](shuffle/BlockStoreShuffleReader.md#read)时
 
 ### file.buffer { #spark.shuffle.file.buffer }
 
 **spark.shuffle.file.buffer**
 
-Size of the in-memory buffer for each shuffle file output stream, in KiB unless otherwise specified. These buffers reduce the number of disk seeks and system calls made in creating intermediate shuffle files.
+每个 shuffle 文件输出流的内存缓冲区大小，除非另行指定，否则单位为 KiB。这些缓冲区可以减少创建 shuffle 中间文件时的磁盘寻道次数和系统调用次数。
 
-Default: `32k`
+默认值：`32k`
 
-Must be greater than `0` and less than or equal to `2097151` (`(Integer.MAX_VALUE - 15) / 1024`)
+必须大于 `0`，且小于等于 `2097151`（`(Integer.MAX_VALUE - 15) / 1024`）
 
-Used when the following are created:
+创建以下对象时会使用：
 
 * [BypassMergeSortShuffleWriter](shuffle/BypassMergeSortShuffleWriter.md)
 * [ShuffleExternalSorter](shuffle/ShuffleExternalSorter.md)
@@ -592,232 +592,232 @@ Used when the following are created:
 
 **spark.shuffle.manager**
 
-A fully-qualified class name or the alias of the [ShuffleManager](shuffle/ShuffleManager.md) in a Spark application
+Spark 应用程序中 [ShuffleManager](shuffle/ShuffleManager.md) 的全限定类名或别名
 
-Default: `sort`
+默认值：`sort`
 
-Supported aliases:
+支持的别名：
 
 * `sort`
 * `tungsten-sort`
 
-Used when `SparkEnv` object is requested to [create a "base" SparkEnv for a driver or an executor](SparkEnv.md#create)
+请求 `SparkEnv` 对象[为 driver 或 executor 创建“基础” SparkEnv](SparkEnv.md#create) 时会使用
 
 ### <span id="SHUFFLE_MAP_OUTPUT_PARALLEL_AGGREGATION_THRESHOLD"> mapOutput.parallelAggregationThreshold { #spark.shuffle.mapOutput.parallelAggregationThreshold }
 
 **spark.shuffle.mapOutput.parallelAggregationThreshold**
 
-**(internal)** Multi-thread is used when the number of mappers * shuffle partitions is greater than or equal to this threshold. Note that the actual parallelism is calculated by number of mappers * shuffle partitions / this threshold + 1, so this threshold should be positive.
+**（内部）** 当 mapper 数 * shuffle 分区数大于或等于这个阈值时，会使用多线程。注意，实际的并行度按 mapper 数 * shuffle 分区数 / 这个阈值 + 1 计算，所以这个阈值应该为正数。
 
-Default: `10000000`
+默认值：`10000000`
 
-Used when:
+以下情况会使用：
 
-* `MapOutputTrackerMaster` is requested for the [statistics of a ShuffleDependency](scheduler/MapOutputTrackerMaster.md#getStatistics)
+* 从 `MapOutputTrackerMaster` 获取 [ShuffleDependency 的统计信息](scheduler/MapOutputTrackerMaster.md#getStatistics)时
 
 ### <span id="SHUFFLE_MIN_NUM_PARTS_TO_HIGHLY_COMPRESS"> minNumPartitionsToHighlyCompress { #spark.shuffle.minNumPartitionsToHighlyCompress }
 
 **spark.shuffle.minNumPartitionsToHighlyCompress**
 
-**(internal)** Minimum number of partitions (threshold) for `MapStatus` utility to prefer a [HighlyCompressedMapStatus](scheduler/MapStatus.md#HighlyCompressedMapStatus) (over [CompressedMapStatus](scheduler/MapStatus.md#CompressedMapStatus)) (for [ShuffleWriters](shuffle/ShuffleWriter.md)).
+**（内部）** `MapStatus` 工具优先选用 [HighlyCompressedMapStatus](scheduler/MapStatus.md#HighlyCompressedMapStatus)（而不是 [CompressedMapStatus](scheduler/MapStatus.md#CompressedMapStatus)）的最小分区数（阈值）（用于 [ShuffleWriter](shuffle/ShuffleWriter.md)）。
 
-Default: `2000`
+默认值：`2000`
 
-Must be a positive integer (above `0`)
+必须是正整数（大于 `0`）
 
 ### <span id="PUSH_BASED_SHUFFLE_ENABLED"> push.enabled { #spark.shuffle.push.enabled }
 
 **spark.shuffle.push.enabled**
 
-Enables [Push-Based Shuffle](./push-based-shuffle.md) on the client side
+在客户端启用[基于推送的 Shuffle](./push-based-shuffle.md)
 
-Default: `false`
+默认值：`false`
 
-Works in conjunction with the server side flag `spark.shuffle.push.server.mergedShuffleFileManagerImpl` which needs to be set with the appropriate `org.apache.spark.network.shuffle.MergedShuffleFileManager` implementation for push-based shuffle to be enabled
+需要与服务端标志 `spark.shuffle.push.server.mergedShuffleFileManagerImpl` 配合使用：必须把后者设置为合适的 `org.apache.spark.network.shuffle.MergedShuffleFileManager` 实现，才能启用基于推送的 shuffle
 
-Used when:
+以下情况会使用：
 
-* `Utils` utility is used to [determine whether push-based shuffle is enabled or not](Utils.md#isPushBasedShuffleEnabled)
+* 使用 `Utils` 工具[判断是否启用了基于推送的 shuffle](Utils.md#isPushBasedShuffleEnabled)时
 
 ### <span id="SHUFFLE_HOST_LOCAL_DISK_READING_ENABLED"> readHostLocalDisk { #spark.shuffle.readHostLocalDisk }
 
 **spark.shuffle.readHostLocalDisk**
 
-If enabled (with [spark.shuffle.useOldFetchProtocol](#spark.shuffle.useOldFetchProtocol) disabled and [spark.shuffle.service.enabled](external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) enabled), shuffle blocks requested from those block managers which are running on the same host are read from the disk directly instead of being fetched as remote blocks over the network.
+启用后（同时关闭 [spark.shuffle.useOldFetchProtocol](#spark.shuffle.useOldFetchProtocol)、启用 [spark.shuffle.service.enabled](external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled)），向运行在同一主机上的 block manager 请求的 shuffle 数据块会直接从磁盘读取，而不是作为远程数据块通过网络拉取。
 
-Default: `true`
+默认值：`true`
 
 ### <span id="SHUFFLE_REGISTRATION_MAX_ATTEMPTS"> registration.maxAttempts { #spark.shuffle.registration.maxAttempts }
 
 **spark.shuffle.registration.maxAttempts**
 
-How many attempts to [register a BlockManager with External Shuffle Service](storage/BlockManager.md#registerWithExternalShuffleServer)
+[向外部 Shuffle 服务注册 BlockManager](storage/BlockManager.md#registerWithExternalShuffleServer) 的尝试次数
 
-Default: `3`
+默认值：`3`
 
-Used when `BlockManager` is requested to [register with External Shuffle Server](storage/BlockManager.md#registerWithExternalShuffleServer)
+请求 `BlockManager` [向外部 Shuffle 服务器注册](storage/BlockManager.md#registerWithExternalShuffleServer)时会使用
 
 ### <span id="SHUFFLE_SORT_BYPASS_MERGE_THRESHOLD"> sort.bypassMergeThreshold { #spark.shuffle.sort.bypassMergeThreshold }
 
 **spark.shuffle.sort.bypassMergeThreshold**
 
-Maximum number of reduce partitions below which [SortShuffleManager](shuffle/SortShuffleManager.md) avoids merge-sorting data for no map-side aggregation
+reduce 分区数的上限：低于这个值且没有 map 端聚合时，[SortShuffleManager](shuffle/SortShuffleManager.md) 会避免对数据做归并排序
 
-Default: `200`
+默认值：`200`
 
-Used when:
+以下情况会使用：
 
-* `SortShuffleWriter` utility is used to [shouldBypassMergeSort](shuffle/SortShuffleWriter.md#shouldBypassMergeSort)
-* `ShuffleExchangeExec` ([Spark SQL]({{ book.spark_sql }}/physical-operators/ShuffleExchangeExec)) physical operator is requested to `prepareShuffleDependency`
+* 使用 `SortShuffleWriter` 工具执行 [shouldBypassMergeSort](shuffle/SortShuffleWriter.md#shouldBypassMergeSort) 时
+* 调用 `ShuffleExchangeExec`（[Spark SQL]({{ book.spark_sql }}/physical-operators/ShuffleExchangeExec)）物理算子的 `prepareShuffleDependency` 时
 
 ### spill.initialMemoryThreshold { #spark.shuffle.spill.initialMemoryThreshold }
 
 **spark.shuffle.spill.initialMemoryThreshold**
 
-Initial threshold for the size of an in-memory collection
+内存中集合大小的初始阈值
 
-Default: 5MB
+默认值：5MB
 
-Used by [Spillable](shuffle/Spillable.md#initialMemoryThreshold)
+由 [Spillable](shuffle/Spillable.md#initialMemoryThreshold) 使用
 
 ### <span id="SHUFFLE_SPILL_NUM_ELEMENTS_FORCE_SPILL_THRESHOLD"> spill.numElementsForceSpillThreshold { #spark.shuffle.spill.numElementsForceSpillThreshold }
 
 **spark.shuffle.spill.numElementsForceSpillThreshold**
 
-**(internal)** The maximum number of elements in memory before forcing the shuffle sorter to spill.
+**（内部）** 强制 shuffle 排序器溢写之前，内存中元素的最大数量。
 
-Default: `Integer.MAX_VALUE`
+默认值：`Integer.MAX_VALUE`
 
-The default value is to never force the sorter to spill, until Spark reaches some limitations, like the max page size limitation for the pointer array in the sorter.
+默认值意味着不会主动强制排序器溢写，只有当 Spark 触及某些限制时才会溢写，例如排序器中指针数组的最大页大小限制。
 
-Used when:
+以下情况会使用：
 
-* [ShuffleExternalSorter](shuffle/ShuffleExternalSorter.md) is created
-* [Spillable](shuffle/Spillable.md) is created
-* Spark SQL's `SortBasedAggregator` is requested for an `UnsafeKVExternalSorter`
-* Spark SQL's `ObjectAggregationMap` is requested to `dumpToExternalSorter`
-* Spark SQL's `UnsafeExternalRowSorter` is created
-* Spark SQL's `UnsafeFixedWidthAggregationMap` is requested for an `UnsafeKVExternalSorter`
+* 创建 [ShuffleExternalSorter](shuffle/ShuffleExternalSorter.md) 时
+* 创建 [Spillable](shuffle/Spillable.md) 时
+* 从 Spark SQL 的 `SortBasedAggregator` 获取 `UnsafeKVExternalSorter` 时
+* 调用 Spark SQL 的 `ObjectAggregationMap` 的 `dumpToExternalSorter` 时
+* 创建 Spark SQL 的 `UnsafeExternalRowSorter` 时
+* 从 Spark SQL 的 `UnsafeFixedWidthAggregationMap` 获取 `UnsafeKVExternalSorter` 时
 
 ### <span id="SHUFFLE_SYNC"> sync { #spark.shuffle.sync }
 
 **spark.shuffle.sync**
 
-Controls whether `DiskBlockObjectWriter` should force outstanding writes to disk while [committing a single atomic block](storage/DiskBlockObjectWriter.md#commitAndGet) (i.e. all operating system buffers should synchronize with the disk to ensure that all changes to a file are in fact recorded in the storage)
+控制 `DiskBlockObjectWriter` 在[提交单个原子数据块](storage/DiskBlockObjectWriter.md#commitAndGet)时，是否强制把未完成的写入刷到磁盘（即所有操作系统缓冲区都要与磁盘同步，以确保对文件的所有更改确实记录到了存储中）
 
-Default: `false`
+默认值：`false`
 
-Used when `BlockManager` is requested for a [DiskBlockObjectWriter](storage/BlockManager.md#getDiskWriter)
+从 `BlockManager` 获取 [DiskBlockObjectWriter](storage/BlockManager.md#getDiskWriter) 时会使用
 
 ### <span id="SHUFFLE_USE_OLD_FETCH_PROTOCOL"> useOldFetchProtocol { #spark.shuffle.useOldFetchProtocol }
 
 **spark.shuffle.useOldFetchProtocol**
 
-Whether to use the old protocol while doing the shuffle block fetching. It is only enabled while we need the compatibility in the scenario of new Spark version job fetching shuffle blocks from old version external shuffle service.
+拉取 shuffle 数据块时是否使用旧协议。只有当新版 Spark 的作业需要从旧版外部 shuffle 服务拉取 shuffle 数据块时，才为兼容而启用。
 
-Default: `false`
+默认值：`false`
 
 ## <span id="spark.speculation"> spark.speculation
 
-Controls [Speculative Execution of Tasks](speculative-execution-of-tasks.md)
+控制[任务推测执行](speculative-execution-of-tasks.md)
 
-Default: `false`
+默认值：`false`
 
 ## <span id="spark.speculation.interval"> spark.speculation.interval
 
-The time interval to use before checking for speculative tasks in [Speculative Execution of Tasks](speculative-execution-of-tasks.md).
+[任务推测执行](speculative-execution-of-tasks.md)中，检查推测任务之前使用的时间间隔。
 
-Default: `100ms`
+默认值：`100ms`
 
 ## <span id="spark.speculation.multiplier"> spark.speculation.multiplier
 
-Default: `1.5`
+默认值：`1.5`
 
 ## <span id="spark.speculation.quantile"> spark.speculation.quantile
 
-The percentage of tasks that has not finished yet at which to start speculation in [Speculative Execution of Tasks](speculative-execution-of-tasks.md).
+[任务推测执行](speculative-execution-of-tasks.md)中，尚未完成的任务占多少比例时开始推测。
 
-Default: `0.75`
+默认值：`0.75`
 
 ## <span id="spark.storage.blockManagerSlaveTimeoutMs"><span id="STORAGE_BLOCKMANAGER_SLAVE_TIMEOUT"> spark.storage.blockManagerSlaveTimeoutMs
 
-(in millis)
+（单位毫秒）
 
-Default: [spark.network.timeout](#NETWORK_TIMEOUT)
+默认值：[spark.network.timeout](#NETWORK_TIMEOUT)
 
 ## <span id="spark.storage.blockManagerTimeoutIntervalMs"><span id="STORAGE_BLOCKMANAGER_TIMEOUTINTERVAL"> spark.storage.blockManagerTimeoutIntervalMs
 
-(in millis)
+（单位毫秒）
 
-Default: `60s`
+默认值：`60s`
 
 ## <span id="spark.storage.localDiskByExecutors.cacheSize"><span id="STORAGE_LOCAL_DISK_BY_EXECUTORS_CACHE_SIZE"> spark.storage.localDiskByExecutors.cacheSize
 
-The max number of executors for which the local dirs are stored. This size is both applied for the driver and both for the executors side to avoid having an unbounded store. This cache will be used to avoid the network in case of fetching disk persisted RDD blocks or shuffle blocks (when [spark.shuffle.readHostLocalDisk](#spark.shuffle.readHostLocalDisk) is set) from the same host.
+最多缓存多少个 executor 的本地目录信息。这个大小同时适用于 driver 端和 executor 端，以免存储无限增长。从同一主机拉取持久化到磁盘的 RDD 数据块或 shuffle 数据块时（设置了 [spark.shuffle.readHostLocalDisk](#spark.shuffle.readHostLocalDisk) 时），会使用这个缓存来避免走网络。
 
-Default: `1000`
+默认值：`1000`
 
 ## <span id="spark.storage.replication.policy"> spark.storage.replication.policy
 
-Default: [RandomBlockReplicationPolicy](storage/RandomBlockReplicationPolicy.md)
+默认值：[RandomBlockReplicationPolicy](storage/RandomBlockReplicationPolicy.md)
 
 ## <span id="spark.storage.unrollMemoryThreshold"><span id="STORAGE_UNROLL_MEMORY_THRESHOLD"> spark.storage.unrollMemoryThreshold
 
-Initial memory threshold (in bytes) to unroll (materialize) a block to store in memory
+展开（物化）数据块以存入内存时的初始内存阈值（以字节为单位）
 
-Default: `1024 * 1024`
+默认值：`1024 * 1024`
 
-Must be at most the [total amount of memory available for storage](storage/MemoryStore.md#maxMemory)
+最多不能超过[可用于存储的内存总量](storage/MemoryStore.md#maxMemory)
 
-Used when:
+以下情况会使用：
 
-* `MemoryStore` is [created](storage/MemoryStore.md#unrollMemoryThreshold)
+* [创建](storage/MemoryStore.md#unrollMemoryThreshold) `MemoryStore` 时
 
 ## <span id="spark.submit.deployMode"><span id="DEPLOY_MODE"> spark.submit.deployMode
 
-* `client` (default)
+* `client`（默认）
 * `cluster`
 
 ## <span id="spark.task.cpus"><span id="CPUS_PER_TASK"> spark.task.cpus
 
-The number of CPU cores to schedule (_allocate_) to a task
+调度（_分配_）给一个任务的 CPU 核数
 
-Default: `1`
+默认值：`1`
 
-Used when:
+以下情况会使用：
 
-* `ExecutorAllocationManager` is [created](dynamic-allocation/ExecutorAllocationManager.md#tasksPerExecutorForFullParallelism)
-* `TaskSchedulerImpl` is [created](scheduler/TaskSchedulerImpl.md#CPUS_PER_TASK)
-* `AppStatusListener` is requested to [handle a SparkListenerEnvironmentUpdate event](status/AppStatusListener.md#onEnvironmentUpdate)
-* `SparkContext` utility is used to [create a TaskScheduler](SparkContext.md#createTaskScheduler)
-* `ResourceProfile` is requested to [getDefaultTaskResources](stage-level-scheduling/ResourceProfile.md#getDefaultTaskResources)
-* `LocalityPreferredContainerPlacementStrategy` is requested to `numExecutorsPending`
+* [创建](dynamic-allocation/ExecutorAllocationManager.md#tasksPerExecutorForFullParallelism) `ExecutorAllocationManager` 时
+* [创建](scheduler/TaskSchedulerImpl.md#CPUS_PER_TASK) `TaskSchedulerImpl` 时
+* 请求 `AppStatusListener` [处理 SparkListenerEnvironmentUpdate 事件](status/AppStatusListener.md#onEnvironmentUpdate)时
+* 使用 `SparkContext` 工具[创建 TaskScheduler](SparkContext.md#createTaskScheduler) 时
+* 调用 `ResourceProfile` 的 [getDefaultTaskResources](stage-level-scheduling/ResourceProfile.md#getDefaultTaskResources) 时
+* 调用 `LocalityPreferredContainerPlacementStrategy` 的 `numExecutorsPending` 时
 
 ## <span id="spark.task.maxDirectResultSize"><span id="TASK_MAX_DIRECT_RESULT_SIZE"> spark.task.maxDirectResultSize
 
-Maximum size of a task result (in bytes) to be sent to the driver as a [DirectTaskResult](scheduler/TaskResult.md#DirectTaskResult)
+以 [DirectTaskResult](scheduler/TaskResult.md#DirectTaskResult) 形式发送给 driver 的任务结果的大小上限（以字节为单位）
 
-Default: `1048576B` (`1L << 20`)
+默认值：`1048576B`（`1L << 20`）
 
-Used when:
+以下情况会使用：
 
-* `TaskRunner` is requested to [run a task](executor/TaskRunner.md#run) (and [decide on the type of a serialized task result](executor/TaskRunner.md#run-serializedResult))
+* 请求 `TaskRunner` [运行任务](executor/TaskRunner.md#run)（并[决定序列化任务结果的类型](executor/TaskRunner.md#run-serializedResult)）时
 
 ## <span id="spark.task.maxFailures"><span id="TASK_MAX_FAILURES"> spark.task.maxFailures
 
-Number of failures of a single task (of a [TaskSet](scheduler/TaskSet.md)) before giving up on the entire `TaskSet` and then the job
+（某个 [TaskSet](scheduler/TaskSet.md) 中）单个任务的失败次数达到多少时，放弃整个 `TaskSet`，进而放弃作业
 
-Default: `4`
+默认值：`4`
 
 ## <span id="spark.plugins"> spark.plugins
 
-A comma-separated list of class names implementing [org.apache.spark.api.plugin.SparkPlugin](plugins/SparkPlugin.md) to load into a Spark application.
+逗号分隔的类名列表，这些类实现了 [org.apache.spark.api.plugin.SparkPlugin](plugins/SparkPlugin.md)，会被加载到 Spark 应用程序中。
 
-Default: `(empty)`
+默认值：`(empty)`
 
-Since: `3.0.0`
+起始版本：`3.0.0`
 
-Set when [SparkContext](SparkContext.md) is created
+在 [SparkContext](SparkContext.md) 创建时设置
 
 ## <span id="spark.plugins.defaultList"> spark.plugins.defaultList
 
@@ -825,9 +825,9 @@ FIXME
 
 ## <span id="spark.ui.showConsoleProgress"><span id="UI_SHOW_CONSOLE_PROGRESS"> spark.ui.showConsoleProgress
 
-Controls whether to enable [ConsoleProgressBar](ConsoleProgressBar.md) and show the progress bar in the console
+控制是否启用 [ConsoleProgressBar](ConsoleProgressBar.md)，在控制台中显示进度条
 
-Default: `false`
+默认值：`false`
 
 <!---
 ## Review Me

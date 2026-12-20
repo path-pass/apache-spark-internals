@@ -9,12 +9,12 @@ hide:
 # {{ book.title }} 内部原理（Apache Spark {{ spark.version }}） { #the-internals-of-spark-core-apache-spark-420 }
 
 !!! info "关于本中文版"
-    本书是 [Jacek Laskowski](https://www.linkedin.com/in/jaceklaskowski) 所著在线书 [The Internals of Spark Core](https://books.japila.pl/apache-spark-internals/) 的中文翻译，原书源码见 [japila-books/apache-spark-internals](https://github.com/japila-books/apache-spark-internals)，依 [Apache License 2.0](https://github.com/path-pass/apache-spark-internals/blob/main/LICENSE) 发布。以下"我"均指原作者。
+    本书是 [Jacek Laskowski](https://www.linkedin.com/in/jaceklaskowski) 所著在线书 [The Internals of Spark Core](https://books.japila.pl/apache-spark-internals/) 的中文翻译，原书源码见 [japila-books/apache-spark-internals](https://github.com/japila-books/apache-spark-internals)，依 [Apache License 2.0](https://github.com/path-pass/apache-spark-internals/blob/main/LICENSE) 发布。以下“我”均指原作者。
 
-欢迎阅读在线书 **{{ book.title }} 内部原理**!🤙
+欢迎阅读在线书 **{{ book.title }} 内部原理**！🤙
 
-我是 [Jacek Laskowski](https://www.linkedin.com/in/jaceklaskowski),
-一名自由职业的 Data(bricks) 工程师 🧱,
+我是 [Jacek Laskowski](https://www.linkedin.com/in/jaceklaskowski)，
+一名自由职业的 Data(bricks) 工程师 🧱，
 专注于
 [Apache Spark](https://books.japila.pl/apache-spark-internals/)（包括 [Spark SQL](https://books.japila.pl/spark-sql-internals/) 和 [Spark Structured Streaming](https://books.japila.pl/spark-structured-streaming-internals/)）、
 [Delta Lake](https://books.japila.pl/delta-lake-internals/)、

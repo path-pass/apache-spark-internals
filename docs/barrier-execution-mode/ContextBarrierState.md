@@ -1,46 +1,46 @@
 # ContextBarrierState
 
-`ContextBarrierState` represents the state of global sync of a [barrier stage](#barrierId) (with the [number of tasks](#numTasks)).
+`ContextBarrierState` 表示一个[屏障阶段](#barrierId)（及其[任务数](#numTasks)）的全局同步状态。
 
-`ContextBarrierState` is used by [BarrierCoordinator](BarrierCoordinator.md) to [handle RequestToSync messages](#handleRequest) (and to keep track of [active barrier stage attempts](BarrierCoordinator.md#states)).
+[BarrierCoordinator](BarrierCoordinator.md) 使用 `ContextBarrierState` 来[处理 RequestToSync 消息](#handleRequest)（并记录[活跃的屏障阶段尝试](BarrierCoordinator.md#states)）。
 
 ??? note "ContextBarrierState"
-    `ContextBarrierState` is a `private class` of [BarrierCoordinator](BarrierCoordinator.md).
+    `ContextBarrierState` 是 [BarrierCoordinator](BarrierCoordinator.md) 的一个 `private class`。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ContextBarrierState` takes the following to be created:
+创建 `ContextBarrierState` 需要以下参数：
 
 * [ContextBarrierId](#barrierId)
-* <span id="numTasks"> Number of Tasks (of a barrier stage)
+* <span id="numTasks"> 屏障阶段的任务数
 
-`ContextBarrierState` is created when:
+以下情况会创建 `ContextBarrierState`：
 
-* `BarrierCoordinator` is requested to [handle a RequestToSync message](BarrierCoordinator.md#receiveAndReply) for a new stage and stage attempt IDs
+* `BarrierCoordinator` [处理 RequestToSync 消息](BarrierCoordinator.md#receiveAndReply)，且消息对应一组新的阶段 ID 和阶段尝试 ID 时
 
-### Barrier Stage Attempt (ContextBarrierId) { #barrierId }
+### 屏障阶段尝试（ContextBarrierId） { #barrierId }
 
-`ContextBarrierState` is given a `ContextBarrierId` (of a barrier stage) when [created](#creating-instance).
+[创建](#creating-instance) `ContextBarrierState` 时，需要传入某个屏障阶段的 `ContextBarrierId`。
 
-The `ContextBarrierId` uniquely identifies a barrier stage by the stage and stage attempt IDs.
+`ContextBarrierId` 通过阶段 ID 和阶段尝试 ID 唯一标识一个屏障阶段。
 
-## Barrier Epoch { #barrierEpoch }
+## 屏障轮次 { #barrierEpoch }
 
-`ContextBarrierState` initializes `barrierEpoch` counter to be `0` when [created](#creating-instance).
+[创建](#creating-instance) `ContextBarrierState` 时，会把 `barrierEpoch` 计数器初始化为 `0`。
 
-## Barrier Tasks { #requesters }
+## 屏障任务 { #requesters }
 
 ```scala
 requesters: ArrayBuffer[RpcCallContext]
 ```
 
-`requesters` is a registry of `RpcCallContext`s of the barrier tasks (of a [barrier stage attempt](#barrierId)) pending a reply.
+`requesters` 是一个注册表，保存某次[屏障阶段尝试](#barrierId)中所有正在等待回复的屏障任务的 `RpcCallContext`。
 
-It is only when the number of `RpcCallContext`s in the `requesters` reaches the [number of tasks](#numTasks) expected (while [handling RequestToSync requests](#handleRequest)) that this `ContextBarrierState` is considered finished successfully.
+在[处理 RequestToSync 请求](#handleRequest)时，只有当 `requesters` 中 `RpcCallContext` 的数量达到预期的[任务数](#numTasks)，这个 `ContextBarrierState` 才被视为成功完成。
 
-`ContextBarrierState` initializes `requesters` when [created](#creating-instance) to be of [number of tasks](#numTasks) size.
+[创建](#creating-instance) `ContextBarrierState` 时，会把 `requesters` 初始化为[任务数](#numTasks)大小。
 
-A new `RpcCallContext` of a barrier task is added in [handleRequest](#handleRequest) only when the epoch of the barrier task matches the current [barrierEpoch](#barrierEpoch).
+只有当屏障任务的轮次与当前的 [barrierEpoch](#barrierEpoch) 一致时，[handleRequest](#handleRequest) 才会添加该屏障任务新的 `RpcCallContext`。
 
 ## TimerTask { #timerTask }
 
@@ -48,46 +48,46 @@ A new `RpcCallContext` of a barrier task is added in [handleRequest](#handleRequ
 timerTask: TimerTask
 ```
 
-`ContextBarrierState` uses a `TimerTask` ([Java]({{ java.api }}/java/util/TimerTask.html)) to ensure that a `barrier()` call can time out.
+`ContextBarrierState` 使用一个 `TimerTask`（[Java]({{ java.api }}/java/util/TimerTask.html)）来确保 `barrier()` 调用可以超时。
 
-`ContextBarrierState` creates a `TimerTask` ([Java]({{ java.api }}/java/util/TimerTask.html)) when requested to [initTimerTask](#initTimerTask) when requested to [handle a RequestToSync message](#handleRequest) for the first global sync message received (when the [requesters](#requesters) is empty). The `TimerTask` is then immediately scheduled to be executed after [spark.barrier.sync.timeout](../configuration-properties.md#spark.barrier.sync.timeout).
+收到第一条全局同步消息时（[requesters](#requesters) 为空），`ContextBarrierState` 会在[处理 RequestToSync 消息](#handleRequest)的过程中调用 [initTimerTask](#initTimerTask)，创建一个 `TimerTask`（[Java]({{ java.api }}/java/util/TimerTask.html)）。随后立即调度这个 `TimerTask`，使其在 [spark.barrier.sync.timeout](../configuration-properties.md#spark.barrier.sync.timeout) 之后执行。
 
 !!! note "spark.barrier.sync.timeout"
-    Since [spark.barrier.sync.timeout](../configuration-properties.md#spark.barrier.sync.timeout) defaults to `365d` (1 year), the `TimerTask` will run only after one year.
+    由于 [spark.barrier.sync.timeout](../configuration-properties.md#spark.barrier.sync.timeout) 默认是 `365d`（1 年），这个 `TimerTask` 要到一年之后才会运行。
 
-The `TimerTask` is stopped in [cancelTimerTask](#cancelTimerTask).
+[cancelTimerTask](#cancelTimerTask) 会停止这个 `TimerTask`。
 
-## Initializing TimerTask { #initTimerTask }
+## 初始化 TimerTask { #initTimerTask }
 
 ```scala
 initTimerTask(
   state: ContextBarrierState): Unit
 ```
 
-`initTimerTask` creates a new `TimerTask` ([Java]({{ java.api }}/java/util/TimerTask.html)) that, when executed, sends a `SparkException` to all the [requesters](#requesters) with the following message followed by [cleanupBarrierStage](BarrierCoordinator.md#cleanupBarrierStage) for this [ContextBarrierId](#barrierId).
+`initTimerTask` 创建一个新的 `TimerTask`（[Java]({{ java.api }}/java/util/TimerTask.html)），它执行时会向所有 [requesters](#requesters) 发送一个带有以下消息的 `SparkException`，随后对这个 [ContextBarrierId](#barrierId) 执行 [cleanupBarrierStage](BarrierCoordinator.md#cleanupBarrierStage)。
 
 ```text
 The coordinator didn't get all barrier sync requests
 for barrier epoch [barrierEpoch] from [barrierId] within [timeoutInSecs] second(s).
 ```
 
-The `TimerTask` is made available as [timerTask](#timerTask).
+可以通过 [timerTask](#timerTask) 访问这个 `TimerTask`。
 
 ---
 
-`initTimerTask` is used when:
+以下情况会使用 `initTimerTask`：
 
-* `ContextBarrierState` is requested to [handle a RequestToSync message](#handleRequest) (for the first global sync message received when the [requesters](#requesters) is empty)
+* `ContextBarrierState` [处理 RequestToSync 消息](#handleRequest)时（针对收到的第一条全局同步消息，此时 [requesters](#requesters) 为空）
 
-## messages
+## messages { #messages }
 
-`ContextBarrierState` initializes `messages` registry of messages from all [numTasks](#numTasks) barrier tasks (of a [barrier stage attempt](#barrierId)) when [created](#creating-instance).
+[创建](#creating-instance) `ContextBarrierState` 时，会初始化 `messages` 注册表，用于保存（某个[屏障阶段尝试](#barrierId)中）全部 [numTasks](#numTasks) 个屏障任务发来的消息。
 
-`messages` registry is empty.
+`messages` 注册表初始为空。
 
-A new message is registered (_added_) when [handling a RequestToSync request](#handleRequest).
+[处理 RequestToSync 请求](#handleRequest)时，会注册（_添加_）一条新消息。
 
-## Handling RequestToSync Message { #handleRequest }
+## 处理 RequestToSync 消息 { #handleRequest }
 
 ```scala
 handleRequest(
@@ -95,52 +95,52 @@ handleRequest(
   request: RequestToSync): Unit
 ```
 
-`handleRequest` makes sure that the [RequestMethod](RequestMethod.md) (of the given [RequestToSync](RequestToSync.md)) is consistent across barrier tasks (using [requestMethods](#requestMethods) registry).
+`handleRequest` 通过 [requestMethods](#requestMethods) 注册表，确保各屏障任务发来的 [RequestToSync](RequestToSync.md) 使用相同的 [RequestMethod](RequestMethod.md)。
 
-`handleRequest` asserts that the [number of tasks](RequestToSync.md#numTasks) is this [numTasks](#numTasks), and so consistent across barrier tasks. Otherwise, `handleRequest` reports `IllegalArgumentException`:
+`handleRequest` 断言请求中的[任务数](RequestToSync.md#numTasks)等于当前的 [numTasks](#numTasks)，以确保各屏障任务报告的任务数一致。否则，`handleRequest` 会报告 `IllegalArgumentException`：
 
 ```text
 Number of tasks of [barrierId] is [numTasks] from Task [taskId], previously it was [numTasks].
 ```
 
-`handleRequest` prints out the following INFO message to the logs (with the [ContextBarrierId](#barrierId) and [barrierEpoch](#barrierEpoch)):
+`handleRequest` 会记录如下 INFO 日志（带有 [ContextBarrierId](#barrierId) 和 [barrierEpoch](#barrierEpoch)）：
 
 ```text
 Current barrier epoch for [barrierId] is [barrierEpoch].
 ```
 
-For the first sync message received ([requesters](#requesters) is empty), `handleRequest` [initializes the TimerTask](#initTimerTask) and schedules it for execution after the [timeoutInSecs](BarrierCoordinator.md#timeoutInSecs).
+对于收到的第一条同步消息（[requesters](#requesters) 为空），`handleRequest` 会[初始化 TimerTask](#initTimerTask)，并调度它在 [timeoutInSecs](BarrierCoordinator.md#timeoutInSecs) 之后执行。
 
-!!! note "Timeout"
-    Starting the [timerTask](#timerTask) ensures that a sync may eventually time out (after a configured delay).
+!!! note "超时"
+    启动 [timerTask](#timerTask) 确保同步最终有可能超时（在配置的延迟之后）。
 
-`handleRequest` registers the given `requester` in the [requesters](#requesters).
+`handleRequest` 把给定的 `requester` 注册到 [requesters](#requesters) 中。
 
-`handleRequest` registers the [message](RequestToSync.md#message) of the [RequestToSync](RequestToSync.md) in the [messages](#messages) for the [partitionId](RequestToSync.md#partitionId).
+`handleRequest` 把 [RequestToSync](RequestToSync.md) 的[消息](RequestToSync.md#message)按 [partitionId](RequestToSync.md#partitionId) 注册到 [messages](#messages) 中。
 
-`handleRequest` prints out the following INFO message to the logs:
+`handleRequest` 会记录如下 INFO 日志：
 
 ```text
 Barrier sync epoch [barrierEpoch] from [barrierId] received update from Task taskId,
 current progress: [requesters]/[numTasks].
 ```
 
-### Updates from All Barrier Tasks Received
+### 已收到所有屏障任务的更新 { #updates-from-all-barrier-tasks-received }
 
-When the barrier sync received updates from all barrier tasks (i.e., the number of [requesters](#requesters) is the [numTasks](#numTasks)), `handleRequest` replies back to all the [requesters](#requesters) with the [messages](#messages).
+在屏障同步中收到所有屏障任务的更新后（即 [requesters](#requesters) 的数量等于 [numTasks](#numTasks)），`handleRequest` 会用 [messages](#messages) 回复所有 [requesters](#requesters)。
 
-`handleRequest` prints out the following INFO message to the logs:
+`handleRequest` 会记录如下 INFO 日志：
 
 ```text
 Barrier sync epoch [barrierEpoch] from [barrierId] received all updates from tasks,
 finished successfully.
 ```
 
-`handleRequest` increments the [barrierEpoch](#barrierEpoch), clears the [requesters](#requesters) and the [requestMethods](#requestMethods), and then [cancelTimerTask](#cancelTimerTask).
+`handleRequest` 将 [barrierEpoch](#barrierEpoch) 加一，清空 [requesters](#requesters) 和 [requestMethods](#requestMethods)，然后执行 [cancelTimerTask](#cancelTimerTask)。
 
 ---
 
-In case of the [epoch](RequestToSync.md#epoch) of the given [RequestToSync](RequestToSync.md) being different from this [barrierEpoch](#barrierEpoch), `handleRequest` sends back a failure message (with a `SparkException`) to the given `requester`:
+如果给定 [RequestToSync](RequestToSync.md) 的 [epoch](RequestToSync.md#epoch) 与当前的 [barrierEpoch](#barrierEpoch) 不同，`handleRequest` 会向给定的 `requester` 发回一条失败消息（带有 `SparkException`）：
 
 ```text
 The request to sync of [barrierId] with barrier epoch [barrierEpoch] has already finished.
@@ -149,21 +149,21 @@ Maybe task [taskId] is not properly killed.
 
 ---
 
-In case of different [RequestMethod](RequestMethod.md)s (in [requestMethods](#requestMethods) registry), `handleRequest` sends back a failure message to the [requesters](#requesters) (incl. the given `requester`):
+如果 [requestMethods](#requestMethods) 注册表中存在多种 [RequestMethod](RequestMethod.md)，`handleRequest` 会向 [requesters](#requesters)（包括给定的 `requester`）发回一条失败消息：
 
 ```text
 Different barrier sync types found for the sync [barrierId]: [requestMethods].
 Please use the same barrier sync type within a single sync.
 ```
 
-`handleRequest` [clear](#clear).
+`handleRequest` 执行 [clear](#clear)。
 
 ---
 
-`handleRequest` is used when:
+以下情况会使用 `handleRequest`：
 
-* `BarrierCoordinator` is requested to [handle a RequestToSync message](BarrierCoordinator.md#receiveAndReply)
+* `BarrierCoordinator` [处理 RequestToSync 消息](BarrierCoordinator.md#receiveAndReply)时
 
-## Logging
+## 日志 { #logging }
 
-`ContextBarrierState` is a private class of [BarrierCoordinator](BarrierCoordinator.md) and logging is configured using the logger of [BarrierCoordinator](BarrierCoordinator.md#logging).
+`ContextBarrierState` 是 [BarrierCoordinator](BarrierCoordinator.md) 的私有类，日志通过 [BarrierCoordinator](BarrierCoordinator.md#logging) 的 logger 来配置。

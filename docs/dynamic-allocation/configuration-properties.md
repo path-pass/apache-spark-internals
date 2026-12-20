@@ -1,101 +1,101 @@
-# Spark Configuration Properties
+# Spark 配置属性 { #spark-configuration-properties }
 
-## spark.dynamicAllocation
+## spark.dynamicAllocation { #sparkdynamicallocation }
 
-### <span id="spark.dynamicAllocation.cachedExecutorIdleTimeout"><span id="DYN_ALLOCATION_CACHED_EXECUTOR_IDLE_TIMEOUT"> cachedExecutorIdleTimeout
+### <span id="spark.dynamicAllocation.cachedExecutorIdleTimeout"><span id="DYN_ALLOCATION_CACHED_EXECUTOR_IDLE_TIMEOUT"> cachedExecutorIdleTimeout { #cachedexecutoridletimeout }
 
 **spark.dynamicAllocation.cachedExecutorIdleTimeout**
 
-How long (in seconds) to keep blocks cached
+缓存数据块的保留时长（单位秒）
 
-Default: The largest value representable as an Int
+默认值：Int 能表示的最大值
 
-Must be >= `0`
+必须 >= `0`
 
-Used when:
+以下情况会使用：
 
-* `ExecutorMonitor` is [created](ExecutorMonitor.md#storageTimeoutNs)
-* `RDD` is requested to [localCheckpoint](../rdd/RDD.md#localCheckpoint) (simply to print out a WARN message)
+* [创建](ExecutorMonitor.md#storageTimeoutNs) `ExecutorMonitor` 时
+* 调用 `RDD` 的 [localCheckpoint](../rdd/RDD.md#localCheckpoint) 时（仅用于打印一条 WARN 消息）
 
-### <span id="spark.dynamicAllocation.enabled"><span id="DYN_ALLOCATION_ENABLED"> enabled
+### <span id="spark.dynamicAllocation.enabled"><span id="DYN_ALLOCATION_ENABLED"> enabled { #enabled }
 
 **spark.dynamicAllocation.enabled**
 
-Enables [Dynamic Allocation of Executors](index.md)
+启用 [Executor 动态分配](index.md)
 
-Default: `false`
+默认值：`false`
 
-Used when:
+以下情况会使用：
 
-* `BarrierJobAllocationFailed` is requested for [ERROR_MESSAGE_RUN_BARRIER_WITH_DYN_ALLOCATION](../barrier-execution-mode/BarrierJobAllocationFailed.md#ERROR_MESSAGE_RUN_BARRIER_WITH_DYN_ALLOCATION) (for reporting purposes)
-* `RDD` is requested to [localCheckpoint](../rdd/RDD.md#localCheckpoint) (for reporting purposes)
-* `SparkSubmitArguments` is requested to [loadEnvironmentArguments](../tools/spark-submit/SparkSubmitArguments.md#loadEnvironmentArguments) (for [validation](../tools/spark-submit/SparkSubmitArguments.md#validateSubmitArguments) purposes)
-* `Utils` is requested to [isDynamicAllocationEnabled](../Utils.md#isDynamicAllocationEnabled)
+* 从 `BarrierJobAllocationFailed` 获取 [ERROR_MESSAGE_RUN_BARRIER_WITH_DYN_ALLOCATION](../barrier-execution-mode/BarrierJobAllocationFailed.md#ERROR_MESSAGE_RUN_BARRIER_WITH_DYN_ALLOCATION) 时（用于报告）
+* 调用 `RDD` 的 [localCheckpoint](../rdd/RDD.md#localCheckpoint) 时（用于报告）
+* 调用 `SparkSubmitArguments` 的 [loadEnvironmentArguments](../tools/spark-submit/SparkSubmitArguments.md#loadEnvironmentArguments) 时（用于[校验](../tools/spark-submit/SparkSubmitArguments.md#validateSubmitArguments)）
+* 调用 `Utils` 的 [isDynamicAllocationEnabled](../Utils.md#isDynamicAllocationEnabled) 时
 
-### <span id="spark.dynamicAllocation.executorAllocationRatio"><span id="DYN_ALLOCATION_EXECUTOR_ALLOCATION_RATIO"> executorAllocationRatio
+### <span id="spark.dynamicAllocation.executorAllocationRatio"><span id="DYN_ALLOCATION_EXECUTOR_ALLOCATION_RATIO"> executorAllocationRatio { #executorallocationratio }
 
 **spark.dynamicAllocation.executorAllocationRatio**
 
-Default: `1.0`
+默认值：`1.0`
 
-Must be between `0` (exclusive) and `1.0` (inclusive)
+必须介于 `0`（不含）和 `1.0`（含）之间
 
-Used when:
+以下情况会使用：
 
-* `ExecutorAllocationManager` is [created](ExecutorAllocationManager.md#executorAllocationRatio)
+* [创建](ExecutorAllocationManager.md#executorAllocationRatio) `ExecutorAllocationManager` 时
 
-### <span id="spark.dynamicAllocation.executorIdleTimeout"><span id="DYN_ALLOCATION_EXECUTOR_IDLE_TIMEOUT"> executorIdleTimeout
+### <span id="spark.dynamicAllocation.executorIdleTimeout"><span id="DYN_ALLOCATION_EXECUTOR_IDLE_TIMEOUT"> executorIdleTimeout { #executoridletimeout }
 
 **spark.dynamicAllocation.executorIdleTimeout**
 
-Default: `60`
+默认值：`60`
 
-### <span id="spark.dynamicAllocation.initialExecutors"><span id="DYN_ALLOCATION_INITIAL_EXECUTORS"> initialExecutors
+### <span id="spark.dynamicAllocation.initialExecutors"><span id="DYN_ALLOCATION_INITIAL_EXECUTORS"> initialExecutors { #initialexecutors }
 
 **spark.dynamicAllocation.initialExecutors**
 
-Default: [spark.dynamicAllocation.minExecutors](#DYN_ALLOCATION_MIN_EXECUTORS)
+默认值：[spark.dynamicAllocation.minExecutors](#DYN_ALLOCATION_MIN_EXECUTORS)
 
-### <span id="spark.dynamicAllocation.maxExecutors"><span id="DYN_ALLOCATION_MAX_EXECUTORS"> maxExecutors
+### <span id="spark.dynamicAllocation.maxExecutors"><span id="DYN_ALLOCATION_MAX_EXECUTORS"> maxExecutors { #maxexecutors }
 
 **spark.dynamicAllocation.maxExecutors**
 
-Default: `Int.MaxValue`
+默认值：`Int.MaxValue`
 
-### <span id="spark.dynamicAllocation.minExecutors"><span id="DYN_ALLOCATION_MIN_EXECUTORS"> minExecutors
+### <span id="spark.dynamicAllocation.minExecutors"><span id="DYN_ALLOCATION_MIN_EXECUTORS"> minExecutors { #minexecutors }
 
 **spark.dynamicAllocation.minExecutors**
 
-Default: `0`
+默认值：`0`
 
-### <span id="spark.dynamicAllocation.schedulerBacklogTimeout"><span id="DYN_ALLOCATION_SCHEDULER_BACKLOG_TIMEOUT"> schedulerBacklogTimeout
+### <span id="spark.dynamicAllocation.schedulerBacklogTimeout"><span id="DYN_ALLOCATION_SCHEDULER_BACKLOG_TIMEOUT"> schedulerBacklogTimeout { #schedulerbacklogtimeout }
 
 **spark.dynamicAllocation.schedulerBacklogTimeout**
 
-(in seconds)
+（单位秒）
 
-Default: `1`
+默认值：`1`
 
-### <span id="spark.dynamicAllocation.shuffleTracking.enabled"><span id="DYN_ALLOCATION_SHUFFLE_TRACKING_ENABLED"> shuffleTracking.enabled
+### <span id="spark.dynamicAllocation.shuffleTracking.enabled"><span id="DYN_ALLOCATION_SHUFFLE_TRACKING_ENABLED"> shuffleTracking.enabled { #shuffletrackingenabled }
 
 **spark.dynamicAllocation.shuffleTracking.enabled**
 
-Default: `false`
+默认值：`false`
 
-Used when:
+以下情况会使用：
 
-* `ExecutorMonitor` is [created](ExecutorMonitor.md#shuffleTrackingEnabled)
+* [创建](ExecutorMonitor.md#shuffleTrackingEnabled) `ExecutorMonitor` 时
 
-### <span id="spark.dynamicAllocation.shuffleTracking.timeout"><span id="DYN_ALLOCATION_SHUFFLE_TRACKING_TIMEOUT"> shuffleTracking.timeout
+### <span id="spark.dynamicAllocation.shuffleTracking.timeout"><span id="DYN_ALLOCATION_SHUFFLE_TRACKING_TIMEOUT"> shuffleTracking.timeout { #shuffletrackingtimeout }
 
 **spark.dynamicAllocation.shuffleTracking.timeout**
 
-(in millis)
+（单位毫秒）
 
-Default: The largest value representable as an Int
+默认值：Int 能表示的最大值
 
-### <span id="spark.dynamicAllocation.sustainedSchedulerBacklogTimeout"><span id="DYN_ALLOCATION_SUSTAINED_SCHEDULER_BACKLOG_TIMEOUT"> sustainedSchedulerBacklogTimeout
+### <span id="spark.dynamicAllocation.sustainedSchedulerBacklogTimeout"><span id="DYN_ALLOCATION_SUSTAINED_SCHEDULER_BACKLOG_TIMEOUT"> sustainedSchedulerBacklogTimeout { #sustainedschedulerbacklogtimeout }
 
 **spark.dynamicAllocation.sustainedSchedulerBacklogTimeout**
 
-Default: [spark.dynamicAllocation.schedulerBacklogTimeout](#DYN_ALLOCATION_SCHEDULER_BACKLOG_TIMEOUT)
+默认值：[spark.dynamicAllocation.schedulerBacklogTimeout](#DYN_ALLOCATION_SCHEDULER_BACKLOG_TIMEOUT)

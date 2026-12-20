@@ -1,6 +1,6 @@
 # ExecutorAllocationListener
 
-`ExecutorAllocationListener` is a SparkListener.md[] that intercepts events about stages, tasks, and executors, i.e. onStageSubmitted, onStageCompleted, onTaskStart, onTaskEnd, onExecutorAdded, and onExecutorRemoved. Using the events [ExecutorAllocationManager](ExecutorAllocationManager.md) can manage the pool of dynamically managed executors.
+`ExecutorAllocationListener` 是一个 SparkListener.md[]，它拦截关于阶段、任务和 executor 的事件，即 onStageSubmitted、onStageCompleted、onTaskStart、onTaskEnd、onExecutorAdded 和 onExecutorRemoved。[ExecutorAllocationManager](ExecutorAllocationManager.md) 可以借助这些事件动态管理 executor 池。
 
-!!! note "Internal Class"
-    `ExecutorAllocationListener` is an internal class of [ExecutorAllocationManager](ExecutorAllocationManager.md) with full access to internal registries.
+!!! note "内部类"
+    `ExecutorAllocationListener` 是 [ExecutorAllocationManager](ExecutorAllocationManager.md) 的内部类，可以完全访问其内部注册表。

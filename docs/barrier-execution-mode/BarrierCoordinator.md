@@ -2,27 +2,27 @@
 title: BarrierCoordinator
 ---
 
-# Barrier Coordinator RPC Endpoint
+# 屏障协调器 RPC 端点 { #barrier-coordinator-rpc-endpoint }
 
-`BarrierCoordinator` is a [ThreadSafeRpcEndpoint](../rpc/RpcEndpoint.md#ThreadSafeRpcEndpoint) that is registered as **barrierSync** RPC Endpoint when `TaskSchedulerImpl` is requested to [maybeInitBarrierCoordinator](../scheduler/TaskSchedulerImpl.md#maybeInitBarrierCoordinator).
+`BarrierCoordinator` 是一个 [ThreadSafeRpcEndpoint](../rpc/RpcEndpoint.md#ThreadSafeRpcEndpoint)，在 `TaskSchedulerImpl` 执行 [maybeInitBarrierCoordinator](../scheduler/TaskSchedulerImpl.md#maybeInitBarrierCoordinator) 时注册为名为 **barrierSync** 的 RPC 端点。
 
-`BarrierCoordinator` is responsible for [handling RequestToSync messages](#receiveAndReply) to coordinate [Global Sync](BarrierTaskContext.md#runBarrier)s of barrier tasks (using [allGather](BarrierTaskContext.md#allGather) and [barrier](BarrierTaskContext.md#barrier) operators).
+`BarrierCoordinator` 负责[处理 RequestToSync 消息](#receiveAndReply)，以协调屏障任务的[全局同步](BarrierTaskContext.md#runBarrier)（通过 [allGather](BarrierTaskContext.md#allGather) 和 [barrier](BarrierTaskContext.md#barrier) 算子）。
 
-In other words, the driver sets up a `BarrierCoordinator` ([TaskSchedulerImpl](../scheduler/TaskSchedulerImpl.md#maybeInitBarrierCoordinator) precisely) upon startup that [BarrierTaskContext](BarrierTaskContext.md)s talk to using [RequestToSync](RequestToSync.md) messages. `BarrierCoordinator` tracks the number of tasks to wait for until a barrier stage is complete and a response can be sent back to the tasks to continue (that are [paused](BarrierTaskContext.md#barrier) for 365 days (!)).
+换句话说，driver 在启动时会创建一个 `BarrierCoordinator`（确切地说是 [TaskSchedulerImpl](../scheduler/TaskSchedulerImpl.md#maybeInitBarrierCoordinator) 创建的），各个 [BarrierTaskContext](BarrierTaskContext.md) 通过 [RequestToSync](RequestToSync.md) 消息与它通信。`BarrierCoordinator` 会跟踪还需等待多少个任务；屏障阶段完成后，就可以向这些任务发回响应，让它们继续执行（这些任务会被[暂停](BarrierTaskContext.md#barrier)长达 365 天（!））。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`BarrierCoordinator` takes the following to be created:
+创建 `BarrierCoordinator` 需要以下参数：
 
-* <span id="timeoutInSecs"> Timeout (seconds)
+* <span id="timeoutInSecs"> 超时时间（秒）
 * <span id="listenerBus"> [LiveListenerBus](../scheduler/LiveListenerBus.md)
 * <span id="rpcEnv"> [RpcEnv](../rpc/RpcEnv.md)
 
-`BarrierCoordinator` is created when:
+以下情况会创建 `BarrierCoordinator`：
 
-* `TaskSchedulerImpl` is requested to [maybeInitBarrierCoordinator](../scheduler/TaskSchedulerImpl.md#maybeInitBarrierCoordinator)
+* `TaskSchedulerImpl` 执行 [maybeInitBarrierCoordinator](../scheduler/TaskSchedulerImpl.md#maybeInitBarrierCoordinator) 时
 
-## Processing RequestToSync Messages (from Barrier Tasks) { #receiveAndReply }
+## 处理来自屏障任务的 RequestToSync 消息 { #receiveAndReply }
 
 ??? note "RpcEndpoint"
 
@@ -31,45 +31,45 @@ In other words, the driver sets up a `BarrierCoordinator` ([TaskSchedulerImpl](.
       context: RpcCallContext): PartialFunction[Any, Unit]
     ```
 
-    `receiveAndReply` is part of the [RpcEndpoint](../rpc/RpcEndpoint.md#receiveAndReply) abstraction.
+    `receiveAndReply` 是 [RpcEndpoint](../rpc/RpcEndpoint.md#receiveAndReply) 抽象的一部分。
 
-`receiveAndReply` handles [RequestToSync](RequestToSync.md) messages.
+`receiveAndReply` 处理 [RequestToSync](RequestToSync.md) 消息。
 
 ---
 
-Unless already registered, `receiveAndReply` registers a new `ContextBarrierId` (for the [stageId](RequestToSync.md#stageId) and the [stageAttemptId](RequestToSync.md#stageAttemptId)) in the [Barrier States](#states) registry.
+如果尚未注册，`receiveAndReply` 会在[屏障状态](#states)注册表中注册一个新的 `ContextBarrierId`（对应 [stageId](RequestToSync.md#stageId) 和 [stageAttemptId](RequestToSync.md#stageAttemptId)）。
 
-!!! note "Multiple Tasks and One BarrierCoordinator"
-    `receiveAndReply` handles [RequestToSync](RequestToSync.md) messages, one per task in a barrier stage.
-    Out of all the properties of `RequestToSync`, [numTasks](RequestToSync.md#numTasks), [stageId](RequestToSync.md#stageId) and [stageAttemptId](RequestToSync.md#stageAttemptId) are used.
+!!! note "多个任务与一个 BarrierCoordinator"
+    `receiveAndReply` 处理 [RequestToSync](RequestToSync.md) 消息，屏障阶段中的每个任务各发一条。
+    在 `RequestToSync` 的所有属性中，只用到了 [numTasks](RequestToSync.md#numTasks)、[stageId](RequestToSync.md#stageId) 和 [stageAttemptId](RequestToSync.md#stageAttemptId)。
 
-    The very first `RequestToSync` is used to register the [stageId](RequestToSync.md#stageId) and [stageAttemptId](RequestToSync.md#stageAttemptId) (as `ContextBarrierId`) with [numTasks](RequestToSync.md#numTasks).
+    收到第一条 `RequestToSync` 时，会把 [stageId](RequestToSync.md#stageId) 和 [stageAttemptId](RequestToSync.md#stageAttemptId) 组合成 `ContextBarrierId`，并连同 [numTasks](RequestToSync.md#numTasks) 一起注册。
 
-`receiveAndReply` finds the [ContextBarrierState](ContextBarrierState.md) for the stage and the stage attempt (in the [Barrier States](#states) registry) to [handle the RequestToSync](ContextBarrierState.md#handleRequest).
+`receiveAndReply` 在[屏障状态](#states)注册表中找到该阶段及该阶段尝试对应的 [ContextBarrierState](ContextBarrierState.md)，由它来[处理 RequestToSync](ContextBarrierState.md#handleRequest)。
 
-## Barrier States { #states }
+## 屏障状态 { #states }
 
 ```scala
 states: ConcurrentHashMap[ContextBarrierId, ContextBarrierState]
 ```
 
-`BarrierCoordinator` creates an empty `ConcurrentHashMap` ([Java]({{ java.api }}/java/util/concurrent/ConcurrentHashMap.html)) when [created](#creating-instance).
+[创建](#creating-instance) `BarrierCoordinator` 时，会同时创建一个空的 `ConcurrentHashMap`（[Java]({{ java.api }}/java/util/concurrent/ConcurrentHashMap.html)）。
 
-`states` registry is used to keep track of all the active barrier stage attempts and the corresponding internal [ContextBarrierState](ContextBarrierState.md).
+`states` 注册表用来记录所有活跃的屏障阶段尝试，以及对应的内部 [ContextBarrierState](ContextBarrierState.md)。
 
-`states` is used when:
+以下情况会使用 `states`：
 
-* [onStop](#onStop) to clean up
-* [cleanupBarrierStage](#cleanupBarrierStage) to remove a specific stage attempt
-* [receiveAndReply](#receiveAndReply) to handle [RequestToSync](RequestToSync.md) messages
+* [onStop](#onStop) 时用于清理
+* [cleanupBarrierStage](#cleanupBarrierStage) 时用于移除某个特定的阶段尝试
+* [receiveAndReply](#receiveAndReply) 时用于处理 [RequestToSync](RequestToSync.md) 消息
 
 ## SparkListener { #listener }
 
-`BarrierCoordinator` creates a [SparkListener](../SparkListener.md) when [created](#creating-instance).
+[创建](#creating-instance) `BarrierCoordinator` 时，会同时创建一个 [SparkListener](../SparkListener.md)。
 
-The `SparkListener` is used to [intercept SparkListenerStageCompleted events](#onStageCompleted).
+这个 `SparkListener` 用来[拦截 SparkListenerStageCompleted 事件](#onStageCompleted)。
 
-The `SparkListener` is [addToStatusQueue](../scheduler/LiveListenerBus.md#addToStatusQueue) upon [startup](#onStart) and [removed](../scheduler/LiveListenerBus.md#removeListener) at [stop](#onStop).
+这个 `SparkListener` 在[启动](#onStart)时通过 [addToStatusQueue](../scheduler/LiveListenerBus.md#addToStatusQueue) 注册，在[停止](#onStop)时被[移除](../scheduler/LiveListenerBus.md#removeListener)。
 
 ### onStageCompleted { #onStageCompleted }
 
@@ -80,19 +80,19 @@ The `SparkListener` is [addToStatusQueue](../scheduler/LiveListenerBus.md#addToS
       stageCompleted: SparkListenerStageCompleted): Unit
     ```
 
-    `onStageCompleted` is part of the [SparkListenerInterface](../SparkListenerInterface.md#onStageCompleted) abstraction.
+    `onStageCompleted` 是 [SparkListenerInterface](../SparkListenerInterface.md#onStageCompleted) 抽象的一部分。
 
-`onStageCompleted` [cleanupBarrierStage](#cleanupBarrierStage) for the stage and the attempt number (based on the given `SparkListenerStageCompleted`).
+`onStageCompleted` 从给定的 `SparkListenerStageCompleted` 中取出阶段及其尝试编号，然后对它们执行 [cleanupBarrierStage](#cleanupBarrierStage)。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.BarrierCoordinator` logger to see what happens inside.
+为 `org.apache.spark.BarrierCoordinator` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j2.properties`:
+在 `conf/log4j2.properties` 中添加以下内容：
 
 ```text
 logger.BarrierCoordinator.name = org.apache.spark.BarrierCoordinator
 logger.BarrierCoordinator.level = all
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见 [日志](../spark-logging.md)。

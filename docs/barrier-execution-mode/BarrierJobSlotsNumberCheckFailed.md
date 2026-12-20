@@ -6,22 +6,22 @@ code {
 
 # BarrierJobSlotsNumberCheckFailed
 
-`BarrierJobSlotsNumberCheckFailed` is a [BarrierJobAllocationFailed](BarrierJobAllocationFailed.md) with the following [exception message](BarrierJobAllocationFailed.md#message):
+`BarrierJobSlotsNumberCheckFailed` 是一种 [BarrierJobAllocationFailed](BarrierJobAllocationFailed.md)，其[异常消息](BarrierJobAllocationFailed.md#message)如下：
 
 ```text
 [SPARK-24819]: Barrier execution mode does not allow run a barrier stage that requires more slots than the total number of slots in the cluster currently.
 Please init a new cluster with more resources(e.g. CPU, GPU) or repartition the input RDD(s) to reduce the number of slots required to run this barrier stage.
 ```
 
-`BarrierJobSlotsNumberCheckFailed` can be thrown when `DAGScheduler` is requested to [handle a JobSubmitted event](../scheduler/DAGScheduler.md#handleJobSubmitted).
+`DAGScheduler` [处理 JobSubmitted 事件](../scheduler/DAGScheduler.md#handleJobSubmitted)时可能抛出 `BarrierJobSlotsNumberCheckFailed`。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`BarrierJobSlotsNumberCheckFailed` takes the following to be created:
+创建 `BarrierJobSlotsNumberCheckFailed` 需要以下参数：
 
-* <span id="requiredConcurrentTasks"> Required Concurrent Tasks (based on the [number of partitions](../rdd/RDD.md#getNumPartitions) of a [barrier RDD](../rdd/RDD.md#isBarrier))
-* <span id="maxConcurrentTasks"> Maximum Number of Concurrent Tasks (based on a [ResourceProfile](../stage-level-scheduling/ResourceProfile.md) used)
+* <span id="requiredConcurrentTasks"> 所需的并发任务数（取决于[屏障 RDD](../rdd/RDD.md#isBarrier) 的[分区数](../rdd/RDD.md#getNumPartitions)）
+* <span id="maxConcurrentTasks"> 最大并发任务数（取决于所使用的 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md)）
 
-`BarrierJobSlotsNumberCheckFailed` is created when:
+以下情况会创建 `BarrierJobSlotsNumberCheckFailed`：
 
-* `SparkCoreErrors` is requested to [numPartitionsGreaterThanMaxNumConcurrentTasksError](../SparkCoreErrors.md#numPartitionsGreaterThanMaxNumConcurrentTasksError)
+* `SparkCoreErrors` 执行 [numPartitionsGreaterThanMaxNumConcurrentTasksError](../SparkCoreErrors.md#numPartitionsGreaterThanMaxNumConcurrentTasksError) 时

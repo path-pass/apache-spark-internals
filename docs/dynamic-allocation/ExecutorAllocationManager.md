@@ -1,202 +1,202 @@
-# ExecutorAllocationManager
+# ExecutorAllocationManager { #executorallocationmanager }
 
-`ExecutorAllocationManager` can be used to dynamically allocate [executors](../executor/Executor.md) based on processing workload.
+`ExecutorAllocationManager` 可以根据处理负载动态分配 [executor](../executor/Executor.md)。
 
-`ExecutorAllocationManager` intercepts Spark events using the internal [ExecutorAllocationListener](ExecutorAllocationListener.md) that keeps track of the workload.
+`ExecutorAllocationManager` 借助内部的 [ExecutorAllocationListener](ExecutorAllocationListener.md) 拦截 Spark 事件，由后者跟踪工作负载。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExecutorAllocationManager` takes the following to be created:
+创建 `ExecutorAllocationManager` 需要以下参数：
 
 * [ExecutorAllocationClient](#client)
 * <span id="listenerBus"> [LiveListenerBus](../scheduler/LiveListenerBus.md)
 * <span id="conf"> [SparkConf](../SparkConf.md)
-* <span id="cleaner"> [ContextCleaner](../core/ContextCleaner.md) (default: `None`)
-* <span id="clock"> `Clock` (default: `SystemClock`)
+* <span id="cleaner"> [ContextCleaner](../core/ContextCleaner.md)（默认：`None`）
+* <span id="clock"> `Clock`（默认：`SystemClock`）
 
-`ExecutorAllocationManager` is created (and started) when [SparkContext](../SparkContext.md) is [created](../SparkContext-creating-instance-internals.md#ExecutorAllocationManager) (with [Dynamic Allocation of Executors](index.md) enabled)
+[创建](../SparkContext-creating-instance-internals.md#ExecutorAllocationManager) [SparkContext](../SparkContext.md) 时（启用了 [Executor 动态分配](index.md)），会创建（并启动）`ExecutorAllocationManager`
 
-### <span id="validateSettings"> Validating Configuration
+### <span id="validateSettings"> 校验配置 { #validating-configuration }
 
 ```scala
 validateSettings(): Unit
 ```
 
-`validateSettings` makes sure that the [settings for dynamic allocation](index.md#settings) are correct.
+`validateSettings` 确保[动态分配的设置](index.md#settings)正确无误。
 
-`validateSettings` throws a `SparkException` when the following are not met:
+不满足以下条件时，`validateSettings` 会抛出 `SparkException`：
 
-* [spark.dynamicAllocation.minExecutors](configuration-properties.md#spark.dynamicAllocation.minExecutors) must be positive
+* [spark.dynamicAllocation.minExecutors](configuration-properties.md#spark.dynamicAllocation.minExecutors) 必须为正数
 
-* [spark.dynamicAllocation.maxExecutors](configuration-properties.md#spark.dynamicAllocation.maxExecutors) must be `0` or greater
+* [spark.dynamicAllocation.maxExecutors](configuration-properties.md#spark.dynamicAllocation.maxExecutors) 必须为 `0` 或更大
 
-* [spark.dynamicAllocation.minExecutors](configuration-properties.md#spark.dynamicAllocation.minExecutors) must be less than or equal to [spark.dynamicAllocation.maxExecutors](configuration-properties.md#spark.dynamicAllocation.maxExecutors)
+* [spark.dynamicAllocation.minExecutors](configuration-properties.md#spark.dynamicAllocation.minExecutors) 必须小于或等于 [spark.dynamicAllocation.maxExecutors](configuration-properties.md#spark.dynamicAllocation.maxExecutors)
 
-* [spark.dynamicAllocation.executorIdleTimeout](configuration-properties.md#spark.dynamicAllocation.executorIdleTimeout) must be greater than `0`
+* [spark.dynamicAllocation.executorIdleTimeout](configuration-properties.md#spark.dynamicAllocation.executorIdleTimeout) 必须大于 `0`
 
-* [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) must be enabled.
+* 必须启用 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled)。
 
-* The number of tasks per core, i.e. [spark.executor.cores](../executor/Executor.md#spark.executor.cores) divided by [spark.task.cpus](configuration-properties.md#spark.task.cpus), is not zero.
+* 每个核的任务数，即 [spark.executor.cores](../executor/Executor.md#spark.executor.cores) 除以 [spark.task.cpus](../configuration-properties.md#spark.task.cpus)，不为零。
 
-## Performance Metrics
+## 性能指标 { #performance-metrics }
 
-`ExecutorAllocationManager` uses [ExecutorAllocationManagerSource](ExecutorAllocationManagerSource.md) for performance metrics.
+`ExecutorAllocationManager` 使用 [ExecutorAllocationManagerSource](ExecutorAllocationManagerSource.md) 提供性能指标。
 
-## <span id="executorMonitor"> ExecutorMonitor
+## <span id="executorMonitor"> ExecutorMonitor { #executormonitor }
 
-`ExecutorAllocationManager` creates an [ExecutorMonitor](ExecutorMonitor.md) when [created](#creating-instance).
+`ExecutorAllocationManager` 在[创建](#creating-instance)时会创建一个 [ExecutorMonitor](ExecutorMonitor.md)。
 
-`ExecutorMonitor` is [added to the management queue](../scheduler/LiveListenerBus.md#addToManagementQueue) (of [LiveListenerBus](#listenerBus)) when `ExecutorAllocationManager` is [started](#start).
+`ExecutorAllocationManager` [启动](#start)时，会把 `ExecutorMonitor` [添加到](../scheduler/LiveListenerBus.md#addToManagementQueue) [LiveListenerBus](#listenerBus) 的管理队列。
 
-`ExecutorMonitor` is [attached](../core/ContextCleaner.md#attachListener) (to the [ContextCleaner](#cleaner)) when `ExecutorAllocationManager` is [started](#start).
+`ExecutorAllocationManager` [启动](#start)时，会把 `ExecutorMonitor` [挂接](../core/ContextCleaner.md#attachListener)到 [ContextCleaner](#cleaner) 上。
 
-`ExecutorMonitor` is requested to [reset](ExecutorMonitor.md#reset) when `ExecutorAllocationManager` is requested to [reset](#reset).
+调用 `ExecutorAllocationManager` 的 [reset](#reset) 时，会调用 `ExecutorMonitor` 的 [reset](ExecutorMonitor.md#reset)。
 
-`ExecutorMonitor` is used for the performance metrics:
+`ExecutorMonitor` 用于以下性能指标：
 
-* [numberExecutorsPendingToRemove](#numberExecutorsPendingToRemove) (based on [pendingRemovalCount](ExecutorMonitor.md#pendingRemovalCount))
-* [numberAllExecutors](#numberAllExecutors) (based on [executorCount](ExecutorMonitor.md#executorCount))
+* [numberExecutorsPendingToRemove](ExecutorAllocationManagerSource.md#numberExecutorsPendingToRemove)（基于 [pendingRemovalCount](ExecutorMonitor.md#pendingRemovalCount)）
+* [numberAllExecutors](ExecutorAllocationManagerSource.md#numberAllExecutors)（基于 [executorCount](ExecutorMonitor.md#executorCount)）
 
-`ExecutorMonitor` is used for the following:
+`ExecutorMonitor` 还用于以下场合：
 
-* [timedOutExecutors](ExecutorMonitor.md#timedOutExecutors) when `ExecutorAllocationManager` is requested to [schedule](#schedule)
-* [executorCount](ExecutorMonitor.md#executorCount) when `ExecutorAllocationManager` is requested to [addExecutors](#addExecutors)
-* [executorCount](ExecutorMonitor.md#executorCount), [pendingRemovalCount](ExecutorMonitor.md#pendingRemovalCount) and [executorsKilled](ExecutorMonitor.md#executorsKilled) when `ExecutorAllocationManager` is requested to [removeExecutors](#removeExecutors)
+* 调用 `ExecutorAllocationManager` 的 [schedule](#schedule) 时，使用 [timedOutExecutors](ExecutorMonitor.md#timedOutExecutors)
+* 调用 `ExecutorAllocationManager` 的 [addExecutors](#addExecutors) 时，使用 [executorCount](ExecutorMonitor.md#executorCount)
+* 调用 `ExecutorAllocationManager` 的 [removeExecutors](#removeExecutors) 时，使用 [executorCount](ExecutorMonitor.md#executorCount)、[pendingRemovalCount](ExecutorMonitor.md#pendingRemovalCount) 和 [executorsKilled](ExecutorMonitor.md#executorsKilled)
 
-## <span id="listener"> ExecutorAllocationListener
+## <span id="listener"> ExecutorAllocationListener { #executorallocationlistener }
 
-`ExecutorAllocationManager` creates an [ExecutorAllocationListener](ExecutorAllocationListener.md) when [created](#creating-instance) to intercept Spark events that impact the allocation policy.
+`ExecutorAllocationManager` 在[创建](#creating-instance)时会创建一个 [ExecutorAllocationListener](ExecutorAllocationListener.md)，用来拦截影响分配策略的 Spark 事件。
 
-`ExecutorAllocationListener` is [added to the management queue](../scheduler/LiveListenerBus.md#addToManagementQueue) (of [LiveListenerBus](#listenerBus)) when `ExecutorAllocationManager` is [started](#start).
+`ExecutorAllocationManager` [启动](#start)时，会把 `ExecutorAllocationListener` [添加到](../scheduler/LiveListenerBus.md#addToManagementQueue) [LiveListenerBus](#listenerBus) 的管理队列。
 
-`ExecutorAllocationListener` is used to calculate the [maximum number of executors needed](#maxNumExecutorsNeeded).
+`ExecutorAllocationListener` 用于计算[所需 executor 的最大数量](#maxNumExecutorsNeeded)。
 
-## <span id="executorAllocationRatio"><span id="spark.dynamicAllocation.executorAllocationRatio"> spark.dynamicAllocation.executorAllocationRatio
+## <span id="executorAllocationRatio"><span id="spark.dynamicAllocation.executorAllocationRatio"> spark.dynamicAllocation.executorAllocationRatio { #sparkdynamicallocationexecutorallocationratio }
 
-`ExecutorAllocationManager` uses [spark.dynamicAllocation.executorAllocationRatio](configuration-properties.md#spark.dynamicAllocation.executorAllocationRatio) configuration property for [maxNumExecutorsNeeded](#maxNumExecutorsNeeded).
+`ExecutorAllocationManager` 在 [maxNumExecutorsNeeded](#maxNumExecutorsNeeded) 中使用配置属性 [spark.dynamicAllocation.executorAllocationRatio](configuration-properties.md#spark.dynamicAllocation.executorAllocationRatio)。
 
-## <span id="tasksPerExecutorForFullParallelism"> tasksPerExecutorForFullParallelism
+## <span id="tasksPerExecutorForFullParallelism"> tasksPerExecutorForFullParallelism { #tasksperexecutorforfullparallelism }
 
-`ExecutorAllocationManager` uses [spark.executor.cores](../configuration-properties.md#spark.executor.cores) and [spark.task.cpus](../configuration-properties.md#spark.task.cpus) configuration properties for the number of tasks that can be submitted to an executor for full parallelism.
+`ExecutorAllocationManager` 根据配置属性 [spark.executor.cores](../configuration-properties.md#spark.executor.cores) 和 [spark.task.cpus](../configuration-properties.md#spark.task.cpus)，得出充分利用并行度时可向单个 executor 提交的任务数。
 
-Used when:
+以下情况会使用：
 
 * [maxNumExecutorsNeeded](#maxNumExecutorsNeeded)
 
-## <span id="maxNumExecutorsNeeded"> Maximum Number of Executors Needed
+## <span id="maxNumExecutorsNeeded"> 所需 Executor 的最大数量 { #maximum-number-of-executors-needed }
 
 ```scala
 maxNumExecutorsNeeded(): Int
 ```
 
-`maxNumExecutorsNeeded` requests the [ExecutorAllocationListener](#listener) for the number of [pending](ExecutorAllocationListener.md#totalPendingTasks) and [running](ExecutorAllocationListener.md#totalRunningTasks) tasks.
+`maxNumExecutorsNeeded` 从 [ExecutorAllocationListener](#listener) 获取[待处理](ExecutorAllocationListener.md#totalPendingTasks)和[正在运行](ExecutorAllocationListener.md#totalRunningTasks)的任务数。
 
-`maxNumExecutorsNeeded` is the smallest integer value that is greater than or equal to the multiplication of the total number of pending and running tasks by [executorAllocationRatio](#executorAllocationRatio) divided by [tasksPerExecutorForFullParallelism](#tasksPerExecutorForFullParallelism).
+将待处理和正在运行的任务总数乘以 [executorAllocationRatio](#executorAllocationRatio)，再除以 [tasksPerExecutorForFullParallelism](#tasksPerExecutorForFullParallelism)，最后向上取整，即得到 `maxNumExecutorsNeeded` 的值。
 
-`maxNumExecutorsNeeded` is used for:
+`maxNumExecutorsNeeded` 用于：
 
 * [updateAndSyncNumExecutorsTarget](#updateAndSyncNumExecutorsTarget)
-* [numberMaxNeededExecutors](#numberMaxNeededExecutors) performance metric
+* 性能指标 [numberMaxNeededExecutors](ExecutorAllocationManagerSource.md#numberMaxNeededExecutors)
 
-## <span id="client"><span id="ExecutorAllocationClient"> ExecutorAllocationClient
+## <span id="client"><span id="ExecutorAllocationClient"> ExecutorAllocationClient { #executorallocationclient }
 
-`ExecutorAllocationManager` is given an [ExecutorAllocationClient](ExecutorAllocationClient.md) when [created](#creating-instance).
+`ExecutorAllocationManager` 在[创建](#creating-instance)时会得到一个 [ExecutorAllocationClient](ExecutorAllocationClient.md)。
 
-## <span id="start"> Starting ExecutorAllocationManager
+## <span id="start"> 启动 ExecutorAllocationManager { #starting-executorallocationmanager }
 
 ```scala
 start(): Unit
 ```
 
-`start` requests the [LiveListenerBus](#listenerBus) to [add to the management queue](../scheduler/LiveListenerBus.md#addToManagementQueue):
+`start` 请求 [LiveListenerBus](#listenerBus) 把以下对象[添加到管理队列](../scheduler/LiveListenerBus.md#addToManagementQueue)：
 
 * [ExecutorAllocationListener](#listener)
 * [ExecutorMonitor](#executorMonitor)
 
-`start` requests the [ContextCleaner](#cleaner) (if defined) to [attach](../core/ContextCleaner.md#attachListener) the [ExecutorMonitor](#executorMonitor).
+`start` 请求 [ContextCleaner](#cleaner)（如果已定义）[挂接](../core/ContextCleaner.md#attachListener) [ExecutorMonitor](#executorMonitor)。
 
-creates a `scheduleTask` (a Java [Runnable]({{ java.api }}/java/lang/Runnable.html)) for [schedule](#schedule) when started.
+启动时会为 [schedule](#schedule) 创建一个 `scheduleTask`（一个 Java [Runnable]({{ java.api }}/java/lang/Runnable.html)）。
 
-`start` requests the [ScheduledExecutorService](#executor) to schedule the `scheduleTask` every `100` ms.
+`start` 请求 [ScheduledExecutorService](#executor) 每 `100` ms 调度一次 `scheduleTask`。
 
 !!! note
-    The schedule delay of `100` is not configurable.
+    `100` 这个调度间隔不可配置。
 
-`start` requests the [ExecutorAllocationClient](#client) to [request the total executors](ExecutorAllocationClient.md#requestTotalExecutors) with the following:
+`start` 通过 [ExecutorAllocationClient](#client)，使用以下参数[申请所需的 executor 总数](ExecutorAllocationClient.md#requestTotalExecutors)：
 
 * [numExecutorsTarget](#numExecutorsTarget)
 * [localityAwareTasks](#localityAwareTasks)
 * [hostToLocalTaskCount](#hostToLocalTaskCount)
 
-`start` is used when `SparkContext` is [created](../SparkContext-creating-instance-internals.md#ExecutorAllocationManager).
+[创建](../SparkContext-creating-instance-internals.md#ExecutorAllocationManager) `SparkContext` 时会使用 `start`。
 
-### <span id="schedule"> Scheduling Executors
+### <span id="schedule"> 调度 Executor { #scheduling-executors }
 
 ```scala
 schedule(): Unit
 ```
 
-`schedule` requests the [ExecutorMonitor](#executorMonitor) for [timedOutExecutors](ExecutorMonitor.md#timedOutExecutors).
+`schedule` 从 [ExecutorMonitor](#executorMonitor) 获取 [timedOutExecutors](ExecutorMonitor.md#timedOutExecutors)。
 
-If there are executors to be removed, `schedule` turns the [initializing](#initializing) internal flag off.
+如果有要移除的 executor，`schedule` 会关闭内部标志 [initializing](#initializing)。
 
-`schedule` [updateAndSyncNumExecutorsTarget](#updateAndSyncNumExecutorsTarget) with the current time.
+`schedule` 以当前时间执行 [updateAndSyncNumExecutorsTarget](#updateAndSyncNumExecutorsTarget)。
 
-In the end, `schedule` [removes the executors](#removeExecutors) to be removed if there are any.
+最后，如果有要移除的 executor，`schedule` 会[移除这些 executor](#removeExecutors)。
 
-### <span id="updateAndSyncNumExecutorsTarget"> updateAndSyncNumExecutorsTarget
+### <span id="updateAndSyncNumExecutorsTarget"> updateAndSyncNumExecutorsTarget { #updateandsyncnumexecutorstarget }
 
 ```scala
 updateAndSyncNumExecutorsTarget(
   now: Long): Int
 ```
 
-`updateAndSyncNumExecutorsTarget` [maxNumExecutorsNeeded](#maxNumExecutorsNeeded).
+`updateAndSyncNumExecutorsTarget` 执行 [maxNumExecutorsNeeded](#maxNumExecutorsNeeded)。
 
-`updateAndSyncNumExecutorsTarget`...FIXME
+`updateAndSyncNumExecutorsTarget`……FIXME
 
-## <span id="stop"> Stopping ExecutorAllocationManager
+## <span id="stop"> 停止 ExecutorAllocationManager { #stopping-executorallocationmanager }
 
 ```scala
 stop(): Unit
 ```
 
-`stop` shuts down <<spark-dynamic-executor-allocation, spark-dynamic-executor-allocation allocation executor>>.
+`stop` 关闭 <<spark-dynamic-executor-allocation, spark-dynamic-executor-allocation 分配线程池>>。
 
 !!! note
-    `stop` waits 10 seconds for the termination to be complete.
+    `stop` 会等待 10 秒，让终止过程完成。
 
-`stop` is used when `SparkContext` is requested to [stop](../SparkContext.md#stop)
+调用 `SparkContext` 的 [stop](../SparkContext.md#stop) 时会使用 `stop`
 
-## <span id="spark-dynamic-executor-allocation"><span id="executor"> spark-dynamic-executor-allocation Allocation Executor
+## <span id="spark-dynamic-executor-allocation"><span id="executor"> spark-dynamic-executor-allocation 分配线程池 { #spark-dynamic-executor-allocation-allocation-executor }
 
-`spark-dynamic-executor-allocation` allocation executor is a...FIXME
+`spark-dynamic-executor-allocation` 分配线程池是一个……FIXME
 
-## <span id="executorAllocationManagerSource"> ExecutorAllocationManagerSource
+## <span id="executorAllocationManagerSource"> ExecutorAllocationManagerSource { #executorallocationmanagersource }
 
 [ExecutorAllocationManagerSource](ExecutorAllocationManagerSource.md)
 
-## <span id="removeExecutors"> Removing Executors
+## <span id="removeExecutors"> 移除 Executor { #removing-executors }
 
 ```scala
 removeExecutors(
   executors: Seq[(String, Int)]): Seq[String]
 ```
 
-`removeExecutors`...FIXME
+`removeExecutors`……FIXME
 
-`removeExecutors` is used when:
+以下情况会使用 `removeExecutors`：
 
-* `ExecutorAllocationManager` is requested to [schedule executors](#schedule)
+* 请求 `ExecutorAllocationManager` [调度 executor](#schedule) 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.ExecutorAllocationManager` logger to see what happens inside.
+为 `org.apache.spark.ExecutorAllocationManager` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.ExecutorAllocationManager=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

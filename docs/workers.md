@@ -28,11 +28,11 @@ executor 反序列化命令（之所以能做到，是因为它已经加载了�
 2. 创建阶段图，即基于 RDD 图的阶段 DAG，它是一个逻辑执行计划。阶段是通过在 shuffle 边界处切分 RDD 图而得到的。
 3. 根据该计划，在 worker 上调度并执行任务。
 
-exercises/spark-examples-wordcount-spark-shell.md[在 WordCount 示例中],RDD 图如下：
+exercises/spark-examples-wordcount-spark-shell.md[在 WordCount 示例中]，RDD 图如下：
 
 file -> lines -> words -> per-word count -> global word count -> output
 
-基于这个图，会创建两个阶段。*阶段（stage）* 的创建规则基于 *流水线（pipelining）* 的思想：尽可能多地把 rdd:index.md[窄转换] 串在一起。具有"窄"依赖的 RDD 操作（如 `map()` 和 `filter()`）会被流水线化，在每个阶段中合并为一组任务。
+基于这个图，会创建两个阶段。*阶段（stage）* 的创建规则基于 *流水线（pipelining）* 的思想：尽可能多地把 rdd:index.md[窄转换] 串在一起。具有“窄”依赖的 RDD 操作（如 `map()` 和 `filter()`）会被流水线化，在每个阶段中合并为一组任务。
 
 最终，每个阶段只会对其他阶段存在 shuffle 依赖，而阶段内部可以计算多个操作。
 

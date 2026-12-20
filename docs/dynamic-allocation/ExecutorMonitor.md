@@ -1,55 +1,55 @@
-# ExecutorMonitor
+# ExecutorMonitor { #executormonitor }
 
-`ExecutorMonitor` is a [SparkListener](../SparkListener.md) and a [CleanerListener](../core/CleanerListener.md).
+`ExecutorMonitor` 既是 [SparkListener](../SparkListener.md)，也是 [CleanerListener](../core/CleanerListener.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExecutorMonitor` takes the following to be created:
+创建 `ExecutorMonitor` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 * <span id="client"> [ExecutorAllocationClient](ExecutorAllocationClient.md)
 * <span id="listenerBus"> [LiveListenerBus](../scheduler/LiveListenerBus.md)
 * <span id="clock"> `Clock`
 
-`ExecutorMonitor` is created when:
+以下情况会创建 `ExecutorMonitor`：
 
-* `ExecutorAllocationManager` is [created](ExecutorAllocationManager.md#executorMonitor)
+* [创建](ExecutorAllocationManager.md#executorMonitor) `ExecutorAllocationManager` 时
 
-## <span id="shuffleIds"> shuffleIds Registry
+## <span id="shuffleIds"> shuffleIds 注册表 { #shuffleids-registry }
 
 ```scala
 shuffleIds: Set[Int]
 ```
 
-`ExecutorMonitor` uses a mutable `HashSet` to track shuffle IDs...FIXME
+`ExecutorMonitor` 用一个可变的 `HashSet` 记录 shuffle ID……FIXME
 
-`shuffleIds` is initialized only when [shuffleTrackingEnabled](#shuffleTrackingEnabled) is enabled.
+只有启用了 [shuffleTrackingEnabled](#shuffleTrackingEnabled)，才会初始化 `shuffleIds`。
 
-`shuffleIds` is used by `Tracker` internal class for the following:
+`Tracker` 内部类在以下方法中使用 `shuffleIds`：
 
-* `updateTimeout`, `addShuffle`, `removeShuffle` and `updateActiveShuffles`
+* `updateTimeout`、`addShuffle`、`removeShuffle` 和 `updateActiveShuffles`
 
-## <span id="executors"> Executors Registry
+## <span id="executors"> Executor 注册表 { #executors-registry }
 
 ```scala
 executors: ConcurrentHashMap[String, Tracker]
 ```
 
-`ExecutorMonitor` uses a Java [ConcurrentHashMap]({{ java.api }}/java/util/concurrent/ConcurrentHashMap.html) to track available executors.
+`ExecutorMonitor` 用一个 Java [ConcurrentHashMap]({{ java.api }}/java/util/concurrent/ConcurrentHashMap.html) 记录可用的 executor。
 
-An executor is added when (via [ensureExecutorIsTracked](#ensureExecutorIsTracked)):
+以下情况会添加 executor（通过 [ensureExecutorIsTracked](#ensureExecutorIsTracked)）：
 
 * [onBlockUpdated](#onBlockUpdated)
 * [onExecutorAdded](#onExecutorAdded)
 * [onTaskStart](#onTaskStart)
 
-An executor is removed when [onExecutorRemoved](#onExecutorRemoved).
+[onExecutorRemoved](#onExecutorRemoved) 时会移除 executor。
 
-All executors are removed when [reset](#reset).
+[reset](#reset) 时会移除所有 executor。
 
-`executors` is used when:
+以下情况会使用 `executors`：
 
-* [onOtherEvent](#onOtherEvent) ([cleanupShuffle](#cleanupShuffle))
+* [onOtherEvent](#onOtherEvent)（[cleanupShuffle](#cleanupShuffle)）
 * [executorCount](#executorCount)
 * [executorsKilled](#executorsKilled)
 * [onUnpersistRDD](#onUnpersistRDD)
@@ -59,185 +59,185 @@ All executors are removed when [reset](#reset).
 * [pendingRemovalCount](#pendingRemovalCount)
 * [timedOutExecutors](#timedOutExecutors)
 
-## <span id="fetchFromShuffleSvcEnabled"> fetchFromShuffleSvcEnabled Flag
+## <span id="fetchFromShuffleSvcEnabled"> fetchFromShuffleSvcEnabled 标志 { #fetchfromshufflesvcenabled-flag }
 
 ```scala
 fetchFromShuffleSvcEnabled: Boolean
 ```
 
-`ExecutorMonitor` initializes `fetchFromShuffleSvcEnabled` internal flag based on the values of [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) and [spark.shuffle.service.fetch.rdd.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.fetch.rdd.enabled) configuration properties.
+`ExecutorMonitor` 根据配置属性 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) 和 [spark.shuffle.service.fetch.rdd.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.fetch.rdd.enabled) 的值初始化内部标志 `fetchFromShuffleSvcEnabled`。
 
-`fetchFromShuffleSvcEnabled` is enabled (`true`) when the aforementioned configuration properties are.
+上述两个配置属性都启用时，`fetchFromShuffleSvcEnabled` 处于启用状态（`true`）。
 
-`fetchFromShuffleSvcEnabled` is used when:
+以下情况会使用 `fetchFromShuffleSvcEnabled`：
 
 * [onBlockUpdated](#onBlockUpdated)
 
-## <span id="shuffleTrackingEnabled"> shuffleTrackingEnabled Flag
+## <span id="shuffleTrackingEnabled"> shuffleTrackingEnabled 标志 { #shuffletrackingenabled-flag }
 
 ```scala
 shuffleTrackingEnabled: Boolean
 ```
 
-`ExecutorMonitor` initializes `shuffleTrackingEnabled` internal flag based on the values of [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) and [spark.dynamicAllocation.shuffleTracking.enabled](configuration-properties.md#spark.dynamicAllocation.shuffleTracking.enabled) configuration properties.
+`ExecutorMonitor` 根据配置属性 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) 和 [spark.dynamicAllocation.shuffleTracking.enabled](configuration-properties.md#spark.dynamicAllocation.shuffleTracking.enabled) 的值初始化内部标志 `shuffleTrackingEnabled`。
 
-`shuffleTrackingEnabled` is enabled (`true`) when the following holds:
+满足以下条件时，`shuffleTrackingEnabled` 处于启用状态（`true`）：
 
-1. [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) is disabled
-1. [spark.dynamicAllocation.shuffleTracking.enabled](configuration-properties.md#spark.dynamicAllocation.shuffleTracking.enabled) is enabled
+1. 关闭了 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled)
+1. 启用了 [spark.dynamicAllocation.shuffleTracking.enabled](configuration-properties.md#spark.dynamicAllocation.shuffleTracking.enabled)
 
-When enabled, `shuffleTrackingEnabled` is used to skip execution of the following (making them noops):
+启用时，`shuffleTrackingEnabled` 用于跳过以下方法的执行（使其成为空操作）：
 
 * [onJobStart](#onJobStart)
 * [onJobEnd](#onJobEnd)
 
-When disabled, `shuffleTrackingEnabled` is used for the following:
+关闭时，以下各项会使用 `shuffleTrackingEnabled`：
 
 * [onTaskEnd](#onTaskEnd)
 * [shuffleCleaned](#shuffleCleaned)
 * [shuffleIds](#shuffleIds)
 
-## <span id="storageTimeoutNs"> spark.dynamicAllocation.cachedExecutorIdleTimeout
+## <span id="storageTimeoutNs"> spark.dynamicAllocation.cachedExecutorIdleTimeout { #sparkdynamicallocationcachedexecutoridletimeout }
 
-`ExecutorMonitor` reads [spark.dynamicAllocation.cachedExecutorIdleTimeout](configuration-properties.md#spark.dynamicAllocation.cachedExecutorIdleTimeout) configuration property for `Tracker` to [updateTimeout](Tracker.md#updateTimeout).
+`ExecutorMonitor` 读取配置属性 [spark.dynamicAllocation.cachedExecutorIdleTimeout](configuration-properties.md#spark.dynamicAllocation.cachedExecutorIdleTimeout)，供 `Tracker` 在 [updateTimeout](Tracker.md#updateTimeout) 中使用。
 
-## <span id="onBlockUpdated"> onBlockUpdated
+## <span id="onBlockUpdated"> onBlockUpdated { #onblockupdated }
 
 ```scala
 onBlockUpdated(
   event: SparkListenerBlockUpdated): Unit
 ```
 
-`onBlockUpdated` is part of the [SparkListenerInterface](../SparkListenerInterface.md#onBlockUpdated) abstraction.
+`onBlockUpdated` 是 [SparkListenerInterface](../SparkListenerInterface.md#onBlockUpdated) 抽象的一部分。
 
-`onBlockUpdated`...FIXME
+`onBlockUpdated`……FIXME
 
-## <span id="onExecutorAdded"> onExecutorAdded
+## <span id="onExecutorAdded"> onExecutorAdded { #onexecutoradded }
 
 ```scala
 onExecutorAdded(
   event: SparkListenerExecutorAdded): Unit
 ```
 
-`onExecutorAdded` is part of the [SparkListenerInterface](../SparkListenerInterface.md#onExecutorAdded) abstraction.
+`onExecutorAdded` 是 [SparkListenerInterface](../SparkListenerInterface.md#onExecutorAdded) 抽象的一部分。
 
-`onExecutorAdded`...FIXME
+`onExecutorAdded`……FIXME
 
-## <span id="onExecutorRemoved"> onExecutorRemoved
+## <span id="onExecutorRemoved"> onExecutorRemoved { #onexecutorremoved }
 
 ```scala
 onExecutorRemoved(
   event: SparkListenerExecutorRemoved): Unit
 ```
 
-`onExecutorRemoved` is part of the [SparkListenerInterface](../SparkListenerInterface.md#onExecutorRemoved) abstraction.
+`onExecutorRemoved` 是 [SparkListenerInterface](../SparkListenerInterface.md#onExecutorRemoved) 抽象的一部分。
 
-`onExecutorRemoved`...FIXME
+`onExecutorRemoved`……FIXME
 
-## <span id="onJobEnd"> onJobEnd
+## <span id="onJobEnd"> onJobEnd { #onjobend }
 
 ```scala
 onJobEnd(
   event: SparkListenerJobEnd): Unit
 ```
 
-`onJobEnd` is part of the [SparkListenerInterface](../SparkListenerInterface.md#onJobEnd) abstraction.
+`onJobEnd` 是 [SparkListenerInterface](../SparkListenerInterface.md#onJobEnd) 抽象的一部分。
 
-`onJobEnd`...FIXME
+`onJobEnd`……FIXME
 
-## <span id="onJobStart"> onJobStart
+## <span id="onJobStart"> onJobStart { #onjobstart }
 
 ```scala
 onJobStart(
   event: SparkListenerJobStart): Unit
 ```
 
-`onJobStart` is part of the [SparkListenerInterface](../SparkListenerInterface.md#onJobStart) abstraction.
+`onJobStart` 是 [SparkListenerInterface](../SparkListenerInterface.md#onJobStart) 抽象的一部分。
 
 !!! note
-    `onJobStart` does nothing and simply returns when the [shuffleTrackingEnabled](#shuffleTrackingEnabled) flag is turned off (`false`).
+    [shuffleTrackingEnabled](#shuffleTrackingEnabled) 标志关闭（`false`）时，`onJobStart` 什么也不做，直接返回。
 
-`onJobStart` requests the input `SparkListenerJobStart` for the [StageInfo](../SparkListenerEvent.md#SparkListenerJobStart-stageInfos)s and converts...FIXME
+`onJobStart` 从输入的 `SparkListenerJobStart` 获取 [StageInfo](../SparkListenerEvent.md#SparkListenerJobStart-stageInfos)，并转换……FIXME
 
-## <span id="onOtherEvent"> onOtherEvent
+## <span id="onOtherEvent"> onOtherEvent { #onotherevent }
 
 ```scala
 onOtherEvent(
   event: SparkListenerEvent): Unit
 ```
 
-`onOtherEvent` is part of the [SparkListenerInterface](../SparkListenerInterface.md#onOtherEvent) abstraction.
+`onOtherEvent` 是 [SparkListenerInterface](../SparkListenerInterface.md#onOtherEvent) 抽象的一部分。
 
-`onOtherEvent`...FIXME
+`onOtherEvent`……FIXME
 
-### <span id="cleanupShuffle"> cleanupShuffle
+### <span id="cleanupShuffle"> cleanupShuffle { #cleanupshuffle }
 
 ```scala
 cleanupShuffle(
   id: Int): Unit
 ```
 
-`cleanupShuffle`...FIXME
+`cleanupShuffle`……FIXME
 
-`cleanupShuffle` is used when [onOtherEvent](#onOtherEvent)
+[onOtherEvent](#onOtherEvent) 时会使用 `cleanupShuffle`
 
-## <span id="onTaskEnd"> onTaskEnd
+## <span id="onTaskEnd"> onTaskEnd { #ontaskend }
 
 ```scala
 onTaskEnd(
   event: SparkListenerTaskEnd): Unit
 ```
 
-`onTaskEnd` is part of the [SparkListenerInterface](../SparkListenerInterface.md#onTaskEnd) abstraction.
+`onTaskEnd` 是 [SparkListenerInterface](../SparkListenerInterface.md#onTaskEnd) 抽象的一部分。
 
-`onTaskEnd`...FIXME
+`onTaskEnd`……FIXME
 
-## <span id="onTaskStart"> onTaskStart
+## <span id="onTaskStart"> onTaskStart { #ontaskstart }
 
 ```scala
 onTaskStart(
   event: SparkListenerTaskStart): Unit
 ```
 
-`onTaskStart` is part of the [SparkListenerInterface](../SparkListenerInterface.md#onTaskStart) abstraction.
+`onTaskStart` 是 [SparkListenerInterface](../SparkListenerInterface.md#onTaskStart) 抽象的一部分。
 
-`onTaskStart`...FIXME
+`onTaskStart`……FIXME
 
-## <span id="onUnpersistRDD"> onUnpersistRDD
+## <span id="onUnpersistRDD"> onUnpersistRDD { #onunpersistrdd }
 
 ```scala
 onUnpersistRDD(
   event: SparkListenerUnpersistRDD): Unit
 ```
 
-`onUnpersistRDD` is part of the [SparkListenerInterface](../SparkListenerInterface.md#onUnpersistRDD) abstraction.
+`onUnpersistRDD` 是 [SparkListenerInterface](../SparkListenerInterface.md#onUnpersistRDD) 抽象的一部分。
 
-`onUnpersistRDD`...FIXME
+`onUnpersistRDD`……FIXME
 
-## <span id="reset"> reset
+## <span id="reset"> reset { #reset }
 
 ```scala
 reset(): Unit
 ```
 
-`reset`...FIXME
+`reset`……FIXME
 
-`reset` is used when:
+以下情况会使用 `reset`：
 
 * FIXME
 
-## <span id="shuffleCleaned"> shuffleCleaned
+## <span id="shuffleCleaned"> shuffleCleaned { #shufflecleaned }
 
 ```scala
 shuffleCleaned(
   shuffleId: Int): Unit
 ```
 
-`shuffleCleaned` is part of the [CleanerListener](../core/CleanerListener.md#shuffleCleaned) abstraction.
+`shuffleCleaned` 是 [CleanerListener](../core/CleanerListener.md#shuffleCleaned) 抽象的一部分。
 
-`shuffleCleaned`...FIXME
+`shuffleCleaned`……FIXME
 
-## <span id="timedOutExecutors"> timedOutExecutors
+## <span id="timedOutExecutors"> timedOutExecutors { #timedoutexecutors }
 
 ```scala
 timedOutExecutors(): Seq[String]
@@ -245,52 +245,52 @@ timedOutExecutors(
   when: Long): Seq[String]
 ```
 
-`timedOutExecutors`...FIXME
+`timedOutExecutors`……FIXME
 
-`timedOutExecutors` is used when:
+以下情况会使用 `timedOutExecutors`：
 
-* `ExecutorAllocationManager` is requested to [schedule](ExecutorAllocationManager.md#schedule)
+* 调用 `ExecutorAllocationManager` 的 [schedule](ExecutorAllocationManager.md#schedule) 时
 
-## <span id="executorCount"> executorCount
+## <span id="executorCount"> executorCount { #executorcount }
 
 ```scala
 executorCount: Int
 ```
 
-`executorCount`...FIXME
+`executorCount`……FIXME
 
-`executorCount` is used when:
+以下情况会使用 `executorCount`：
 
-* `ExecutorAllocationManager` is requested to [addExecutors](ExecutorAllocationManager.md#addExecutors) and [removeExecutors](ExecutorAllocationManager.md#removeExecutors)
-* `ExecutorAllocationManagerSource` is requested for [numberAllExecutors](ExecutorAllocationManagerSource.md#numberAllExecutors) performance metric
+* 调用 `ExecutorAllocationManager` 的 [addExecutors](ExecutorAllocationManager.md#addExecutors) 和 [removeExecutors](ExecutorAllocationManager.md#removeExecutors) 时
+* 从 `ExecutorAllocationManagerSource` 获取性能指标 [numberAllExecutors](ExecutorAllocationManagerSource.md#numberAllExecutors) 时
 
-## <span id="pendingRemovalCount"> pendingRemovalCount
+## <span id="pendingRemovalCount"> pendingRemovalCount { #pendingremovalcount }
 
 ```scala
 pendingRemovalCount: Int
 ```
 
-`pendingRemovalCount`...FIXME
+`pendingRemovalCount`……FIXME
 
-`pendingRemovalCount` is used when:
+以下情况会使用 `pendingRemovalCount`：
 
-* `ExecutorAllocationManager` is requested to [removeExecutors](ExecutorAllocationManager.md#removeExecutors)
-* `ExecutorAllocationManagerSource` is requested for [numberExecutorsPendingToRemove](ExecutorAllocationManagerSource.md#numberExecutorsPendingToRemove) performance metric
+* 调用 `ExecutorAllocationManager` 的 [removeExecutors](ExecutorAllocationManager.md#removeExecutors) 时
+* 从 `ExecutorAllocationManagerSource` 获取性能指标 [numberExecutorsPendingToRemove](ExecutorAllocationManagerSource.md#numberExecutorsPendingToRemove) 时
 
-## <span id="executorsKilled"> executorsKilled
+## <span id="executorsKilled"> executorsKilled { #executorskilled }
 
 ```scala
 executorsKilled(
   ids: Seq[String]): Unit
 ```
 
-`executorsKilled`...FIXME
+`executorsKilled`……FIXME
 
-`executorsKilled` is used when:
+以下情况会使用 `executorsKilled`：
 
-* `ExecutorAllocationManager` is requested to [removeExecutors](ExecutorAllocationManager.md#removeExecutors)
+* 调用 `ExecutorAllocationManager` 的 [removeExecutors](ExecutorAllocationManager.md#removeExecutors) 时
 
-## <span id="ensureExecutorIsTracked"> ensureExecutorIsTracked
+## <span id="ensureExecutorIsTracked"> ensureExecutorIsTracked { #ensureexecutoristracked }
 
 ```scala
 ensureExecutorIsTracked(
@@ -298,21 +298,21 @@ ensureExecutorIsTracked(
   resourceProfileId: Int): Tracker
 ```
 
-`ensureExecutorIsTracked`...FIXME
+`ensureExecutorIsTracked`……FIXME
 
-`ensureExecutorIsTracked` is used when:
+以下情况会使用 `ensureExecutorIsTracked`：
 
 * [onBlockUpdated](#onBlockUpdated)
 * [onExecutorAdded](#onExecutorAdded)
 * [onTaskStart](#onTaskStart)
 
-## <span id="getResourceProfileId"> getResourceProfileId
+## <span id="getResourceProfileId"> getResourceProfileId { #getresourceprofileid }
 
 ```scala
 getResourceProfileId(
   executorId: String): Int
 ```
 
-`getResourceProfileId`...FIXME
+`getResourceProfileId`……FIXME
 
-`getResourceProfileId` is used for testing only.
+`getResourceProfileId` 仅用于测试。

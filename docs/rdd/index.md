@@ -12,7 +12,7 @@
 !!! note "RDD 与 Scala 集合"
     RDD 与 Scala 集合很像，区别只在于分布方式：RDD 在多个 JVM 上计算，而 Scala 集合只存在于单个 JVM 中。
 
-借助 RDD,Spark 隐藏了数据的分区以及由此带来的分布细节，这使得开发者能够设计出一个并行计算框架，并为四种主流编程语言提供更高层的编程接口（API）。
+借助 RDD，Spark 隐藏了数据的分区以及由此带来的分布细节，这使得开发者能够设计出一个并行计算框架，并为四种主流编程语言提供更高层的编程接口（API）。
 
 RDD 的特性（拆解其名称）：
 
@@ -22,14 +22,14 @@ RDD 的特性（拆解其名称）：
 
 ![不同类型的 RDD](../images/spark-rdds.png)
 
-摘自 [org.apache.spark.rdd.RDD]({{ spark.api }}/org/apache/spark/rdd/RDD.html) 的 scaladoc:
+摘自 [org.apache.spark.rdd.RDD]({{ spark.api }}/org/apache/spark/rdd/RDD.html) 的 scaladoc：
 
 > A Resilient Distributed Dataset (RDD), the basic abstraction in Spark.
 > Represents an immutable, partitioned collection of elements that can be operated on in parallel.
 >
-> （弹性分布式数据集（RDD）,Spark 中的基本抽象。表示一个不可变的、已分区的元素集合，可以对其进行并行操作。）
+> （弹性分布式数据集（RDD），Spark 中的基本抽象。表示一个不可变的、已分区的元素集合，可以对其进行并行操作。）
 
-摘自关于 RDD 的原始论文 [Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing](https://cs.stanford.edu/~matei/papers/2012/nsdi_spark.pdf):
+摘自关于 RDD 的原始论文 [Resilient Distributed Datasets: A Fault-Tolerant Abstraction for In-Memory Cluster Computing](https://cs.stanford.edu/~matei/papers/2012/nsdi_spark.pdf)：
 
 > Resilient Distributed Datasets (RDDs) are a distributed memory abstraction that lets programmers perform in-memory computations on large clusters in a fault-tolerant manner.
 >
@@ -40,7 +40,7 @@ RDD 的特性（拆解其名称）：
 * **内存中（In-Memory）**，即 RDD 中的数据会尽可能多（大小）、尽可能久（时间）地存放在内存中。
 * **不可变（Immutable）** 或 **只读（Read-Only）**，即创建后就不会改变，只能通过转换变成新的 RDD。
 * **惰性求值（Lazy evaluated）**，即 RDD 中的数据在执行触发计算的行动之前，不会被生成或转换。
-* **可缓存（Cacheable）**，即可以把所有数据保存在持久化"存储"中，如内存（默认且最推荐）或磁盘（因访问速度最不推荐）。
+* **可缓存（Cacheable）**，即可以把所有数据保存在持久化“存储”中，如内存（默认且最推荐）或磁盘（因访问速度最不推荐）。
 * **并行（Parallel）**，即并行处理数据。
 * **有类型（Typed）**——RDD 的记录有类型，例如 `RDD[Long]` 中的 `Long`，或 `RDD[(Int, String)]` 中的 `(Int, String)`。
 * **已分区（Partitioned）**——记录被分区（拆分为逻辑分区）并分布到集群中的各个节点上。
@@ -67,7 +67,7 @@ RDD 支持两类操作：
 
 目标是在多个数据密集型工作负载之间复用内存中的中间结果，而无需跨网络复制大量数据。
 
-从技术上讲，RDD 遵循由五个主要内在属性定义的[契约](RDD.md#contract):
+从技术上讲，RDD 遵循由五个主要内在属性定义的[契约](RDD.md#contract)：
 
 * **父 RDD**（又称 [RDD 依赖](RDD.md#dependencies)）
 * 数据集被划分成的[分区](spark-rdd-partitions.md)数组
@@ -174,7 +174,7 @@ words: org.apache.spark.rdd.RDD[String] = MapPartitionsRDD[27] at flatMap at <co
 
 ## Web UI 中的 RDD { #rdds-in-web-ui }
 
-在 Web UI 中查看 RDD 很有启发性，对于 [Spark shell](../tools/spark-shell.md),Web UI 位于 <http://localhost:4040>。
+在 Web UI 中查看 RDD 很有启发性，对于 [Spark shell](../tools/spark-shell.md)，Web UI 位于 <http://localhost:4040>。
 
 执行下面的 Spark 应用程序（在 `spark-shell` 中逐行输入）：
 

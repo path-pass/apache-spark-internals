@@ -2,17 +2,17 @@
 title: BarrierCoordinatorMessage
 ---
 
-# BarrierCoordinatorMessage RPC Messages
+# BarrierCoordinatorMessage RPC 消息 { #barriercoordinatormessage-rpc-messages }
 
-`BarrierCoordinatorMessage` is an abstraction of [RPC messages](#implementations) that tasks can send out using [BarrierTaskContext](BarrierTaskContext.md#runBarrier) operators for [BarrierCoordinator](BarrierCoordinator.md) to handle.
+`BarrierCoordinatorMessage` 是 [RPC 消息](#implementations) 的抽象，任务可以通过 [BarrierTaskContext](BarrierTaskContext.md#runBarrier) 的算子发出这类消息，交由 [BarrierCoordinator](BarrierCoordinator.md) 处理。
 
-`BarrierCoordinatorMessage` is a `Serializable` ([Java]({{ java.api }}/java/io/Serializable.html)) (so it can be sent from executors to the driver over the wire).
+`BarrierCoordinatorMessage` 实现了 `Serializable`（[Java]({{ java.api }}/java/io/Serializable.html)）（因此可以通过网络从 executor 发送到 driver）。
 
-## Implementations
+## 实现 { #implementations }
 
-??? note "Sealed Trait"
-    `BarrierCoordinatorMessage` is a Scala **sealed trait** which means that all of the implementations are in the same compilation unit (a single file).
+??? note "密封特质"
+    `BarrierCoordinatorMessage` 是一个 Scala **密封特质（sealed trait）**，这意味着它的所有实现都位于同一个编译单元（单个文件）中。
 
-    Learn more in the [Scala Language Specification]({{ scala.spec }}/05-classes-and-objects.html#sealed).
+    详见 [Scala 语言规范]({{ scala.spec }}/05-classes-and-objects.html#sealed)。
 
 * [RequestToSync](RequestToSync.md)
