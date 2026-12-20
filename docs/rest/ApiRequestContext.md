@@ -1,6 +1,6 @@
 == [[ApiRequestContext]] ApiRequestContext
 
-`ApiRequestContext` is the <<contract, contract>> of...FIXME
+`ApiRequestContext` 是……FIXME 的<<contract, 契约>>
 
 [[contract]]
 [source, scala]
@@ -18,23 +18,23 @@ trait ApiRequestContext {
 }
 ----
 
-NOTE: `ApiRequestContext` is a `private[v1]` contract.
+NOTE: `ApiRequestContext` 是一个 `private[v1]` 契约。
 
-.ApiRequestContext Contract
+.ApiRequestContext 契约
 [cols="1,2",options="header",width="100%"]
 |===
-| Method
-| Description
+| 方法
+| 说明
 
 | `httpRequest`
-| [[httpRequest]] Java Servlets' `HttpServletRequest`
+| [[httpRequest]] Java Servlet 的 `HttpServletRequest`
 
-Used when...FIXME
+以下情况会使用：……FIXME
 
 | `servletContext`
-| [[servletContext]] Java Servlets' `ServletContext`
+| [[servletContext]] Java Servlet 的 `ServletContext`
 
-Used when...FIXME
+以下情况会使用：……FIXME
 |===
 
 [[implementations]]
@@ -42,7 +42,7 @@ Used when...FIXME
 [cols="1,2",options="header",width="100%"]
 |===
 | ApiRequestContext
-| Description
+| 说明
 
 | spark-api-ApiRootResource.md[ApiRootResource]
 | [[ApiRootResource]]
@@ -60,13 +60,13 @@ Used when...FIXME
 | [[SecurityFilter]]
 |===
 
-=== [[uiRoot]] Getting Current UIRoot -- `uiRoot` Method
+=== [[uiRoot]] 获取当前 UIRoot：`uiRoot` 方法
 
 [source, scala]
 ----
 uiRoot: UIRoot
 ----
 
-`uiRoot` simply requests `UIRootFromServletContext` to spark-api-UIRootFromServletContext.md#getUiRoot[get the current UIRoot] (for the given <<servletContext, servletContext>>).
+`uiRoot` 只是请求 `UIRootFromServletContext`（针对给定的 <<servletContext, servletContext>>）spark-api-UIRootFromServletContext.md#getUiRoot[获取当前 UIRoot]。
 
-NOTE: `uiRoot` is used when...FIXME
+NOTE: 以下情况会使用 `uiRoot`：……FIXME

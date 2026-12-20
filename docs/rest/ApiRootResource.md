@@ -1,16 +1,16 @@
-== [[ApiRootResource]] ApiRootResource -- /api/v1 URI Handler
+== [[ApiRootResource]] ApiRootResource：/api/v1 URI 处理器
 
-`ApiRootResource` is the spark-api-ApiRequestContext.md[ApiRequestContext] for the `/v1` URI path.
+`ApiRootResource` 是 URI 路径 `/v1` 的 spark-api-ApiRequestContext.md[ApiRequestContext]。
 
-`ApiRootResource` uses `@Path("/v1")` annotation at the class level. It is a partial URI path template relative to the base URI of the server on which the resource is deployed, the context root of the application, and the URL pattern to which the JAX-RS runtime responds.
+`ApiRootResource` 在类级别使用注解 `@Path("/v1")`。它是一个部分 URI 路径模板，相对于部署该资源的服务器的基础 URI、应用程序的上下文根，以及 JAX-RS 运行时所响应的 URL 模式。
 
-TIP: Learn more about `@Path` annotation in https://docs.oracle.com/cd/E19798-01/821-1841/6nmq2cp26/index.html[The @Path Annotation and URI Path Templates].
+TIP: 关于注解 `@Path` 的更多内容，请参阅 [The @Path Annotation and URI Path Templates](https://docs.oracle.com/cd/E19798-01/821-1841/6nmq2cp26/index.html)。
 
-`ApiRootResource` <<getServletHandler, registers>> the `/api/*` context handler (with the REST resources and providers in `org.apache.spark.status.api.v1` package).
+`ApiRootResource`（用包 `org.apache.spark.status.api.v1` 中的 REST 资源和提供者）<<getServletHandler, 注册>>上下文处理器 `/api/*`。
 
-With the `@Path("/v1")` annotation and after <<getServletHandler, registering>> the `/api/*` context handler, `ApiRootResource` serves HTTP requests for <<paths, paths>> under the `/api/v1` URI paths for spark-webui-SparkUI.md#initialize[SparkUI] and spark-history-server:HistoryServer.md#initialize[HistoryServer].
+借助注解 `@Path("/v1")`，并在<<getServletHandler, 注册>>上下文处理器 `/api/*` 之后，`ApiRootResource` 为 spark-webui-SparkUI.md#initialize[SparkUI] 和 spark-history-server:HistoryServer.md#initialize[HistoryServer] 处理 URI 路径 `/api/v1` 下各<<paths, 路径>>的 HTTP 请求。
 
-`ApiRootResource` gives the metrics of a Spark application in JSON format (using JAX-RS API).
+`ApiRootResource`（通过 JAX-RS API）以 JSON 格式提供 Spark 应用程序的指标。
 
 ```
 // start spark-shell
@@ -61,39 +61,39 @@ Vary: Accept-Encoding, User-Agent
 ```
 
 [[paths]]
-.ApiRootResource's Paths
+.ApiRootResource 的路径
 [cols="1,1,2",options="header",width="100%"]
 |===
-| Path
-| HTTP Method
-| Description
+| 路径
+| HTTP 方法
+| 说明
 
 | [[applications]] `applications`
 |
-| [[ApplicationListResource]] Delegates to the spark-api-ApplicationListResource.md[ApplicationListResource] resource class
+| [[ApplicationListResource]] 委托给资源类 spark-api-ApplicationListResource.md[ApplicationListResource]
 
 | [[applications_appId]] `applications/\{appId}`
 |
-| [[OneApplicationResource]] Delegates to the spark-api-OneApplicationResource.md[OneApplicationResource] resource class
+| [[OneApplicationResource]] 委托给资源类 spark-api-OneApplicationResource.md[OneApplicationResource]
 
 | [[version]] `version`
 | GET
-| Creates a `VersionInfo` with the current version of Spark
+| 用当前 Spark 版本创建一个 `VersionInfo`
 |===
 
-=== [[getServletHandler]] Creating /api/* Context Handler -- `getServletHandler` Method
+=== [[getServletHandler]] 创建上下文处理器 /api/*：`getServletHandler` 方法
 
 [source, scala]
 ----
 getServletHandler(uiRoot: UIRoot): ServletContextHandler
 ----
 
-`getServletHandler` creates a Jetty `ServletContextHandler` for `/api` context path.
+`getServletHandler` 为上下文路径 `/api` 创建一个 Jetty `ServletContextHandler`。
 
-NOTE: The Jetty `ServletContextHandler` created does not support HTTP sessions as REST API is stateless.
+NOTE: 由于 REST API 是无状态的，所创建的 Jetty `ServletContextHandler` 不支持 HTTP 会话。
 
-`getServletHandler` creates a Jetty `ServletHolder` with the resources and providers in `org.apache.spark.status.api.v1` package. It then registers the `ServletHolder` to serve `/*` context path (under the `ServletContextHandler` for `/api`).
+`getServletHandler` 用包 `org.apache.spark.status.api.v1` 中的资源和提供者 创建一个 Jetty `ServletHolder`，然后注册该 `ServletHolder`，使其（在 `/api` 的 `ServletContextHandler` 下）处理上下文路径 `/*`。
 
-`getServletHandler` requests `UIRootFromServletContext` to spark-api-UIRootFromServletContext.md#setUiRoot[setUiRoot] with the `ServletContextHandler` and the input spark-api-UIRoot.md[UIRoot].
+`getServletHandler` 用该 `ServletContextHandler` 和输入的 spark-api-UIRoot.md[UIRoot]，调用 `UIRootFromServletContext` 的 spark-api-UIRootFromServletContext.md#setUiRoot[setUiRoot]。
 
-NOTE: `getServletHandler` is used when spark-webui-SparkUI.md#initialize[SparkUI] and spark-history-server:HistoryServer.md#initialize[HistoryServer] are requested to initialize.
+NOTE: 请求 spark-webui-SparkUI.md#initialize[SparkUI] 和 spark-history-server:HistoryServer.md#initialize[HistoryServer] 初始化时，会使用 `getServletHandler`。

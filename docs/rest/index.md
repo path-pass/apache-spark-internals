@@ -1,32 +1,32 @@
-= Status REST API -- Monitoring Spark Applications Using REST API
+= 状态 REST API：使用 REST API 监控 Spark 应用程序
 
-*Status REST API* is a collection of REST endpoints under `/api/v1` URI path in the spark-api-UIRoot.md[root containers for application UI information]:
+*状态 REST API* 是 spark-api-UIRoot.md[应用程序 UI 信息的根容器]中 URI 路径 `/api/v1` 下的一组 REST 端点：
 
-* [[SparkUI]] spark-webui-SparkUI.md[SparkUI] - Application UI for an active Spark application (i.e. a Spark application that is still running)
+* [[SparkUI]] spark-webui-SparkUI.md[SparkUI]：活动 Spark 应用程序（即仍在运行的 Spark 应用程序）的应用程序 UI
 
-* [[HistoryServer]] spark-history-server:HistoryServer.md[HistoryServer] - Application UI for active and completed Spark applications (i.e. Spark applications that are still running or have already finished)
+* [[HistoryServer]] spark-history-server:HistoryServer.md[HistoryServer]：活动和已完成 Spark 应用程序（即仍在运行或已经结束的 Spark 应用程序）的应用程序 UI
 
-Status REST API uses spark-api-ApiRootResource.md[ApiRootResource] main resource class that registers `/api/v1` URI <<paths, path and the subpaths>>.
+状态 REST API 使用主资源类 spark-api-ApiRootResource.md[ApiRootResource]，由它注册 URI <<paths, 路径 `/api/v1` 及其子路径>>。
 
 [[paths]]
-.URI Paths
+.URI 路径
 [cols="1,2",options="header",width="100%"]
 |===
-| Path
-| Description
+| 路径
+| 说明
 
 | [[applications]] `applications`
-| [[ApplicationListResource]] Delegates to the spark-api-ApplicationListResource.md[ApplicationListResource] resource class
+| [[ApplicationListResource]] 委托给资源类 spark-api-ApplicationListResource.md[ApplicationListResource]
 
 | [[applications_appId]] `applications/\{appId}`
-| [[OneApplicationResource]] Delegates to the spark-api-OneApplicationResource.md[OneApplicationResource] resource class
+| [[OneApplicationResource]] 委托给资源类 spark-api-OneApplicationResource.md[OneApplicationResource]
 
 | [[version]] `version`
-| Creates a `VersionInfo` with the current version of Spark
+| 用当前 Spark 版本创建一个 `VersionInfo`
 |===
 
-Status REST API uses the following components:
+状态 REST API 使用以下组件：
 
-* https://jersey.github.io/[Jersey RESTful Web Services framework] with support for the https://github.com/jax-rs[Java API for RESTful Web Services] (JAX-RS API)
+* [Jersey RESTful Web Services 框架](https://jersey.github.io/)，支持 [Java API for RESTful Web Services](https://github.com/jax-rs)（JAX-RS API）
 
-* https://www.eclipse.org/jetty/[Eclipse Jetty] as the lightweight HTTP server and the https://jcp.org/en/jsr/detail?id=369[Java Servlet] container
+* [Eclipse Jetty](https://www.eclipse.org/jetty/)，用作轻量级 HTTP 服务器和 [Java Servlet](https://jcp.org/en/jsr/detail?id=369) 容器

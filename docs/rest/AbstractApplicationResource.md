@@ -1,6 +1,6 @@
 == [[AbstractApplicationResource]] AbstractApplicationResource
 
-`AbstractApplicationResource` is a spark-api-BaseAppResource.md[BaseAppResource] with a set of <<paths, URI paths>> that are common across <<implementations, implementations>>.
+`AbstractApplicationResource` 是一种 spark-api-BaseAppResource.md[BaseAppResource]，带有一组各<<implementations, 实现>>通用的 <<paths, URI 路径>>。
 
 ```
 // start spark-shell
@@ -56,22 +56,22 @@ $ http http://localhost:4040/api/v1/applications/local-1528211089216/storage/rdd
 [cols="1,2",options="header",width="100%"]
 |===
 | AbstractApplicationResource
-| Description
+| 说明
 
 | spark-api-OneApplicationResource.md[OneApplicationResource]
-| [[OneApplicationResource]] Handles `applications/appId` requests
+| [[OneApplicationResource]] 处理 `applications/appId` 请求
 
 | spark-api-OneApplicationAttemptResource.md[OneApplicationAttemptResource]
 | [[OneApplicationAttemptResource]]
 |===
 
 [[paths]]
-.AbstractApplicationResource's Paths
+.AbstractApplicationResource 的路径
 [cols="1,1,2",options="header",width="100%"]
 |===
-| Path
-| HTTP Method
-| Description
+| 路径
+| HTTP 方法
+| 说明
 
 | `allexecutors`
 | GET
@@ -110,79 +110,79 @@ $ http http://localhost:4040/api/v1/applications/local-1528211089216/storage/rdd
 | <<rddList, rddList>>
 |===
 
-=== [[rddList]] `rddList` Method
+=== [[rddList]] `rddList` 方法
 
 [source, scala]
 ----
 rddList(): Seq[RDDStorageInfo]
 ----
 
-`rddList`...FIXME
+`rddList`……FIXME
 
-NOTE: `rddList` is used when...FIXME
+NOTE: 以下情况会使用 `rddList`：……FIXME
 
-=== [[environmentInfo]] `environmentInfo` Method
+=== [[environmentInfo]] `environmentInfo` 方法
 
 [source, scala]
 ----
 environmentInfo(): ApplicationEnvironmentInfo
 ----
 
-`environmentInfo`...FIXME
+`environmentInfo`……FIXME
 
-NOTE: `environmentInfo` is used when...FIXME
+NOTE: 以下情况会使用 `environmentInfo`：……FIXME
 
-=== [[rddData]] `rddData` Method
+=== [[rddData]] `rddData` 方法
 
 [source, scala]
 ----
 rddData(@PathParam("rddId") rddId: Int): RDDStorageInfo
 ----
 
-`rddData`...FIXME
+`rddData`……FIXME
 
-NOTE: `rddData` is used when...FIXME
+NOTE: 以下情况会使用 `rddData`：……FIXME
 
-=== [[allExecutorList]] `allExecutorList` Method
+=== [[allExecutorList]] `allExecutorList` 方法
 
 [source, scala]
 ----
 allExecutorList(): Seq[ExecutorSummary]
 ----
 
-`allExecutorList`...FIXME
+`allExecutorList`……FIXME
 
-NOTE: `allExecutorList` is used when...FIXME
+NOTE: 以下情况会使用 `allExecutorList`：……FIXME
 
-=== [[executorList]] `executorList` Method
+=== [[executorList]] `executorList` 方法
 
 [source, scala]
 ----
 executorList(): Seq[ExecutorSummary]
 ----
 
-`executorList`...FIXME
+`executorList`……FIXME
 
-NOTE: `executorList` is used when...FIXME
+NOTE: 以下情况会使用 `executorList`：……FIXME
 
-=== [[oneJob]] `oneJob` Method
+=== [[oneJob]] `oneJob` 方法
 
 [source, scala]
 ----
 oneJob(@PathParam("jobId") jobId: Int): JobData
 ----
 
-`oneJob`...FIXME
+`oneJob`……FIXME
 
-NOTE: `oneJob` is used when...FIXME
+NOTE: 以下情况会使用 `oneJob`：……FIXME
 
-=== [[jobsList]] `jobsList` Method
+=== [[jobsList]] `jobsList` 方法
 
 [source, scala]
 ----
 jobsList(@QueryParam("status") statuses: JList[JobExecutionStatus]): Seq[JobData]
 ----
 
-`jobsList`...FIXME
+`jobsList`……FIXME
 
-NOTE: `jobsList` is used when...FIXME
+NOTE: 以下情况会使用 `jobsList`：……FIXME
