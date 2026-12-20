@@ -1,14 +1,14 @@
-== [[ApplicationListResource]] ApplicationListResource -- applications URI Handler
+== [[ApplicationListResource]] ApplicationListResource：URI applications 的处理器
 
-`ApplicationListResource` is a spark-api-ApiRequestContext.md[ApiRequestContext] that spark-api-ApiRootResource.md#applications[ApiRootResource] uses to handle <<root, applications>> URI path.
+`ApplicationListResource` 是一种 spark-api-ApiRequestContext.md[ApiRequestContext]，spark-api-ApiRootResource.md#applications[ApiRootResource] 用它处理 URI 路径 <<root, applications>>。
 
 [[paths]]
-.ApplicationListResource's Paths
+.ApplicationListResource 的路径
 [cols="1,1,2",options="header",width="100%"]
 |===
-| Path
-| HTTP Method
-| Description
+| 路径
+| HTTP 方法
+| 说明
 
 | [[root]] `/`
 | GET
@@ -49,7 +49,7 @@ Vary: Accept-Encoding, User-Agent
 ]
 ```
 
-=== [[isAttemptInRange]] `isAttemptInRange` Internal Method
+=== [[isAttemptInRange]] 内部方法 `isAttemptInRange`
 
 [source, scala]
 ----
@@ -62,11 +62,11 @@ isAttemptInRange(
   anyRunning: Boolean): Boolean
 ----
 
-`isAttemptInRange`...FIXME
+`isAttemptInRange`……FIXME
 
-NOTE: `isAttemptInRange` is used exclusively when `ApplicationListResource` is requested to handle a <<appList, GET />> HTTP request.
+NOTE: 仅在请求 `ApplicationListResource` 处理 HTTP 请求 <<appList, GET />> 时使用 `isAttemptInRange`。
 
-=== [[appList]] `appList` Method
+=== [[appList]] `appList` 方法
 
 [source, scala]
 ----
@@ -80,6 +80,6 @@ appList(
 : Iterator[ApplicationInfo]
 ----
 
-`appList`...FIXME
+`appList`……FIXME
 
-NOTE: `appList` is used when...FIXME
+NOTE: 以下情况会使用 `appList`：……FIXME

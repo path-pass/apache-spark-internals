@@ -1,14 +1,14 @@
 == [[StagesResource]] StagesResource
 
-`StagesResource` is...FIXME
+`StagesResource` 是……FIXME
 
 [[paths]]
-.StagesResource's Paths
+.StagesResource 的路径
 [cols="1,1,2",options="header",width="100%"]
 |===
-| Path
-| HTTP Method
-| Description
+| 路径
+| HTTP 方法
+| 说明
 
 |
 | GET
@@ -31,18 +31,18 @@
 | <<taskList, taskList>>
 |===
 
-=== [[stageList]] `stageList` Method
+=== [[stageList]] `stageList` 方法
 
 [source, scala]
 ----
 stageList(@QueryParam("status") statuses: JList[StageStatus]): Seq[StageData]
 ----
 
-`stageList`...FIXME
+`stageList`……FIXME
 
-NOTE: `stageList` is used when...FIXME
+NOTE: 以下情况会使用 `stageList`：……FIXME
 
-=== [[stageData]] `stageData` Method
+=== [[stageData]] `stageData` 方法
 
 [source, scala]
 ----
@@ -51,11 +51,11 @@ stageData(
   @QueryParam("details") @DefaultValue("true") details: Boolean): Seq[StageData]
 ----
 
-`stageData`...FIXME
+`stageData`……FIXME
 
-NOTE: `stageData` is used when...FIXME
+NOTE: 以下情况会使用 `stageData`：……FIXME
 
-=== [[oneAttemptData]] `oneAttemptData` Method
+=== [[oneAttemptData]] `oneAttemptData` 方法
 
 [source, scala]
 ----
@@ -65,11 +65,11 @@ oneAttemptData(
   @QueryParam("details") @DefaultValue("true") details: Boolean): StageData
 ----
 
-`oneAttemptData`...FIXME
+`oneAttemptData`……FIXME
 
-NOTE: `oneAttemptData` is used when...FIXME
+NOTE: 以下情况会使用 `oneAttemptData`：……FIXME
 
-=== [[taskSummary]] `taskSummary` Method
+=== [[taskSummary]] `taskSummary` 方法
 
 [source, scala]
 ----
@@ -80,11 +80,11 @@ taskSummary(
 : TaskMetricDistributions
 ----
 
-`taskSummary`...FIXME
+`taskSummary`……FIXME
 
-NOTE: `taskSummary` is used when...FIXME
+NOTE: 以下情况会使用 `taskSummary`：……FIXME
 
-=== [[taskList]] `taskList` Method
+=== [[taskList]] `taskList` 方法
 
 [source, scala]
 ----
@@ -96,6 +96,6 @@ taskList(
   @DefaultValue("ID") @QueryParam("sortBy") sortBy: TaskSorting): Seq[TaskData]
 ----
 
-`taskList`...FIXME
+`taskList`……FIXME
 
-NOTE: `taskList` is used when...FIXME
+NOTE: 以下情况会使用 `taskList`：……FIXME

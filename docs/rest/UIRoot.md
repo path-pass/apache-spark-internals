@@ -1,6 +1,6 @@
-== [[UIRoot]] UIRoot -- Contract for Root Contrainers of Application UI Information
+== [[UIRoot]] UIRoot：应用程序 UI 信息根容器的契约
 
-`UIRoot` is the <<contract, contract>> of the <<implementations, root containers for application UI information>>.
+`UIRoot` 是<<implementations, 应用程序 UI 信息根容器>>的<<contract, 契约>>。
 
 [[contract]]
 [source, scala]
@@ -17,25 +17,25 @@ trait UIRoot {
 }
 ----
 
-NOTE: `UIRoot` is a `private[spark]` contract.
+NOTE: `UIRoot` 是一个 `private[spark]` 契约。
 
-.UIRoot Contract
+.UIRoot 契约
 [cols="1,2",options="header",width="100%"]
 |===
-| Method
-| Description
+| 方法
+| 说明
 
 | `getApplicationInfo`
-| [[getApplicationInfo]] Used when...FIXME
+| [[getApplicationInfo]] 以下情况会使用：……FIXME
 
 | `getApplicationInfoList`
-| [[getApplicationInfoList]] Used when...FIXME
+| [[getApplicationInfoList]] 以下情况会使用：……FIXME
 
 | `securityManager`
-| [[securityManager]] Used when...FIXME
+| [[securityManager]] 以下情况会使用：……FIXME
 
 | `withSparkUI`
-| [[withSparkUI]] Used exclusively when `BaseAppResource` is requested spark-api-BaseAppResource.md#withUI[withUI]
+| [[withSparkUI]] 仅在调用 `BaseAppResource` 的 spark-api-BaseAppResource.md#withUI[withUI] 时使用
 |===
 
 [[implementations]]
@@ -43,22 +43,22 @@ NOTE: `UIRoot` is a `private[spark]` contract.
 [cols="1,2",options="header",width="100%"]
 |===
 | UIRoot
-| Description
+| 说明
 
 | spark-history-server:HistoryServer.md[HistoryServer]
-| [[HistoryServer]] Application UI for active and completed Spark applications (i.e. Spark applications that are still running or have already finished)
+| [[HistoryServer]] 为处于活动状态或已完成的 Spark 应用程序（即仍在运行或已经结束的 Spark 应用程序）提供应用程序 UI
 
 | spark-webui-SparkUI.md[SparkUI]
-| [[SparkUI]] Application UI for an active Spark application (i.e. a Spark application that is still running)
+| [[SparkUI]] 为处于活动状态的 Spark 应用程序（即仍在运行的 Spark 应用程序）提供应用程序 UI
 |===
 
-=== [[writeEventLogs]] `writeEventLogs` Method
+=== [[writeEventLogs]] `writeEventLogs` 方法
 
 [source, scala]
 ----
 writeEventLogs(appId: String, attemptId: Option[String], zipStream: ZipOutputStream): Unit
 ----
 
-`writeEventLogs`...FIXME
+`writeEventLogs`……FIXME
 
-NOTE: `writeEventLogs` is used when...FIXME
+NOTE: 以下情况会使用 `writeEventLogs`：……FIXME

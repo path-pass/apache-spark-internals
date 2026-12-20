@@ -1,32 +1,32 @@
 == [[UIRootFromServletContext]] UIRootFromServletContext
 
-`UIRootFromServletContext` manages the current <<attribute, UIRoot>> object in a Jetty `ContextHandler`.
+`UIRootFromServletContext` 在 Jetty `ContextHandler` 中管理当前的 <<attribute, UIRoot>> 对象。
 
 [[attribute]]
-`UIRootFromServletContext` uses its canonical name for the context attribute that is used to <<setUiRoot, set>> or <<getUiRoot, get>> the current spark-api-UIRoot.md[UIRoot] object (in Jetty's `ContextHandler`).
+`UIRootFromServletContext` 用自身的规范名称作为上下文属性名，用于（在 Jetty 的 `ContextHandler` 中）<<setUiRoot, 设置>>或<<getUiRoot, 获取>>当前的 spark-api-UIRoot.md[UIRoot] 对象。
 
-NOTE: https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/handler/ContextHandler.html[ContextHandler] is the environment for multiple Jetty `Handlers`, e.g. URI context path, class loader, static resource base.
+NOTE: [ContextHandler](https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/handler/ContextHandler.html) 是多个 Jetty `Handlers` 共享的环境，例如 URI 上下文路径、类加载器、静态资源根目录。
 
-In essence, `UIRootFromServletContext` is simply a "bridge" between two worlds, Spark's spark-api-UIRoot.md[UIRoot] and Jetty's `ContextHandler`.
+本质上，`UIRootFromServletContext` 只是连接两个世界的“桥梁”：Spark 的 spark-api-UIRoot.md[UIRoot] 和 Jetty 的 `ContextHandler`。
 
-=== [[setUiRoot]] `setUiRoot` Method
+=== [[setUiRoot]] `setUiRoot` 方法
 
 [source, scala]
 ----
 setUiRoot(contextHandler: ContextHandler, uiRoot: UIRoot): Unit
 ----
 
-`setUiRoot`...FIXME
+`setUiRoot`……FIXME
 
-NOTE: `setUiRoot` is used exclusively when `ApiRootResource` is requested to spark-api-ApiRootResource.md#getServletHandler[register /api/* context handler].
+NOTE: 仅在请求 `ApiRootResource` spark-api-ApiRootResource.md#getServletHandler[注册上下文处理器 /api/*] 时使用 `setUiRoot`。
 
-=== [[getUiRoot]] `getUiRoot` Method
+=== [[getUiRoot]] `getUiRoot` 方法
 
 [source, scala]
 ----
 getUiRoot(context: ServletContext): UIRoot
 ----
 
-`getUiRoot`...FIXME
+`getUiRoot`……FIXME
 
-NOTE: `getUiRoot` is used exclusively when `ApiRequestContext` is requested for the current spark-api-ApiRequestContext.md#uiRoot[UIRoot].
+NOTE: 仅在从 `ApiRequestContext` 获取当前 spark-api-ApiRequestContext.md#uiRoot[UIRoot] 时使用 `getUiRoot`。

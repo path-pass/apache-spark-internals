@@ -2,9 +2,9 @@
 
 *状态 REST API* 是 spark-api-UIRoot.md[应用程序 UI 信息的根容器]中 URI 路径 `/api/v1` 下的一组 REST 端点：
 
-* [[SparkUI]] spark-webui-SparkUI.md[SparkUI]：活动 Spark 应用程序（即仍在运行的 Spark 应用程序）的应用程序 UI
+* [[SparkUI]] spark-webui-SparkUI.md[SparkUI]：为处于活动状态的 Spark 应用程序（即仍在运行的 Spark 应用程序）提供应用程序 UI
 
-* [[HistoryServer]] spark-history-server:HistoryServer.md[HistoryServer]：活动和已完成 Spark 应用程序（即仍在运行或已经结束的 Spark 应用程序）的应用程序 UI
+* [[HistoryServer]] spark-history-server:HistoryServer.md[HistoryServer]：为处于活动状态或已完成的 Spark 应用程序（即仍在运行或已经结束的 Spark 应用程序）提供应用程序 UI
 
 状态 REST API 使用主资源类 spark-api-ApiRootResource.md[ApiRootResource]，由它注册 URI <<paths, 路径 `/api/v1` 及其子路径>>。
 

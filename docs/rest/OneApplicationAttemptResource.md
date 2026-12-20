@@ -1,16 +1,16 @@
 == [[OneApplicationAttemptResource]] OneApplicationAttemptResource
 
-`OneApplicationAttemptResource` is a spark-api-AbstractApplicationResource.md[AbstractApplicationResource] (and so a spark-api-ApiRequestContext.md[ApiRequestContext] indirectly).
+`OneApplicationAttemptResource` 是一种 spark-api-AbstractApplicationResource.md[AbstractApplicationResource]（因此间接地也是一种 spark-api-ApiRequestContext.md[ApiRequestContext]）。
 
-`OneApplicationAttemptResource` is used when `AbstractApplicationResource` is requested to spark-api-AbstractApplicationResource.md#applicationAttempt[applicationAttempt].
+调用 `AbstractApplicationResource` 的 spark-api-AbstractApplicationResource.md#applicationAttempt[applicationAttempt] 时，会使用 `OneApplicationAttemptResource`。
 
 [[paths]]
-.OneApplicationAttemptResource's Paths
+.OneApplicationAttemptResource 的路径
 [cols="1,1,2",options="header",width="100%"]
 |===
-| Path
-| HTTP Method
-| Description
+| 路径
+| HTTP 方法
+| 说明
 
 | [[root]] `/`
 | GET
@@ -23,18 +23,18 @@
 // CAUTION: FIXME Demo of OneApplicationAttemptResource in Action
 ```
 
-=== [[getAttempt]] `getAttempt` Method
+=== [[getAttempt]] `getAttempt` 方法
 
 [source, scala]
 ----
 getAttempt(): ApplicationAttemptInfo
 ----
 
-`getAttempt` requests the spark-api-ApiRequestContext.md#uiRoot[UIRoot] for the spark-api-UIRoot.md#getApplicationInfo[application info] (given the spark-api-BaseAppResource.md#appId[appId]) and finds the spark-api-BaseAppResource.md#attemptId[attemptId] among the available attempts.
+`getAttempt` 根据 spark-api-BaseAppResource.md#appId[appId]，从 spark-api-ApiRequestContext.md#uiRoot[UIRoot] 获取 spark-api-UIRoot.md#getApplicationInfo[应用程序信息]，并在可用的尝试中查找 spark-api-BaseAppResource.md#attemptId[attemptId]。
 
-NOTE: spark-api-BaseAppResource.md#appId[appId] and spark-api-BaseAppResource.md#attemptId[attemptId] are path parameters.
+NOTE: spark-api-BaseAppResource.md#appId[appId] 和 spark-api-BaseAppResource.md#attemptId[attemptId] 是路径参数。
 
-In the end, `getAttempt` returns the `ApplicationAttemptInfo` if available or reports a `NotFoundException`:
+最后，如果找到了 `ApplicationAttemptInfo`，`getAttempt` 就返回它，否则报告 `NotFoundException`：
 
 ```
 unknown app [appId], attempt [attemptId]

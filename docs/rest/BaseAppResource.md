@@ -1,23 +1,23 @@
 == [[BaseAppResource]] BaseAppResource
 
-`BaseAppResource` is the contract of spark-api-ApiRequestContext.md[ApiRequestContexts] that can <<withUI, withUI>> and use <<appId, appId>> and <<attemptId, attemptId>> path parameters in URI paths.
+`BaseAppResource` 为一类 spark-api-ApiRequestContext.md[ApiRequestContext] 定义了契约。这类请求上下文支持 <<withUI, withUI>>，并可在 URI 路径中使用 <<appId, appId>> 和 <<attemptId, attemptId>> 这两个路径参数。
 
 [[path-params]]
-.BaseAppResource's Path Parameters
+.BaseAppResource 的路径参数
 [cols="1,2",options="header",width="100%"]
 |===
-| Name
-| Description
+| 名称
+| 说明
 
 | `appId`
 | [[appId]] `@PathParam("appId")`
 
-Used when...FIXME
+以下情况会使用：……FIXME
 
 | `attemptId`
 | [[attemptId]] `@PathParam("attemptId")`
 
-Used when...FIXME
+以下情况会使用：……FIXME
 |===
 
 [[implementations]]
@@ -25,7 +25,7 @@ Used when...FIXME
 [cols="1,2",options="header",width="100%"]
 |===
 | BaseAppResource
-| Description
+| 说明
 
 | spark-api-AbstractApplicationResource.md[AbstractApplicationResource]
 | [[AbstractApplicationResource]]
@@ -37,15 +37,15 @@ Used when...FIXME
 | [[StagesResource]]
 |===
 
-NOTE: `BaseAppResource` is a `private[v1]` contract.
+NOTE: `BaseAppResource` 是一个 `private[v1]` 契约。
 
-=== [[withUI]] `withUI` Method
+=== [[withUI]] `withUI` 方法
 
 [source, scala]
 ----
 withUI[T](fn: SparkUI => T): T
 ----
 
-`withUI`...FIXME
+`withUI`……FIXME
 
-NOTE: `withUI` is used when...FIXME
+NOTE: 以下情况会使用 `withUI`：……FIXME
