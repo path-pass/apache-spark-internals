@@ -1,81 +1,83 @@
-== Partitions and Partitioning
+== 分区与分区方式
 
-=== Introduction
+=== 简介
 
-Depending on how you look at Spark (programmer, devop, admin), an RDD is about the content (developer's and data scientist's perspective) or how it gets spread out over a cluster (performance), i.e. how many partitions an RDD represents.
+从不同角色（程序员、运维人员、管理员）的角度看，关注 RDD 的重点也不同。开发者和数据科学家关注 RDD 的内容，而从性能角度看，关注的是 RDD 如何分布在集群中，即一个 RDD 包含多少个分区。
 
-A *partition* (aka _split_) is a logical chunk of a large distributed data set.
+*分区*（又称 *split*）是大型分布式数据集的一个逻辑块。
 
 [CAUTION]
 ====
 FIXME
 
-1. How does the number of partitions map to the number of tasks? How to verify it?
-2. How does the mapping between partitions and tasks correspond to data locality if any?
+1. 分区数如何对应到任务数？如何验证？
+2. 分区与任务之间的映射与数据本地性（如果有）有什么关系？ { #how-does-the-mapping-between-partitions-and-tasks-correspond-to-data-locality-if-any }
 ====
 
-Spark manages data using partitions that helps  parallelize distributed data processing with minimal network traffic for sending data between executors.
+Spark 用分区管理数据，这有助于并行化分布式数据处理，同时把在 executor 之间发送数据产生的网络流量降到最低。
 
-By default, Spark tries to read data into an RDD from the nodes that are close to it. Since Spark usually accesses distributed partitioned data, to optimize transformation operations it creates partitions to hold the data chunks.
+默认情况下，Spark 会尝试从就近的节点读取数据并载入 RDD。由于 Spark 通常访问分布式的分区数据，为了优化转换操作，它会创建分区来存放数据块。
 
-There is a one-to-one correspondence between how data is laid out in data storage like HDFS or Cassandra (it is partitioned for the same reasons).
+这与数据在 HDFS 或 Cassandra 等数据存储中的布局方式一一对应（这些存储出于同样的原因对数据分区）。
 
-Features:
+特性：
 
-* size
-* number
-* partitioning scheme
-* node distribution
-* repartitioning
+* 大小
+* 数量
+* 分区方案
+* 节点分布
+* 重新分区
 
 [TIP]
 ====
-Read the following documentations to learn what experts say on the topic:
+阅读以下文档，了解专家对这一主题的看法：
 
-* https://databricks.gitbooks.io/databricks-spark-knowledge-base/content/performance_optimization/how_many_partitions_does_an_rdd_have.html[How Many Partitions Does An RDD Have?]
-* https://spark.apache.org/docs/latest/tuning.html[Tuning Spark] (the official documentation of Spark)
+* [How Many Partitions Does An RDD Have?](https://databricks.gitbooks.io/databricks-spark-knowledge-base/content/performance_optimization/how_many_partitions_does_an_rdd_have.html)
+* [Tuning Spark](https://spark.apache.org/docs/latest/tuning.html)（Spark 官方文档） { #httpssparkapacheorgdocslatesttuninghtmltuning-spark-the-official-documentation-of-spark }
 ====
 
-By default, a partition is created for each HDFS partition, which by default is 64MB (from http://spark.apache.org/docs/latest/programming-guide.html#external-datasets[Spark's Programming Guide]).
+默认情况下，Spark 会为每个 HDFS 分区创建一个 RDD 分区，HDFS 分区默认大小为 64MB（摘自 [Spark 编程指南](http://spark.apache.org/docs/latest/programming-guide.html#external-datasets)）。
 
-RDDs get partitioned automatically without programmer intervention. However, there are times when you'd like to adjust the size and number of partitions or the partitioning scheme according to the needs of your application.
+RDD 会自动分区，无需程序员干预。不过，有时你会希望根据应用程序的需要调整分区的大小和数量，或者调整分区方案。
 
-You use `def getPartitions: Array[Partition]` method on a RDD to know the set of partitions in this RDD.
+在 RDD 上使用方法 `def getPartitions: Array[Partition]`，可以得知该 RDD 的分区集合。
 
-As noted in https://github.com/databricks/spark-knowledgebase/blob/master/performance_optimization/how_many_partitions_does_an_rdd_have.md#view-task-execution-against-partitions-using-the-ui[View Task Execution Against Partitions Using the UI]:
+如 [View Task Execution Against Partitions Using the UI](https://github.com/databricks/spark-knowledgebase/blob/master/performance_optimization/how_many_partitions_does_an_rdd_have.md#view-task-execution-against-partitions-using-the-ui) 中所述：
 
 > When a stage executes, you can see the number of partitions for a given stage in the Spark UI.
 
-Start `spark-shell` and see it yourself!
+（阶段执行时，可以在 Spark UI 中看到该阶段的分区数。）
+
+启动 `spark-shell` 亲自看看！
 
 ```
 scala> sc.parallelize(1 to 100).count
 res0: Long = 100
 ```
 
-When you execute the Spark job, i.e. `sc.parallelize(1 to 100).count`, you should see the following in http://localhost:4040/jobs[Spark shell application UI].
+执行 Spark 作业（即 `sc.parallelize(1 to 100).count`）时，会在 [Spark shell 应用程序 UI](http://localhost:4040/jobs) 中看到以下内容。
 
-.The number of partition as Total tasks in UI
+.UI 中以 Total tasks 显示的分区数
 image::spark-partitions-ui-stages.png[align="center"]
 
-The reason for `8` Tasks in Total is that I'm on a 8-core laptop and by default the number of partitions is the number of _all_ available cores.
+Total 中显示 `8` 个任务，是因为我用的是一台 8 核笔记本电脑，而默认情况下分区数等于 *所有* 可用核数。
 
 ```
 $ sysctl -n hw.ncpu
 8
 ```
 
-You can request for the minimum number of partitions, using the second input parameter to many transformations.
+许多转换操作的第二个输入参数可以用来请求最小分区数。
 
 ```
 scala> sc.parallelize(1 to 100, 2).count
 res1: Long = 100
 ```
 
-.Total tasks in UI shows 2 partitions
+.UI 中的 Total tasks 显示 2 个分区
 image::spark-partitions-ui-stages-2-partitions.png[align="center"]
 
-You can always ask for the number of partitions using `partitions` method of a RDD:
+随时可以用 RDD 的方法 `partitions` 查询分区数：
 
 ```
 scala> val ints = sc.parallelize(1 to 100, 4)
@@ -85,46 +87,44 @@ scala> ints.partitions.size
 res2: Int = 4
 ```
 
-In general, smaller/more numerous partitions allow work to be distributed among more workers, but larger/fewer partitions allow work to be done in larger chunks,  which may result in the work getting done more quickly as long as all workers are kept busy, due to reduced overhead.
+一般来说，分区越小、数量越多，就越容易把工作分配给更多的 worker；分区越大、数量越少，每次就能处理更多的数据；只要所有 worker 都保持忙碌，由于开销减少，工作可能完成得更快。
 
-Increasing partitions count will make each partition to have less data (or not at all!)
+增加分区数会让每个分区的数据变少（甚至完全没有数据！）
 
-Spark can only run 1 concurrent task for every partition of an RDD, up to the number of cores in your cluster. So if you have a cluster with 50 cores, you want your RDDs to at least have 50 partitions (and probably http://spark.apache.org/docs/latest/tuning.html#level-of-parallelism[2-3x times that]).
+对于 RDD 的每个分区，Spark 只能运行 1 个并发任务，并发任务数最多等于集群的核数。所以如果集群有 50 个核，RDD 至少应有 50 个分区（分区数可能还应达到核数的 [2 到 3 倍](http://spark.apache.org/docs/latest/tuning.html#level-of-parallelism)）。
 
-As far as choosing a "good" number of partitions, you generally want at least as many as the number of executors for parallelism. You can get this computed value by calling `sc.defaultParallelism`.
+至于如何选择“合适”的分区数，为了并行，分区数一般至少应与 executor 数量相同。调用 `sc.defaultParallelism` 可以得到这个计算值。
 
-Also, the number of partitions determines how many files get generated by actions that save RDDs to files.
+此外，分区数决定了把 RDD 保存到文件的行动操作会生成多少个文件。
 
-The maximum size of a partition is ultimately limited by the available memory of an executor.
+分区大小的上限最终取决于 executor 的可用内存。
 
-In the first RDD transformation, e.g. reading from a file using `sc.textFile(path, partition)`, the `partition` parameter will be applied to all further transformations and actions on this RDD.
+在第一个 RDD 转换操作中（例如用 `sc.textFile(path, partition)` 读取文件），参数 `partition` 会应用到该 RDD 后续的所有转换操作和行动操作。
 
-Partitions get redistributed among nodes whenever `shuffle` occurs. Repartitioning may cause `shuffle` to occur in some situations,  but it is not guaranteed to occur in all cases. And it usually happens during action stage.
+每当发生 `shuffle` 时，分区都会在节点之间重新分布。重新分区在某些情况下可能引发 `shuffle`，但并不保证在所有情况下都会发生，而且它通常发生在行动操作阶段。
 
-When creating an RDD by reading a file using `rdd = SparkContext().textFile("hdfs://.../file.txt")` the number of partitions may be smaller. Ideally, you would get the same number of blocks as you see in HDFS, but if the lines in your file are too long (longer than the block size), there will be fewer partitions.
+用 `rdd = SparkContext().textFile("hdfs://.../file.txt")` 读取文件创建 RDD 时，分区数可能会更少。理想情况下，得到的数据块数量与在 HDFS 中看到的相同，但如果文件中的行太长（超过数据块大小），分区就会更少。
 
-Preferred way to set up the number of partitions for an RDD is to directly pass it as the second input parameter in the call like `rdd = sc.textFile("hdfs://.../file.txt", 400)`, where `400` is the number of partitions. In this case, the partitioning makes for 400 splits that would be done by the Hadoop's `TextInputFormat`, not Spark and it would work much faster. It's also that the code spawns 400 concurrent tasks to try to load `file.txt` directly into 400 partitions.
+为 RDD 设置分区数的首选方式，是在调用中直接把它作为第二个输入参数传入，例如 `rdd = sc.textFile("hdfs://.../file.txt", 400)`，其中 `400` 是分区数。这种情况下，Hadoop 的 `TextInputFormat` 会将数据切分成 400 个输入分片，这项工作由 Hadoop 而非 Spark 完成，速度会快得多。同时，代码会派生 400 个并发任务，尝试把 `file.txt` 直接加载到 400 个分区中。
 
-It will only work as described for uncompressed files.
+只有未压缩的文件才能按上述方式处理。
 
-When using `textFile` with compressed files (`file.txt.gz` not `file.txt` or similar), Spark disables splitting that makes for an RDD with only 1 partition (as reads against gzipped files cannot be parallelized). In this case, to change the number of partitions you should do <<repartitioning, repartitioning>>.
+对压缩文件（`file.txt.gz` 而不是 `file.txt` 之类）使用 `textFile` 时，Spark 会禁用切分，从而得到只有 1 个分区的 RDD（因为对 gzip 文件的读取无法并行）。这种情况下，要修改分区数，应当进行<<repartitioning, 重新分区>>。
 
-Some operations, e.g. `map`, `flatMap`, `filter`, don't preserve partitioning.
+有些操作（例如 `map`、`flatMap`、`filter`）不保留分区方式。
 
-`map`, `flatMap`, `filter` operations apply a function to every partition.
+操作 `map`、`flatMap`、`filter` 会对每个分区应用一个函数。
 
-<a id="repartition"></a>
-
-=== [[repartitioning]][[repartition]] Repartitioning RDD -- `repartition` Transformation
+=== [[repartitioning]][[repartition]] 重新分区 RDD：转换操作 `repartition`
 
 [source, scala]
 ----
 repartition(numPartitions: Int)(implicit ord: Ordering[T] = null): RDD[T]
 ----
 
-`repartition` is <<coalesce, coalesce>> with `numPartitions` and `shuffle` enabled.
+`repartition` 就是传入 `numPartitions` 并打开 `shuffle` 的 <<coalesce, coalesce>>。
 
-With the following computation you can see that `repartition(5)` causes 5 tasks to be started using `NODE_LOCAL` data locality.
+从下面的计算可以看出，`repartition(5)` 会以数据本地性 `NODE_LOCAL` 启动 5 个任务。
 
 ```
 scala> lines.repartition(5).count
@@ -139,7 +139,7 @@ scala> lines.repartition(5).count
 ...
 ```
 
-You can see a change after executing `repartition(1)` causes 2 tasks to be started using `PROCESS_LOCAL` data locality.
+执行 `repartition(1)` 后可以看到变化：它以数据本地性 `PROCESS_LOCAL` 启动 2 个任务。
 
 ```
 scala> lines.repartition(1).count
@@ -151,37 +151,35 @@ scala> lines.repartition(1).count
 ...
 ```
 
-Please note that Spark disables splitting for compressed files and creates RDDs with only 1 partition. In such cases, it's helpful to use `sc.textFile('demo.gz')` and do repartitioning using `rdd.repartition(100)` as follows:
+请注意，Spark 会对压缩文件禁用切分，并创建只有 1 个分区的 RDD。这种情况下，可以像下面这样先用 `sc.textFile('demo.gz')`，再用 `rdd.repartition(100)` 重新分区：
 
 ```
 rdd = sc.textFile('demo.gz')
 rdd = rdd.repartition(100)
 ```
 
-With the lines, you end up with `rdd` to be exactly 100 partitions of roughly equal in size.
+执行这两行后，`rdd` 最终恰好有 100 个大小大致相等的分区。
 
-* `rdd.repartition(N)` does a `shuffle` to split data to match `N`
-** partitioning is done on round robin basis
+* `rdd.repartition(N)` 执行一次 `shuffle`，把数据切分成 `N` 份
+** 分区以轮询方式进行
 
-TIP: If partitioning scheme doesn't work for you, you can write your own custom partitioner.
+TIP: 如果现有分区方案不适用，可以编写自己的自定义分区器。
 
-TIP: It's useful to get familiar with https://hadoop.apache.org/docs/current/api/org/apache/hadoop/mapred/TextInputFormat.html[Hadoop's TextInputFormat].
+TIP: 熟悉一下 [Hadoop 的 TextInputFormat](https://hadoop.apache.org/docs/current/api/org/apache/hadoop/mapred/TextInputFormat.html) 会很有帮助。
 
-<a id="coalesce"></a>
-
-=== [[coalesce]] `coalesce` Transformation
+=== [[coalesce]] 转换操作 `coalesce`
 
 [source, scala]
 ----
 coalesce(numPartitions: Int, shuffle: Boolean = false)(implicit ord: Ordering[T] = null): RDD[T]
 ----
 
-The `coalesce` transformation is used to change the number of partitions. It can trigger shuffling depending on the `shuffle` flag (disabled by default, i.e. `false`).
+转换操作 `coalesce` 用于修改分区数。根据标志 `shuffle`（默认关闭，即 `false`），它可能触发 shuffle。
 
-In the following sample, you `parallelize` a local 10-number sequence and `coalesce` it first without and then with shuffling (note the `shuffle` parameter being `false` and `true`, respectively).
+在下面的示例中，先用 `parallelize` 将一个包含 10 个数字的本地序列转换为 RDD，然后对该 RDD 执行 `coalesce`，第一次不 shuffle，第二次 shuffle（注意参数 `shuffle` 分别为 `false` 和 `true`）。
 
 !!! tip
-    Use [toDebugString](lineage.md#toDebugString) to check out the [RDD lineage graph](lineage.md).
+    用 [toDebugString](lineage.md#toDebugString) 查看 [RDD 血缘图](lineage.md)。
 
 ```
 scala> val rdd = sc.parallelize(0 to 10, 8)
@@ -209,4 +207,4 @@ res4: String =
  +-(8) MapPartitionsRDD[2] at coalesce at <console>:27 []
     |  ParallelCollectionRDD[0] at parallelize at <console>:24 []
 ```
-<1> `shuffle` is `false` by default and it's explicitly used here for demo purposes. Note the number of partitions that remains the same as the number of partitions in the source RDD `rdd`.
+<1> `shuffle` 默认为 `false`，这里为了演示而显式写出。注意分区数与源 RDD `rdd` 的分区数保持相同。

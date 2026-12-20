@@ -1,25 +1,25 @@
-== RDD Caching and Persistence
+== RDD 缓存与持久化
 
-*Caching* or *persistence* are optimisation techniques for (iterative and interactive) Spark computations. They help saving interim partial results so they can be reused in subsequent stages. These interim results as RDDs are thus kept in memory (default) or more solid storages like disk and/or replicated.
+*缓存*（caching）或 *持久化*（persistence）是针对（迭代式和交互式）Spark 计算的优化技术。它们帮助保存中间的部分结果，以便在后续阶段中复用。因此，这些中间结果以 RDD 的形式保存在内存（默认）或磁盘等更持久的存储介质中，还可以为其创建副本。
 
-RDDs can be *cached* using <<cache, cache>> operation. They can also be *persisted* using <<persist, persist>> operation.
+可以用操作 <<cache, cache>> *缓存* RDD，也可以用操作 <<persist, persist>> *持久化* RDD。
 
-The difference between `cache` and `persist` operations is purely syntactic. `cache` is a synonym of `persist` or `persist(MEMORY_ONLY)`, i.e. `cache` is merely `persist` with the default storage level `MEMORY_ONLY`.
+操作 `cache` 和 `persist` 的区别纯粹是语法上的。`cache` 是 `persist` 或 `persist(MEMORY_ONLY)` 的同义方法，也就是说，`cache` 只是使用默认存储级别 `MEMORY_ONLY` 的 `persist`。
 
-NOTE: Due to the very small and purely syntactic difference between caching and persistence of RDDs the two terms are often used interchangeably and I will follow the "pattern" here.
+NOTE: 由于 RDD 的缓存与持久化之间只有很小的、纯粹语法上的区别，这两个术语经常互换使用，本文也遵循这一“惯例”。
 
-RDDs can also be <<unpersist, unpersisted>> to remove RDD from a permanent storage like memory and/or disk.
+也可以对 RDD <<unpersist, 取消持久化>>，把 RDD 从内存和 / 或磁盘等持久存储中移除。
 
-=== [[cache]] Caching RDD -- `cache` Method
+=== [[cache]] 缓存 RDD：方法 `cache`
 
 [source, scala]
 ----
 cache(): this.type = persist()
 ----
 
-`cache` is a synonym of <<persist, persist>> with storage:StorageLevel.md[`MEMORY_ONLY` storage level].
+`cache` 是使用 storage:StorageLevel.md[存储级别 `MEMORY_ONLY`] 的 <<persist, persist>> 的同义方法。
 
-=== [[persist]] Persisting RDD -- `persist` Methods
+=== [[persist]] 持久化 RDD：方法 `persist`
 
 [source, scala]
 ----
@@ -27,31 +27,31 @@ persist(): this.type
 persist(newLevel: StorageLevel): this.type
 ----
 
-`persist` marks a RDD for persistence using `newLevel` storage:StorageLevel.md[storage level].
+`persist` 用 storage:StorageLevel.md[存储级别] `newLevel` 把 RDD 标记为需要持久化。
 
-You can only change the storage level once or `persist` reports an `UnsupportedOperationException`:
+存储级别只能修改一次，否则 `persist` 会报告 `UnsupportedOperationException`：
 
 ```
 Cannot change storage level of an RDD after it was already assigned a level
 ```
 
-NOTE: You can _pretend_ to change the storage level of an RDD with already-assigned storage level only if the storage level is the same as it is currently assigned.
+NOTE: 对于已分配存储级别的 RDD，只有在新存储级别与当前分配的级别相同时，才可以 *假装* 修改它。
 
-If the RDD is marked as persistent the first time, the RDD is core:ContextCleaner.md#registerRDDForCleanup[registered to `ContextCleaner`] (if available) and SparkContext.md#persistRDD[`SparkContext`].
+首次将 RDD 标记为需要持久化时，Spark 会将其 core:ContextCleaner.md#registerRDDForCleanup[注册到 `ContextCleaner`]（如果可用）和 SparkContext.md#persistRDD[`SparkContext`]。
 
-The internal `storageLevel` attribute is set to the input `newLevel` storage level.
+内部属性 `storageLevel` 会设为传入的存储级别 `newLevel`。
 
-=== [[unpersist]] Unpersisting RDDs (Clearing Blocks) -- `unpersist` Method
+=== [[unpersist]] 取消 RDD 的持久化（清除数据块）：方法 `unpersist`
 
 [source, scala]
 ----
 unpersist(blocking: Boolean = true): this.type
 ----
 
-When called, `unpersist` prints the following INFO message to the logs:
+被调用时，`unpersist` 会记录如下 INFO 日志：
 
 ```
 INFO [RddName]: Removing RDD [id] from persistence list
 ```
 
-It then calls SparkContext.md#unpersist[SparkContext.unpersistRDD(id, blocking)] and sets storage:StorageLevel.md[`NONE` storage level] as the current storage level.
+然后它调用 SparkContext.md#unpersist[SparkContext.unpersistRDD(id, blocking)]，并把当前存储级别设为 storage:StorageLevel.md[存储级别 `NONE`]。
