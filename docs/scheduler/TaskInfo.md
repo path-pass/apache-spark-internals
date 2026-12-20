@@ -1,54 +1,54 @@
 == [[TaskInfo]] TaskInfo
 
-`TaskInfo` is information about a running task attempt inside a scheduler:TaskSet.md[TaskSet].
+`TaskInfo` 记录 scheduler:TaskSet.md[TaskSet] 中某次正在运行的任务尝试的相关信息。
 
-`TaskInfo` is created when:
+以下情况会创建 `TaskInfo`：
 
-* scheduler:TaskSetManager.md#resourceOffer[`TaskSetManager` dequeues a task for execution (given resource offer)] (and records the task as running)
+* scheduler:TaskSetManager.md#resourceOffer[`TaskSetManager` 根据资源 offer 从队列中取出待执行的任务] 并把它记录为运行中时
 
-* TaskUIData does `dropInternalAndSQLAccumulables`
+* TaskUIData 执行 `dropInternalAndSQLAccumulables` 时
 
-* JsonProtocol utility is used to spark-history-server:JsonProtocol.md#taskInfoFromJson[re-create a task details from JSON]
+* 使用 JsonProtocol 工具 spark-history-server:JsonProtocol.md#taskInfoFromJson[根据 JSON 重新创建任务详情] 时
 
-NOTE: Back then, at the commit 63051dd2bcc4bf09d413ff7cf89a37967edc33ba, when `TaskInfo` was first merged to Apache Spark on 07/06/12, `TaskInfo` was part of `spark.scheduler.mesos` package -- note "Mesos" in the name of the package that shows how much Spark and Mesos influenced each other at that time.
+NOTE: 早在 2012 年 6 月 7 日，`TaskInfo` 随提交 63051dd2bcc4bf09d413ff7cf89a37967edc33ba 首次合并进 Apache Spark 时，它属于 `spark.scheduler.mesos` 包。注意包名中的“Mesos”，可见当时 Spark 和 Mesos 相互影响之深。
 
 [[internal-registries]]
-.TaskInfo's Internal Registries and Counters
+.TaskInfo 的内部注册表与计数器
 [cols="1,2",options="header",width="100%"]
 |===
-| Name
-| Description
+| 名称
+| 说明
 
 | [[finishTime]] `finishTime`
-| Time when `TaskInfo` was <<markFinished, marked as finished>>.
+| `TaskInfo` 被 <<markFinished, 标记为已结束>> 的时间。
 
-Used when...FIXME
+使用场景……FIXME
 |===
 
-=== [[creating-instance]] Creating TaskInfo Instance
+=== [[creating-instance]] 创建 TaskInfo 实例
 
-`TaskInfo` takes the following when created:
+创建 `TaskInfo` 需要以下参数：
 
-* [[taskId]] Task ID
-* [[index]] Index of the task within its scheduler:TaskSet.md[TaskSet] that may not necessarily be the same as the ID of the RDD partition that the task is computing.
-* [[attemptNumber]] Task attempt ID
-* [[launchTime]] Time when the task was dequeued for execution
-* [[executorId]] Executor that has been offered (as a resource) to run the task
-* [[host]] Host of the <<executorId, executor>>
-* [[taskLocality]] scheduler:TaskSchedulerImpl.md#TaskLocality[TaskLocality], i.e. locality preference of the task
-* [[speculative]] Flag whether a task is speculative or not
+* [[taskId]] 任务 ID
+* [[index]] 任务在其 scheduler:TaskSet.md[TaskSet] 中的索引，不一定等于该任务正在计算的 RDD 分区的 ID。
+* [[attemptNumber]] 任务尝试 ID
+* [[launchTime]] 从队列中取出任务以供执行的时间
+* [[executorId]] 作为资源提供给该任务、供其运行的 executor
+* [[host]] <<executorId, executor>> 所在的主机
+* [[taskLocality]] scheduler:TaskSchedulerImpl.md#TaskLocality[TaskLocality]，即任务的本地性偏好
+* [[speculative]] 任务是否为推测执行任务的标志
 
-`TaskInfo` initializes the <<internal-registries, internal registries and counters>>.
+`TaskInfo` 会初始化 <<internal-registries, 内部注册表和计数器>>。
 
-=== [[markFinished]] Marking Task As Finished (Successfully or Not) -- `markFinished` Method
+=== [[markFinished]] 把任务标记为已结束（无论成功与否）：`markFinished` 方法
 
 [source, scala]
 ----
 markFinished(state: TaskState, time: Long = System.currentTimeMillis): Unit
 ----
 
-`markFinished` records the input `time` as <<finishTime, finishTime>>.
+`markFinished` 把输入的 `time` 记录为 <<finishTime, finishTime>>。
 
-`markFinished` marks `TaskInfo` as <<failed, failed>> when the input `state` is `FAILED` or <<killed, killed>> for `state` being `KILLED`.
+如果输入的 `state` 为 `FAILED`，`markFinished` 把 `TaskInfo` 标记为 <<failed, 失败>>；如果 `state` 为 `KILLED`，则标记为 <<killed, 已杀死>>。
 
-NOTE: `markFinished` is used when `TaskSetManager` is notified that a task has finished scheduler:TaskSetManager.md#handleSuccessfulTask[successfully] or scheduler:TaskSetManager.md#handleFailedTask[failed].
+NOTE: `TaskSetManager` 收到任务已 scheduler:TaskSetManager.md#handleSuccessfulTask[成功完成] 或已 scheduler:TaskSetManager.md#handleFailedTask[失败] 的通知时，会使用 `markFinished`。

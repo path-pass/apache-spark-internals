@@ -1,84 +1,84 @@
-# TaskDescription
+# TaskDescription { #taskdescription }
 
-`TaskDescription` is a metadata of a [Task](Task.md).
+`TaskDescription` 是 [Task](Task.md) 的元数据。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`TaskDescription` takes the following to be created:
+创建 `TaskDescription` 需要以下参数：
 
-* <span id="taskId"> Task ID
-* <span id="attemptNumber"> Task attempt number
+* <span id="taskId"> 任务 ID
+* <span id="attemptNumber"> 任务尝试编号
 * <span id="executorId"> Executor ID
-* [Task name](#name)
-* <span id="index"> Task index (within the [TaskSet](TaskSet.md))
-* <span id="partitionId"> Partition ID
-* <span id="addedFiles"> Added files (as `Map[String, Long]`)
-* <span id="addedJars"> Added JAR files (as `Map[String, Long]`)
+* [任务名称](#name)
+* <span id="index"> 任务在 [TaskSet](TaskSet.md) 中的索引
+* <span id="partitionId"> 分区 ID
+* <span id="addedFiles"> 添加的文件（`Map[String, Long]`）
+* <span id="addedJars"> 添加的 JAR 文件（`Map[String, Long]`）
 * <span id="properties"> `Properties`
-* [Resources](#resources)
-* <span id="serializedTask"> Serialized task (as `ByteBuffer`)
+* [资源](#resources)
+* <span id="serializedTask"> 序列化后的任务（`ByteBuffer`）
 
-`TaskDescription` is created when:
+以下情况会创建 `TaskDescription`：
 
-* `TaskSetManager` is requested to [find a task ready for execution (given a resource offer)](TaskSetManager.md#resourceOffer)
+* 请求 `TaskSetManager` [根据资源 offer 查找可执行的任务](TaskSetManager.md#resourceOffer)时
 
-### Resources
+### 资源 { #resources }
 
 ```scala
 resources: Map[String, ResourceInformation]
 ```
 
-`TaskDescription` is given resources when [created](#creating-instance).
+[创建](#creating-instance) `TaskDescription` 时会传入资源。
 
-The resources are either specified when `TaskSetManager` is requested to [resourceOffer](TaskSetManager.md#resourceOffer) (and [prepareLaunchingTask](TaskSetManager.md#prepareLaunchingTask)) or [decoded from bytes](#deserializeResources).
+这些资源要么在调用 `TaskSetManager` 的 [resourceOffer](TaskSetManager.md#resourceOffer) 和 [prepareLaunchingTask](TaskSetManager.md#prepareLaunchingTask) 时指定，要么[从字节中解码](#deserializeResources)得到。
 
-## <span id="toString"> Text Representation
+## <span id="toString"> 文本表示 { #text-representation }
 
 ```scala
 toString: String
 ```
 
-`toString` uses the [taskId](#taskId) and [index](#index) as follows:
+`toString` 按如下格式使用 [taskId](#taskId) 和 [index](#index)：
 
 ```text
 TaskDescription(TID=[taskId], index=[index])
 ```
 
-## <span id="decode"> Decoding TaskDescription (from Serialized Format)
+## <span id="decode"> 从序列化格式解码 TaskDescription { #decoding-taskdescription-from-serialized-format }
 
 ```scala
 decode(
   byteBuffer: ByteBuffer): TaskDescription
 ```
 
-`decode` simply decodes (<<creating-instance, creates>>) a `TaskDescription` from the serialized format (`ByteBuffer`).
+`decode` 只是从序列化格式（`ByteBuffer`）中解码出（即 <<creating-instance, 创建>>）一个 `TaskDescription`。
 
-Internally, `decode`...FIXME
+在内部，`decode`……FIXME
 
-`decode` is used when:
+以下情况会使用 `decode`：
 
-* `CoarseGrainedExecutorBackend` is requested to CoarseGrainedExecutorBackend.md#LaunchTask[handle a LaunchTask message]
+* 请求 `CoarseGrainedExecutorBackend` CoarseGrainedExecutorBackend.md#LaunchTask[处理 LaunchTask 消息] 时
 
-* Spark on Mesos' `MesosExecutorBackend` is requested to spark-on-mesos:spark-executor-backends-MesosExecutorBackend.md#launchTask[launch a task]
+* 请求 Spark on Mesos 的 `MesosExecutorBackend` spark-on-mesos:spark-executor-backends-MesosExecutorBackend.md#launchTask[启动任务] 时
 
-## <span id="encode"> Encoding TaskDescription (to Serialized Format)
+## <span id="encode"> 把 TaskDescription 编码为序列化格式 { #encoding-taskdescription-to-serialized-format }
 
 ```scala
 encode(
   taskDescription: TaskDescription): ByteBuffer
 ```
 
-`encode` simply encodes the `TaskDescription` to a serialized format (`ByteBuffer`).
+`encode` 只是把 `TaskDescription` 编码为序列化格式 `ByteBuffer`。
 
-Internally, `encode`...FIXME
+在内部，`encode`……FIXME
 
-`encode` is used when:
+以下情况会使用 `encode`：
 
-* `DriverEndpoint` (of `CoarseGrainedSchedulerBackend`) is requested to [launchTasks](DriverEndpoint.md#launchTasks)
+* 调用 `CoarseGrainedSchedulerBackend` 中 `DriverEndpoint` 的 [launchTasks](DriverEndpoint.md#launchTasks) 时
 
-## <span id="name"> Task Name
+## <span id="name"> 任务名称 { #task-name }
 
-The [name](#name) of the task is of the format:
+任务[名称](#name)的格式如下：
 
 ```text
 task [taskID] in stage [taskSetID]
