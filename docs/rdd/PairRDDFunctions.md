@@ -77,7 +77,7 @@ combineByKeyWithClassTag[C](
 ```
 
 1. 使用[默认 Partitioner](Partitioner.md#defaultPartitioner)
-2. 使用（分区数为给定 `numPartitions` 的）[HashPartitioner](HashPartitioner.md)
+2. 使用一个分区数为给定 `numPartitions` 的 [HashPartitioner](HashPartitioner.md)
 
 `combineByKeyWithClassTag` 为给定的聚合函数创建一个 [Aggregator](Aggregator.md)。
 
@@ -89,7 +89,7 @@ combineByKeyWithClassTag[C](
 
 * 打开标志 `preservesPartitioning`
 
-如果输入的分区器与 RDD 的分区器不同，`combineByKeyWithClassTag` 会（用 `Serializer`、`Aggregator` 和标志 `mapSideCombine`）创建一个 [ShuffledRDD](ShuffledRDD.md)。
+如果输入的分区器与 RDD 的分区器不同，`combineByKeyWithClassTag` 会用 `Serializer`、`Aggregator` 和标志 `mapSideCombine` 创建一个 [ShuffledRDD](ShuffledRDD.md)。
 
 ### <span id="combineByKeyWithClassTag-usage"> 用途 { #usage }
 
@@ -269,7 +269,7 @@ saveAsNewAPIHadoopFile[F <: NewOutputFormat[K, V]](
 
 `saveAsNewAPIHadoopFile` 为给定的 `Configuration`（[Hadoop]({{ hadoop.api }}/org/apache/hadoop/conf/Configuration.html)）创建一个新的 `Job`（[Hadoop MapReduce]({{ hadoop.api }}/org/apache/hadoop/mapreduce/Job.html)）。
 
-`saveAsNewAPIHadoopFile`（用给定的 `keyClass`、`valueClass` 和 `outputFormatClass`）配置该 `Job`。
+`saveAsNewAPIHadoopFile` 用给定的 `keyClass`、`valueClass` 和 `outputFormatClass` 配置该 `Job`。
 
 `saveAsNewAPIHadoopFile` 把配置属性 `mapreduce.output.fileoutputformat.outputdir` 设为给定的 `path`，然后调用 [saveAsNewAPIHadoopDataset](#saveAsNewAPIHadoopDataset)。
 
@@ -280,6 +280,6 @@ saveAsNewAPIHadoopDataset(
   conf: Configuration): Unit
 ```
 
-`saveAsNewAPIHadoopDataset`（用给定的 `Configuration`）创建一个新的 [HadoopMapReduceWriteConfigUtil](../HadoopMapReduceWriteConfigUtil.md)，并[写出该 RDD](../SparkHadoopWriter.md#write)。
+`saveAsNewAPIHadoopDataset` 用给定的 `Configuration` 创建一个新的 [HadoopMapReduceWriteConfigUtil](../HadoopMapReduceWriteConfigUtil.md)，并[写出该 RDD](../SparkHadoopWriter.md#write)。
 
-`Configuration` 应当像为 Hadoop MapReduce 作业配置时那样，设置好所有相关的输出参数（[输出格式]({{ hadoop.api }}/org/apache/hadoop/mapreduce/OutputFormat.html)、输出路径，例如要写入的表名）。
+应按照配置 Hadoop MapReduce 作业的方式，在 `Configuration` 中设置所有相关的输出参数（[输出格式]({{ hadoop.api }}/org/apache/hadoop/mapreduce/OutputFormat.html)、输出路径，例如要写入的表名）。
