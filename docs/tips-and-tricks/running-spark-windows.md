@@ -1,21 +1,21 @@
-# Running Spark Applications on Windows
+# 在 Windows 上运行 Spark 应用程序 { #running-spark-applications-on-windows }
 
-Running Spark applications on Windows in general is no different than running it on other operating systems like Linux or macOS.
-
-!!! note
-    A Spark application could be [spark-shell](../tools/spark-shell.md) or your own custom Spark application.
-
-What makes a very important difference between the operating systems is Apache Hadoop that is used internally in Spark for file system access.
-
-You may run into few minor issues when you are on Windows due to the way Hadoop works with Windows' POSIX-incompatible NTFS filesystem.
+总体而言，在 Windows 上运行 Spark 应用程序与在 Linux、macOS 等其他操作系统上运行没有区别。
 
 !!! note
-    You are not required to install Apache Hadoop to develop or run Spark applications.
+    Spark 应用程序可以是 [spark-shell](../tools/spark-shell.md)，也可以是你自己编写的 Spark 应用程序。
+
+操作系统之间真正重要的差别在于 Apache Hadoop，Spark 在内部用它访问文件系统。
+
+由于 Hadoop 与 Windows 上不兼容 POSIX 的 NTFS 文件系统的交互方式，在 Windows 上可能会遇到一些小问题。
+
+!!! note
+    开发或运行 Spark 应用程序并不需要安装 Apache Hadoop。
 
 !!! tip
-    Read the Apache Hadoop project's [Problems running Hadoop on Windows](https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems).
+    请阅读 Apache Hadoop 项目的 [Problems running Hadoop on Windows](https://cwiki.apache.org/confluence/display/HADOOP2/WindowsProblems)。
 
-Among the issues is the infamous `java.io.IOException` while running Spark Shell (below a stacktrace from Spark 2.0.2 on Windows 10 so the line numbers may be different in your case).
+其中一个臭名昭著的问题是运行 Spark Shell 时出现的 `java.io.IOException`。下面是 Windows 10 上 Spark 2.0.2 的堆栈跟踪，你遇到的行号可能不同。
 
 ```text
 16/12/26 21:34:11 ERROR Shell: Failed to locate the winutils binary in the hadoop binary path
@@ -34,53 +34,53 @@ java.io.IOException: Could not locate executable null\bin\winutils.exe in the Ha
 ```
 
 !!! note
-    You need to have Administrator rights on your laptop.
-    All the following commands must be executed in a command-line window (`cmd`) ran as Administrator (i.e., using **Run as administrator** option while executing `cmd`).
+    你需要拥有本机的管理员权限。
+    以下所有命令都必须在以管理员身份运行的命令行窗口（`cmd`）中执行，即启动 `cmd` 时选择 **Run as administrator**（以管理员身份运行）。
 
-Download `winutils.exe` binary from [steveloughran/winutils](https://github.com/steveloughran/winutils) Github repository.
+从 GitHub 仓库 [steveloughran/winutils](https://github.com/steveloughran/winutils) 下载二进制文件 `winutils.exe`。
 
 !!! note
-    Select the version of Hadoop the Spark distribution was compiled with, e.g. use `hadoop-2.7.1` for Spark 2 ([here is the direct link to `winutils.exe` binary](https://github.com/steveloughran/winutils/blob/master/hadoop-2.7.1/bin/winutils.exe)).
+    选择编译该 Spark 发行版时所用的 Hadoop 版本，例如 Spark 2 使用 `hadoop-2.7.1`（[这里是 `winutils.exe` 的直接下载链接](https://github.com/steveloughran/winutils/blob/master/hadoop-2.7.1/bin/winutils.exe)）。
 
-Save `winutils.exe` binary to a directory of your choice (e.g., `c:\hadoop\bin`).
+把 `winutils.exe` 保存到你选择的目录（例如 `c:\hadoop\bin`）。
 
-Set `HADOOP_HOME` to reflect the directory with `winutils.exe` (without `bin`).
+把 `HADOOP_HOME` 设置为 `winutils.exe` 所在 `bin` 目录的上一级目录。
 
 ```text
 set HADOOP_HOME=c:\hadoop
 ```
 
-Set `PATH` environment variable to include `%HADOOP_HOME%\bin` as follows:
+按如下方式设置环境变量 `PATH`，使其包含 `%HADOOP_HOME%\bin`：
 
 ```text
 set PATH=%HADOOP_HOME%\bin;%PATH%
 ```
 
 !!! tip
-    Define `HADOOP_HOME` and `PATH` environment variables in Control Panel so any Windows program would use them.
+    在控制面板中定义环境变量 `HADOOP_HOME` 和 `PATH`，这样所有 Windows 程序都会使用它们。
 
-Create `C:\tmp\hive` directory.
+创建目录 `C:\tmp\hive`。
 
 !!! note
-    `c:\tmp\hive` directory is the default value of [`hive.exec.scratchdir` configuration property](https://cwiki.apache.org/confluence/display/Hive/Configuration+Properties#ConfigurationProperties-hive.exec.scratchdir) in Hive 0.14.0 and later and Spark uses a custom build of Hive 1.2.1.
+    在 Hive 0.14.0 及更高版本中，目录 `c:\tmp\hive` 是[配置属性 `hive.exec.scratchdir`](https://cwiki.apache.org/confluence/display/Hive/Configuration+Properties#ConfigurationProperties-hive.exec.scratchdir) 的默认值，而 Spark 使用的是定制构建的 Hive 1.2.1。
 
-    You can change `hive.exec.scratchdir` configuration property to another directory as described in [Changing `hive.exec.scratchdir` Configuration Property](#changing-hive.exec.scratchdir) in this document.
+    你可以按本文[修改配置属性 `hive.exec.scratchdir`](#changing-hive.exec.scratchdir) 一节的说明，把配置属性 `hive.exec.scratchdir` 改为其他目录。
 
-Execute the following command in `cmd` that you started using the option **Run as administrator**.
+在通过 **Run as administrator**（以管理员身份运行）启动的 `cmd` 中执行以下命令。
 
 ```text
 winutils.exe chmod -R 777 C:\tmp\hive
 ```
 
-Check the permissions (that is one of the commands that are executed under the covers):
+检查权限（这是在底层执行的命令之一）：
 
 ```text
 winutils.exe ls -F C:\tmp\hive
 ```
 
-Open `spark-shell` and observe the output (perhaps with few WARN messages that you can simply disregard).
+打开 `spark-shell` 并观察输出（可能会有几条 WARN 消息，直接忽略即可）。
 
-As a verification step, execute the following line to display the content of a `DataFrame`:
+作为验证步骤，执行下面这行代码以显示一个 `DataFrame` 的内容：
 
 ```text
 scala> spark.range(1).withColumn("status", lit("All seems fine. Congratulations!")).show(false)
@@ -92,7 +92,7 @@ scala> spark.range(1).withColumn("status", lit("All seems fine. Congratulations!
 ```
 
 !!! note
-    Disregard WARN messages when you start `spark-shell`. They are harmless.
+    启动 `spark-shell` 时出现的 WARN 消息可以忽略，它们无害。
 
     ```text
     16/12/26 22:05:41 WARN General: Plugin (Bundle) "org.datanucleus" is already registered. Ensure you dont have multiple JAR versions of
@@ -109,11 +109,11 @@ scala> spark.range(1).withColumn("status", lit("All seems fine. Congratulations!
     hadoop2.7/jars/datanucleus-rdbms-3.2.9.jar."
     ```
 
-If you see the above output, you're done! You should now be able to run Spark applications on your Windows. Congrats! 👏👏👏
+如果看到上面的输出，就大功告成了！现在你应该可以在 Windows 上运行 Spark 应用程序了。恭喜！👏👏👏
 
-## Changing hive.exec.scratchdir { #changing-hive.exec.scratchdir }
+## 修改 hive.exec.scratchdir { #changing-hive.exec.scratchdir }
 
-Create a `hive-site.xml` file with the following content:
+创建文件 `hive-site.xml`，内容如下：
 
 ```xml
 <configuration>
@@ -125,7 +125,7 @@ Create a `hive-site.xml` file with the following content:
 </configuration>
 ```
 
-Start a Spark application (e.g., `spark-shell`) with `HADOOP_CONF_DIR` environment variable set to the directory with `hive-site.xml`.
+把环境变量 `HADOOP_CONF_DIR` 设置为 `hive-site.xml` 所在的目录，然后启动 Spark 应用程序（例如 `spark-shell`）。
 
 ```text
 HADOOP_CONF_DIR=conf ./bin/spark-shell

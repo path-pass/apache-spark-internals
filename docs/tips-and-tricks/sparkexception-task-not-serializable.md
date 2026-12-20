@@ -1,6 +1,6 @@
-# org.apache.spark.SparkException: Task not serializable
+# org.apache.spark.SparkException: Task not serializable { #orgapachesparksparkexception-task-not-serializable }
 
-When you run into `org.apache.spark.SparkException: Task not serializable` exception, it means that you use a reference to an instance of a non-serializable class inside a transformation. See the following example:
+遇到异常 `org.apache.spark.SparkException: Task not serializable`，意味着你在转换操作内部引用了一个不可序列化类的实例。请看下面的示例：
 
 ```text
 ➜  spark git:(master) ✗ ./bin/spark-shell
@@ -68,7 +68,7 @@ Serialization stack:
   ... 57 more
 ```
 
-## Learn More
+## 了解更多 { #learn-more }
 
 * [Job aborted due to stage failure: Task not serializable](https://databricks.gitbooks.io/databricks-spark-knowledge-base/content/troubleshooting/javaionotserializableexception.html)
 * [Add utility to help with NotSerializableException debugging](https://issues.apache.org/jira/browse/SPARK-5307)

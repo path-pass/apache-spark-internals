@@ -1,10 +1,10 @@
-# Spark's Tips and Tricks
+# Spark 技巧 { #sparks-tips-and-tricks }
 
-## Print Launch Command of Spark Scripts { #SPARK_PRINT_LAUNCH_COMMAND }
+## 打印 Spark 脚本的启动命令 { #SPARK_PRINT_LAUNCH_COMMAND }
 
-`SPARK_PRINT_LAUNCH_COMMAND` environment variable controls whether or not the Spark launch command is printed out to the standard error output.
+环境变量 `SPARK_PRINT_LAUNCH_COMMAND` 控制是否把 Spark 启动命令打印到标准错误输出。
 
-All the Spark shell scripts use `org.apache.spark.launcher.Main` class internally that checks `SPARK_PRINT_LAUNCH_COMMAND` and when set (to any value) will print out the entire command line to launch it.
+Spark 的所有 shell 脚本在内部都使用 `org.apache.spark.launcher.Main` 类。该类会检查 `SPARK_PRINT_LAUNCH_COMMAND`，只要设置了它（任意值），就会打印出完整的启动命令行。
 
 ```text
 $ SPARK_PRINT_LAUNCH_COMMAND=1 ./bin/spark-shell
@@ -12,9 +12,9 @@ Spark Command: /Library/Java/JavaVirtualMachines/Current/Contents/Home/bin/java 
 ========================================
 ```
 
-## Show Spark version in Spark shell
+## 在 Spark shell 中查看 Spark 版本 { #show-spark-version-in-spark-shell }
 
-In spark-shell, use `sc.version` or `org.apache.spark.SPARK_VERSION` to know the Spark version:
+在 spark-shell 中，使用 `sc.version` 或 `org.apache.spark.SPARK_VERSION` 查看 Spark 版本：
 
 ```text
 scala> sc.version
@@ -24,22 +24,22 @@ scala> org.apache.spark.SPARK_VERSION
 res1: String = 1.6.0-SNAPSHOT
 ```
 
-## Resolving local host name
+## 解析本地主机名 { #resolving-local-host-name }
 
-When you face networking issues when Spark can't resolve your local hostname or IP address, use the preferred `SPARK_LOCAL_HOSTNAME` environment variable as the custom host name or `SPARK_LOCAL_IP` as the custom IP that is going to be later resolved to a hostname.
+如果遇到 Spark 无法解析本地主机名或 IP 地址的网络问题，可以用首选的环境变量 `SPARK_LOCAL_HOSTNAME` 指定自定义主机名，或用 `SPARK_LOCAL_IP` 指定自定义 IP，该 IP 之后会被解析为主机名。
 
-Spark checks them out before using [java.net.InetAddress.getLocalHost()](http://docs.oracle.com/javase/8/docs/api/java/net/InetAddress.html#getLocalHost--) (consult [org.apache.spark.util.Utils.findLocalInetAddress()](https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/util/Utils.scala#L759) method).
+Spark 会先检查这两个变量，再使用 [java.net.InetAddress.getLocalHost()](http://docs.oracle.com/javase/8/docs/api/java/net/InetAddress.html#getLocalHost--)（参见 [org.apache.spark.util.Utils.findLocalInetAddress()](https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/util/Utils.scala#L759) 方法）。
 
-You may see the following WARN messages in the logs when Spark finished the resolving process:
+Spark 完成解析后，日志中可能出现如下 WARN 消息：
 
 ```text
 Your hostname, [hostname] resolves to a loopback address: [host-address]; using...
 Set SPARK_LOCAL_IP if you need to bind to another address
 ```
 
-## Starting standalone Master and workers on Windows 7
+## 在 Windows 7 上启动 Standalone Master 和 worker { #starting-standalone-master-and-workers-on-windows-7 }
 
-Windows 7 users can use [spark-class](../tools/spark-class.md) to start Spark Standalone as there are no launch scripts for the Windows platform.
+Windows 平台没有启动脚本，Windows 7 用户可以用 [spark-class](../tools/spark-class.md) 启动 Spark Standalone。
 
 ```text
 ./bin/spark-class org.apache.spark.deploy.master.Master -h localhost

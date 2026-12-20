@@ -1,10 +1,10 @@
-# Access private members in Scala in Spark shell
+# 在 Spark shell 中访问 Scala 私有成员 { #access-private-members-in-scala-in-spark-shell }
 
-If you ever wanted to use `private[spark]` members in Spark using the Scala programming language, e.g. toy with `org.apache.spark.scheduler.DAGScheduler` or similar, you will have to use the following trick in Spark shell - use `:paste -raw` as described in [REPL: support for package definition](https://issues.scala-lang.org/browse/SI-5299).
+如果想用 Scala 编程语言访问 Spark 中的 `private[spark]` 成员，例如尝试使用 `org.apache.spark.scheduler.DAGScheduler` 等类，就要在 Spark shell 中使用以下技巧：按 [REPL: support for package definition](https://issues.scala-lang.org/browse/SI-5299) 中的说明使用 `:paste -raw`。
 
-Open `spark-shell` and execute `:paste -raw` that allows you to enter any valid Scala code, including `package`.
+打开 `spark-shell` 并执行 `:paste -raw`，之后就可以输入任何合法的 Scala 代码，包括 `package`。
 
-The following snippet shows how to access `private[spark]` member `DAGScheduler.RESUBMIT_TIMEOUT`:
+下面的代码片段演示如何访问 `private[spark]` 成员 `DAGScheduler.RESUBMIT_TIMEOUT`：
 
 ```text
 scala> :paste -raw
