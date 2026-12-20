@@ -4,17 +4,16 @@
 
 `MapOutputTrackerWorker` 使用 Java 提供的线程安全的 [java.util.concurrent.ConcurrentHashMap]({{ java.api }}/java/util/concurrent/ConcurrentHashMap.html) 作为内部缓存 [mapStatuses](MapOutputTracker.md#mapStatuses)。每当缓存查找未命中时，就会从 driver 上的 [MapOutputTrackerMaster](MapOutputTrackerMaster.md) 拉取 map 输出。
 
-== [[getStatuses]] 查找 Shuffle Map 输出
+## 查找 Shuffle Map 输出 { #getStatuses }
 
-[source, scala]
-----
+```scala
 getStatuses(
   shuffleId: Int): Array[MapStatus]
-----
+```
 
-`getStatuses` 在内部缓存 <<mapStatuses, mapStatuses>> 中查找输入 `shuffleId` 对应的 MapStatus.md[MapStatus]；如果找不到，就通过 RPC 从远程的 MapOutputTrackerMaster.md[MapOutputTrackerMaster] 拉取相应的 MapStatus。
+`getStatuses` 在内部缓存 mapStatuses 中查找输入 `shuffleId` 对应的 [MapStatus](MapStatus.md)；如果找不到，就通过 RPC 从远程的 [MapOutputTrackerMaster](MapOutputTrackerMaster.md) 拉取相应的 MapStatus。
 
-在内部，`getStatuses` 首先查询<<mapStatuses, 内部缓存 `mapStatuses`>>，如果找到就返回 map 输出。
+在内部，`getStatuses` 首先查询内部缓存 `mapStatuses`，如果找到就返回 map 输出。
 
 如果在内部缓存 `mapStatuses` 中没有找到，日志中会出现以下 INFO 消息：
 
@@ -34,9 +33,11 @@ Doing the fetch; tracker endpoint = [trackerEndpoint]
 
 `getStatuses` 针对输入的 `shuffleId` 向 trackerEndpoint 发送一条 `GetMapOutputStatuses` 远程 RPC 消息，期望收到 `Array[Byte]` 类型的响应。
 
-NOTE: `getStatuses` 远程请求 shuffle map 输出时会设置超时时间，并在需要时重试。参见 rpc:RpcEndpointRef.md[RpcEndpointRef]。
+!!! note
 
-`getStatuses` <<deserializeMapStatuses, 反序列化 map 输出状态>>，并把结果记录到<<mapStatuses, 内部缓存 `mapStatuses`>>中。
+    `getStatuses` 远程请求 shuffle map 输出时会设置超时时间，并在需要时重试。参见 [RpcEndpointRef](../rpc/RpcEndpointRef.md)。
+
+`getStatuses` 反序列化 map 输出状态，并把结果记录到内部缓存 `mapStatuses` 中。
 
 日志中会出现以下 INFO 消息：
 
@@ -58,17 +59,18 @@ Fetching map output statuses for shuffle [id] took [time] ms
 Missing all output locations for shuffle [id]
 ```
 
-NOTE: 调用 MapOutputTracker 的 <<getMapSizesByExecutorId, getMapSizesByExecutorId>>，或由 MapOutputTracker <<getStatistics, 计算 `ShuffleDependency` 的统计信息>>时，会使用 `getStatuses`。
+!!! note
 
-== [[logging]] 日志
+    调用 MapOutputTracker 的 getMapSizesByExecutorId，或由 MapOutputTracker 计算 `ShuffleDependency` 的统计信息时，会使用 `getStatuses`。
+
+## 日志 { #logging }
 
 为 `org.apache.spark.MapOutputTrackerWorker` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
 在 `conf/log4j.properties` 中添加以下内容：
 
-[source]
-----
+```
 log4j.logger.org.apache.spark.MapOutputTrackerWorker=ALL
-----
+```
 
-参见 spark-logging.md[日志]。
+参见[日志](../spark-logging.md)。

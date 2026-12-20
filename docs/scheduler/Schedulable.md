@@ -1,212 +1,328 @@
-== [[Schedulable]] Schedulable 契约：可调度实体
+# Schedulable 契约：可调度实体 { #Schedulable }
 
-`Schedulable` 是 <<implementations, 可调度实体>> 的 <<contract, 抽象>>，它管理 <<schedulableQueue, schedulableQueue>>，并且可以执行 <<getSortedTaskSetQueue, getSortedTaskSetQueue>>。
+`Schedulable` 是[可调度实体](#implementations)的[抽象](#contract)，它管理 [schedulableQueue](#schedulableQueue)，并且可以执行 [getSortedTaskSetQueue](#getSortedTaskSetQueue)。
 
-[[contract]]
-.Schedulable 契约
-[cols="1m,3",options="header",width="100%"]
-|===
-| 方法
-| 说明
+<span id="contract"></span>
 
-| addSchedulable
-a| [[addSchedulable]]
+**Schedulable 契约**
 
-[source, scala]
-----
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">方法</th>
+<th markdown="span">说明</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+addSchedulable
+
+</td>
+<td markdown="block">
+
+<span id="addSchedulable"></span>
+
+```scala
 addSchedulable(schedulable: Schedulable): Unit
-----
+```
 
-注册一个 <<spark-scheduler-Schedulable.md#, Schedulable>>
+注册一个 [Schedulable](#)
 
 以下情况会使用：
 
-* 调用 `FIFOSchedulableBuilder` 的 <<spark-scheduler-FIFOSchedulableBuilder.md#addTaskSetManager, addTaskSetManager>> 时
+* 调用 `FIFOSchedulableBuilder` 的 [addTaskSetManager](FIFOSchedulableBuilder.md) 时
 
-* 调用 `FairSchedulableBuilder` 的 <<spark-scheduler-FairSchedulableBuilder.md#buildDefaultPool, buildDefaultPool>>、<<spark-scheduler-FairSchedulableBuilder.md#buildFairSchedulerPool, buildFairSchedulerPool>> 和 <<spark-scheduler-FairSchedulableBuilder.md#addTaskSetManager, addTaskSetManager>> 时
+* 调用 `FairSchedulableBuilder` 的 [buildDefaultPool](FairSchedulableBuilder.md#buildDefaultPool)、[buildFairSchedulerPool](FairSchedulableBuilder.md#buildFairSchedulerPool) 和 [addTaskSetManager](FairSchedulableBuilder.md#addTaskSetManager) 时
 
-| checkSpeculatableTasks
-a| [[checkSpeculatableTasks]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+checkSpeculatableTasks
+
+</td>
+<td markdown="block">
+
+<span id="checkSpeculatableTasks"></span>
+
+```scala
 checkSpeculatableTasks(minTimeToSpeculation: Int): Boolean
-----
+```
 
 以下情况会使用：……FIXME
 
-| executorLost
-a| [[executorLost]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+executorLost
+
+</td>
+<td markdown="block">
+
+<span id="executorLost"></span>
+
+```scala
 executorLost(
   executorId: String,
   host: String,
   reason: ExecutorLossReason): Unit
-----
+```
 
 处理 executor 丢失事件
 
 以下情况会使用：
 
-* 请求 `Pool` <<spark-scheduler-Pool.md#executorLost, 处理 executor 丢失事件>> 时
+* 请求 `Pool` [处理 executor 丢失事件](Pool.md)时
 
-* 调用 `TaskSchedulerImpl` 的 scheduler:TaskSchedulerImpl.md#removeExecutor[removeExecutor] 时
+* 调用 `TaskSchedulerImpl` 的 [removeExecutor](TaskSchedulerImpl.md#removeExecutor) 时
 
-| getSchedulableByName
-a| [[getSchedulableByName]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+getSchedulableByName
+
+</td>
+<td markdown="block">
+
+<span id="getSchedulableByName"></span>
+
+```scala
 getSchedulableByName(name: String): Schedulable
-----
+```
 
-按名称查找 <<spark-scheduler-Schedulable.md#, Schedulable>>
+按名称查找 [Schedulable](#)
 
 以下情况会使用：……FIXME
 
-| getSortedTaskSetQueue
-a| [[getSortedTaskSetQueue]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+getSortedTaskSetQueue
+
+</td>
+<td markdown="block">
+
+<span id="getSortedTaskSetQueue"></span>
+
+```scala
 getSortedTaskSetQueue: ArrayBuffer[TaskSetManager]
-----
+```
 
-构建一个按 <<priority, priority>> 排序的 scheduler:TaskSetManager.md[TaskSetManager] 集合
+构建一个按 [priority](#priority) 排序的 [TaskSetManager](TaskSetManager.md) 集合
 
 以下情况会使用：
 
-* 递归调用 `Pool` 的 <<spark-scheduler-Pool.md#getSortedTaskSetQueue, getSortedTaskSetQueue>> 时
+* 递归调用 `Pool` 的 [getSortedTaskSetQueue](Pool.md#getSortedTaskSetQueue) 时
 
-* 调用 `TaskSchedulerImpl` 的 scheduler:TaskSchedulerImpl.md#resourceOffers[resourceOffers] 时
+* 调用 `TaskSchedulerImpl` 的 [resourceOffers](TaskSchedulerImpl.md#resourceOffers) 时
 
-| minShare
-a| [[minShare]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+minShare
+
+</td>
+<td markdown="block">
+
+<span id="minShare"></span>
+
+```scala
 minShare: Int
-----
+```
 
 以下情况会使用：……FIXME
 
-| name
-a| [[name]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+name
+
+</td>
+<td markdown="block">
+
+<span id="name"></span>
+
+```scala
 name: String
-----
+```
 
 以下情况会使用：……FIXME
 
-| parent
-a| [[parent]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+parent
+
+</td>
+<td markdown="block">
+
+<span id="parent"></span>
+
+```scala
 parent: Pool
-----
+```
 
 以下情况会使用：……FIXME
 
-| priority
-a| [[priority]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+priority
+
+</td>
+<td markdown="block">
+
+<span id="priority"></span>
+
+```scala
 priority: Int
-----
+```
 
 以下情况会使用：……FIXME
 
-| removeSchedulable
-a| [[removeSchedulable]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+removeSchedulable
+
+</td>
+<td markdown="block">
+
+<span id="removeSchedulable"></span>
+
+```scala
 removeSchedulable(schedulable: Schedulable): Unit
-----
+```
 
 以下情况会使用：……FIXME
 
-| runningTasks
-a| [[runningTasks]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+runningTasks
+
+</td>
+<td markdown="block">
+
+<span id="runningTasks"></span>
+
+```scala
 runningTasks: Int
-----
+```
 
 以下情况会使用：……FIXME
 
-| schedulableQueue
-a| [[schedulableQueue]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+schedulableQueue
+
+</td>
+<td markdown="block">
+
+<span id="schedulableQueue"></span>
+
+```scala
 schedulableQueue: ConcurrentLinkedQueue[Schedulable]
-----
+```
 
-<<spark-scheduler-Schedulable.md#, Schedulable>> 的队列，类型为 [ConcurrentLinkedQueue](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ConcurrentLinkedQueue.html)
+[Schedulable](#) 的队列，类型为 [ConcurrentLinkedQueue](https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ConcurrentLinkedQueue.html)
 
 以下情况会使用：
 
-* 调用 `SparkContext` 的 SparkContext.md#getAllPools[getAllPools] 时
+* 调用 `SparkContext` 的 [getAllPools](../SparkContext.md) 时
 
-* 调用 `Pool` 的 <<spark-scheduler-Pool.md#addSchedulable, addSchedulable>>、<<spark-scheduler-Pool.md#removeSchedulable, removeSchedulable>>、<<spark-scheduler-Pool.md#getSchedulableByName, getSchedulableByName>>、<<spark-scheduler-Pool.md#executorLost, executorLost>>、<<spark-scheduler-Pool.md#checkSpeculatableTasks, checkSpeculatableTasks>> 和 <<spark-scheduler-Pool.md#getSortedTaskSetQueue, getSortedTaskSetQueue>> 时
+* 调用 `Pool` 的 [addSchedulable](Pool.md#addSchedulable)、[removeSchedulable](Pool.md#removeSchedulable)、[getSchedulableByName](Pool.md#getSchedulableByName)、[executorLost](Pool.md)、[checkSpeculatableTasks](Pool.md) 和 [getSortedTaskSetQueue](Pool.md#getSortedTaskSetQueue) 时
 
-| schedulingMode
-a| [[schedulingMode]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+schedulingMode
+
+</td>
+<td markdown="block">
+
+<span id="schedulingMode"></span>
+
+```scala
 schedulingMode: SchedulingMode
-----
+```
 
-<<spark-scheduler-SchedulingMode.md#, SchedulingMode>>
+[SchedulingMode](SchedulingMode.md)
 
 以下情况会使用：
 
-* <<spark-scheduler-Pool.md#taskSetSchedulingAlgorithm, 创建>> `Pool` 时
+* [创建](Pool.md#taskSetSchedulingAlgorithm) `Pool` 时
 
 * 请求 Web UI 的 `PoolTable` 渲染显示调度池的页面（`poolRow`）时
 
-| stageId
-a| [[stageId]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+stageId
+
+</td>
+<td markdown="block">
+
+<span id="stageId"></span>
+
+```scala
 stageId: Int
-----
+```
 
 以下情况会使用：……FIXME
 
-| weight
-a| [[weight]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+weight
+
+</td>
+<td markdown="block">
+
+<span id="weight"></span>
+
+```scala
 weight: Int
-----
+```
 
 以下情况会使用：……FIXME
 
-|===
+</td>
+</tr>
+</table>
 
-[[implementations]]
-.Schedulables
-[cols="1,3",options="header",width="100%"]
-|===
-| Schedulable
-| 说明
+<span id="implementations"></span>
 
-| <<spark-scheduler-Pool.md#, Pool>>
-| [[Pool]] 由 <<spark-scheduler-Schedulable.md#, Schedulable>> 组成的池，即用于给任务集排定优先级的递归数据结构
+**Schedulables**
 
-| scheduler:TaskSetManager.md[TaskSetManager]
-| [[TaskSetManager]] 管理 scheduler:TaskSet.md[TaskSet] 中任务的调度
-
-|===
+| Schedulable | 说明 |
+|---|---|
+| [Pool](Pool.md) | <span id="Pool"></span> 由 [Schedulable](#) 组成的池，即用于给任务集排定优先级的递归数据结构 |
+| [TaskSetManager](TaskSetManager.md) | <span id="TaskSetManager"></span> 管理 [TaskSet](TaskSet.md) 中任务的调度 |

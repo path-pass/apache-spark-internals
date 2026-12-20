@@ -1,62 +1,63 @@
 # FairSchedulableBuilder { #fairschedulablebuilder }
 
-`FairSchedulableBuilder` 是一种 <<spark-scheduler-SchedulableBuilder.md#, SchedulableBuilder>>，专为采用 *FAIR 调度模式* 的 scheduler:TaskSchedulerImpl.md[TaskSchedulerImpl] <<creating-instance, 创建>>。此时配置属性 configuration-properties.md#spark.scheduler.mode[spark.scheduler.mode] 的值为 `FAIR`。
+`FairSchedulableBuilder` 是一种 [SchedulableBuilder](SchedulableBuilder.md)，专为采用 *FAIR 调度模式* 的 [TaskSchedulerImpl](TaskSchedulerImpl.md) [创建](#creating-instance)。此时配置属性 [spark.scheduler.mode](../configuration-properties.md) 的值为 `FAIR`。
 
-[[creating-instance]]
+<span id="creating-instance"></span>
 创建 `FairSchedulableBuilder` 需要以下参数：
 
-* [[rootPool]] <<spark-scheduler-Pool.md#, Schedulable 的根池>>
-* [[conf]] SparkConf.md[]
+* <span id="rootPool"></span> [Schedulable 的根池](Pool.md)
+* <span id="conf"></span> [SparkConf](../SparkConf.md)
 
-<<creating-instance, 创建>>完成后，`TaskSchedulerImpl` 会请求 `FairSchedulableBuilder` <<buildPools, 构建池>>。
+[创建](#creating-instance)完成后，`TaskSchedulerImpl` 会请求 `FairSchedulableBuilder` [构建池](#buildPools)。
 
-[[DEFAULT_SCHEDULER_FILE]]
-`FairSchedulableBuilder` 使用<<allocations-file, 调度池配置文件>>中定义的池。该文件的路径由配置属性 configuration-properties.md#spark.scheduler.allocation.file[spark.scheduler.allocation.file] 指定。如果未设置该属性，则使用默认的 *fairscheduler.xml*，后者<<buildPools, 应位于 Spark 应用程序的类路径上>>。
+<span id="DEFAULT_SCHEDULER_FILE"></span>
+`FairSchedulableBuilder` 使用[调度池配置文件](#allocations-file)中定义的池。该文件的路径由配置属性 [spark.scheduler.allocation.file](../configuration-properties.md) 指定。如果未设置该属性，则使用默认的 *fairscheduler.xml*，后者[应位于 Spark 应用程序的类路径上](#buildPools)。
 
-TIP: 可以把 *conf/fairscheduler.xml.template* 作为<<allocations-file, 调度池配置文件>>的模板。
+!!! tip
 
-[[DEFAULT_POOL_NAME]]
-`FairSchedulableBuilder` 始终确保存在名为 *default* 的池。如果<<allocations-file, 调度池配置文件>>中没有注册该池，`FairSchedulableBuilder` 会自行<<buildDefaultPool, 注册它>>。
+    可以把 *conf/fairscheduler.xml.template* 作为[调度池配置文件](#allocations-file)的模板。
 
-[[FAIR_SCHEDULER_PROPERTIES]]
-[[spark.scheduler.pool]]
-调用 `FairSchedulableBuilder` 的 <<addTaskSetManager, addTaskSetManager>> 时，会将本地属性 *spark.scheduler.pool* 的值作为目标池的名称，默认值为 <<DEFAULT_POOL_NAME, default>>。
+<span id="DEFAULT_POOL_NAME"></span>
+`FairSchedulableBuilder` 始终确保存在名为 *default* 的池。如果[调度池配置文件](#allocations-file)中没有注册该池，`FairSchedulableBuilder` 会自行[注册它](#buildDefaultPool)。
+
+<span id="FAIR_SCHEDULER_PROPERTIES"></span>
+
+<span id="spark.scheduler.pool"></span>
+调用 `FairSchedulableBuilder` 的 [addTaskSetManager](#addTaskSetManager) 时，会将本地属性 *spark.scheduler.pool* 的值作为目标池的名称，默认值为 [default](#DEFAULT_POOL_NAME)。
 
 !!! note
-    [SparkContext.setLocalProperty](../SparkContext.md#setLocalProperty) 允许按线程设置本地属性，把作业划分为逻辑分组。例如，可以让 `FairSchedulableBuilder` 使用 `spark.scheduler.pool` 属性，把来自不同线程的作业分组，并提交到 <<DEFAULT_POOL_NAME, default>> 池以外的调度池中执行。
+    [SparkContext.setLocalProperty](../SparkContext.md#setLocalProperty) 允许按线程设置本地属性，把作业划分为逻辑分组。例如，可以让 `FairSchedulableBuilder` 使用 `spark.scheduler.pool` 属性，把来自不同线程的作业分组，并提交到 [default](#DEFAULT_POOL_NAME) 池以外的调度池中执行。
 
-[source, scala]
-----
+```scala
 scala> :type sc
 org.apache.spark.SparkContext
 
 sc.setLocalProperty("spark.scheduler.pool", "production")
 
 // whatever is executed afterwards is submitted to production pool
-----
-
-[[logging]]
-[TIP]
-====
-为 `org.apache.spark.scheduler.FairSchedulableBuilder` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
-
-在 `conf/log4j.properties` 中添加以下内容：
-
-```
-log4j.logger.org.apache.spark.scheduler.FairSchedulableBuilder=ALL
 ```
 
-参见 <<spark-logging.md#, 日志>>。 { #refer-to }
-====
+<span id="logging"></span>
 
-=== [[allocations-file]] 调度池配置文件
+!!! tip
+
+    为 `org.apache.spark.scheduler.FairSchedulableBuilder` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
+
+    在 `conf/log4j.properties` 中添加以下内容：
+
+    ```
+    log4j.logger.org.apache.spark.scheduler.FairSchedulableBuilder=ALL
+    ```
+
+    参见[日志](../spark-logging.md)。
+
+## 调度池配置文件 { #allocations-file }
 
 *调度池配置文件* 是一个 XML 文件。
 
 默认的 `conf/fairscheduler.xml.template` 内容如下：
 
-[source, xml]
-----
+```xml
 <?xml version="1.0"?>
 <allocations>
   <pool name="production">
@@ -70,59 +71,63 @@ log4j.logger.org.apache.spark.scheduler.FairSchedulableBuilder=ALL
     <minShare>3</minShare>
   </pool>
 </allocations>
-----
+```
 
-TIP: 顶层元素名 `allocations` 可以是任意名称。Spark 并不强制要求使用 `allocations`，任何名称都可以。
+!!! tip
 
-=== [[buildPools]] 构建由 Schedulable 池组成的树 -- `buildPools` 方法
+    顶层元素名 `allocations` 可以是任意名称。Spark 并不强制要求使用 `allocations`，任何名称都可以。
 
-[source, scala]
-----
+## 构建由 Schedulable 池组成的树 -- `buildPools` 方法 { #buildPools }
+
+```scala
 buildPools(): Unit
-----
+```
 
-NOTE: `buildPools` 是 <<spark-scheduler-SchedulableBuilder.md#buildPools, SchedulableBuilder 契约>>的一部分，用于构建 <<spark-scheduler-Pool.md#, Schedulable 池>>树。
+!!! note
 
-`buildPools` 会在有配置文件时<<buildFairSchedulerPool, 根据该文件创建公平调度池>>，随后<<buildDefaultPool, 构建默认池>>。
+    `buildPools` 是 [SchedulableBuilder 契约](SchedulableBuilder.md#buildPools)的一部分，用于构建 [Schedulable 池](Pool.md)树。
 
-如果能够读取配置属性 configuration-properties.md#spark.scheduler.allocation.file[spark.scheduler.allocation.file] 指定的配置文件，`buildPools` 会记录如下 INFO 日志：
+`buildPools` 会在有配置文件时[根据该文件创建公平调度池](#buildFairSchedulerPool)，随后[构建默认池](#buildDefaultPool)。
+
+如果能够读取配置属性 [spark.scheduler.allocation.file](../configuration-properties.md) 指定的配置文件，`buildPools` 会记录如下 INFO 日志：
 
 ```
 Creating Fair Scheduler pools from [file]
 ```
 
-如果没有通过配置属性 configuration-properties.md#spark.scheduler.allocation.file[spark.scheduler.allocation.file] 指定配置文件，而是使用<<DEFAULT_SCHEDULER_FILE, 默认配置文件>>，`buildPools` 会记录如下 INFO 日志：
+如果没有通过配置属性 [spark.scheduler.allocation.file](../configuration-properties.md) 指定配置文件，而是使用[默认配置文件](#DEFAULT_SCHEDULER_FILE)，`buildPools` 会记录如下 INFO 日志：
 
 ```
 Creating Fair Scheduler pools from default file: [DEFAULT_SCHEDULER_FILE]
 ```
 
-如果配置属性 configuration-properties.md#spark.scheduler.allocation.file[spark.scheduler.allocation.file] 和<<DEFAULT_SCHEDULER_FILE, 默认配置文件>>都无法使用，`buildPools` 会记录如下 WARN 日志：
+如果配置属性 [spark.scheduler.allocation.file](../configuration-properties.md) 和[默认配置文件](#DEFAULT_SCHEDULER_FILE)都无法使用，`buildPools` 会记录如下 WARN 日志：
 
 ```
 Fair Scheduler configuration file not found so jobs will be scheduled in FIFO order. To use fair scheduling, configure pools in [DEFAULT_SCHEDULER_FILE] or set spark.scheduler.allocation.file to a file that contains the configuration.
 ```
 
-=== [[addTaskSetManager]] `addTaskSetManager` 方法
+## `addTaskSetManager` 方法 { #addTaskSetManager }
 
-[source, scala]
-----
+```scala
 addTaskSetManager(manager: Schedulable, properties: Properties): Unit
-----
+```
 
-NOTE: `addTaskSetManager` 是 <<spark-scheduler-SchedulableBuilder.md#addTaskSetManager, SchedulableBuilder 契约>>的一部分，用于向 <<rootPool, rootPool>> 注册新的 <<spark-scheduler-Schedulable.md#, Schedulable>>
+!!! note
 
-`addTaskSetManager` 按给定 `Properties` 中 <<FAIR_SCHEDULER_PROPERTIES, spark.scheduler.pool>> 属性的值查找池；如果未定义该属性，就使用 <<DEFAULT_POOL_NAME, default>> 池。
+    `addTaskSetManager` 是 [SchedulableBuilder 契约](SchedulableBuilder.md#addTaskSetManager)的一部分，用于向 [rootPool](#rootPool) 注册新的 [Schedulable](Schedulable.md)
 
-然后，`addTaskSetManager` 请求<<rootPool, 根池>><<spark-scheduler-Pool.md#getSchedulableByName, 按该名称查找 Schedulable>>。
+`addTaskSetManager` 按给定 `Properties` 中 [spark.scheduler.pool](#FAIR_SCHEDULER_PROPERTIES) 属性的值查找池；如果未定义该属性，就使用 [default](#DEFAULT_POOL_NAME) 池。
 
-如果没有找到，`addTaskSetManager` 会创建一个新的 <<spark-scheduler-Pool.md#, Pool>>，采用与 <<DEFAULT_POOL_NAME, default>> 池相同的<<buildDefaultPool, 默认配置>>，并请求 <<rootPool, Pool>> <<spark-scheduler-Pool.md#addSchedulable, 注册它>>。最后，`addTaskSetManager` 会记录如下 WARN 日志：
+然后，`addTaskSetManager` 请求[根池](#rootPool)[按该名称查找 Schedulable](Pool.md#getSchedulableByName)。
+
+如果没有找到，`addTaskSetManager` 会创建一个新的 [Pool](Pool.md)，采用与 [default](#DEFAULT_POOL_NAME) 池相同的[默认配置](#buildDefaultPool)，并请求 [Pool](#rootPool) [注册它](Pool.md#addSchedulable)。最后，`addTaskSetManager` 会记录如下 WARN 日志：
 
 ```
 A job was submitted with scheduler pool [poolName], which has not been configured. This can happen when the file that pools are read from isn't set, or when that file doesn't contain [poolName]. Created [poolName] with default configuration (schedulingMode: [mode], minShare: [minShare], weight: [weight])
 ```
 
-然后，`addTaskSetManager` 请求找到的或新建的池<<spark-scheduler-Pool.md#addSchedulable, 注册>>给定的 <<spark-scheduler-Schedulable.md#, Schedulable>>。
+然后，`addTaskSetManager` 请求找到的或新建的池[注册](Pool.md#addSchedulable)给定的 [Schedulable](Schedulable.md)。
 
 最后，`addTaskSetManager` 会记录如下 INFO 日志：
 
@@ -130,18 +135,17 @@ A job was submitted with scheduler pool [poolName], which has not been configure
 Added task set [name] tasks to pool [poolName]
 ```
 
-=== [[buildDefaultPool]] 注册默认池 -- `buildDefaultPool` 方法
+## 注册默认池 -- `buildDefaultPool` 方法 { #buildDefaultPool }
 
-[source, scala]
-----
+```scala
 buildDefaultPool(): Unit
-----
+```
 
-`buildDefaultPool` 请求<<rootPool, 根池>><<getSchedulableByName, 查找默认池>>，即名为 <<DEFAULT_POOL_NAME, default>> 的池。
+`buildDefaultPool` 请求[根池](#rootPool)查找默认池，即名为 [default](#DEFAULT_POOL_NAME) 的池。
 
-如果该池尚不存在，`buildDefaultPool` 会按以下设置创建一个 <<spark-scheduler-Pool.md#, Schedulable 池>>：
+如果该池尚不存在，`buildDefaultPool` 会按以下设置创建一个 [Schedulable 池](Pool.md)：
 
-* 池名为 <<DEFAULT_POOL_NAME, default>>
+* 池名为 [default](#DEFAULT_POOL_NAME)
 
 * 调度模式为 `FIFO`
 
@@ -149,26 +153,27 @@ buildDefaultPool(): Unit
 
 * 初始权重为 `1`
 
-最后，`buildDefaultPool` 请求 <<rootPool, Pool>> <<spark-scheduler-Pool.md#addSchedulable, 注册该池>>，然后记录如下 INFO 日志：
+最后，`buildDefaultPool` 请求 [Pool](#rootPool) [注册该池](Pool.md#addSchedulable)，然后记录如下 INFO 日志：
 
 ```
 Created default pool: [name], schedulingMode: [mode], minShare: [minShare], weight: [weight]
 ```
 
-NOTE: 只有请求 `FairSchedulableBuilder` <<buildPools, 构建池>>时才会使用 `buildDefaultPool`。
+!!! note
 
-=== [[buildFairSchedulerPool]] 根据 XML 调度池配置文件构建池 -- `buildFairSchedulerPool` 内部方法
+    只有请求 `FairSchedulableBuilder` [构建池](#buildPools)时才会使用 `buildDefaultPool`。
 
-[source, scala]
-----
+## 根据 XML 调度池配置文件构建池 -- `buildFairSchedulerPool` 内部方法 { #buildFairSchedulerPool }
+
+```scala
 buildFairSchedulerPool(
   is: InputStream,
   fileName: String): Unit
-----
+```
 
 `buildFairSchedulerPool` 首先从给定的 `InputStream` 加载 XML 文件。
 
-对每个 *pool* 元素，`buildFairSchedulerPool` 按以下设置创建一个 <<spark-scheduler-Pool.md#, Schedulable 池>>：
+对每个 *pool* 元素，`buildFairSchedulerPool` 按以下设置创建一个 [Schedulable 池](Pool.md)：
 
 * 池名取自 *name* 属性
 
@@ -178,10 +183,12 @@ buildFairSchedulerPool(
 
 * 初始权重取自 *weight* 元素，默认为 `1`
 
-最后，`buildFairSchedulerPool` 请求 <<rootPool, Pool>> <<spark-scheduler-Pool.md#addSchedulable, 注册该池>>，然后记录如下 INFO 日志：
+最后，`buildFairSchedulerPool` 请求 [Pool](#rootPool) [注册该池](Pool.md#addSchedulable)，然后记录如下 INFO 日志：
 
 ```
 Created pool: [name], schedulingMode: [mode], minShare: [minShare], weight: [weight]
 ```
 
-NOTE: 只有请求 `FairSchedulableBuilder` <<buildPools, 构建池>>时才会使用 `buildFairSchedulerPool`。
+!!! note
+
+    只有请求 `FairSchedulableBuilder` [构建池](#buildPools)时才会使用 `buildFairSchedulerPool`。

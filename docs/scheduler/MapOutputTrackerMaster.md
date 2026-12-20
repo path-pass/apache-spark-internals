@@ -323,13 +323,13 @@ Epoch changed, not caching!
 checkCachedStatuses(): Boolean
 ```
 
-`checkCachedStatuses` 是 <<getSerializedMapOutputStatuses, getSerializedMapOutputStatuses>> 使用的内部辅助方法。它负责在 <<epoch, epoch>> 与 <<cacheEpoch, cacheEpoch>> 不一致时维护相关状态，还负责设置 getSerializedMapOutputStatuses 要用到的局部变量 `statuses`、`retBytes` 和 `epochGotten`。
+`checkCachedStatuses` 是 [getSerializedMapOutputStatuses](#getSerializedMapOutputStatuses) 使用的内部辅助方法。它负责在 [epoch](#epoch) 与 cacheEpoch 不一致时维护相关状态，还负责设置 getSerializedMapOutputStatuses 要用到的局部变量 `statuses`、`retBytes` 和 `epochGotten`。
 
-在内部，`checkCachedStatuses` 获取 MapOutputTracker.md#epochLock[`epochLock` 锁]，并把 <<epoch, epoch>> 与<<cacheEpoch, 缓存的 `cacheEpoch`>>进行比较。
+在内部，`checkCachedStatuses` 获取 [`epochLock` 锁](MapOutputTracker.md#epochLock)，并把 [epoch](#epoch) 与缓存的 `cacheEpoch` 进行比较。
 
-如果 `epoch` 比 `cacheEpoch` 更新（即数值更大），`checkCachedStatuses` 会清空内部缓存 <<cachedSerializedStatuses, cachedSerializedStatuses>> 和<<clearCachedBroadcast, 缓存的广播>>，并把 `cacheEpoch` 设为 `epoch`。
+如果 `epoch` 比 `cacheEpoch` 更新（即数值更大），`checkCachedStatuses` 会清空内部缓存 [cachedSerializedStatuses](#cachedSerializedStatuses) 和缓存的广播，并把 `cacheEpoch` 设为 `epoch`。
 
-`checkCachedStatuses` 获取外层 <<getSerializedMapOutputStatuses, getSerializedMapOutputStatuses>> 中 `shuffleId` 对应的序列化 map 输出状态。
+`checkCachedStatuses` 获取外层 [getSerializedMapOutputStatuses](#getSerializedMapOutputStatuses) 中 `shuffleId` 对应的序列化 map 输出状态。
 
 如果找到序列化的 map 输出状态，`checkCachedStatuses` 会把它保存到局部变量 `retBytes` 中，并返回 `true`。
 
@@ -339,7 +339,7 @@ checkCachedStatuses(): Boolean
 cached status not found for : [shuffleId]
 ```
 
-`checkCachedStatuses` 从内部缓存 MapOutputTracker.md#mapStatuses[mapStatuses] 中获取外层 <<getSerializedMapOutputStatuses, getSerializedMapOutputStatuses>> 中 `shuffleId` 对应的 map 输出状态，如果没有找到，就使用空数组，然后将结果赋给局部变量 `statuses`。`checkCachedStatuses` 把局部变量 `epochGotten` 设为当前的 <<epoch, epoch>>，并返回 `false`。
+`checkCachedStatuses` 从内部缓存 [mapStatuses](MapOutputTracker.md#mapStatuses) 中获取外层 [getSerializedMapOutputStatuses](#getSerializedMapOutputStatuses) 中 `shuffleId` 对应的 map 输出状态，如果没有找到，就使用空数组，然后将结果赋给局部变量 `statuses`。`checkCachedStatuses` 把局部变量 `epochGotten` 设为当前的 [epoch](#epoch)，并返回 `false`。
 
 ## <span id="registerMapOutput"> 注册 Shuffle Map 输出 { #registering-shuffle-map-output }
 

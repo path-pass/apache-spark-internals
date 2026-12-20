@@ -1,18 +1,22 @@
-== FIFOSchedulableBuilder：FIFO 调度模式的 SchedulableBuilder
+# FIFOSchedulableBuilder：FIFO 调度模式的 SchedulableBuilder
 
-`FIFOSchedulableBuilder` 是一个 <<SchedulableBuilder, SchedulableBuilder>>，只持有一个 spark-scheduler-Pool.md[Pool]，该 Pool 在 <<creating-instance, 创建 `FIFOSchedulableBuilder`>> 时传入。
+`FIFOSchedulableBuilder` 是一个 SchedulableBuilder，只持有一个 [Pool](Pool.md)，该 Pool 在[创建 `FIFOSchedulableBuilder`](#creating-instance) 时传入。
 
-NOTE: `FIFOSchedulableBuilder` 是 scheduler:TaskSchedulerImpl.md#creating-instance[`TaskSchedulerImpl` 默认的 `SchedulableBuilder`]。
+!!! note
 
-NOTE: 创建 `FIFOSchedulableBuilder` 时，`TaskSchedulerImpl` 会传入自己的 `rootPool`，它是 scheduler:TaskScheduler.md#contract[TaskScheduler 契约] 的一部分。
+    `FIFOSchedulableBuilder` 是 [`TaskSchedulerImpl` 默认的 `SchedulableBuilder`](TaskSchedulerImpl.md#creating-instance)。
 
-`FIFOSchedulableBuilder` 按以下方式实现 <<contract, SchedulableBuilder 契约>>：
+!!! note
 
-* <<buildPools, buildPools>> 什么也不做。
-* `addTaskSetManager` spark-scheduler-Pool.md#addSchedulable[通过 `addSchedulable` 把传入的 `Schedulable` 添加到唯一的根池 rootPool 中]，完全不考虑该 Schedulable 的属性。
+    创建 `FIFOSchedulableBuilder` 时，`TaskSchedulerImpl` 会传入自己的 `rootPool`，它是 [TaskScheduler 契约](TaskScheduler.md#contract)的一部分。
 
-=== [[creating-instance]] 创建 FIFOSchedulableBuilder 实例
+`FIFOSchedulableBuilder` 按以下方式实现 SchedulableBuilder 契约：
+
+* buildPools 什么也不做。
+* `addTaskSetManager` [通过 `addSchedulable` 把传入的 `Schedulable` 添加到唯一的根池 rootPool 中](Pool.md#addSchedulable)，完全不考虑该 Schedulable 的属性。
+
+## 创建 FIFOSchedulableBuilder 实例 { #creating-instance }
 
 创建 `FIFOSchedulableBuilder` 需要以下参数：
 
-* [[rootPool]] `rootPool` spark-scheduler-Pool.md[Pool]
+* <span id="rootPool"></span> `rootPool` [Pool](Pool.md)

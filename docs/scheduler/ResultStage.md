@@ -8,41 +8,50 @@
 
 ![ResultStage 与分区](../images/scheduler/dagscheduler-resultstage-partitions.png)
 
-== [[findMissingPartitions]] 查找缺失的分区
+## 查找缺失的分区 { #findMissingPartitions }
 
-[source, scala]
-----
+```scala
 findMissingPartitions(): Seq[Int]
-----
+```
 
-NOTE: findMissingPartitions 是 scheduler:Stage.md#findMissingPartitions[Stage] 抽象的一部分。
+!!! note
+
+    findMissingPartitions 是 [Stage](Stage.md#findMissingPartitions) 抽象的一部分。
 
 findMissingPartitions……FIXME
 
-.ResultStage.findMissingPartitions 与 ActiveJob
-image::resultstage-findMissingPartitions.png[align="center"]
+**ResultStage.findMissingPartitions 与 ActiveJob**
+
+![](../images/scheduler/resultstage-findMissingPartitions.png)
 
 上图中，分区 1 和 2 尚未完成，`F` 表示 false，`T` 表示 true。
 
-== [[func]] `func` 属性
+## `func` 属性 { #func }
 
-CAUTION: FIXME
+!!! caution
 
-== [[setActiveJob]] `setActiveJob` 方法
+    FIXME
 
-CAUTION: FIXME
+## `setActiveJob` 方法 { #setActiveJob }
 
-== [[removeActiveJob]] `removeActiveJob` 方法
+!!! caution
 
-CAUTION: FIXME
+    FIXME
 
-== [[activeJob]] `activeJob` 方法
+## `removeActiveJob` 方法 { #removeActiveJob }
 
-[source, scala]
-----
+!!! caution
+
+    FIXME
+
+## `activeJob` 方法 { #activeJob }
+
+```scala
 activeJob: Option[ActiveJob]
-----
+```
 
 `activeJob` 返回与 `ResultStage` 关联的可选 `ActiveJob`。
 
-CAUTION: FIXME 它在什么情况下会返回 `NONE`（空）？为什么？
+!!! caution
+
+    FIXME 它在什么情况下会返回 `NONE`（空）？为什么？

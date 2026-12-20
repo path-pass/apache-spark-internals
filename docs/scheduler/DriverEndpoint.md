@@ -302,7 +302,7 @@ Asked to remove executor [executorId] with reason [reason]
 
 * [addressToExecutorId](#addressToExecutorId)
 * [executorDataMap](CoarseGrainedSchedulerBackend.md#executorDataMap)
-* <<executorsPendingLossReason, executorsPendingLossReason>>
+* executorsPendingLossReason
 * [executorsPendingToRemove](CoarseGrainedSchedulerBackend.md#executorsPendingToRemove)
 
 `removeExecutor` 会递减：

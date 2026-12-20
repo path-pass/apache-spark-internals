@@ -148,17 +148,21 @@ makeOffers(
   executorId: String): Unit
 ```
 
-`makeOffers` 从内部注册表 <<executorDataMap, executorDataMap>> 中取出活跃的 executor，为每个 executor 创建一个 `WorkerOffer` 资源 offer，其中包含该 executor 的 ID、主机和空闲核数。
+`makeOffers` 从内部注册表 [executorDataMap](#executorDataMap) 中取出活跃的 executor，为每个 executor 创建一个 `WorkerOffer` 资源 offer，其中包含该 executor 的 ID、主机和空闲核数。
 
-CAUTION: 生成资源 offer 时只考虑空闲核数，不考虑内存！为什么？！
+!!! caution
 
-然后，它请求 TaskSchedulerImpl.md#resourceOffers[`TaskSchedulerImpl` 处理这些资源 offer]，得到一组 [TaskDescription](TaskDescription.md) 集合，再用它们[启动任务](DriverEndpoint.md#launchTasks)。
+    生成资源 offer 时只考虑空闲核数，不考虑内存！为什么？！
+
+然后，它请求 [`TaskSchedulerImpl` 处理这些资源 offer](TaskSchedulerImpl.md#resourceOffers)，得到一组 [TaskDescription](TaskDescription.md) 集合，再用它们[启动任务](DriverEndpoint.md#launchTasks)。
 
 ## <span id="getExecutorIds"> 获取 Executor ID { #getting-executor-ids }
 
-调用时，`getExecutorIds` 只是返回内部注册表 <<executorDataMap, executorDataMap>> 中的 executor ID。
+调用时，`getExecutorIds` 只是返回内部注册表 [executorDataMap](#executorDataMap) 中的 executor ID。
 
-NOTE: SparkContext.md#getExecutorIds[SparkContext 计算 executor ID] 时会调用它。
+!!! note
+
+    [SparkContext 计算 executor ID](../SparkContext.md) 时会调用它。
 
 ## <span id="requestExecutors"> 申请 Executor { #requesting-executors }
 
@@ -178,9 +182,9 @@ Requesting [numAdditionalExecutors] additional executor(s) from the cluster mana
 Number of pending executors is now [numPendingExecutors]
 ```
 
-将输入的 `numAdditionalExecutors` 加到 <<numPendingExecutors, numPendingExecutors>> 上。
+将输入的 `numAdditionalExecutors` 加到 numPendingExecutors 上。
 
-`requestExecutors` 按当前的计算需求[向集群管理器申请 executor](#doRequestTotalExecutors)。“新的 executor 总数”等于内部的 <<numExistingExecutors, numExistingExecutors>> 与 <<numPendingExecutors, numPendingExecutors>> 之和，再减去<<executorsPendingToRemove, 等待移除的 executor 数>>。
+`requestExecutors` 按当前的计算需求[向集群管理器申请 executor](#doRequestTotalExecutors)。“新的 executor 总数”等于内部的 numExistingExecutors 与 numPendingExecutors 之和，再减去等待移除的 executor 数。
 
 如果 `numAdditionalExecutors` 为负数，会抛出 `IllegalArgumentException`：
 
@@ -188,9 +192,13 @@ Number of pending executors is now [numPendingExecutors]
 Attempted to request a negative number of additional executor(s) [numAdditionalExecutors] from the cluster manager. Please specify a positive number!
 ```
 
-NOTE: 这是一个 final 方法，其他调度后端无法进一步定制。
+!!! note
 
-NOTE: 该方法是一个同步块，会把多个并发请求串行处理，即逐个处理。
+    这是一个 final 方法，其他调度后端无法进一步定制。
+
+!!! note
+
+    该方法是一个同步块，会把多个并发请求串行处理，即逐个处理。
 
 ## <span id="requestTotalExecutors"> 申请确切数量的 Executor { #requesting-exact-number-of-executors }
 
@@ -205,7 +213,7 @@ requestTotalExecutors(
 
 `requestTotalExecutors` 是 [ExecutorAllocationClient](../dynamic-allocation/ExecutorAllocationClient.md#requestTotalExecutors) 抽象的一部分。
 
-它设置内部字段 <<localityAwareTasks, localityAwareTasks>> 和内部注册表 <<hostToLocalTaskCount, hostToLocalTaskCount>>，然后计算确切的 executor 数量：输入的 `numExecutors` 加上<<executorsPendingToRemove, 等待移除的 executor>> 数，再减去<<numExistingExecutors, 已分配的 executor>> 数。
+它设置内部字段 localityAwareTasks 和内部注册表 hostToLocalTaskCount，然后计算确切的 executor 数量：输入的 `numExecutors` 加上等待移除的 executor 数，再减去已分配的 executor 数。
 
 如果 `numExecutors` 为负数，会抛出 `IllegalArgumentException`：
 
@@ -213,9 +221,13 @@ requestTotalExecutors(
 Attempted to request a negative number of executor(s) [numExecutors] from the cluster manager. Please specify a positive number!
 ```
 
-NOTE: 这是一个 final 方法，其他调度后端无法进一步定制。
+!!! note
 
-NOTE: 该方法是一个同步块，会把多个并发请求串行处理，即逐个处理。
+    这是一个 final 方法，其他调度后端无法进一步定制。
+
+!!! note
+
+    该方法是一个同步块，会把多个并发请求串行处理，即逐个处理。
 
 ## <span id="defaultParallelism"> 获取默认并行度 { #finding-default-level-of-parallelism }
 
@@ -240,13 +252,15 @@ killTask(
 
 `killTask` 是 [SchedulerBackend](SchedulerBackend.md#killTask) 抽象的一部分。
 
-`killTask` 只是向 <<driverEndpoint, driverEndpoint>> 发送一条 [KillTask](DriverEndpoint.md#KillTask) 消息。
+`killTask` 只是向 [driverEndpoint](#driverEndpoint) 发送一条 [KillTask](DriverEndpoint.md#KillTask) 消息。
 
 ## <span id="stopExecutors"> 停止所有 Executor { #stopping-all-executors }
 
-如果 <<driverEndpoint, driverEndpoint>> 已经初始化，`stopExecutors` 会向它发送一条阻塞的 <<StopExecutors, StopExecutors>> 消息。
+如果 [driverEndpoint](#driverEndpoint) 已经初始化，`stopExecutors` 会向它发送一条阻塞的 StopExecutors 消息。
 
-NOTE: 只有在 `CoarseGrainedSchedulerBackend` <<stop, 停止>>过程中才会调用它。
+!!! note
+
+    只有在 `CoarseGrainedSchedulerBackend` [停止](#stop)过程中才会调用它。
 
 日志中会出现以下 INFO 消息：
 
@@ -258,15 +272,15 @@ Shutting down all executors
 
 `reset` 重置内部状态：
 
-1. 把 <<numPendingExecutors, numPendingExecutors>> 设为 0
+1. 把 numPendingExecutors 设为 0
 2. 清空 `executorsPendingToRemove`
-3. 针对内部 `executorDataMap` 中的每个 executor，向 <<driverEndpoint, driverEndpoint>> 发送一条阻塞的 <<RemoveExecutor, RemoveExecutor>> 消息，告知该端点 executor 的丢失原因为 `SlaveLost`，具体消息如下：
-+
-```
-Stale executor after cluster manager re-registered.
-```
+3. 针对内部 `executorDataMap` 中的每个 executor，向 [driverEndpoint](#driverEndpoint) 发送一条阻塞的 RemoveExecutor 消息，告知该端点 executor 的丢失原因为 `SlaveLost`，具体消息如下：
 
-`reset` 方法定义在 `CoarseGrainedSchedulerBackend` 中，但只有 yarn/spark-yarn-yarnschedulerbackend.md[YarnSchedulerBackend] 使用并重写它。
+    ```
+    Stale executor after cluster manager re-registered.
+    ```
+
+`reset` 方法定义在 `CoarseGrainedSchedulerBackend` 中，但只有 YarnSchedulerBackend 使用并重写它。
 
 ## <span id="removeExecutor"> 移除 Executor { #remove-executor }
 
@@ -274,13 +288,15 @@ Stale executor after cluster manager re-registered.
 removeExecutor(executorId: String, reason: ExecutorLossReason)
 ```
 
-`removeExecutor` 向 <<driverEndpoint, driverEndpoint>> 发送一条阻塞的 <<RemoveExecutor, RemoveExecutor>> 消息。
+`removeExecutor` 向 [driverEndpoint](#driverEndpoint) 发送一条阻塞的 RemoveExecutor 消息。
 
-NOTE: 子类 spark-standalone.md#SparkDeploySchedulerBackend[SparkDeploySchedulerBackend]、spark-mesos/spark-mesos.md#CoarseMesosSchedulerBackend[CoarseMesosSchedulerBackend] 和 yarn/spark-yarn-yarnschedulerbackend.md[YarnSchedulerBackend] 会调用它。
+!!! note
+
+    子类 SparkDeploySchedulerBackend、CoarseMesosSchedulerBackend 和 YarnSchedulerBackend 会调用它。
 
 ## <span id="CoarseGrainedScheduler"> CoarseGrainedScheduler RPC 端点 { #coarsegrainedscheduler-rpc-endpoint }
 
-<<start, CoarseGrainedSchedulerBackend 启动>>时，会注册 *CoarseGrainedScheduler* RPC 端点，作为 driver 的通信端点。
+[CoarseGrainedSchedulerBackend 启动](#start)时，会注册 *CoarseGrainedScheduler* RPC 端点，作为 driver 的通信端点。
 
 `driverEndpoint` 是一个 [DriverEndpoint](DriverEndpoint.md)。
 
@@ -293,7 +309,9 @@ NOTE: 子类 spark-standalone.md#SparkDeploySchedulerBackend[SparkDeploySchedule
 
 它使用由单个守护线程组成的线程池 `driver-revive-thread` 来……FIXME
 
-CAUTION: FIXME `driverEndpoint.asInstanceOf[NettyRpcEndpointRef].toURI` 可能存在问题：`spark://` 前缀会重复。
+!!! caution
+
+    FIXME `driverEndpoint.asInstanceOf[NettyRpcEndpointRef].toURI` 可能存在问题：`spark://` 前缀会重复。
 
 ## <span id="start"> 启动 CoarseGrainedSchedulerBackend { #starting-coarsegrainedschedulerbackend }
 
@@ -303,13 +321,17 @@ start(): Unit
 
 `start` 是 [SchedulerBackend](SchedulerBackend.md#start) 抽象的一部分。
 
-`start` 取出所有以 ``spark.`` 为前缀的属性，并注册由 [DriverEndpoint ThreadSafeRpcEndpoint](DriverEndpoint.md) 支持的 <<driverEndpoint, `CoarseGrainedScheduler` RPC 端点>>。
+`start` 取出所有以 ``spark.`` 为前缀的属性，并注册由 [DriverEndpoint ThreadSafeRpcEndpoint](DriverEndpoint.md) 支持的 [`CoarseGrainedScheduler` RPC 端点](#driverEndpoint)。
 
 ![CoarseGrainedScheduler 端点](../images/CoarseGrainedScheduler-rpc-endpoint.png)
 
-NOTE: `start` 通过 <<scheduler, TaskSchedulerImpl>> 访问当前的 SparkContext.md[SparkContext]，进而访问 SparkConf.md[SparkConf]。
+!!! note
 
-NOTE: `start` 使用<<creating-instance, 创建 `CoarseGrainedSchedulerBackend`>> 时传入的 <<rpcEnv, RpcEnv>>。
+    `start` 通过 [TaskSchedulerImpl](#scheduler) 访问当前的 [SparkContext](../SparkContext.md)，进而访问 [SparkConf](../SparkConf.md)。
+
+!!! note
+
+    `start` 使用[创建 `CoarseGrainedSchedulerBackend`](#creating-instance) 时传入的 [RpcEnv](#rpcEnv)。
 
 ## <span id="isReady"> 检查是否有足够的计算资源或等待时间是否已过 { #checking-if-sufficient-compute-resources-available-or-waiting-time-passedmethod }
 
@@ -319,19 +341,21 @@ isReady(): Boolean
 
 `isReady` 是 [SchedulerBackend](SchedulerBackend.md#isReady) 抽象的一部分。
 
-`isReady` 用于推迟任务启动，直到<<sufficientResourcesRegistered, 有足够的可用资源>>，或者经过了 <<spark.scheduler.maxRegisteredResourcesWaitingTime, spark.scheduler.maxRegisteredResourcesWaitingTime>> 指定的时间。
+`isReady` 用于推迟任务启动，直到[有足够的可用资源](#sufficientResourcesRegistered)，或者经过了 spark.scheduler.maxRegisteredResourcesWaitingTime 指定的时间。
 
-在内部，`isReady` <<sufficientResourcesRegistered, 检查是否有足够的可用资源>>。
+在内部，`isReady` [检查是否有足够的可用资源](#sufficientResourcesRegistered)。
 
-NOTE: <<sufficientResourcesRegistered, sufficientResourcesRegistered>> 默认认为可用资源充足。
+!!! note
 
-如果<<sufficientResourcesRegistered, 资源可用>>，日志中会出现以下 INFO 消息，`isReady` 返回 true。
+    [sufficientResourcesRegistered](#sufficientResourcesRegistered) 默认认为可用资源充足。
+
+如果[资源可用](#sufficientResourcesRegistered)，日志中会出现以下 INFO 消息，`isReady` 返回 true。
 
 ```text
 SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: [minRegisteredRatio]
 ```
 
-如果可用资源仍然不足，即上述条件不成立，`isReady` 会检查自<<createTime, 启动>>以来经过的时间是否已超过 <<spark.scheduler.maxRegisteredResourcesWaitingTime, spark.scheduler.maxRegisteredResourcesWaitingTime>>。这样即使尚未达到 <<minRegisteredRatio, minRegisteredRatio>>，也可以启动任务。
+如果可用资源仍然不足，即上述条件不成立，`isReady` 会检查自启动以来经过的时间是否已超过 spark.scheduler.maxRegisteredResourcesWaitingTime。这样即使尚未达到 [minRegisteredRatio](#minRegisteredRatio)，也可以启动任务。
 
 日志中会出现以下 INFO 消息，`isReady` 返回 true。
 
@@ -339,7 +363,7 @@ SchedulerBackend is ready for scheduling beginning after reached minRegisteredRe
 SchedulerBackend is ready for scheduling beginning after waiting maxRegisteredResourcesWaitingTime: [maxRegisteredWaitingTimeMs](ms)
 ```
 
-否则，如果<<sufficientResourcesRegistered, 可用资源不足>>且 <<spark.scheduler.maxRegisteredResourcesWaitingTime, spark.scheduler.maxRegisteredResourcesWaitingTime>> 指定的时间尚未过去，`isReady` 返回 false。
+否则，如果[可用资源不足](#sufficientResourcesRegistered)且 spark.scheduler.maxRegisteredResourcesWaitingTime 指定的时间尚未过去，`isReady` 返回 false。
 
 ## <span id="reviveOffers"> 重新发起资源 offer { #reviving-resource-offers }
 
@@ -361,7 +385,7 @@ stop(): Unit
 
 `stop` 是 [SchedulerBackend](SchedulerBackend.md#stop) 抽象的一部分。
 
-`stop` <<stopExecutors, 停止所有 executor>>，并通过发送阻塞的 [StopDriver](DriverEndpoint.md#StopDriver) 消息停止 <<driverEndpoint, `CoarseGrainedScheduler` RPC 端点>>。
+`stop` [停止所有 executor](#stopExecutors)，并通过发送阻塞的 [StopDriver](DriverEndpoint.md#StopDriver) 消息停止 [`CoarseGrainedScheduler` RPC 端点](#driverEndpoint)。
 
 发生任何 `Exception` 时，`stop` 会报告一个带有以下消息的 `SparkException`：
 
@@ -376,9 +400,9 @@ createDriverEndpointRef(
   properties: ArrayBuffer[(String, String)]): RpcEndpointRef
 ```
 
-`createDriverEndpointRef` <<createDriverEndpoint, 创建 DriverEndpoint>>，并以 *CoarseGrainedScheduler* 为名 rpc:index.md#setupEndpoint[注册它]。
+`createDriverEndpointRef` [创建 DriverEndpoint](#createDriverEndpoint)，并以 *CoarseGrainedScheduler* 为名[注册它](../rpc/index.md)。
 
-调用 `CoarseGrainedSchedulerBackend` 的 <<start, start>> 时会使用 `createDriverEndpointRef`。
+调用 `CoarseGrainedSchedulerBackend` 的 [start](#start) 时会使用 `createDriverEndpointRef`。
 
 ## <span id="isExecutorActive"> 检查 Executor 是否活跃 { #checking-whether-executor-is-active }
 
@@ -420,63 +444,189 @@ log4j.logger.org.apache.spark.scheduler.cluster.CoarseGrainedSchedulerBackend=AL
 ## Review Me
 ## Internal Properties
 
-[cols="1,1,2",options="header",width="100%"]
-|===
-| Name
-| Initial Value
-| Description
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">Name</th>
+<th markdown="span">Initial Value</th>
+<th markdown="span">Description</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| [[currentExecutorIdCounter]] `currentExecutorIdCounter`
-|
-| The last (highest) identifier of all <<RegisterExecutor, allocated executors>>.
+<span id="currentExecutorIdCounter"></span> `currentExecutorIdCounter`
 
-Used exclusively in yarn/spark-yarn-cluster-YarnSchedulerEndpoint.md#RetrieveLastAllocatedExecutorId[`YarnSchedulerEndpoint` to respond to `RetrieveLastAllocatedExecutorId` message].
+</td>
+<td markdown="block">
 
-| [[createTime]] `createTime`
-| Current time
-| The time <<creating-instance, `CoarseGrainedSchedulerBackend` was created>>.
+</td>
+<td markdown="block">
 
-| [[defaultAskTimeout]] `defaultAskTimeout`
-| rpc:index.md#spark.rpc.askTimeout[spark.rpc.askTimeout] or rpc:index.md#spark.network.timeout[spark.network.timeout] or `120s`
-| Default timeout for blocking RPC messages (_aka_ ask messages).
+The last (highest) identifier of all allocated executors.
 
-| [[driverEndpoint]] `driverEndpoint`
-| (uninitialized)
-a| rpc:RpcEndpointRef.md[RPC endpoint reference] to `CoarseGrainedScheduler` RPC endpoint (with [DriverEndpoint](DriverEndpoint.md) as the message handler).
+Used exclusively in `YarnSchedulerEndpoint` to respond to `RetrieveLastAllocatedExecutorId` message.
 
-Initialized when `CoarseGrainedSchedulerBackend` <<start, starts>>.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="createTime"></span> `createTime`
+
+</td>
+<td markdown="block">
+
+Current time
+
+</td>
+<td markdown="block">
+
+The time [`CoarseGrainedSchedulerBackend` was created](#creating-instance).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="defaultAskTimeout"></span> `defaultAskTimeout`
+
+</td>
+<td markdown="block">
+
+[spark.rpc.askTimeout](../rpc/index.md) or [spark.network.timeout](../rpc/index.md) or `120s`
+
+</td>
+<td markdown="block">
+
+Default timeout for blocking RPC messages (_aka_ ask messages).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="driverEndpoint"></span> `driverEndpoint`
+
+</td>
+<td markdown="block">
+
+(uninitialized)
+
+</td>
+<td markdown="block">
+
+[RPC endpoint reference](../rpc/RpcEndpointRef.md) to `CoarseGrainedScheduler` RPC endpoint (with [DriverEndpoint](DriverEndpoint.md) as the message handler).
+
+Initialized when `CoarseGrainedSchedulerBackend` [starts](#start).
 
 Used when `CoarseGrainedSchedulerBackend` executes the following (asynchronously, i.e. on a separate thread):
 
-* <<killExecutorsOnHost, killExecutorsOnHost>>
-* <<killTask, killTask>>
-* <<removeExecutor, removeExecutor>>
-* <<reviveOffers, reviveOffers>>
-* <<stop, stop>>
-* <<stopExecutors, stopExecutors>>
+* killExecutorsOnHost
+* [killTask](#killTask)
+* [removeExecutor](#removeExecutor)
+* [reviveOffers](#reviveOffers)
+* [stop](#stop)
+* [stopExecutors](#stopExecutors)
 
-| [[executorsPendingToRemove]] `executorsPendingToRemove`
-| empty
-| Executors marked as removed but the confirmation from a cluster manager has not arrived yet.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| [[hostToLocalTaskCount]] `hostToLocalTaskCount`
-| empty
-| Registry of hostnames and possible number of task running on them.
+<span id="executorsPendingToRemove"></span> `executorsPendingToRemove`
 
-| [[localityAwareTasks]] `localityAwareTasks`
-| `0`
-| Number of pending tasks...FIXME
+</td>
+<td markdown="block">
 
-| [[maxRegisteredWaitingTimeMs]] `maxRegisteredWaitingTimeMs`
-| <<spark.scheduler.maxRegisteredResourcesWaitingTime, spark.scheduler.maxRegisteredResourcesWaitingTime>>
-|
+empty
 
-| [[numPendingExecutors]] `numPendingExecutors`
-| `0`
-|
+</td>
+<td markdown="block">
 
-| [[totalCoreCount]] `totalCoreCount`
-| `0`
-| Total number of CPU cores, i.e. the sum of all the cores on all executors.
-|===
+Executors marked as removed but the confirmation from a cluster manager has not arrived yet.
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="hostToLocalTaskCount"></span> `hostToLocalTaskCount`
+
+</td>
+<td markdown="block">
+
+empty
+
+</td>
+<td markdown="block">
+
+Registry of hostnames and possible number of task running on them.
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="localityAwareTasks"></span> `localityAwareTasks`
+
+</td>
+<td markdown="block">
+
+`0`
+
+</td>
+<td markdown="block">
+
+Number of pending tasks...FIXME
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="maxRegisteredWaitingTimeMs"></span> `maxRegisteredWaitingTimeMs`
+
+</td>
+<td markdown="block">
+
+spark.scheduler.maxRegisteredResourcesWaitingTime
+
+</td>
+<td markdown="block">
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="numPendingExecutors"></span> `numPendingExecutors`
+
+</td>
+<td markdown="block">
+
+`0`
+
+</td>
+<td markdown="block">
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="totalCoreCount"></span> `totalCoreCount`
+
+</td>
+<td markdown="block">
+
+`0`
+
+</td>
+<td markdown="block">
+
+Total number of CPU cores, i.e. the sum of all the cores on all executors.
+
+</td>
+</tr>
+</table>
+
 -->

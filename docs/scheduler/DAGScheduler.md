@@ -436,7 +436,7 @@ getShuffleDependencies(
 
 ![getShuffleDependencies 查找直接父 ShuffleDependency（shuffle1 和 shuffle2）](../images/scheduler/spark-DAGScheduler-getShuffleDependencies.png)
 
-在内部，`getShuffleDependencies` 取输入 RDD 的直接 rdd/index.md#dependencies[shuffle 依赖]，以及沿 [RDD 血缘关系](../rdd/lineage.md)中所有非 ``ShuffleDependencies`` 的父依赖向上查找到的直接 shuffle 依赖。
+在内部，`getShuffleDependencies` 取输入 RDD 的直接 [shuffle 依赖](../rdd/index.md)，以及沿 [RDD 血缘关系](../rdd/lineage.md)中所有非 ``ShuffleDependencies`` 的父依赖向上查找到的直接 shuffle 依赖。
 
 请求 `DAGScheduler` 针对 RDD 的 ShuffleDependency [查找或创建缺失的直接父 ShuffleMapStage](#getOrCreateParentStages)，以及[查找给定 RDD 所有缺失的 shuffle 依赖](#getMissingAncestorShuffleDependencies)时，会使用 `getShuffleDependencies`。
 
@@ -467,9 +467,11 @@ No stages registered for job [id]
 Job [id] not registered for stage [id] even though that stage was registered for the job
 ```
 
-只有当该阶段仅关联一个已注册的作业，并且处于 RUNNING 状态，即在内部注册表 `runningStages` 中时，才会 TaskScheduler.md#contract[请求 `TaskScheduler` 取消该阶段的任务]，并[把该阶段标记为已完成](#markStageAsFinished)。
+只有当该阶段仅关联一个已注册的作业，并且处于 RUNNING 状态，即在内部注册表 `runningStages` 中时，才会[请求 `TaskScheduler` 取消该阶段的任务](TaskScheduler.md#contract)，并[把该阶段标记为已完成](#markStageAsFinished)。
 
-NOTE: `failJobAndIndependentStages` 使用内部注册表 [jobIdToStageIds](#jobIdToStageIds)、[stageIdToStage](#stageIdToStage) 和 [runningStages](#runningStages)。
+!!! note
+
+    `failJobAndIndependentStages` 使用内部注册表 [jobIdToStageIds](#jobIdToStageIds)、[stageIdToStage](#stageIdToStage) 和 [runningStages](#runningStages)。
 
 以下情况会使用 `failJobAndIndependentStages`：……FIXME
 
@@ -510,7 +512,9 @@ stageDependsOn(
 
 `stageDependsOn` 比较两个阶段：如果 `stage` 依赖 `target` 阶段就返回 `true`，否则返回 `false`。
 
-NOTE: 如果 `B` 是 `A` 的祖先之一，则阶段 `A` 依赖阶段 `B`。
+!!! note
+
+    如果 `B` 是 `A` 的祖先之一，则阶段 `A` 依赖阶段 `B`。
 
 在内部，`stageDependsOn` 遍历输入 `stage` 的 RDD 图。对于通过 `RDD.dependencies` 获取的每个依赖，`stageDependsOn` 按依赖类型分别处理。如果是 [NarrowDependency](../rdd/NarrowDependency.md)，就把该依赖对应的 RDD 压入待访问的 RDD 栈。如果是 [ShuffleDependency](../rdd/ShuffleDependency.md)，就根据该依赖和 ``stage`` 的第一个作业 ID [查找 `ShuffleDependency` 对应的 `ShuffleMapStage`](#getOrCreateShuffleMapStage)；如果该 map 阶段已就绪，即所有分区都有 shuffle 输出，就把该阶段对应的 RDD 压入待访问的 RDD 栈。
 
@@ -525,9 +529,11 @@ submitWaitingChildStages(
   parent: Stage): Unit
 ```
 
-`submitWaitingChildStages` 把传入的 `parent` Stage.md[Stage] 的所有处于等待状态的直接子阶段提交执行。
+`submitWaitingChildStages` 把传入的 `parent` [Stage](Stage.md) 的所有处于等待状态的直接子阶段提交执行。
 
-NOTE: *处于等待状态的阶段* 是指注册在[内部注册表 `waitingStages`](#waitingStages) 中的阶段。
+!!! note
+
+    *处于等待状态的阶段* 是指注册在[内部注册表 `waitingStages`](#waitingStages) 中的阶段。
 
 执行时，日志中会出现以下 `TRACE` 消息：
 
@@ -551,13 +557,17 @@ submitStage(
 
 `submitStage` 提交输入的 `stage`；如果还有必须先完成计算的父阶段，则提交这些缺失的父阶段。
 
-NOTE: `submitStage` 也用于 DAGSchedulerEventProcessLoop.md#resubmitFailedStages[重新提交失败的阶段]。
+!!! note
+
+    `submitStage` 也用于[重新提交失败的阶段](DAGSchedulerEventProcessLoop.md)。
 
 `submitStage` 递归地提交 `stage` 所有缺失的父阶段。
 
 在内部，`submitStage` 先在需要该 `stage` 的作业中，找出最早创建的作业的 ID。
 
-NOTE: 阶段自己通过内部注册表 `jobIds` 跟踪它所属作业的 ID。
+!!! note
+
+    阶段自己通过内部注册表 `jobIds` 跟踪它所属作业的 ID。
 
 接下来的步骤取决于是否存在这样的作业。
 
@@ -603,7 +613,7 @@ Submitting [stage] ([stage.rdd]), which has no missing parents
 
 在故障恢复过程中，同一个阶段可能需要多次 *尝试* 执行。尝试次数可以配置（FIXME）。
 
-如果 `TaskScheduler` 报告某个任务因之前某个阶段的 map 输出文件丢失而失败，DAGScheduler 会重新提交丢失的阶段。这种情况通过 DAGSchedulerEventProcessLoop.md#handleTaskCompletion-FetchFailed[带 `FetchFailed` 的 `CompletionEvent`] 或 [ExecutorLost](#ExecutorLost) 事件检测到。DAGScheduler 会稍等片刻，看看是否还有其他节点或任务失败，然后为所有丢失的阶段重新提交 `TaskSets`，以执行缺失的任务。
+如果 `TaskScheduler` 报告某个任务因之前某个阶段的 map 输出文件丢失而失败，DAGScheduler 会重新提交丢失的阶段。这种情况通过[带 `FetchFailed` 的 `CompletionEvent`](DAGSchedulerEventProcessLoop.md) 或 [ExecutorLost](#ExecutorLost) 事件检测到。DAGScheduler 会稍等片刻，看看是否还有其他节点或任务失败，然后为所有丢失的阶段重新提交 `TaskSets`，以执行缺失的任务。
 
 请注意，该阶段先前几次尝试中的任务可能仍在运行。
 
@@ -613,7 +623,7 @@ Submitting [stage] ([stage.rdd]), which has no missing parents
 
 ## 首选位置 { #preferred-locations }
 
-DAGScheduler 根据底层 RDD 的 rdd/index.md#getPreferredLocations[首选位置]，或[缓存数据或 shuffle 数据的位置](#getCacheLocs)，计算阶段中每个任务的运行位置。
+DAGScheduler 根据底层 RDD 的[首选位置](../rdd/index.md)，或[缓存数据或 shuffle 数据的位置](#getCacheLocs)，计算阶段中每个任务的运行位置。
 
 ## 自适应查询规划 / 自适应调度 { #adaptive-query-planning }
 
@@ -625,7 +635,7 @@ DAGScheduler 根据底层 RDD 的 rdd/index.md#getPreferredLocations[首选位�
 
 DAGScheduler 使用以下 ScheduledThreadPoolExecutor，其策略是在任务取消时就把它从工作队列中移除：
 
-* `dag-scheduler-message`：使用 `j.u.c.ScheduledThreadPoolExecutor` 的守护线程池，核心线程数为 `1`。在 DAGSchedulerEventProcessLoop.md#handleTaskCompletion-FetchFailed[报告 `FetchFailed`] 时，用它发布 DAGSchedulerEventProcessLoop.md#ResubmitFailedStages[ResubmitFailedStages] 事件。
+* `dag-scheduler-message`：使用 `j.u.c.ScheduledThreadPoolExecutor` 的守护线程池，核心线程数为 `1`。在[报告 `FetchFailed`](DAGSchedulerEventProcessLoop.md) 时，用它发布 [ResubmitFailedStages](DAGSchedulerEventProcessLoop.md) 事件。
 
 它们通过 `ThreadUtils.newDaemonSingleThreadScheduledExecutor` 方法创建，该方法使用 Guava DSL 实例化 ThreadFactory。
 
@@ -640,27 +650,41 @@ getMissingParentStages(
 
 在内部，`getMissingParentStages` 从 ``stage`` 的 RDD 开始，沿所有父 RDD 组成的树向上遍历，查找[未缓存的分区](#getCacheLocs)。
 
-NOTE: `Stage` 通过 Stage.md#rdd[`rdd` 属性] 跟踪关联的 RDD。
+!!! note
 
-NOTE: RDD 的 *未缓存分区* 是指在[按 RDD 记录分区位置的内部注册表](#cacheLocs)中值为 `Nil` 的分区，也就是说，executor 上所有活跃的 storage:BlockManager.md[BlockManager] 中都没有它的 RDD 数据块。
+    `Stage` 通过 [`rdd` 属性](Stage.md#rdd)跟踪关联的 RDD。
 
-`getMissingParentStages` 遍历 RDD 的 rdd/index.md#dependencies[父依赖]，并按依赖类型，即 [ShuffleDependency](../rdd/ShuffleDependency.md) 或 [NarrowDependency](../rdd/NarrowDependency.md)，分别处理。
+!!! note
 
-NOTE: [ShuffleDependency](../rdd/ShuffleDependency.md) 和 [NarrowDependency](../rdd/NarrowDependency.md) 是两种主要的顶层 [Dependency](../rdd/Dependency.md)。
+    RDD 的 *未缓存分区* 是指在[按 RDD 记录分区位置的内部注册表](#cacheLocs)中值为 `Nil` 的分区，也就是说，executor 上所有活跃的 [BlockManager](../storage/BlockManager.md) 中都没有它的 RDD 数据块。
+
+`getMissingParentStages` 遍历 RDD 的[父依赖](../rdd/index.md)，并按依赖类型，即 [ShuffleDependency](../rdd/ShuffleDependency.md) 或 [NarrowDependency](../rdd/NarrowDependency.md)，分别处理。
+
+!!! note
+
+    [ShuffleDependency](../rdd/ShuffleDependency.md) 和 [NarrowDependency](../rdd/NarrowDependency.md) 是两种主要的顶层 [Dependency](../rdd/Dependency.md)。
 
 对每个 `NarrowDependency`，`getMissingParentStages` 只是把对应的 RDD 标记为待访问，然后处理 RDD 的下一个依赖，或者处理另一个未访问的父 RDD。
 
-NOTE: [NarrowDependency](../rdd/NarrowDependency.md) 是支持流水线化执行的 RDD 依赖。
+!!! note
+
+    [NarrowDependency](../rdd/NarrowDependency.md) 是支持流水线化执行的 RDD 依赖。
 
 `getMissingParentStages` 重点处理 `ShuffleDependency` 依赖。
 
-NOTE: [ShuffleDependency](../rdd/ShuffleDependency.md) 是一种 RDD 依赖，表示对 [ShuffleMapStage](ShuffleMapStage.md)（即 **shuffle map 阶段**）的输出的依赖。
+!!! note
+
+    [ShuffleDependency](../rdd/ShuffleDependency.md) 是一种 RDD 依赖，表示对 [ShuffleMapStage](ShuffleMapStage.md)（即 **shuffle map 阶段**）的输出的依赖。
 
 对每个 `ShuffleDependency`，`getMissingParentStages` [查找 `ShuffleMapStage`](#getOrCreateShuffleMapStage)。如果该 `ShuffleMapStage` *不可用*，就把它加入缺失的 map 阶段集合。
 
-NOTE: 当 `ShuffleMapStage` 的所有分区都已计算完成，即各分区的计算结果都能以数据块的形式获取时，它就是 *可用* 的。
+!!! note
 
-CAUTION: FIXME……补一张查询 ShuffleDependency 的示意图
+    当 `ShuffleMapStage` 的所有分区都已计算完成，即各分区的计算结果都能以数据块的形式获取时，它就是 *可用* 的。
+
+!!! caution
+
+    FIXME……补一张查询 ShuffleDependency 的示意图
 
 请求 `DAGScheduler` [提交阶段](#submitStage)以及处理 [JobSubmitted](#handleJobSubmitted) 和 [MapStageSubmitted](#handleMapStageSubmitted) 事件时，会使用 `getMissingParentStages`。
 
@@ -710,7 +734,7 @@ submitMissingTasks([stage])
 Submitting [size] missing tasks from [stage] ([rdd]) (first 15 tasks are for partitions [partitionIds])
 ```
 
-`submitMissingTasks` 请求 [TaskScheduler](#taskScheduler) 以一个新的 TaskSet.md[TaskSet] 的形式 TaskScheduler.md#submitTasks[提交这些任务以供执行]。
+`submitMissingTasks` 请求 [TaskScheduler](#taskScheduler) 以一个新的 [TaskSet](TaskSet.md) 的形式[提交这些任务以供执行](TaskScheduler.md#submitTasks)。
 
 如果没有要提交执行的任务，`submitMissingTasks` 会[把该阶段标记为已成功完成](#markStageAsFinished)。
 
@@ -758,23 +782,31 @@ getCacheLocs(
 
 `getCacheLocs` 给出输入 `rdd` 各分区的 [TaskLocation](TaskLocation.md)，即数据块位置。`getCacheLocs` 把查找结果缓存在内部注册表 [cacheLocs](#cacheLocs) 中。
 
-NOTE: `getCacheLocs` 返回的集合大小正好等于 `rdd` 的分区数。
+!!! note
 
-NOTE: 每个 [TaskLocation](TaskLocation.md) 集合，即 `getCacheLocs` 结果中的每个元素，其大小正好等于 executor 上由 storage:BlockManager.md[BlockManager] 管理的数据块数。
+    `getCacheLocs` 返回的集合大小正好等于 `rdd` 的分区数。
+
+!!! note
+
+    每个 [TaskLocation](TaskLocation.md) 集合，即 `getCacheLocs` 结果中的每个元素，其大小正好等于 executor 上由 [BlockManager](../storage/BlockManager.md) 管理的数据块数。
 
 `getCacheLocs` 在内部注册表 [cacheLocs](#cacheLocs) 中查找 `rdd`。该注册表按 RDD 记录分区位置。
 
-如果 `rdd` 不在内部注册表 [cacheLocs](#cacheLocs) 中，`getCacheLocs` 会按其 storage:StorageLevel.md[存储级别] 分别处理。
+如果 `rdd` 不在内部注册表 [cacheLocs](#cacheLocs) 中，`getCacheLocs` 会按其[存储级别](../storage/StorageLevel.md)分别处理。
 
 对于 `NONE` 存储级别，即不缓存，返回的位置列表为空，表示没有位置偏好。
 
-对于其他非 ``NONE`` 的存储级别，`getCacheLocs` storage:BlockManagerMaster.md#getLocations-block-array[从 `BlockManagerMaster` 获取数据块位置]，再用分区数据块所属 `BlockManager` 的主机名和 executor ID 把它们映射为 [TaskLocation](TaskLocation.md)。
+对于其他非 ``NONE`` 的存储级别，`getCacheLocs` [从 `BlockManagerMaster` 获取数据块位置](../storage/BlockManagerMaster.md)，再用分区数据块所属 `BlockManager` 的主机名和 executor ID 把它们映射为 [TaskLocation](TaskLocation.md)。
 
 `getCacheLocs` 把算出的每个分区的数据块位置，以 [TaskLocation](TaskLocation.md) 的形式记录到内部注册表 [cacheLocs](#cacheLocs) 中。
 
-NOTE: `getCacheLocs` 用由 RDD ID 和分区下标构成的 storage:BlockId.md#RDDBlockId[RDDBlockId] 向 `BlockManagerMaster` 请求位置。因此，只有分区顺序正确，才能请求到对应的数据块。
+!!! note
 
-NOTE: DAGScheduler 使用包含主机和 executor 的 TaskLocation.md[TaskLocation]，而 storage:BlockManagerMaster.md[BlockManagerMaster] 使用 storage:BlockManagerId.md[] 跟踪类似的信息，即数据块位置。
+    `getCacheLocs` 用由 RDD ID 和分区下标构成的 [RDDBlockId](../storage/BlockId.md#RDDBlockId) 向 `BlockManagerMaster` 请求位置。因此，只有分区顺序正确，才能请求到对应的数据块。
+
+!!! note
+
+    DAGScheduler 使用包含主机和 executor 的 [TaskLocation](TaskLocation.md)，而 [BlockManagerMaster](../storage/BlockManagerMaster.md) 使用 [BlockManagerId](../storage/BlockManagerId.md) 跟踪类似的信息，即数据块位置。
 
 请求 `DAGScheduler` 查找[缺失的父 MapStage](#getMissingParentStages)以及执行 [getPreferredLocsInternal](#getPreferredLocsInternal) 时，会使用 `getCacheLocs`。
 
@@ -789,13 +821,15 @@ getPreferredLocsInternal(
 
 `getPreferredLocsInternal` 先借助内部缓存 [cacheLocs](#cacheLocs) [查找 `rdd` 的 `partition` 对应的 `TaskLocations`](#getCacheLocs)，找到就返回。
 
-如果找不到，`getPreferredLocsInternal` 会 rdd/index.md#preferredLocations[从 `rdd` 获取 `partition` 的首选位置]，找到就返回。
+如果找不到，`getPreferredLocsInternal` 会[从 `rdd` 获取 `partition` 的首选位置](../rdd/index.md)，找到就返回。
 
-NOTE: RDD 分区的首选位置也称为 *放置偏好* 或 *本地性偏好*。
+!!! note
+
+    RDD 分区的首选位置也称为 *放置偏好* 或 *本地性偏好*。
 
 如果仍找不到，`getPreferredLocsInternal` 会找到第一个父 [NarrowDependency](../rdd/NarrowDependency.md)，并递归地[查找 `TaskLocations`](#getPreferredLocsInternal)。
 
-如果所有尝试都没有得到非空结果，`getPreferredLocsInternal` 返回一个空的 TaskLocation.md[TaskLocation] 集合。
+如果所有尝试都没有得到非空结果，`getPreferredLocsInternal` 返回一个空的 [TaskLocation](TaskLocation.md) 集合。
 
 从 `DAGScheduler` 获取[缺失分区的首选位置](#getPreferredLocs)时会使用 `getPreferredLocsInternal`。
 
@@ -994,17 +1028,21 @@ TaskEndReason | 说明
 
 任务成功完成，即结束原因为 `Success` 时，`handleTaskCompletion` 将对应分区移出待处理状态，也就是把该任务处理的分区从阶段的 `pendingPartitions` 中移除。
 
-NOTE: `Stage` 通过 scheduler:Stage.md#pendingPartitions[`pendingPartitions` 属性] 跟踪自己的待处理分区。
+!!! note
+
+    `Stage` 通过 [`pendingPartitions` 属性](Stage.md)跟踪自己的待处理分区。
 
 `handleTaskCompletion` 根据已完成任务的类型，即 [ShuffleMapTask](#handleTaskCompletion-Success-ShuffleMapTask) 或 [ResultTask](#handleTaskCompletion-Success-ResultTask)，分别处理。
 
 ##### 处理 ResultTask 成功完成事件 { #handleTaskCompletion-Success-ResultTask }
 
-对于 scheduler:ResultTask.md[ResultTask]，假定其所属阶段为 scheduler:ResultStage.md[ResultStage]。
+对于 [ResultTask](ResultTask.md)，假定其所属阶段为 [ResultStage](ResultStage.md)。
 
 `handleTaskCompletion` 查找与该 `ResultStage` 关联的 `ActiveJob`。
 
-NOTE: scheduler:ResultStage.md[ResultStage] 用 scheduler:ResultStage.md#activeJob[`activeJob` 属性] 跟踪可选的 `ActiveJob`。一个 `ResultStage` 最多只能有一个活跃作业。
+!!! note
+
+    [ResultStage](ResultStage.md) 用 [`activeJob` 属性](ResultStage.md#activeJob)跟踪可选的 `ActiveJob`。一个 `ResultStage` 最多只能有一个活跃作业。
 
 如果该 `ResultStage` *没有* 作业，日志中会出现以下 INFO 消息：
 
@@ -1014,37 +1052,45 @@ Ignoring result from [task] because its job has finished
 
 如果该 `ResultStage` 有关联的 `ActiveJob`，`handleTaskCompletion` 检查该 `ResultTask` 所处理分区的输出状态。
 
-NOTE: `ActiveJob` 在 `finished` 属性中为阶段的每个分区保存一个标志，以此跟踪任务完成情况。某个分区的标志为 `true` 时，就认为该分区已经计算完成，不再等待任何 `ResultTask` 返回该分区的结果，之后收到的此类结果都会直接忽略。
+!!! note
 
-CAUTION: FIXME 说明为什么一个分区可能有多个 `ResultTask` 在运行。
+    `ActiveJob` 在 `finished` 属性中为阶段的每个分区保存一个标志，以此跟踪任务完成情况。某个分区的标志为 `true` 时，就认为该分区已经计算完成，不再等待任何 `ResultTask` 返回该分区的结果，之后收到的此类结果都会直接忽略。
+
+!!! caution
+
+    FIXME 说明为什么一个分区可能有多个 `ResultTask` 在运行。
 
 如果该分区在阶段中已被标记为完成，`handleTaskCompletion` 会忽略该 `CompletionEvent`，直接退出。
 
-`handleTaskCompletion` scheduler:DAGScheduler.md#updateAccumulators[更新累加器]。
+`handleTaskCompletion` [更新累加器](#updateAccumulators)。
 
 `handleTaskCompletion` 在该 `ResultStage` 关联的 `ActiveJob` 中将此分区标记为已计算，并递增已计算分区数。
 
-NOTE: `ActiveJob` 跟踪哪些分区已经计算完成，以及它们的数量。
+!!! note
+
+    `ActiveJob` 跟踪哪些分区已经计算完成，以及它们的数量。
 
 如果 `ActiveJob` 已完成，即已计算的分区数正好等于阶段的分区数，`handleTaskCompletion` 依次执行以下操作：
 
-1. scheduler:DAGScheduler.md#markStageAsFinished[把 `ResultStage` 标记为已计算]。
-2. scheduler:DAGScheduler.md#cleanupStateForJobAndIndependentStages[在 `ActiveJob` 及独立阶段结束后进行清理]。
-3. 向 scheduler:LiveListenerBus.md[] 发布 SparkListener.md#SparkListenerJobEnd[SparkListenerJobEnd]，在整个应用程序范围内通告作业完成。
+1. [把 `ResultStage` 标记为已计算](#markStageAsFinished)。
+2. [在 `ActiveJob` 及独立阶段结束后进行清理](#cleanupStateForJobAndIndependentStages)。
+3. 向 [LiveListenerBus](LiveListenerBus.md) 发布 [SparkListenerJobEnd](../SparkListener.md)，在整个应用程序范围内通告作业完成。
 
 最后，`handleTaskCompletion` [通知 `ActiveJob` 的 `JobListener`，告知该任务已成功完成](JobListener.md#taskSucceeded)。
 
-NOTE: 任务成功通知中包含输出下标和结果。
+!!! note
+
+    任务成功通知中包含输出下标和结果。
 
 由于发送通知时会执行用户代码，因此可能抛出异常。这时 `handleTaskCompletion` 会把异常包装成 `SparkDriverExecutionException`，并[把失败通知给 `JobListener`](JobListener.md#jobFailed)。
 
 ##### 处理 ShuffleMapTask 成功完成事件 { #handleTaskCompletion-Success-ShuffleMapTask }
 
-对于 scheduler:ShuffleMapTask.md[ShuffleMapTask]，假定其所属阶段为 scheduler:ShuffleMapStage.md[ShuffleMapStage]。
+对于 [ShuffleMapTask](ShuffleMapTask.md)，假定其所属阶段为 [ShuffleMapStage](ShuffleMapStage.md)。
 
-`handleTaskCompletion` scheduler:DAGScheduler.md#updateAccumulators[更新累加器]。
+`handleTaskCompletion` [更新累加器](#updateAccumulators)。
 
-假定任务结果为 scheduler:MapStatus.md[MapStatus]，其中记录了任务在哪个 executor 上完成。
+假定任务结果为 [MapStatus](MapStatus.md)，其中记录了任务在哪个 executor 上完成。
 
 日志中会出现以下 DEBUG 消息：
 
@@ -1052,15 +1098,15 @@ NOTE: 任务成功通知中包含输出下标和结果。
 ShuffleMapTask finished on [execId]
 ```
 
-如果该 executor 已注册在 scheduler:DAGScheduler.md#failedEpoch[内部注册表 `failedEpoch`] 中，并且已完成任务的 epoch 不大于 `failedEpoch` 中记录的该 executor 的 epoch，日志中会出现以下 INFO 消息：
+如果该 executor 已注册在[内部注册表 `failedEpoch`](#failedEpoch) 中，并且已完成任务的 epoch 不大于 `failedEpoch` 中记录的该 executor 的 epoch，日志中会出现以下 INFO 消息：
 
 ```text
 Ignoring possibly bogus [task] completion from executor [executorId]
 ```
 
-否则，`handleTaskCompletion` 会 scheduler:ShuffleMapStage.md#addOutputLoc[在已完成任务所属的阶段中为该分区注册 `MapStatus` 结果]。
+否则，`handleTaskCompletion` 会[在已完成任务所属的阶段中为该分区注册 `MapStatus` 结果](ShuffleMapStage.md)。
 
-只有当该 `ShuffleMapStage` 仍登记为运行中，即在 scheduler:DAGScheduler.md#runningStages[内部注册表 `runningStages`] 中，并且 scheduler:Stage.md#pendingPartitions[该 `ShuffleMapStage` 没有待计算的分区] 时，`handleTaskCompletion` 才会做进一步处理。
+只有当该 `ShuffleMapStage` 仍登记为运行中，即在[内部注册表 `runningStages`](#runningStages) 中，并且[该 `ShuffleMapStage` 没有待计算的分区](Stage.md)时，`handleTaskCompletion` 才会做进一步处理。
 
 该 `ShuffleMapStage` 会被[标记为已完成](#markStageAsFinished)。
 
@@ -1073,15 +1119,19 @@ waiting: [waitingStages]
 failed: [failedStages]
 ```
 
-`handleTaskCompletion` scheduler:MapOutputTrackerMaster.md#registerMapOutputs[向 `MapOutputTrackerMaster` 注册 `ShuffleDependency` 的 shuffle map 输出]，同时递增 epoch，并 scheduler:DAGScheduler.md#clearCacheLocs[清空该阶段 RDD 数据块位置的内部缓存]。
+`handleTaskCompletion` [向 `MapOutputTrackerMaster` 注册 `ShuffleDependency` 的 shuffle map 输出](MapOutputTrackerMaster.md#registerMapOutputs)，同时递增 epoch，并[清空该阶段 RDD 数据块位置的内部缓存](#clearCacheLocs)。
 
-NOTE: scheduler:MapOutputTrackerMaster.md[MapOutputTrackerMaster] 在 scheduler:DAGScheduler.md#creating-instance[创建 DAGScheduler] 时传入。
+!!! note
 
-如果 scheduler:ShuffleMapStage.md#isAvailable[该 `ShuffleMapStage` 已就绪]，该阶段的所有 scheduler:ShuffleMapStage.md#mapStageJobs[活跃作业]，即 *map 阶段作业*，都会被 scheduler:DAGScheduler.md#markMapStageJobAsFinished[标记为已完成]，同时传入 scheduler:MapOutputTrackerMaster.md#getStatistics[从 `MapOutputTrackerMaster` 获取的、与该 `ShuffleDependency` 对应的 `MapOutputStatistics`]。
+    [MapOutputTrackerMaster](MapOutputTrackerMaster.md) 在[创建 DAGScheduler](#creating-instance) 时传入。
 
-NOTE: 当所有分区都有 shuffle 输出，即这些分区的任务都已完成时，`ShuffleMapStage` 就绪，也称为 *可用*。
+如果[该 `ShuffleMapStage` 已就绪](ShuffleMapStage.md#isAvailable)，该阶段的所有[活跃作业](ShuffleMapStage.md#mapStageJobs)，即 *map 阶段作业*，都会被[标记为已完成](#markMapStageJobAsFinished)，同时传入[从 `MapOutputTrackerMaster` 获取的、与该 `ShuffleDependency` 对应的 `MapOutputStatistics`](MapOutputTrackerMaster.md#getStatistics)。
 
-最终，`handleTaskCompletion` scheduler:DAGScheduler.md#submitWaitingChildStages[提交该已就绪的 `ShuffleMapStage` 下处于等待状态的子阶段]。
+!!! note
+
+    当所有分区都有 shuffle 输出，即这些分区的任务都已完成时，`ShuffleMapStage` 就绪，也称为 *可用*。
+
+最终，`handleTaskCompletion` [提交该已就绪的 `ShuffleMapStage` 下处于等待状态的子阶段](#submitWaitingChildStages)。
 
 如果该 `ShuffleMapStage` *尚未* 就绪，日志中会出现以下 INFO 消息：
 
@@ -1089,7 +1139,7 @@ NOTE: 当所有分区都有 shuffle 输出，即这些分区的任务都已完�
 Resubmitting [shuffleStage] ([shuffleStage.name]) because some of its tasks had failed: [missingPartitions]
 ```
 
-最后，`handleTaskCompletion` scheduler:DAGScheduler.md#submitStage[提交该 `ShuffleMapStage` 以供执行]。
+最后，`handleTaskCompletion` [提交该 `ShuffleMapStage` 以供执行](#submitStage)。
 
 #### TaskEndReason: Resubmitted { #handleTaskCompletion-Resubmitted }
 
@@ -1101,7 +1151,9 @@ Resubmitted [task], so marking it as still running
 
 根据 `task.partitionId`，把该任务对应的分区加入阶段的待处理分区集合 `stage.pendingPartitions`。
 
-TIP: 阶段知道还有多少分区尚未计算。任务知道自己要处理的分区的 ID。
+!!! tip
+
+    阶段知道还有多少分区尚未计算。任务知道自己要处理的分区的 ID。
 
 #### 任务因 FetchFailed 异常失败 { #handleTaskCompletion-FetchFailed }
 
@@ -1123,7 +1175,9 @@ extends TaskFailedReason
 Ignoring fetch failure from [task] as it's from [failedStage] attempt [task.stageAttemptId] and there is a more recent attempt for that stage (attempt ID [failedStage.latestInfo.attemptId]) running
 ```
 
-CAUTION: FIXME `failedStage.latestInfo.attemptId != task.stageAttemptId` 是什么意思？
+!!! caution
+
+    FIXME `failedStage.latestInfo.attemptId != task.stageAttemptId` 是什么意思？
 
 这种情况的处理到此结束。否则继续处理。
 
@@ -1135,7 +1189,9 @@ Marking [failedStage] ([failedStage.name]) as failed due to a fetch failure from
 
 然后调用 `markStageAsFinished(failedStage, Some(failureMessage))`。
 
-CAUTION: FIXME `markStageAsFinished` 做了什么？
+!!! caution
+
+    FIXME `markStageAsFinished` 做了什么？
 
 如果失败的阶段不在 `runningStages` 中，日志中会出现以下 DEBUG 消息：
 
@@ -1145,15 +1201,17 @@ Received fetch failure from [task], but its from [failedStage] which is no longe
 
 如果设置了 `disallowStageRetryForTest`，就调用 `abortStage(failedStage, "Fetch failure will not retry stage due to testing config", None)`。
 
-CAUTION: FIXME 说明 `disallowStageRetryForTest` 和 `abortStage`。
+!!! caution
 
-如果 scheduler:Stage.md#failedOnFetchAndShouldAbort[该阶段因拉取失败而失败的阶段尝试次数超过上限]，就以如下原因 scheduler:DAGScheduler.md#abortStage[中止失败的阶段]：
+    FIXME 说明 `disallowStageRetryForTest` 和 `abortStage`。
+
+如果[该阶段因拉取失败而失败的阶段尝试次数超过上限](Stage.md)，就以如下原因[中止失败的阶段](#abortStage)：
 
 ```text
 [failedStage] ([name]) has failed the maximum allowable number of times: 4. Most recent failure reason: [failureMessage]
 ```
 
-如果还没有报告任何失败的阶段，即 scheduler:DAGScheduler.md#failedStages[DAGScheduler.failedStages] 为空，日志中会出现以下 INFO 消息：
+如果还没有报告任何失败的阶段，即 [DAGScheduler.failedStages](#failedStages) 为空，日志中会出现以下 INFO 消息：
 
 ```text
 Resubmitting [mapStage] ([mapStage.name]) and [failedStage] ([failedStage.name]) due to fetch failure
@@ -1168,15 +1226,19 @@ messageScheduler.schedule(
   }, DAGScheduler.RESUBMIT_TIMEOUT, TimeUnit.MILLISECONDS)
 ```
 
-CAUTION: FIXME 上面的代码做了什么？
+!!! caution
 
-在所有情况下，失败的阶段和 map 阶段都会被加入 scheduler:DAGScheduler.md#failedStages[失败阶段的内部注册表]。
+    FIXME 上面的代码做了什么？
 
-如果 `FetchFailed` 对象中提供了 `mapId`，就调用 `mapStage.removeOutputLoc(mapId, bmAddress)` 和 scheduler:MapOutputTracker.md#unregisterMapOutput[MapOutputTrackerMaster.unregisterMapOutput(shuffleId, mapId, bmAddress)] 方法，清理已经损坏的 map 阶段输出。
+在所有情况下，失败的阶段和 map 阶段都会被加入[失败阶段的内部注册表](#failedStages)。
 
-CAUTION: FIXME `mapStage.removeOutputLoc` 做了什么？
+如果 `FetchFailed` 对象中提供了 `mapId`，就调用 `mapStage.removeOutputLoc(mapId, bmAddress)` 和 [MapOutputTrackerMaster.unregisterMapOutput(shuffleId, mapId, bmAddress)](MapOutputTracker.md) 方法，清理已经损坏的 map 阶段输出。
 
-如果定义了 `BlockManagerId`，即 `FetchFailed` 对象中的 `bmAddress`，`handleTaskCompletion` 会[通知 DAGScheduler 有 executor 丢失](#handleExecutorLost)，其中 `filesLost` 为启用状态，`maybeEpoch` 取自已完成的 scheduler:Task.md#epoch[Task]。
+!!! caution
+
+    FIXME `mapStage.removeOutputLoc` 做了什么？
+
+如果定义了 `BlockManagerId`，即 `FetchFailed` 对象中的 `bmAddress`，`handleTaskCompletion` 会[通知 DAGScheduler 有 executor 丢失](#handleExecutorLost)，其中 `filesLost` 为启用状态，`maybeEpoch` 取自已完成的 [Task](Task.md)。
 
 以下情况会使用 `handleTaskCompletion`：
 
@@ -1202,14 +1264,19 @@ handleExecutorLost(
   workerLost: Boolean): Unit
 ```
 
-`handleExecutorLost` 检查可选的输入参数 `maybeEpoch` 是否已定义，如果没有定义，就 scheduler:MapOutputTracker.md#getEpoch[从 `MapOutputTrackerMaster` 获取当前 epoch]。
+`handleExecutorLost` 检查可选的输入参数 `maybeEpoch` 是否已定义，如果没有定义，就[从 `MapOutputTrackerMaster` 获取当前 epoch](MapOutputTracker.md)。
 
-NOTE: scheduler:DAGScheduler.md#creating-instance[创建 DAGScheduler] 时，会将 `MapOutputTrackerMaster` 作为 `mapOutputTracker` 参数传入。
+!!! note
 
-CAUTION: FIXME 什么时候会传入 `maybeEpoch`？
+    [创建 DAGScheduler](#creating-instance) 时，会将 `MapOutputTrackerMaster` 作为 `mapOutputTracker` 参数传入。
 
-.DAGScheduler.handleExecutorLost
-image::dagscheduler-handleExecutorLost.png[align="center"]
+!!! caution
+
+    FIXME 什么时候会传入 `maybeEpoch`？
+
+**DAGScheduler.handleExecutorLost**
+
+![](../images/scheduler/dagscheduler-handleExecutorLost.png)
 
 重复出现的 `ExecutorLost` 事件会使日志中反复出现以下 DEBUG 消息：
 
@@ -1217,11 +1284,15 @@ image::dagscheduler-handleExecutorLost.png[align="center"]
 DEBUG Additional executor lost message for [execId] (epoch [currentEpoch])
 ```
 
-NOTE: `handleExecutorLost` 处理器使用 `DAGScheduler` 的 `failedEpoch` 和 FIXME 内部注册表。
+!!! note
 
-否则，如果 executor `execId` 不在 scheduler:DAGScheduler.md#failedEpoch[丢失 executor 列表] 中，或者该 executor 失败时的 epoch 小于输入的 `maybeEpoch`，就把该 executor 的丢失事件记录到 scheduler:DAGScheduler.md#failedEpoch[内部注册表 `failedEpoch`] 中。
+    `handleExecutorLost` 处理器使用 `DAGScheduler` 的 `failedEpoch` 和 FIXME 内部注册表。
 
-CAUTION: FIXME 用更简单、不那么技术化的话描述上面的情况，也许还要调整顺序。
+否则，如果 executor `execId` 不在[丢失 executor 列表](#failedEpoch)中，或者该 executor 失败时的 epoch 小于输入的 `maybeEpoch`，就把该 executor 的丢失事件记录到[内部注册表 `failedEpoch`](#failedEpoch) 中。
+
+!!! caution
+
+    FIXME 用更简单、不那么技术化的话描述上面的情况，也许还要调整顺序。
 
 日志中会出现以下 INFO 消息：
 
@@ -1229,9 +1300,11 @@ CAUTION: FIXME 用更简单、不那么技术化的话描述上面的情况，�
 INFO Executor lost: [execId] (epoch [epoch])
 ```
 
-storage:BlockManagerMaster.md#removeExecutor[请求 `BlockManagerMaster` 移除丢失的 executor `execId`]。
+[请求 `BlockManagerMaster` 移除丢失的 executor `execId`](../storage/BlockManagerMaster.md)。
 
-CAUTION: FIXME 核实 `filesLost` 是什么。
+!!! caution
+
+    FIXME 核实 `filesLost` 是什么。
 
 除非 `ExecutorLost` 事件与拉取 map 输出有关且传入的 `filesLost` 为 `true`，或者 *没有* 使用[外部 shuffle 服务](../external-shuffle-service/index.md)，否则 `handleExecutorLost` 直接退出。
 
@@ -1241,14 +1314,14 @@ CAUTION: FIXME 核实 `filesLost` 是什么。
 Shuffle files lost for executor: [execId] (epoch [epoch])
 ```
 
-`handleExecutorLost` 遍历 scheduler:DAGScheduler.md#shuffleToMapStage[DAGScheduler 的内部注册表 `shuffleToMapStage`] 中的所有 scheduler:ShuffleMapStage.md[ShuffleMapStage]，依次执行以下操作：
+`handleExecutorLost` 遍历 DAGScheduler 的内部注册表 `shuffleToMapStage` 中的所有 [ShuffleMapStage](ShuffleMapStage.md)，依次执行以下操作：
 
 1. 调用 `ShuffleMapStage.removeOutputsOnExecutor(execId)`
-2. 调用 scheduler:MapOutputTrackerMaster.md#registerMapOutputs[MapOutputTrackerMaster.registerMapOutputs(shuffleId, stage.outputLocInMapOutputTrackerFormat(), changeEpoch = true)]。
+2. 调用 [MapOutputTrackerMaster.registerMapOutputs(shuffleId, stage.outputLocInMapOutputTrackerFormat(), changeEpoch = true)](MapOutputTrackerMaster.md#registerMapOutputs)。
 
-如果 scheduler:DAGScheduler.md#shuffleToMapStage[DAGScheduler 的内部注册表 `shuffleToMapStage`] 中没有注册任何 shuffle，就 scheduler:MapOutputTrackerMaster.md#incrementEpoch[请求 `MapOutputTrackerMaster` 递增 epoch]。
+如果 DAGScheduler 的内部注册表 `shuffleToMapStage` 中没有注册任何 shuffle，就[请求 `MapOutputTrackerMaster` 递增 epoch](MapOutputTrackerMaster.md#incrementEpoch)。
 
-最终，DAGScheduler scheduler:DAGScheduler.md#clearCacheLocs[清空 RDD 分区位置的内部缓存]。
+最终，DAGScheduler [清空 RDD 分区位置的内部缓存](#clearCacheLocs)。
 
 请求 `DAGSchedulerEventProcessLoop` 处理 [ExecutorLost](DAGSchedulerEvent.md#ExecutorLost) 事件时会使用 `handleExecutorLost`。
 
@@ -1507,7 +1580,7 @@ handleWorkerRemoved(
 
 ### failedStages { #failedStages }
 
-因数据拉取失败而执行失败的阶段，此时 DAGSchedulerEventProcessLoop.md#handleTaskCompletion-FetchFailed[任务因 `FetchFailed` 异常而失败]。
+因数据拉取失败而执行失败的阶段，此时[任务因 `FetchFailed` 异常而失败](DAGSchedulerEventProcessLoop.md)。
 
 ### jobIdToActiveJob { #jobIdToActiveJob }
 
@@ -1653,7 +1726,9 @@ updateAccumulators(
 * 设置 `stage.latestInfo.accumulables` 中与 `AccumulableInfo.id` 对应的条目
 * 向 `CompletionEvent.taskInfo.accumulables` 添加一个新的 [AccumulableInfo](../accumulators/AccumulableInfo.md)。
 
-CAUTION: FIXME `Stage.latestInfo.accumulables` 和 `CompletionEvent.taskInfo.accumulables` 在哪里使用？
+!!! caution
+
+    FIXME `Stage.latestInfo.accumulables` 和 `CompletionEvent.taskInfo.accumulables` 在哪里使用？
 
 请求 `DAGScheduler` [处理任务完成事件](#handleTaskCompletion)时会使用 `updateAccumulators`。
 
