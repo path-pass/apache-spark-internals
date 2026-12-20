@@ -1,31 +1,31 @@
-# Spark Properties and spark-defaults.conf Properties File
+# Spark 属性与 spark-defaults.conf 属性文件 { #spark-properties-and-spark-defaultsconf-properties-file }
 
-*Spark properties* are the means of tuning the execution environment of a Spark application.
+*Spark 属性* 用于调整 Spark 应用程序的执行环境。
 
-The default Spark properties file is <<spark-defaults-conf, `$SPARK_HOME/conf/spark-defaults.conf`>> that could be overriden using `spark-submit` with the spark-submit/index.md#properties-file[--properties-file] command-line option.
+默认的 Spark 属性文件是 <<spark-defaults-conf, `$SPARK_HOME/conf/spark-defaults.conf`>>，也可以通过 `spark-submit` 的命令行选项 spark-submit/index.md#properties-file[--properties-file] 指定其他属性文件。
 
-.Environment Variables
+.环境变量
 [options="header",width="100%"]
 |===
-| Environment Variable | Default Value | Description
-| `SPARK_CONF_DIR` | `$\{SPARK_HOME}/conf` | Spark's configuration directory (with `spark-defaults.conf`)
+| 环境变量 | 默认值 | 说明
+| `SPARK_CONF_DIR` | `$\{SPARK_HOME}/conf` | Spark 的配置目录（包含 `spark-defaults.conf`）
 |===
 
-TIP: Read the official documentation of Apache Spark on http://spark.apache.org/docs/latest/configuration.html[Spark Configuration].
+TIP: 参阅 Apache Spark 官方文档 [Spark Configuration](http://spark.apache.org/docs/latest/configuration.html)。
 
-=== [[spark-defaults-conf]] `spark-defaults.conf` -- Default Spark Properties File
+=== [[spark-defaults-conf]] `spark-defaults.conf` -- 默认 Spark 属性文件
 
-`spark-defaults.conf` (under `SPARK_CONF_DIR` or `$SPARK_HOME/conf`) is the default properties file with the Spark properties of your Spark applications.
+`spark-defaults.conf`（位于 `SPARK_CONF_DIR` 或 `$SPARK_HOME/conf` 下）是用于保存 Spark 应用程序属性的默认属性文件。
 
-NOTE: `spark-defaults.conf` is loaded by spark-AbstractCommandBuilder.md#loadPropertiesFile[AbstractCommandBuilder's `loadPropertiesFile` internal method].
+NOTE: `spark-defaults.conf` 由 spark-AbstractCommandBuilder.md#loadPropertiesFile[AbstractCommandBuilder 的内部方法 `loadPropertiesFile`] 加载。
 
-=== [[getDefaultPropertiesFile]] Calculating Path of Default Spark Properties -- `Utils.getDefaultPropertiesFile` method
+=== [[getDefaultPropertiesFile]] 计算默认 Spark 属性文件的路径 -- `Utils.getDefaultPropertiesFile` 方法
 
 [source, scala]
 ----
 getDefaultPropertiesFile(env: Map[String, String] = sys.env): String
 ----
 
-`getDefaultPropertiesFile` calculates the absolute path to `spark-defaults.conf` properties file that can be either in directory specified by `SPARK_CONF_DIR` environment variable or `$SPARK_HOME/conf` directory.
+`getDefaultPropertiesFile` 计算 `spark-defaults.conf` 属性文件的绝对路径，该文件位于环境变量 `SPARK_CONF_DIR` 指定的目录中，或者位于 `$SPARK_HOME/conf` 目录中。
 
-NOTE: `getDefaultPropertiesFile` is part of `private[spark]` `org.apache.spark.util.Utils` object.
+NOTE: `getDefaultPropertiesFile` 属于 `private[spark]` 对象 `org.apache.spark.util.Utils`。

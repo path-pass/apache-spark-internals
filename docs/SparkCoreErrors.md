@@ -1,4 +1,4 @@
-# SparkCoreErrors
+# SparkCoreErrors { #sparkcoreerrors }
 
 ## numPartitionsGreaterThanMaxNumConcurrentTasksError { #numPartitionsGreaterThanMaxNumConcurrentTasksError }
 
@@ -8,10 +8,10 @@ numPartitionsGreaterThanMaxNumConcurrentTasksError(
   maxNumConcurrentTasks: Int): Throwable
 ```
 
-`numPartitionsGreaterThanMaxNumConcurrentTasksError` creates a [BarrierJobSlotsNumberCheckFailed](barrier-execution-mode/BarrierJobSlotsNumberCheckFailed.md) with the given input arguments.
+`numPartitionsGreaterThanMaxNumConcurrentTasksError` 使用给定的输入参数创建一个 [BarrierJobSlotsNumberCheckFailed](barrier-execution-mode/BarrierJobSlotsNumberCheckFailed.md)。
 
 ---
 
-`numPartitionsGreaterThanMaxNumConcurrentTasksError` is used when:
+以下情况会使用 `numPartitionsGreaterThanMaxNumConcurrentTasksError`：
 
-* `DAGScheduler` is requested to [checkBarrierStageWithNumSlots](scheduler/DAGScheduler.md#checkBarrierStageWithNumSlots)
+* 调用 `DAGScheduler` 的 [checkBarrierStageWithNumSlots](scheduler/DAGScheduler.md#checkBarrierStageWithNumSlots) 时

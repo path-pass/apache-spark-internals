@@ -1,26 +1,26 @@
-# SparkFiles
+# SparkFiles { #sparkfiles }
 
-`SparkFiles` is an utility to work with files added using [SparkContext.addFile](SparkContext.md#addFile).
+`SparkFiles` 是一个工具，用于处理通过 [SparkContext.addFile](SparkContext.md#addFile) 添加的文件。
 
-## <span id="get"> Absolute Path of Added File
+## <span id="get"> 已添加文件的绝对路径 { #absolute-path-of-added-file }
 
 ```scala
 get(
   filename: String): String
 ```
 
-`get` gets the absolute path of the given file in the [root directory](#getRootDirectory).
+`get` 获取给定文件在[根目录](#getRootDirectory)中的绝对路径。
 
-## <span id="getRootDirectory"> Root Directory
+## <span id="getRootDirectory"> 根目录 { #root-directory }
 
 ```scala
 getRootDirectory(): String
 ```
 
-`getRootDirectory` requests the current `SparkEnv` for [driverTmpDir](SparkEnv.md#driverTmpDir) (if defined) or defaults to the current directory (`.`).
+`getRootDirectory` 从当前 `SparkEnv` 获取 [driverTmpDir](SparkEnv.md#driverTmpDir)（如果已定义）；否则默认使用当前目录（`.`）。
 
-`getRootDirectory` is used when:
+以下情况会使用 `getRootDirectory`：
 
-* `SparkContext` is requested to [addFile](SparkContext.md#addFile)
-* `Executor` is requested to [updateDependencies](executor/Executor.md#updateDependencies)
-* `SparkFiles` utility is requested to [get the absolute path of a file](#get)
+* 调用 `SparkContext` 的 [addFile](SparkContext.md#addFile) 时
+* 调用 `Executor` 的 [updateDependencies](executor/Executor.md#updateDependencies) 时
+* 使用 `SparkFiles` 工具[获取文件的绝对路径](#get)时

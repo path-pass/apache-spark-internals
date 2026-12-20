@@ -1,54 +1,54 @@
-# SparkConf
+# SparkConf { #sparkconf }
 
-`SparkConf` is `Serializable` ([Java]({{ java.api }}/java/io/Serializable.html)).
+`SparkConf` 实现了 `Serializable` 接口（[Java]({{ java.api }}/java/io/Serializable.html)）。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`SparkConf` takes the following to be created:
+创建 `SparkConf` 需要以下参数：
 
-* [loadDefaults](#loadDefaults) flag
+* [loadDefaults](#loadDefaults) 标志
 
-### <span id="loadDefaults"> loadDefaults Flag
+### <span id="loadDefaults"> loadDefaults 标志 { #loaddefaults-flag }
 
-`SparkConf` can be given `loadDefaults` flag when [created](#creating-instance).
+[创建](#creating-instance) `SparkConf` 时可以传入 `loadDefaults` 标志。
 
-Default: `true`
+默认：`true`
 
-When `true`, `SparkConf` [loads spark properties](#loadFromSystemProperties) (with `silent` flag disabled) when [created](#creating-instance).
+当该标志为 `true` 时，`SparkConf` 会在[创建](#creating-instance)时[加载 Spark 属性](#loadFromSystemProperties)（禁用 `silent` 标志）。
 
-## <span id="getAllWithPrefix"> getAllWithPrefix
+## <span id="getAllWithPrefix"> getAllWithPrefix { #getallwithprefix }
 
 ```scala
 getAllWithPrefix(
   prefix: String): Array[(String, String)]
 ```
 
-`getAllWithPrefix` collects the keys with the given `prefix` in [getAll](#getAll).
+`getAllWithPrefix` 从 [getAll](#getAll) 的返回结果中收集以给定 `prefix` 开头的键。
 
-In the end, `getAllWithPrefix` removes the given `prefix` from the keys.
+最后，`getAllWithPrefix` 从这些键中去掉给定的 `prefix`。
 
 ---
 
-`getAllWithPrefix` is used when:
+以下情况会使用 `getAllWithPrefix`：
 
-* `SparkConf` is requested to [getExecutorEnv](#getExecutorEnv) (`spark.executorEnv.` prefix), [fillMissingMagicCommitterConfsIfNeeded](#fillMissingMagicCommitterConfsIfNeeded) (`spark.hadoop.fs.s3a.bucket.` prefix)
-* `ExecutorPluginContainer` is requested for the [executorPlugins](plugins/ExecutorPluginContainer.md#executorPlugins) (`spark.plugins.internal.conf.` prefix)
-* `ResourceUtils` is requested to [parseResourceRequest](stage-level-scheduling/ResourceUtils.md#parseResourceRequest), [listResourceIds](stage-level-scheduling/ResourceUtils.md#listResourceIds), [addTaskResourceRequests](stage-level-scheduling/ResourceUtils.md#addTaskResourceRequests), [parseResourceRequirements](stage-level-scheduling/ResourceUtils.md#parseResourceRequirements)
-* `SortShuffleManager` is requested to [loadShuffleExecutorComponents](shuffle/SortShuffleManager.md#loadShuffleExecutorComponents) (`spark.shuffle.plugin.__config__.` prefix)
-* `ServerInfo` is requested to `addFilters`
+* 调用 `SparkConf` 的 [getExecutorEnv](#getExecutorEnv)（前缀 `spark.executorEnv.`）和 [fillMissingMagicCommitterConfsIfNeeded](#fillMissingMagicCommitterConfsIfNeeded)（前缀 `spark.hadoop.fs.s3a.bucket.`）时
+* 从 `ExecutorPluginContainer` 获取 [executorPlugins](plugins/ExecutorPluginContainer.md#executorPlugins)（前缀 `spark.plugins.internal.conf.`）时
+* 调用 `ResourceUtils` 的 [parseResourceRequest](stage-level-scheduling/ResourceUtils.md#parseResourceRequest)、[listResourceIds](stage-level-scheduling/ResourceUtils.md#listResourceIds)、[addTaskResourceRequests](stage-level-scheduling/ResourceUtils.md#addTaskResourceRequests)、[parseResourceRequirements](stage-level-scheduling/ResourceUtils.md#parseResourceRequirements) 时
+* 调用 `SortShuffleManager` 的 [loadShuffleExecutorComponents](shuffle/SortShuffleManager.md#loadShuffleExecutorComponents)（前缀 `spark.shuffle.plugin.__config__.`）时
+* 调用 `ServerInfo` 的 `addFilters` 时
 
-## <span id="loadFromSystemProperties"> Loading Spark Properties
+## <span id="loadFromSystemProperties"> 加载 Spark 属性 { #loading-spark-properties }
 
 ```scala
 loadFromSystemProperties(
   silent: Boolean): SparkConf
 ```
 
-`loadFromSystemProperties` [records](#set) all the `spark.`-prefixed system properties in this `SparkConf`.
+`loadFromSystemProperties` 把所有以 `spark.` 为前缀的系统属性[记录](#set)到这个 `SparkConf` 中。
 
-!!! tip "Silently loading system properties"
+!!! tip "静默加载系统属性"
 
-    Loading system properties silently is possible using the following:
+    可以用以下方式静默加载系统属性：
 
     ```scala
     new SparkConf(loadDefaults = false).loadFromSystemProperties(silent = true)
@@ -56,30 +56,30 @@ loadFromSystemProperties(
 
 ---
 
-`loadFromSystemProperties` is used when:
+以下情况会使用 `loadFromSystemProperties`：
 
-* `SparkConf` is [created](#creating-instance) (with [loadDefaults](#loadDefaults) enabled)
-* `SparkHadoopUtil` is created
+* [创建](#creating-instance) `SparkConf`（且启用了 [loadDefaults](#loadDefaults)）时
+* 创建 `SparkHadoopUtil` 时
 
-## <span id="spark.executorEnv"> Executor Settings
+## <span id="spark.executorEnv"> Executor 设置 { #executor-settings }
 
-`SparkConf` uses `spark.executorEnv.` prefix for executor settings.
+`SparkConf` 使用前缀 `spark.executorEnv.` 表示 executor 设置。
 
-### <span id="getExecutorEnv"> getExecutorEnv
+### <span id="getExecutorEnv"> getExecutorEnv { #getexecutorenv }
 
 ```scala
 getExecutorEnv: Seq[(String, String)]
 ```
 
-`getExecutorEnv` [gets all the settings](#getAllWithPrefix) with [spark.executorEnv.](#spark.executorEnv) prefix.
+`getExecutorEnv` [获取](#getAllWithPrefix)所有以 [spark.executorEnv.](#spark.executorEnv) 为前缀的设置。
 
 ---
 
-`getExecutorEnv` is used when:
+以下情况会使用 `getExecutorEnv`：
 
-* `SparkContext` is [created](SparkContext.md) (and requested for [executorEnvs](SparkContext.md#executorEnvs))
+* [创建](SparkContext.md) `SparkContext`（并获取 [executorEnvs](SparkContext.md#executorEnvs)）时
 
-### <span id="setExecutorEnv"> setExecutorEnv
+### <span id="setExecutorEnv"> setExecutorEnv { #setexecutorenv }
 
 ```scala
 setExecutorEnv(
@@ -90,25 +90,25 @@ setExecutorEnv(
   variable: String, value: String): SparkConf
 ```
 
-`setExecutorEnv` [sets](#set) the given (key-value) variables with the keys with [spark.executorEnv.](#spark.executorEnv) prefix added.
+`setExecutorEnv` 为给定的各个键值对中的键加上 [spark.executorEnv.](#spark.executorEnv) 前缀，然后[设置](#set)相应的环境变量。
 
 ---
 
-`setExecutorEnv` is used when:
+以下情况会使用 `setExecutorEnv`：
 
-* `SparkContext` is requested to [updatedConf](SparkContext.md#updatedConf)
+* 调用 `SparkContext` 的 [updatedConf](SparkContext.md#updatedConf) 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.SparkConf` logger to see what happens inside.
+为 `org.apache.spark.SparkConf` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.SparkConf=ALL
 ```
 
-Refer to [Logging](spark-logging.md).
+参见[日志](spark-logging.md)。
 
 <!---
 ## Review Me
