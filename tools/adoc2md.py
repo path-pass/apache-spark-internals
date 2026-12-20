@@ -192,6 +192,7 @@ class Converter:
         s = ANCHOR_RE.sub(lambda m: f'<span id="{m.group(1)}"></span>', s)
         s = re.sub(f"(?<=[{ZH}]) \x01", "\x01", s)
         s = re.sub(f"\x02 (?=[{ZH}])", "\x02", s)
+        s = s.replace("\x02 \x01", "\x02\x01")
         s = re.sub("(?<=[一-鿿])\x03", " \x03", s)  # 英文开头/结尾的链接与汉字之间留空格(项目惯例)
         s = re.sub("\x04(?=[一-鿿])", "\x04 ", s)
         s = re.sub("[\x01-\x04]", "", s)
@@ -447,6 +448,7 @@ def selfcheck():
     assert cv("=== \"Scala\"\n\n    x") == "=== \"Scala\"\n\n    x"
     assert cv("* a\n** b") == "* a\n    * b"
     assert cv("# T\n\n=== [[a]] A\n") == "# T\n\n## A { #a }\n"
+    assert cv("按 <<a, 次数>> <<b, 创建>>") == "按[次数](#a)[创建](#b)"
     assert cv("= T\n:page-toclevels: -1\n\n正文") == "# T\n\n正文"
     assert cv("一个 webui:SparkUI.md[++RDD[T]++]") == "一个 [`RDD[T]`](SparkUI.md)"
     assert cv("可以<<FIXME, FIXME>>，见<<b, `b`>>时") == "可以 [FIXME](#FIXME)，见 [`b`](#b) 时"

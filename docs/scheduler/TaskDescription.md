@@ -51,15 +51,15 @@ decode(
   byteBuffer: ByteBuffer): TaskDescription
 ```
 
-`decode` 只是从序列化格式（`ByteBuffer`）中解码出（即 <<creating-instance, 创建>>）一个 `TaskDescription`。
+`decode` 只是从序列化格式（`ByteBuffer`）中解码出（即[创建](#creating-instance)）一个 `TaskDescription`。
 
 在内部，`decode`……FIXME
 
 以下情况会使用 `decode`：
 
-* 请求 `CoarseGrainedExecutorBackend` CoarseGrainedExecutorBackend.md#LaunchTask[处理 LaunchTask 消息] 时
+* 请求 `CoarseGrainedExecutorBackend` [处理 LaunchTask 消息](../executor/CoarseGrainedExecutorBackend.md)时
 
-* 请求 Spark on Mesos 的 `MesosExecutorBackend` spark-on-mesos:spark-executor-backends-MesosExecutorBackend.md#launchTask[启动任务] 时
+* 请求 Spark on Mesos 的 `MesosExecutorBackend` 启动任务时
 
 ## <span id="encode"> 把 TaskDescription 编码为序列化格式 { #encoding-taskdescription-to-serialized-format }
 

@@ -140,20 +140,26 @@ initialize(
 
 `initialize` 保存给定的 [SchedulerBackend](#backend)。
 
-然后，`initialize` 把 <<rootPool, 可调度的 `Pool`>> 设为一个名称为空的 Pool.md[Pool]，传入 <<schedulingMode, SchedulingMode>>，并把 `initMinShare` 和 `initWeight` 设为 `0`。
+然后，`initialize` 把可调度的 `Pool` 设为一个名称为空的 [Pool](Pool.md)，传入 SchedulingMode，并把 `initMinShare` 和 `initWeight` 设为 `0`。
 
-NOTE: <<schedulingMode, schedulingMode>> 和 <<rootPool, rootPool>> 是 scheduler:TaskScheduler.md#contract[TaskScheduler 契约] 的一部分。
+!!! note
 
-`initialize` 根据 <<schedulingMode, SchedulingMode>> 设置 <<schedulableBuilder, SchedulableBuilder>>：
+    schedulingMode 和 rootPool 是 [TaskScheduler 契约](TaskScheduler.md#contract)的一部分。
 
-* `FIFO` 调度模式使用 FIFOSchedulableBuilder.md[FIFOSchedulableBuilder]
-* `FAIR` 调度模式使用 FairSchedulableBuilder.md[FairSchedulableBuilder]
+`initialize` 根据 SchedulingMode 设置 SchedulableBuilder：
 
-`initialize` SchedulableBuilder.md#buildPools[请求 `SchedulableBuilder` 构建池]。
+* `FIFO` 调度模式使用 [FIFOSchedulableBuilder](FIFOSchedulableBuilder.md)
+* `FAIR` 调度模式使用 [FairSchedulableBuilder](FairSchedulableBuilder.md)
 
-CAUTION: FIXME 为什么 `rootPool` 和 `schedulableBuilder` 到这时才创建？创建它们需要哪些在创建 TaskSchedulerImpl 时尚不可用的条件？
+`initialize` [请求 `SchedulableBuilder` 构建池](SchedulableBuilder.md#buildPools)。
 
-NOTE: SparkContext.md#createTaskScheduler[创建 SparkContext 并由它创建 SchedulerBackend 和 `TaskScheduler`] 的过程中会调用 `initialize`。
+!!! caution
+
+    FIXME 为什么 `rootPool` 和 `schedulableBuilder` 到这时才创建？创建它们需要哪些在创建 TaskSchedulerImpl 时尚不可用的条件？
+
+!!! note
+
+    [创建 SparkContext 并由它创建 SchedulerBackend 和 `TaskScheduler`](../SparkContext.md#createTaskScheduler) 的过程中会调用 `initialize`。
 
 ## <span id="start"> 启动 TaskSchedulerImpl { #starting-taskschedulerimpl }
 
@@ -174,21 +180,23 @@ statusUpdate(
   serializedData: ByteBuffer): Unit
 ```
 
-`statusUpdate` 在 <<taskIdToTaskSetManager, taskIdToTaskSetManager>> 中查找输入的任务 ID `tid` 对应的 [TaskSetManager](TaskSetManager.md)。
+`statusUpdate` 在 taskIdToTaskSetManager 中查找输入的任务 ID `tid` 对应的 [TaskSetManager](TaskSetManager.md)。
 
 当 `state` 为 `LOST` 时，`statusUpdate`……FIXME
 
-NOTE: 只有已弃用的 Mesos 细粒度调度模式才会使用 `TaskState.LOST`。
+!!! note
 
-当 `state` 是某种 scheduler:Task.md#states[结束状态]，即 `FINISHED`、`FAILED`、`KILLED` 或 `LOST` 时，`statusUpdate` 对输入的 `tid` 执行 <<cleanupTaskState, cleanupTaskState>>。
+    只有已弃用的 Mesos 细粒度调度模式才会使用 `TaskState.LOST`。
 
-`statusUpdate` scheduler:TaskSetManager.md#removeRunningTask[请求 `TaskSetManager` 从运行中的任务里注销 `tid`]。
+当 `state` 是某种[结束状态](Task.md#states)，即 `FINISHED`、`FAILED`、`KILLED` 或 `LOST` 时，`statusUpdate` 对输入的 `tid` 执行 cleanupTaskState。
 
-如果任务 `tid` 的状态为 `FINISHED`，`statusUpdate` 请求 <<taskResultGetter, TaskResultGetter>> scheduler:TaskResultGetter.md#enqueueSuccessfulTask[调度一个异步任务来反序列化任务结果，并将结果通知 TaskSchedulerImpl]；如果任务 `tid` 处于其他结束状态，即 `FAILED`、`KILLED`、`LOST`，则请求它 scheduler:TaskResultGetter.md#enqueueFailedTask[调度一个异步任务来反序列化 `TaskFailedReason`，并将结果通知 TaskSchedulerImpl]。
+`statusUpdate` [请求 `TaskSetManager` 从运行中的任务里注销 `tid`](TaskSetManager.md)。
 
-如果任务处于 `LOST` 状态，`statusUpdate` 会以 `SlaveLost` 和原因 `Task [tid] was lost, so marking the executor as lost as well.` scheduler:DAGScheduler.md#executorLost[通知 `DAGScheduler` 该 executor 已丢失]，并 scheduler:SchedulerBackend.md#reviveOffers[请求 SchedulerBackend 重新发起资源 offer]。
+如果任务 `tid` 的状态为 `FINISHED`，`statusUpdate` 请求 TaskResultGetter [调度一个异步任务来反序列化任务结果，并将结果通知 TaskSchedulerImpl](TaskResultGetter.md#enqueueSuccessfulTask)；如果任务 `tid` 处于其他结束状态，即 `FAILED`、`KILLED`、`LOST`，则请求它[调度一个异步任务来反序列化 `TaskFailedReason`，并将结果通知 TaskSchedulerImpl](TaskResultGetter.md#enqueueFailedTask)。
 
-如果在注册表 <<taskIdToTaskSetManager, taskIdToTaskSetManager>> 中找不到 `tid` 对应的 `TaskSetManager`，日志中会出现如下 ERROR 日志：
+如果任务处于 `LOST` 状态，`statusUpdate` 会以 `SlaveLost` 和原因 `Task [tid] was lost, so marking the executor as lost as well.` [通知 `DAGScheduler` 该 executor 已丢失](DAGScheduler.md#executorLost)，并[请求 SchedulerBackend 重新发起资源 offer](SchedulerBackend.md#reviveOffers)。
+
+如果在注册表 taskIdToTaskSetManager 中找不到 `tid` 对应的 `TaskSetManager`，日志中会出现如下 ERROR 日志：
 
 ```text
 Ignoring update with state [state] for TID [tid] because its task set is gone (this is likely the result of receiving duplicate task finished status updates)
@@ -200,7 +208,9 @@ Ignoring update with state [state] for TID [tid] because its task set is gone (t
 Exception in statusUpdate
 ```
 
-CAUTION: FIXME 补一张调度后端调用 `TaskSchedulerImpl.statusUpdate` 的图。
+!!! caution
+
+    FIXME 补一张调度后端调用 `TaskSchedulerImpl.statusUpdate` 的图。
 
 以下情况会使用 `statusUpdate`：
 
@@ -222,9 +232,11 @@ CAUTION: FIXME 补一张调度后端调用 `TaskSchedulerImpl.statusUpdate` 的�
 checkSpeculatableTasks(): Unit
 ```
 
-`checkSpeculatableTasks` 请求 `rootPool` 检查运行时间超过 `100` ms 的任务中是否有可进行推测执行的任务；如果有，就 scheduler:SchedulerBackend.md#reviveOffers[请求 SchedulerBackend 重新发起资源 offer]。
+`checkSpeculatableTasks` 请求 `rootPool` 检查运行时间超过 `100` ms 的任务中是否有可进行推测执行的任务；如果有，就[请求 SchedulerBackend 重新发起资源 offer](SchedulerBackend.md#reviveOffers)。
 
-NOTE: `checkSpeculatableTasks` 作为 speculative-execution-of-tasks.md[] 的一部分周期性执行。
+!!! note
+
+    `checkSpeculatableTasks` 作为[任务推测执行](../speculative-execution-of-tasks.md)的一部分周期性执行。
 
 ## <span id="removeExecutor"> 移除 executor 后的清理 { #cleaning-up-after-removing-executor }
 
@@ -234,11 +246,13 @@ removeExecutor(
   reason: ExecutorLossReason): Unit
 ```
 
-`removeExecutor` 从以下 <<internal-registries, 内部注册表>> 中移除 executor `executorId`：<<executorIdToTaskCount, executorIdToTaskCount>>、`executorIdToHost`、`executorsByHost` 和 `hostsByRack`。如果受影响的主机和机架分别是 `executorsByHost` 和 `hostsByRack` 中的最后一项，也会把它们从注册表中移除。
+`removeExecutor` 从以下内部注册表中移除 executor `executorId`：executorIdToTaskCount、`executorIdToHost`、`executorsByHost` 和 `hostsByRack`。如果受影响的主机和机架分别是 `executorsByHost` 和 `hostsByRack` 中的最后一项，也会把它们从注册表中移除。
 
-如果 `reason` 不是 `LossReasonPending`，`removeExecutor` 就会从注册表 `executorIdToHost` 中移除该 executor，并 Schedulable.md#executorLost[通知各个 TaskSetManager]。
+如果 `reason` 不是 `LossReasonPending`，`removeExecutor` 就会从注册表 `executorIdToHost` 中移除该 executor，并[通知各个 TaskSetManager](Schedulable.md#executorLost)。
 
-NOTE: 内部方法 `removeExecutor` 在 <<statusUpdate, statusUpdate>> 和 scheduler:TaskScheduler.md#executorLost[executorLost] 中被调用。
+!!! note
+
+    内部方法 `removeExecutor` 在 [statusUpdate](#statusUpdate) 和 [executorLost](TaskScheduler.md#executorLost) 中被调用。
 
 ## <span id="postStartHook"> SparkContext 初始化即将完成时的处理 { #handling-nearly-completed-sparkcontext-initialization }
 
@@ -256,7 +270,7 @@ postStartHook(): Unit
 waitBackendReady(): Unit
 ```
 
-`waitBackendReady` 等待 [SchedulerBackend](#backend) [就绪](SchedulerBackend.md#isReady)。如果已就绪，`waitBackendReady` 立即返回；否则，`waitBackendReady` 每隔 `100` 毫秒（硬编码）检查一次，直到调度后端就绪或 <<sc, SparkContext>> SparkContext.md#stopped[停止]。
+`waitBackendReady` 等待 [SchedulerBackend](#backend) [就绪](SchedulerBackend.md#isReady)。如果已就绪，`waitBackendReady` 立即返回；否则，`waitBackendReady` 每隔 `100` 毫秒（硬编码）检查一次，直到调度后端就绪或 [SparkContext](#sc) [停止](../SparkContext.md)。
 
 !!! note
     `SchedulerBackend` 默认处于[就绪](SchedulerBackend.md#isReady)状态。
@@ -273,7 +287,7 @@ Spark context stopped while waiting for backend
 stop(): Unit
 ```
 
-`stop` 停止所有内部服务，即 <<task-scheduler-speculation, 执行器服务 `task-scheduler-speculation`>>、scheduler:SchedulerBackend.md[SchedulerBackend]、scheduler:TaskResultGetter.md[TaskResultGetter] 以及定时器 <<starvationTimer, starvationTimer>>。
+`stop` 停止所有内部服务，即[执行器服务 `task-scheduler-speculation`](#task-scheduler-speculation)、[SchedulerBackend](SchedulerBackend.md)、[TaskResultGetter](TaskResultGetter.md) 以及定时器 starvationTimer。
 
 ## <span id="defaultParallelism"> 默认并行度 { #default-level-of-parallelism }
 
@@ -307,13 +321,17 @@ submitTasks(
 Adding task set [id] with [length] tasks
 ```
 
-然后，`submitTasks` 针对给定的 TaskSet.md[TaskSet] 和 <<maxTaskFailures, 可接受的任务失败次数>> <<createTaskSetManager, 创建一个 TaskSetManager>>。
+然后，`submitTasks` 针对给定的 [TaskSet](TaskSet.md) 和[可接受的任务失败次数](#maxTaskFailures)[创建一个 TaskSetManager](#createTaskSetManager)。
 
-`submitTasks` 按 TaskSet.md[TaskSet] 的 TaskSet.md#stageId[阶段] ID 和 TaskSet.md#stageAttemptId[阶段尝试] ID，把该 `TaskSetManager` 注册（即 _添加_）到内部注册表 <<taskSetsByStageIdAndAttempt, taskSetsByStageIdAndAttempt>> 中。
+`submitTasks` 按 [TaskSet](TaskSet.md) 的[阶段](TaskSet.md#stageId) ID 和[阶段尝试](TaskSet.md#stageAttemptId) ID，把该 `TaskSetManager` 注册（即 _添加_）到内部注册表 taskSetsByStageIdAndAttempt 中。
 
-NOTE: 内部注册表 <<taskSetsByStageIdAndAttempt, taskSetsByStageIdAndAttempt>> 按阶段和阶段尝试跟踪代表 TaskSet.md[TaskSet] 的 TaskSetManager.md[TaskSetManager]。换句话说，一个阶段可能对应多个 `TaskSetManagers`，每个代表一次独立的阶段尝试。
+!!! note
 
-NOTE: 不仅任务可以重试（参见 <<maxTaskFailures, 可接受的任务失败次数>>），单个阶段也可以重试。
+    内部注册表 taskSetsByStageIdAndAttempt 按阶段和阶段尝试跟踪代表 [TaskSet](TaskSet.md) 的 [TaskSetManager](TaskSetManager.md)。换句话说，一个阶段可能对应多个 `TaskSetManagers`，每个代表一次独立的阶段尝试。
+
+!!! note
+
+    不仅任务可以重试（参见[可接受的任务失败次数](#maxTaskFailures)），单个阶段也可以重试。
 
 `submitTasks` 确保该阶段的所有 TaskSetManager 中恰好只有一个活跃的 `TaskSetManager`，这些 TaskSetManager 各自对应不同的 `TaskSet`。否则，`submitTasks` 会抛出 `IllegalStateException`：
 
@@ -321,21 +339,31 @@ NOTE: 不仅任务可以重试（参见 <<maxTaskFailures, 可接受的任务失
 more than one active taskSet for stage [stage]: [TaskSet ids]
 ```
 
-NOTE: `TaskSetManager` 不是 *僵尸* 时即视为 *活跃*。
+!!! note
 
-`submitTasks` 请求 <<schedulableBuilder, SchedulableBuilder>> SchedulableBuilder.md#addTaskSetManager[把 TaskSetManager 添加到可调度池]。
+    `TaskSetManager` 不是 *僵尸* 时即视为 *活跃*。
 
-NOTE: TaskScheduler.md#rootPool[可调度池] 可以是单个扁平的链式队列，用于 FIFOSchedulableBuilder.md[FIFO 调度模式]；也可以是由 `Schedulables` 池构成的层次结构，用于 FairSchedulableBuilder.md[FAIR 调度模式]。
+`submitTasks` 请求 SchedulableBuilder [把 TaskSetManager 添加到可调度池](SchedulableBuilder.md#addTaskSetManager)。
 
-在 <<isLocal, 非本地环境>> 中，`submitTasks` 会 <<submitTasks-starvationTimer, 调度一个饥饿检测任务>>，确保请求的资源，即 CPU 和内存，已分配给 Spark 应用程序。这只在 Spark 应用程序首次启动时进行，由 <<hasReceivedTask, hasReceivedTask>> 标志判断。
+!!! note
 
-NOTE: 仅在集群模式下（TaskSchedulerImpl 的 `isLocal` 为 `false`）首次提交任务时（<<hasReceivedTask, hasReceivedTask>> 标志为 `false`），才会安排 `starvationTimer` 在经过 configuration-properties.md#spark.starvation.timeout[spark.starvation.timeout] 指定的时间后执行，以确认集群管理器已分配请求的资源，即 CPU 和内存。
+    [可调度池](TaskScheduler.md#rootPool)可以是单个扁平的链式队列，用于 [FIFO 调度模式](FIFOSchedulableBuilder.md)；也可以是由 `Schedulables` 池构成的层次结构，用于 [FAIR 调度模式](FairSchedulableBuilder.md)。
 
-NOTE: 首个 configuration-properties.md#spark.starvation.timeout[spark.starvation.timeout] 超时周期结束后，内部标志 <<hasReceivedTask, hasReceivedTask>> 的值为 `true`。
+在[非本地环境](#isLocal)中，`submitTasks` 会[调度一个饥饿检测任务](#submitTasks-starvationTimer)，确保请求的资源，即 CPU 和内存，已分配给 Spark 应用程序。这只在 Spark 应用程序首次启动时进行，由 hasReceivedTask 标志判断。
 
-最后，`submitTasks` 调用 <<backend, SchedulerBackend>> 的 scheduler:SchedulerBackend.md#reviveOffers[reviveOffers]。
+!!! note
 
-TIP: 在调试器中可以使用 `dag-scheduler-event-loop` 线程单步跟踪代码。
+    仅在集群模式下（TaskSchedulerImpl 的 `isLocal` 为 `false`）首次提交任务时（hasReceivedTask 标志为 `false`），才会安排 `starvationTimer` 在经过 [spark.starvation.timeout](../configuration-properties.md) 指定的时间后执行，以确认集群管理器已分配请求的资源，即 CPU 和内存。
+
+!!! note
+
+    首个 [spark.starvation.timeout](../configuration-properties.md) 超时周期结束后，内部标志 hasReceivedTask 的值为 `true`。
+
+最后，`submitTasks` 调用 [SchedulerBackend](#backend) 的 [reviveOffers](SchedulerBackend.md#reviveOffers)。
+
+!!! tip
+
+    在调试器中可以使用 `dag-scheduler-event-loop` 线程单步跟踪代码。
 
 ### <span id="submitTasks-starvationTimer"> 调度饥饿检测任务 { #scheduling-starvation-task }
 
@@ -373,9 +401,11 @@ handleFailedTask(
   reason: TaskFailedReason): Unit
 ```
 
-`handleFailedTask` scheduler:TaskSetManager.md#handleFailedTask[通知 `taskSetManager` 任务 `tid` 已失败]；只有当 scheduler:TaskSetManager.md#zombie-state[`taskSetManager` 不处于僵尸状态] 且 `tid` 不处于 `KILLED` 状态时，才会 scheduler:SchedulerBackend.md#reviveOffers[请求 SchedulerBackend 重新发起资源 offer]。
+`handleFailedTask` [通知 `taskSetManager` 任务 `tid` 已失败](TaskSetManager.md)；只有当 [`taskSetManager` 不处于僵尸状态](TaskSetManager.md)且 `tid` 不处于 `KILLED` 状态时，才会[请求 SchedulerBackend 重新发起资源 offer](SchedulerBackend.md#reviveOffers)。
 
-NOTE: scheduler:TaskResultGetter.md#enqueueSuccessfulTask[`TaskResultGetter` 为失败的任务反序列化 `TaskFailedReason`] 时会调用 `handleFailedTask`。
+!!! note
+
+    [`TaskResultGetter` 为失败的任务反序列化 `TaskFailedReason`](TaskResultGetter.md#enqueueFailedTask) 时会调用 `handleFailedTask`。
 
 ## <span id="taskSetFinished"> taskSetFinished { #tasksetfinished }
 
@@ -384,7 +414,7 @@ taskSetFinished(
   manager: TaskSetManager): Unit
 ```
 
-`taskSetFinished` 在注册表 <<taskSetsByStageIdAndAttempt, taskSetsByStageIdAndAttempt>> 中按阶段 ID 查找所有 scheduler:TaskSet.md[TaskSet]，并从中移除该阶段尝试；如果没有注册其他尝试，还可能把整条阶段记录从注册表 `taskSetsByStageIdAndAttempt` 中彻底移除。
+`taskSetFinished` 在注册表 taskSetsByStageIdAndAttempt 中按阶段 ID 查找所有 [TaskSet](TaskSet.md)，并从中移除该阶段尝试；如果没有注册其他尝试，还可能把整条阶段记录从注册表 `taskSetsByStageIdAndAttempt` 中彻底移除。
 
 ![所有任务完成时调用 TaskSchedulerImpl.taskSetFinished](../images/scheduler/taskschedulerimpl-tasksetmanager-tasksetfinished.png)
 
@@ -408,9 +438,11 @@ executorAdded(
   host: String)
 ```
 
-`executorAdded` 只是 DAGScheduler.md#executorAdded[通知 `DAGScheduler` 新增了一个 executor]。
+`executorAdded` 只是[通知 `DAGScheduler` 新增了一个 executor](DAGScheduler.md#executorAdded)。
 
-NOTE: `executorAdded` 使用的是调用 <<setDAGScheduler, setDAGScheduler>> 时传入的 <<dagScheduler, DAGScheduler>>。
+!!! note
+
+    `executorAdded` 使用的是调用 setDAGScheduler 时传入的 [DAGScheduler](#dagScheduler)。
 
 ## 为可用的 executor 资源 offer 创建 TaskDescription { #resourceOffers }
 
@@ -428,34 +460,42 @@ resourceOffers(
 
 ---
 
-在内部，`resourceOffers` 首先根据输入的 `offers` 更新查找表 <<hostToExecutors, hostToExecutors>> 和 <<executorIdToHost, executorIdToHost>>，记录新的主机和 executor。
+在内部，`resourceOffers` 首先根据输入的 `offers` 更新查找表 hostToExecutors 和 executorIdToHost，记录新的主机和 executor。
 
-对于新的 executor，即不在 <<executorIdToRunningTaskIds, executorIdToRunningTaskIds>> 中的 executor，`resourceOffers` 会 <<executorAdded, 通知 `DAGScheduler` 新增了一个 executor>>。
+对于新的 executor，即不在 executorIdToRunningTaskIds 中的 executor，`resourceOffers` 会[通知 `DAGScheduler` 新增了一个 executor](#executorAdded)。
 
-NOTE: TaskSchedulerImpl 借助 `resourceOffers` 跟踪活跃的 executor。
+!!! note
 
-CAUTION: FIXME 补一张 TaskSchedulerImpl 调用 DAGScheduler 的 `executorAdded` 的图。
+    TaskSchedulerImpl 借助 `resourceOffers` 跟踪活跃的 executor。
+
+!!! caution
+
+    FIXME 补一张 TaskSchedulerImpl 调用 DAGScheduler 的 `executorAdded` 的图。
 
 `resourceOffers` 调用 `BlacklistTracker` 的 `applyBlacklistTimeout`，并过滤掉来自已列入黑名单的节点和 executor 的 offer。
 
-NOTE: `resourceOffers` 使用的是 <<creating-instance, 创建 TaskSchedulerImpl>> 时传入的可选 <<blacklistTrackerOpt, BlacklistTracker>>。
+!!! note
 
-CAUTION: FIXME 展开介绍黑名单机制
+    `resourceOffers` 使用的是[创建 TaskSchedulerImpl](#creating-instance) 时传入的可选 BlacklistTracker。
+
+!!! caution
+
+    FIXME 展开介绍黑名单机制
 
 然后，`resourceOffers` 随机打乱 offer，以便把任务均匀分布到各个 executor 上，避免某些 executor 负载过重，并初始化局部数据结构 `tasks` 和 `availableCpus`，如下图所示。
 
 ![resourceOffers 在 5 个 WorkerOffer（空闲核数分别为 4、2、0、3、2）下的内部结构](../images/scheduler/TaskSchedulerImpl-resourceOffers-internal-structures.png)
 
-`resourceOffers` 从 scheduler:TaskScheduler.md#rootPool[顶层可调度池] 中 Pool.md#getSortedTaskSetQueue[按调度顺序取出 `TaskSets`]。
+`resourceOffers` 从[顶层可调度池](TaskScheduler.md#rootPool)中[按调度顺序取出 `TaskSets`](Pool.md#getSortedTaskSetQueue)。
 
 ![TaskSchedulerImpl 从根池获取 TaskSet（由 TaskSetManager 表示）](../images/scheduler/TaskSchedulerImpl-resourceOffers-rootPool-getSortedTaskSetQueue.png)
 
 !!! note
-    `rootPool` 在 <<initialize, 初始化 TaskSchedulerImpl>> 时配置。
+    `rootPool` 在[初始化 TaskSchedulerImpl](#initialize) 时配置。
 
-    `rootPool` 是 scheduler:TaskScheduler.md#rootPool[TaskScheduler 契约] 的一部分，完全由 scheduler:SchedulableBuilder.md[SchedulableBuilder] 管理，即 scheduler:FIFOSchedulableBuilder.md[FIFOSchedulableBuilder] 和 scheduler:FairSchedulableBuilder.md[FairSchedulableBuilder]，它们负责 scheduler:SchedulableBuilder.md#addTaskSetManager[把 TaskSetManager 注册到根池]。
+    `rootPool` 是 [TaskScheduler 契约](TaskScheduler.md#rootPool)的一部分，完全由 [SchedulableBuilder](SchedulableBuilder.md) 管理，即 [FIFOSchedulableBuilder](FIFOSchedulableBuilder.md) 和 [FairSchedulableBuilder](FairSchedulableBuilder.md)，它们负责[把 TaskSetManager 注册到根池](SchedulableBuilder.md#addTaskSetManager)。
 
-    scheduler:TaskSetManager.md[TaskSetManager] 管理单个 scheduler:TaskSet.md[TaskSet] 中任务的执行，一个 TaskSet 代表一个 scheduler:Stage.md[Stage]。
+    [TaskSetManager](TaskSetManager.md) 管理单个 [TaskSet](TaskSet.md) 中任务的执行，一个 TaskSet 代表一个 [Stage](Stage.md)。
 
 对于按调度顺序排列的每个 `TaskSetManager`，日志中会出现如下 DEBUG 日志：
 
@@ -463,17 +503,19 @@ CAUTION: FIXME 展开介绍黑名单机制
 parentName: [name], name: [name], runningTasks: [count]
 ```
 
-只有在新增了 executor 时，`resourceOffers` 才会 scheduler:TaskSetManager.md#executorAdded[把这一变化通知每个 `TaskSetManager`]，以便重新计算本地性偏好。
+只有在新增了 executor 时，`resourceOffers` 才会[把这一变化通知每个 `TaskSetManager`](TaskSetManager.md#executorAdded)，以便重新计算本地性偏好。
 
-然后，`resourceOffers` 按调度顺序取出每个 `TaskSetManager`，并依据 scheduler:TaskSetManager.md#computeValidLocalityLevels[TaskSetManager 的有效本地性级别]，按本地性级别由高到低，依次向其提供各节点的资源 offer。
+然后，`resourceOffers` 按调度顺序取出每个 `TaskSetManager`，并依据 [TaskSetManager 的有效本地性级别](TaskSetManager.md#computeValidLocalityLevels)，按本地性级别由高到低，依次向其提供各节点的资源 offer。
 
-NOTE: `TaskSetManager` 会 scheduler:TaskSetManager.md#computeValidLocalityLevels[计算它所管理任务的本地性级别]。
+!!! note
 
-对于每个 `TaskSetManager`，`resourceOffers` 会逐一处理该 ``TaskSetManager`` 的各个有效本地性级别：只要 `TaskSetManager` 能在该本地性级别下启动任务，就持续尝试 <<resourceOfferSingleTaskSet, 查找要调度到 executor 上的任务>>。
+    `TaskSetManager` 会[计算它所管理任务的本地性级别](TaskSetManager.md#computeValidLocalityLevels)。
 
-如果 `resourceOffers` 没能向某个 `TaskSetManager` 提供资源，使其无法启动任何任务，`resourceOffers` 会 scheduler:TaskSetManager.md#abortIfCompletelyBlacklisted[请求该 `TaskSetManager` 在 `TaskSet` 完全被列入黑名单时中止该任务集]。
+对于每个 `TaskSetManager`，`resourceOffers` 会逐一处理该 ``TaskSetManager`` 的各个有效本地性级别：只要 `TaskSetManager` 能在该本地性级别下启动任务，就持续尝试[查找要调度到 executor 上的任务](#resourceOfferSingleTaskSet)。
 
-当 `resourceOffers` 成功启动了任务时，内部标志 <<hasLaunchedTask, hasLaunchedTask>> 被启用，其含义正如名字所示：_“有 executor，并且我成功启动了任务”_。
+如果 `resourceOffers` 没能向某个 `TaskSetManager` 提供资源，使其无法启动任何任务，`resourceOffers` 会[请求该 `TaskSetManager` 在 `TaskSet` 完全被列入黑名单时中止该任务集](TaskSetManager.md)。
+
+当 `resourceOffers` 成功启动了任务时，内部标志 hasLaunchedTask 被启用，其含义正如名字所示：_“有 executor，并且我成功启动了任务”_。
 
 ---
 
@@ -508,13 +550,13 @@ resourceOfferSingleTaskSet(
   tasks: IndexedSeq[ArrayBuffer[TaskDescription]]): (Boolean, Option[TaskLocality])
 ```
 
-`resourceOfferSingleTaskSet` 依次取出输入 `shuffledOffers` 中的每个 `WorkerOffer`；只有当可用 CPU 核数，即输入 `availableCpus` 中的值，不少于 configuration-properties.md#spark.task.cpus[spark.task.cpus] 时，才以 executor、主机和输入的 `maxLocality` 为参数，scheduler:TaskSetManager.md#resourceOffer[请求 `TaskSetManager`，即输入的 `taskSet`，根据该资源 offer 查找要执行的 `Task`]。
+`resourceOfferSingleTaskSet` 依次取出输入 `shuffledOffers` 中的每个 `WorkerOffer`；只有当可用 CPU 核数，即输入 `availableCpus` 中的值，不少于 [spark.task.cpus](../configuration-properties.md#spark.task.cpus) 时，才以 executor、主机和输入的 `maxLocality` 为参数，[请求 `TaskSetManager`，即输入的 `taskSet`，根据该资源 offer 查找要执行的 `Task`](TaskSetManager.md#resourceOffer)。
 
 `resourceOfferSingleTaskSet` 把任务添加到输入的 `tasks` 集合中。
 
 `resourceOfferSingleTaskSet` 把任务 ID 和 `TaskSetManager` 记录到 _一些_ 注册表中。
 
-`resourceOfferSingleTaskSet` 将输入的 `availableCpus` 中与该 `WorkerOffer` 对应的可用 CPU 核数减去 configuration-properties.md#spark.task.cpus[spark.task.cpus] 的值。
+`resourceOfferSingleTaskSet` 将输入的 `availableCpus` 中与该 `WorkerOffer` 对应的可用 CPU 核数减去 [spark.task.cpus](../configuration-properties.md#spark.task.cpus) 的值。
 
 `resourceOfferSingleTaskSet` 返回是否启动了任务。
 
@@ -612,71 +654,191 @@ logger.TaskSchedulerImpl.level = all
 <!---
 ## Internal Properties
 
-[cols="30m,70",options="header",width="100%"]
-|===
-| Name
-| Description
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">Name</th>
+<th markdown="span">Description</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| executorIdToHost
-a| [[executorIdToHost]] Lookup table of hosts per executor.
+executorIdToHost
 
-Used when...FIXME
+</td>
+<td markdown="block">
 
-| executorIdToRunningTaskIds
-a| [[executorIdToRunningTaskIds]] Lookup table of running tasks per executor.
-
-Used when...FIXME
-
-| executorIdToTaskCount
-a| [[executorIdToTaskCount]] Lookup table of the number of running tasks by executor:Executor.md[].
-
-| executorsByHost
-a| [[executorsByHost]] Collection of executor:Executor.md[executors] per host
-
-| hostToExecutors
-a| [[hostToExecutors]] Lookup table of executors per hosts in a cluster.
+<span id="executorIdToHost"></span> Lookup table of hosts per executor.
 
 Used when...FIXME
 
-| hostsByRack
-a| [[hostsByRack]] Lookup table of hosts per rack.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+executorIdToRunningTaskIds
+
+</td>
+<td markdown="block">
+
+<span id="executorIdToRunningTaskIds"></span> Lookup table of running tasks per executor.
 
 Used when...FIXME
 
-| nextTaskId
-a| [[nextTaskId]] The next scheduler:Task.md[task] id counting from `0`.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+executorIdToTaskCount
+
+</td>
+<td markdown="block">
+
+<span id="executorIdToTaskCount"></span> Lookup table of the number of running tasks by [Executor](../executor/Executor.md).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+executorsByHost
+
+</td>
+<td markdown="block">
+
+<span id="executorsByHost"></span> Collection of [executors](../executor/Executor.md) per host
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+hostToExecutors
+
+</td>
+<td markdown="block">
+
+<span id="hostToExecutors"></span> Lookup table of executors per hosts in a cluster.
+
+Used when...FIXME
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+hostsByRack
+
+</td>
+<td markdown="block">
+
+<span id="hostsByRack"></span> Lookup table of hosts per rack.
+
+Used when...FIXME
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+nextTaskId
+
+</td>
+<td markdown="block">
+
+<span id="nextTaskId"></span> The next [task](Task.md) id counting from `0`.
 
 Used when TaskSchedulerImpl...
 
-| rootPool
-a| [[rootPool]] Pool.md[Schedulable pool]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+rootPool
+
+</td>
+<td markdown="block">
+
+<span id="rootPool"></span> [Schedulable pool](Pool.md)
 
 Used when TaskSchedulerImpl...
 
-| schedulableBuilder
-a| [[schedulableBuilder]] <<SchedulableBuilder.md#, SchedulableBuilder>>
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-Created when TaskSchedulerImpl is requested to <<initialize, initialize>> and can be one of two available builders:
+schedulableBuilder
 
-* FIFOSchedulableBuilder.md[FIFOSchedulableBuilder] when scheduling policy is FIFO (which is the default scheduling policy).
+</td>
+<td markdown="block">
 
-* FairSchedulableBuilder.md[FairSchedulableBuilder] for FAIR scheduling policy.
+<span id="schedulableBuilder"></span> [SchedulableBuilder](SchedulableBuilder.md)
 
-NOTE: Use configuration-properties.md#spark.scheduler.mode[spark.scheduler.mode] configuration property to select the scheduling policy.
+Created when TaskSchedulerImpl is requested to [initialize](#initialize) and can be one of two available builders:
 
-| schedulingMode
-a| [[schedulingMode]] SchedulingMode.md[SchedulingMode]
+* [FIFOSchedulableBuilder](FIFOSchedulableBuilder.md) when scheduling policy is FIFO (which is the default scheduling policy).
+
+* [FairSchedulableBuilder](FairSchedulableBuilder.md) for FAIR scheduling policy.
+
+!!! note
+
+    Use [spark.scheduler.mode](../configuration-properties.md#spark.scheduler.mode) configuration property to select the scheduling policy.
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+schedulingMode
+
+</td>
+<td markdown="block">
+
+<span id="schedulingMode"></span> [SchedulingMode](SchedulingMode.md)
 
 Used when TaskSchedulerImpl...
 
-| taskSetsByStageIdAndAttempt
-a| [[taskSetsByStageIdAndAttempt]] Lookup table of scheduler:TaskSet.md[TaskSet] by stage and attempt ids.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| taskIdToExecutorId
-a| [[taskIdToExecutorId]] Lookup table of executor:Executor.md[] by task id.
+taskSetsByStageIdAndAttempt
 
-| taskIdToTaskSetManager
-a| [[taskIdToTaskSetManager]] Registry of active scheduler:TaskSetManager.md[TaskSetManagers] per task id.
+</td>
+<td markdown="block">
 
-|===
+<span id="taskSetsByStageIdAndAttempt"></span> Lookup table of [TaskSet](TaskSet.md) by stage and attempt ids.
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+taskIdToExecutorId
+
+</td>
+<td markdown="block">
+
+<span id="taskIdToExecutorId"></span> Lookup table of [Executor](../executor/Executor.md) by task id.
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+taskIdToTaskSetManager
+
+</td>
+<td markdown="block">
+
+<span id="taskIdToTaskSetManager"></span> Registry of active [TaskSetManagers](TaskSetManager.md) per task id.
+
+</td>
+</tr>
+</table>
+
 -->

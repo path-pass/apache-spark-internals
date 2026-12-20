@@ -183,4 +183,6 @@ kill(
 
 如果启用了 `interruptThread` 并且内部的 `taskThread` 可用，`kill` 会中断该线程。
 
-CAUTION: FIXME 什么情况下 `context` 和 `interruptThread` 可能没有设置？
+!!! caution
+
+    FIXME 什么情况下 `context` 和 `interruptThread` 可能没有设置？
