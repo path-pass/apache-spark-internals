@@ -26,7 +26,7 @@
     - `Add the following line to conf/log4j2.properties` → "在 `conf/log4j2.properties` 中添加以下内容"（原文常写单数 line，实际可能是多行）
     - `returns whether ... (true) or not (false)` → “如果……，则返回 `true`，否则返回 `false`”
     - 链接文字是方法名时保留方法名：`is requested to [run](Task.md#run)` → "调用 `Task` 的 [run](Task.md#run) 时"
-9. **引用的英文原文**（论文、scaladoc、访谈）保留英文，后面附上中文翻译。
+9. **引用的英文原文**（论文、scaladoc、访谈）保留英文，后面附上中文翻译。作为链接文字的 JIRA 工单标题、文章 / 演讲标题保留英文，不加翻译。
 
 ## 验收
 

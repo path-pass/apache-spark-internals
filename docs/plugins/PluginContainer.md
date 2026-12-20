@@ -1,21 +1,21 @@
-# PluginContainer
+# PluginContainer { #plugincontainer }
 
-`PluginContainer` is an [abstraction](#contract) of [plugin containers](#implementations) that can [register metrics](#registerMetrics) (for the driver and executors).
+`PluginContainer` 是对[插件容器](#implementations)的[抽象](#contract)，插件容器可以为 driver 和 executor [注册指标](#registerMetrics)。
 
-`PluginContainer` is created for the driver and executors using [apply](#apply) utility.
+使用 [apply](#apply) 方法为 driver 和 executor 创建 `PluginContainer`。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="onTaskFailed"> Listening to Task Failures
+### <span id="onTaskFailed"> 监听任务失败 { #listening-to-task-failures }
 
 ```scala
 onTaskFailed(
   failureReason: TaskFailedReason): Unit
 ```
 
-For [ExecutorPluginContainer](ExecutorPluginContainer.md) only
+仅用于 [ExecutorPluginContainer](ExecutorPluginContainer.md)
 
-Possible `TaskFailedReason`s:
+可能的 `TaskFailedReason`：
 
 * `TaskKilledException`
 * `TaskKilled`
@@ -23,69 +23,69 @@ Possible `TaskFailedReason`s:
 * `TaskCommitDenied`
 * `ExceptionFailure`
 
-Used when:
+以下情况会使用：
 
-* `TaskRunner` is requested to [run](../executor/TaskRunner.md#run) (and the task has failed)
+* 调用 `TaskRunner` 的 [run](../executor/TaskRunner.md#run) 时（且任务失败）
 
-### <span id="onTaskStart"> Listening to Task Start
+### <span id="onTaskStart"> 监听任务开始 { #listening-to-task-start }
 
 ```scala
 onTaskStart(): Unit
 ```
 
-For [ExecutorPluginContainer](ExecutorPluginContainer.md) only
+仅用于 [ExecutorPluginContainer](ExecutorPluginContainer.md)
 
-Used when:
+以下情况会使用：
 
-* `TaskRunner` is requested to [run](../executor/TaskRunner.md#run) (and the task has just started)
+* 调用 `TaskRunner` 的 [run](../executor/TaskRunner.md#run) 时（且任务刚刚开始）
 
-### <span id="onTaskSucceeded"> Listening to Task Success
+### <span id="onTaskSucceeded"> 监听任务成功 { #listening-to-task-success }
 
 ```scala
 onTaskSucceeded(): Unit
 ```
 
-For [ExecutorPluginContainer](ExecutorPluginContainer.md) only
+仅用于 [ExecutorPluginContainer](ExecutorPluginContainer.md)
 
-Used when:
+以下情况会使用：
 
-* `TaskRunner` is requested to [run](../executor/TaskRunner.md#run) (and the task has finished successfully)
+* 调用 `TaskRunner` 的 [run](../executor/TaskRunner.md#run) 时（且任务已成功完成）
 
-### <span id="registerMetrics"> Registering Metrics
+### <span id="registerMetrics"> 注册指标 { #registering-metrics }
 
 ```scala
 registerMetrics(
   appId: String): Unit
 ```
 
-Registers metrics for the [application ID](../SparkContext.md#applicationId)
+为[应用程序 ID](../SparkContext.md#applicationId) 注册指标
 
-For [DriverPluginContainer](DriverPluginContainer.md) only
+仅用于 [DriverPluginContainer](DriverPluginContainer.md)
 
-Used when:
+以下情况会使用：
 
-* [SparkContext](../SparkContext.md) is created
+* 创建 [SparkContext](../SparkContext.md) 时
 
-### <span id="shutdown"> Shutdown
+### <span id="shutdown"> 关闭 { #shutdown }
 
 ```scala
 shutdown(): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `SparkContext` is requested to [stop](../SparkContext.md#stop)
-* `Executor` is requested to [stop](../executor/Executor.md#stop)
+* 调用 `SparkContext` 的 [stop](../SparkContext.md#stop) 时
+* 调用 `Executor` 的 [stop](../executor/Executor.md#stop) 时
 
-## Implementations
+## 实现 { #implementations }
 
-??? note "Sealed Abstract Class"
-    `PluginContainer` is a Scala **sealed abstract class** which means that all of the implementations are in the same compilation unit (a single file).
+??? note "密封抽象类"
+    `PluginContainer` 是一个 Scala **密封抽象类（sealed abstract class）**，这意味着它的所有实现都位于同一个编译单元（单个文件）中。
 
 * [DriverPluginContainer](DriverPluginContainer.md)
 * [ExecutorPluginContainer](ExecutorPluginContainer.md)
 
-## <span id="apply"> Creating PluginContainer
+## <span id="apply"> 创建 PluginContainer { #creating-plugincontainer }
 
 ```scala
 // the driver
@@ -102,13 +102,13 @@ apply(
   resources: java.util.Map[String, ResourceInformation]): Option[PluginContainer]
 ```
 
-`apply` creates a `PluginContainer` for the driver or executors (based on the type of the first input argument, i.e. [SparkContext](../SparkContext.md) or [SparkEnv](../SparkEnv.md), respectively).
+`apply` 根据第一个参数的类型创建 `PluginContainer`:参数为 [SparkContext](../SparkContext.md) 时为 driver 创建，参数为 [SparkEnv](../SparkEnv.md) 时为 executor 创建。
 
-`apply` first loads the [SparkPlugin](SparkPlugin.md)s defined by [spark.plugins](../configuration-properties.md#spark.plugins) configuration property.
+`apply` 首先加载配置属性 [spark.plugins](../configuration-properties.md#spark.plugins) 所定义的 [SparkPlugin](SparkPlugin.md)。
 
-Only when there was at least one plugin loaded, `apply` creates a [DriverPluginContainer](DriverPluginContainer.md) or [ExecutorPluginContainer](ExecutorPluginContainer.md).
+只有至少加载了一个插件时，`apply` 才会创建 [DriverPluginContainer](DriverPluginContainer.md) 或 [ExecutorPluginContainer](ExecutorPluginContainer.md)。
 
-`apply` is used when:
+以下情况会使用 `apply`：
 
-* `SparkContext` is [created](../SparkContext.md#PluginContainer)
-* `Executor` is [created](../executor/Executor.md#plugins)
+* [创建](../SparkContext.md#PluginContainer) `SparkContext` 时
+* [创建](../executor/Executor.md#plugins) `Executor` 时

@@ -1,38 +1,38 @@
-# ExternalShuffleBlockResolver
+# ExternalShuffleBlockResolver { #externalshuffleblockresolver }
 
-`ExternalShuffleBlockResolver` manages converting shuffle [BlockId](../storage/BlockId.md)s into physical segments of local files (from a process outside of [Executor](../executor/Executor.md)s).
+`ExternalShuffleBlockResolver` 在 [Executor](../executor/Executor.md) 之外的进程中，负责把 shuffle [BlockId](../storage/BlockId.md) 转换为本地文件中的物理片段。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExternalShuffleBlockResolver` takes the following to be created:
+创建 `ExternalShuffleBlockResolver` 需要以下参数：
 
 * <span id="conf"> [TransportConf](../network/TransportConf.md)
-* <span id="registeredExecutorFile"> `registeredExecutor` File (Java's [File]({{ java.api }}/java/io/File.html))
-* [Directory Cleaner](#directoryCleaner)
+* <span id="registeredExecutorFile"> `registeredExecutor` 文件（Java [File]({{ java.api }}/java/io/File.html)）
+* [目录清理 Executor](#directoryCleaner)
 
-`ExternalShuffleBlockResolver` is created when:
+以下情况会创建 `ExternalShuffleBlockResolver`：
 
-* `ExternalBlockHandler` is [created](ExternalBlockHandler.md#blockManager)
+* [创建](ExternalBlockHandler.md#blockManager) `ExternalBlockHandler` 时
 
-## <span id="executors"> Executors
+## <span id="executors"> Executor { #executors }
 
-`ExternalShuffleBlockResolver` uses a mapping of `ExecutorShuffleInfo`s by `AppExecId`.
+`ExternalShuffleBlockResolver` 使用一个以 `AppExecId` 为键、以 `ExecutorShuffleInfo` 为值的映射。
 
-`ExternalShuffleBlockResolver` can (re)load this mapping from a [registeredExecutor file](#registeredExecutorFile) or simply start from scratch.
+`ExternalShuffleBlockResolver` 可以从 [registeredExecutor 文件](#registeredExecutorFile)（重新）加载这个映射，也可以直接从空映射开始。
 
-A new mapping is added when [registering an executor](#registerExecutor).
+[注册 executor](#registerExecutor) 时会添加一条新映射。
 
-## <span id="directoryCleaner"> Directory Cleaner Executor
+## <span id="directoryCleaner"> 目录清理 Executor { #directory-cleaner-executor }
 
-`ExternalShuffleBlockResolver` can be given a Java [Executor]({{ java.api }}/java/util/concurrent/Executor.html) or use a single worker thread executor (with **spark-shuffle-directory-cleaner** thread prefix).
+`ExternalShuffleBlockResolver` 可以接收一个 Java [Executor]({{ java.api }}/java/util/concurrent/Executor.html)，也可以使用一个只有单个工作线程的 executor(线程名前缀为 **spark-shuffle-directory-cleaner**）。
 
-The `Executor` is used to schedule a thread to clean up [executor's local directories](#deleteExecutorDirs) and [non-shuffle and non-RDD files in executor's local directories](#deleteNonShuffleServiceServedFiles).
+这个 `Executor` 用于调度一个线程，清理 [executor 的本地目录](#deleteExecutorDirs)，以及 [executor 本地目录中非 shuffle、非 RDD 的文件](#deleteNonShuffleServiceServedFiles)。
 
-## <span id="rddFetchEnabled"> spark.shuffle.service.fetch.rdd.enabled
+## <span id="rddFetchEnabled"> spark.shuffle.service.fetch.rdd.enabled { #sparkshuffleservicefetchrddenabled }
 
-`ExternalShuffleBlockResolver` uses [spark.shuffle.service.fetch.rdd.enabled](configuration-properties.md#spark.shuffle.service.fetch.rdd.enabled) configuration property to [control whether or not to remove cached RDD files](#deleteNonShuffleServiceServedFiles) (alongside shuffle output files).
+`ExternalShuffleBlockResolver` 根据配置属性 [spark.shuffle.service.fetch.rdd.enabled](configuration-properties.md#spark.shuffle.service.fetch.rdd.enabled) [控制是否删除缓存的 RDD 文件](#deleteNonShuffleServiceServedFiles)（以及 shuffle 输出文件）。
 
-## <span id="registerExecutor"> Registering Executor
+## <span id="registerExecutor"> 注册 Executor { #registering-executor }
 
 ```java
 void registerExecutor(
@@ -41,13 +41,13 @@ void registerExecutor(
   ExecutorShuffleInfo executorInfo)
 ```
 
-`registerExecutor`...FIXME
+`registerExecutor`……FIXME
 
-`registerExecutor` is used when:
+以下情况会使用 `registerExecutor`：
 
-* `ExternalBlockHandler` is requested to [handle a RegisterExecutor message](ExternalBlockHandler.md#RegisterExecutor) and [reregisterExecutor](ExternalBlockHandler.md#reregisterExecutor)
+* 请求 `ExternalBlockHandler` [处理 RegisterExecutor 消息](ExternalBlockHandler.md#RegisterExecutor)以及调用其 [reregisterExecutor](ExternalBlockHandler.md#reregisterExecutor) 时
 
-## <span id="executorRemoved"> Cleaning Up Local Directories for Removed Executor
+## <span id="executorRemoved"> 清理已移除 Executor 的本地目录 { #cleaning-up-local-directories-for-removed-executor }
 
 ```java
 void executorRemoved(
@@ -55,57 +55,57 @@ void executorRemoved(
   String appId)
 ```
 
-`executorRemoved` prints out the following INFO message to the logs:
+`executorRemoved` 会记录如下 INFO 日志：
 
 ```text
 Clean up non-shuffle and non-RDD files associated with the finished executor [executorId]
 ```
 
-`executorRemoved` looks up the executor in the [executors](#executors) internal registry.
+`executorRemoved` 在内部注册表 [executors](#executors) 中查找该 executor。
 
-When found, `executorRemoved` prints out the following INFO message to the logs and requests the [Directory Cleaner Executor](#directoryCleaner) to execute asynchronous [deletion](#deleteNonShuffleServiceServedFiles) of the executor's local directories (on a separate thread).
+找到时，`executorRemoved` 会记录如下 INFO 日志，并请求[目录清理 Executor](#directoryCleaner)（在单独的线程上）异步[删除](#deleteNonShuffleServiceServedFiles)该 executor 的本地目录。
 
 ```text
 Cleaning up non-shuffle and non-RDD files in executor [AppExecId]'s [localDirs] local dirs
 ```
 
-When not found, `executorRemoved` prints out the following INFO message to the logs:
+找不到时，`executorRemoved` 会记录如下 INFO 日志：
 
 ```text
 Executor is not registered (appId=[appId], execId=[executorId])
 ```
 
-`executorRemoved` is used when:
+以下情况会使用 `executorRemoved`：
 
-* `ExternalBlockHandler` is requested to [executorRemoved](ExternalBlockHandler.md#executorRemoved)
+* 调用 `ExternalBlockHandler` 的 [executorRemoved](ExternalBlockHandler.md#executorRemoved) 时
 
-### <span id="deleteNonShuffleServiceServedFiles"> deleteNonShuffleServiceServedFiles
+### <span id="deleteNonShuffleServiceServedFiles"> deleteNonShuffleServiceServedFiles { #deletenonshuffleserviceservedfiles }
 
 ```java
 void deleteNonShuffleServiceServedFiles(
   String[] dirs)
 ```
 
-`deleteNonShuffleServiceServedFiles` creates a Java [FilenameFilter]({{ java.api }}/java/io/FilenameFilter.html) for files that meet all of the following:
+`deleteNonShuffleServiceServedFiles` 创建一个 Java [FilenameFilter]({{ java.api }}/java/io/FilenameFilter.html)，筛选出同时满足以下条件的文件：
 
-1. A file name does not end with `.index` or `.data`
-1. With [rddFetchEnabled](#rddFetchEnabled) is enabled, a file name does not start with `rdd_` prefix
+1. 文件名不以 `.index` 或 `.data` 结尾
+1. 启用了 [rddFetchEnabled](#rddFetchEnabled) 时，文件名不以 `rdd_` 开头
 
-`deleteNonShuffleServiceServedFiles` deletes files and directories (based on the `FilenameFilter`) in every directory (in the input `dirs`).
+`deleteNonShuffleServiceServedFiles` 在输入参数 `dirs` 指定的每个目录中，删除 `FilenameFilter` 筛选出的文件和目录。
 
-`deleteNonShuffleServiceServedFiles` prints out the following DEBUG message to the logs:
+`deleteNonShuffleServiceServedFiles` 会记录如下 DEBUG 日志：
 
 ```text
 Successfully cleaned up files not served by shuffle service in directory: [localDir]
 ```
 
-In case of any exceptions, `deleteNonShuffleServiceServedFiles` prints out the following ERROR message to the logs:
+如果发生任何异常，`deleteNonShuffleServiceServedFiles` 会记录如下 ERROR 日志：
 
 ```text
 Failed to delete files not served by shuffle service in directory: [localDir]
 ```
 
-## <span id="applicationRemoved"> Application Removed Notification
+## <span id="applicationRemoved"> 应用程序移除通知 { #application-removed-notification }
 
 ```java
 void applicationRemoved(
@@ -113,22 +113,22 @@ void applicationRemoved(
   boolean cleanupLocalDirs)
 ```
 
-`applicationRemoved`...FIXME
+`applicationRemoved`……FIXME
 
-`applicationRemoved` is used when:
+以下情况会使用 `applicationRemoved`：
 
-* `ExternalBlockHandler` is requested to [applicationRemoved](ExternalBlockHandler.md#applicationRemoved)
+* 调用 `ExternalBlockHandler` 的 [applicationRemoved](ExternalBlockHandler.md#applicationRemoved) 时
 
-### <span id="deleteExecutorDirs"> deleteExecutorDirs
+### <span id="deleteExecutorDirs"> deleteExecutorDirs { #deleteexecutordirs }
 
 ```java
 void deleteExecutorDirs(
   String[] dirs)
 ```
 
-`deleteExecutorDirs`...FIXME
+`deleteExecutorDirs`……FIXME
 
-## <span id="getBlockData"> Fetching Block Data
+## <span id="getBlockData"> 拉取数据块的数据 { #fetching-block-data }
 
 ```java
 ManagedBuffer getBlockData(
@@ -139,21 +139,21 @@ ManagedBuffer getBlockData(
   int reduceId)
 ```
 
-`getBlockData`...FIXME
+`getBlockData`……FIXME
 
-`getBlockData` is used when:
+以下情况会使用 `getBlockData`：
 
-* `ManagedBufferIterator` is created
-* `ShuffleManagedBufferIterator` is requested for next `ManagedBuffer`
+* 创建 `ManagedBufferIterator` 时
+* 从 `ShuffleManagedBufferIterator` 获取下一个 `ManagedBuffer` 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.network.shuffle.ExternalShuffleBlockResolver` logger to see what happens inside.
+为 `org.apache.spark.network.shuffle.ExternalShuffleBlockResolver` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.network.shuffle.ExternalShuffleBlockResolver=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

@@ -1,164 +1,164 @@
-# ExternalShuffleService
+# ExternalShuffleService { #externalshuffleservice }
 
-`ExternalShuffleService` is a Spark service that can serve RDD and shuffle blocks.
+`ExternalShuffleService` 是 Spark 的一项服务，可以提供 RDD 数据块和 shuffle 数据块。
 
-`ExternalShuffleService` manages shuffle output files so they are available to executors. As the shuffle output files are managed externally to the executors it offers an uninterrupted access to the shuffle output files regardless of executors being killed or down (esp. with [Dynamic Allocation of Executors](../dynamic-allocation/index.md)).
+`ExternalShuffleService` 管理 shuffle 输出文件，使 executor 可以访问这些文件。由于 shuffle 输出文件由该服务在 executor 之外管理，即使 executor 被杀死或宕机，对这些文件的访问也不会中断。这一点在启用 [Executor 动态分配](../dynamic-allocation/index.md)时尤其重要。
 
-`ExternalShuffleService` can be [launched from command line](#launch).
+`ExternalShuffleService` 可以[从命令行启动](#launch)。
 
-`ExternalShuffleService` is enabled on the driver and executors using [spark.shuffle.service.enabled](configuration-properties.md#spark.shuffle.service.enabled) configuration property.
+在 driver 和 executor 上，通过配置属性 [spark.shuffle.service.enabled](configuration-properties.md#spark.shuffle.service.enabled) 启用 `ExternalShuffleService`。
 
 !!! note
-    Spark on YARN uses a custom external shuffle service (`YarnShuffleService`).
+    Spark on YARN 使用自定义的外部 shuffle 服务（`YarnShuffleService`）。
 
-## <span id="launch"> Launching ExternalShuffleService
+## <span id="launch"> 启动 ExternalShuffleService { #launching-externalshuffleservice }
 
-`ExternalShuffleService` can be launched as a standalone application using [spark-class](../tools/spark-class.md).
+可以使用 [spark-class](../tools/spark-class.md) 把 `ExternalShuffleService` 作为独立应用程序启动。
 
 ```text
 spark-class org.apache.spark.deploy.ExternalShuffleService
 ```
 
-### <span id="main"> main Entry Point
+### <span id="main"> main 入口 { #main-entry-point }
 
 ```scala
 main(
   args: Array[String]): Unit
 ```
 
-`main` is the entry point of `ExternalShuffleService` standalone application.
+`main` 是 `ExternalShuffleService` 独立应用程序的入口。
 
-`main` prints out the following INFO message to the logs:
+`main` 会记录如下 INFO 日志：
 
 ```text
 Started daemon with process name: [name]
 ```
 
-`main` registers signal handlers for `TERM`, `HUP`, `INT` signals.
+`main` 为 `TERM`、`HUP`、`INT` 信号注册信号处理器。
 
-`main` [loads the default Spark properties](../Utils.md#loadDefaultSparkProperties).
+`main` [加载默认的 Spark 属性](../Utils.md#loadDefaultSparkProperties)。
 
-`main` creates a `SecurityManager`.
+`main` 创建一个 `SecurityManager`。
 
-`main` turns [spark.shuffle.service.enabled](configuration-properties.md#spark.shuffle.service.enabled) to `true` explicitly (since this service is started from the command line for a reason).
+`main` 显式地把 [spark.shuffle.service.enabled](configuration-properties.md#spark.shuffle.service.enabled) 设为 `true`（既然从命令行启动这个服务，自然是要用它）。
 
-`main` creates an [ExternalShuffleService](#creating-instance) and [starts it](#start).
+`main` 创建一个 [ExternalShuffleService](#creating-instance) 并[启动它](#start)。
 
-`main` prints out the following DEBUG message to the logs:
+`main` 会记录如下 DEBUG 日志：
 
 ```text
 Adding shutdown hook
 ```
 
-`main` registers a shutdown hook. When triggered, the shutdown hook prints the following INFO message to the logs and requests the `ExternalShuffleService` to [stop](#stop).
+`main` 注册一个关闭钩子。触发时，关闭钩子会记录如下 INFO 日志，并调用 `ExternalShuffleService` 的 [stop](#stop)。
 
 ```text
 Shutting down shuffle service.
 ```
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExternalShuffleService` takes the following to be created:
+创建 `ExternalShuffleService` 需要以下参数：
 
 * <span id="sparkConf"> [SparkConf](../SparkConf.md)
 * <span id="securityManager"> `SecurityManager`
 
-`ExternalShuffleService` is created when:
+以下情况会创建 `ExternalShuffleService`：
 
-* `ExternalShuffleService` standalone application is [started](#launch)
-* `Worker` ([Spark Standalone]({{ book.spark_standalone }}/Worker)) is created (and initializes an `ExternalShuffleService`)
+* [启动](#launch) `ExternalShuffleService` 独立应用程序时
+* 创建 `Worker`（[Spark Standalone]({{ book.spark_standalone }}/Worker)）时（它会初始化一个 `ExternalShuffleService`）
 
-## <span id="server"> TransportServer
+## <span id="server"> TransportServer { #transportserver }
 
 ```scala
 server: TransportServer
 ```
 
-`ExternalShuffleService` uses an internal reference to a `TransportServer` that is created when `ExternalShuffleService` is [started](#start).
+`ExternalShuffleService` 在[启动](#start)时创建一个 `TransportServer`，并在内部保存对它的引用。
 
-`ExternalShuffleService` uses an [ExternalBlockHandler](#blockHandler) to handle RPC messages (and serve RDD blocks and shuffle blocks).
+`ExternalShuffleService` 使用 [ExternalBlockHandler](#blockHandler) 处理 RPC 消息（并提供 RDD 数据块和 shuffle 数据块）。
 
-`TransportServer` is requested to `close` when `ExternalShuffleService` is requested to [stop](#stop).
+调用 `ExternalShuffleService` 的 [stop](#stop) 时，会调用 `TransportServer` 的 `close`。
 
-`TransportServer` is used for metrics.
+`TransportServer` 用于指标统计。
 
-## <span id="port"><span id="spark.shuffle.service.port"> Port
+## <span id="port"><span id="spark.shuffle.service.port"> 端口 { #port }
 
-`ExternalShuffleService` uses [spark.shuffle.service.port](configuration-properties.md#spark.shuffle.service.port) configuration property for the port to listen to when [started](#start).
+`ExternalShuffleService` 在[启动](#start)时，使用配置属性 [spark.shuffle.service.port](configuration-properties.md#spark.shuffle.service.port) 指定的端口作为监听端口。
 
-## <span id="enabled"><span id="spark.shuffle.service.enabled"> spark.shuffle.service.enabled
+## <span id="enabled"><span id="spark.shuffle.service.enabled"> spark.shuffle.service.enabled { #sparkshuffleserviceenabled }
 
-`ExternalShuffleService` uses [spark.shuffle.service.enabled](configuration-properties.md#spark.shuffle.service.enabled) configuration property to control whether or not is enabled (and should be [started](#startIfEnabled) when requested).
+配置属性 [spark.shuffle.service.enabled](configuration-properties.md#spark.shuffle.service.enabled) 决定是否启用 `ExternalShuffleService`（以及收到请求时是否应当[启动](#startIfEnabled)）。
 
-## <span id="blockHandler"><span id="newShuffleBlockHandler"><span id="getBlockHandler"><span id="registeredExecutorsDB"> ExternalBlockHandler
+## <span id="blockHandler"><span id="newShuffleBlockHandler"><span id="getBlockHandler"><span id="registeredExecutorsDB"> ExternalBlockHandler { #externalblockhandler }
 
 ```scala
 blockHandler: ExternalBlockHandler
 ```
 
-`ExternalShuffleService` creates an [ExternalBlockHandler](ExternalBlockHandler.md) when [created](#creating-instance).
+`ExternalShuffleService` 在[创建](#creating-instance)时会创建一个 [ExternalBlockHandler](ExternalBlockHandler.md)。
 
-With [spark.shuffle.service.db.enabled](configuration-properties.md#spark.shuffle.service.db.enabled) and [spark.shuffle.service.enabled](#enabled) configuration properties enabled, the `ExternalBlockHandler` is given a [local directory with a registeredExecutors.ldb file](#findRegisteredExecutorsDBFile).
+启用了配置属性 [spark.shuffle.service.db.enabled](configuration-properties.md#spark.shuffle.service.db.enabled) 和 [spark.shuffle.service.enabled](#enabled) 时，会传给 `ExternalBlockHandler` 一个[包含 registeredExecutors.ldb 文件的本地目录](#findRegisteredExecutorsDBFile)。
 
-`blockHandler` is used to create a [TransportContext](../network/TransportContext.md) that creates the [TransportServer](#server).
+`blockHandler` 用于创建一个 [TransportContext](../network/TransportContext.md)，再由它创建 [TransportServer](#server)。
 
-`blockHandler` is used when:
+以下情况会使用 `blockHandler`：
 
 * [applicationRemoved](#applicationRemoved)
 * [executorRemoved](#executorRemoved)
 
-### <span id="findRegisteredExecutorsDBFile"> findRegisteredExecutorsDBFile
+### <span id="findRegisteredExecutorsDBFile"> findRegisteredExecutorsDBFile { #findregisteredexecutorsdbfile }
 
 ```scala
 findRegisteredExecutorsDBFile(
   dbName: String): File
 ```
 
-`findRegisteredExecutorsDBFile` returns one of the local directories (defined using [spark.local.dir](../configuration-properties.md#spark.local.dir) configuration property) with the input `dbName` file or `null` when no directories defined.
+`findRegisteredExecutorsDBFile` 返回配置属性 [spark.local.dir](../configuration-properties.md#spark.local.dir) 所定义的本地目录中包含输入 `dbName` 文件的那个目录；没有定义任何目录时返回 `null`。
 
-`findRegisteredExecutorsDBFile` searches the local directories (defined using [spark.local.dir](../configuration-properties.md#spark.local.dir) configuration property) for the input `dbName` file. Unless found, `findRegisteredExecutorsDBFile` takes the first local directory.
+`findRegisteredExecutorsDBFile` 在配置属性 [spark.local.dir](../configuration-properties.md#spark.local.dir) 定义的各个本地目录中，查找名为 `dbName` 的文件。如果找不到，`findRegisteredExecutorsDBFile` 就取第一个本地目录。
 
-With no local directories defined in [spark.local.dir](../configuration-properties.md#spark.local.dir) configuration property, `findRegisteredExecutorsDBFile` prints out the following WARN message to the logs and returns `null`.
+如果配置属性 [spark.local.dir](../configuration-properties.md#spark.local.dir) 中没有定义本地目录，`findRegisteredExecutorsDBFile` 会记录如下 WARN 日志，并返回 `null`。
 
 ```text
 'spark.local.dir' should be set first when we use db in ExternalShuffleService. Note that this only affects standalone mode.
 ```
 
-## <span id="start"> Starting ExternalShuffleService
+## <span id="start"> 启动 ExternalShuffleService { #starting-externalshuffleservice }
 
 ```scala
 start(): Unit
 ```
 
-`start` prints out the following INFO message to the logs:
+`start` 会记录如下 INFO 日志：
 
 ```text
 Starting shuffle service on port [port] (auth enabled = [authEnabled])
 ```
 
-`start` creates a `AuthServerBootstrap` with authentication enabled (using [SecurityManager](#securityManager)).
+启用认证时，`start` 会使用 [SecurityManager](#securityManager) 创建一个 `AuthServerBootstrap`。
 
-`start` creates a [TransportContext](../network/TransportContext.md) (with the [ExternalBlockHandler](#blockHandler)) and requests it to [create a server](../network/TransportContext.md#createServer) (on the [port](#port)).
+`start` 创建一个 [TransportContext](../network/TransportContext.md)（传入 [ExternalBlockHandler](#blockHandler)），并请求它在指定的[端口](#port)上[创建服务器](../network/TransportContext.md#createServer)。
 
-`start`...FIXME
+`start`……FIXME
 
-`start` is used when:
+以下情况会使用 `start`：
 
-* `ExternalShuffleService` is requested to [startIfEnabled](#startIfEnabled) and is [launched](#launch) (as a command-line application)
+* 调用 `ExternalShuffleService` 的 [startIfEnabled](#startIfEnabled) 时，以及（作为命令行应用程序）[启动](#launch)时
 
-## <span id="startIfEnabled"> startIfEnabled
+## <span id="startIfEnabled"> startIfEnabled { #startifenabled }
 
 ```scala
 startIfEnabled(): Unit
 ```
 
-`startIfEnabled` [starts](#start) the external shuffle service if [enabled](#enabled).
+如果外部 shuffle 服务已[启用](#enabled)，`startIfEnabled` 就[启动](#start)它。
 
-`startIfEnabled` is used when:
+以下情况会使用 `startIfEnabled`：
 
-* `Worker` (Spark Standalone) is requested to `startExternalShuffleService`
+* 调用 `Worker`（Spark Standalone）的 `startExternalShuffleService` 时
 
-## <span id="executorRemoved"> Executor Removed Notification
+## <span id="executorRemoved"> Executor 移除通知 { #executor-removed-notification }
 
 ```scala
 executorRemoved(
@@ -166,33 +166,33 @@ executorRemoved(
   appId: String): Unit
 ```
 
-`executorRemoved` requests the [ExternalBlockHandler](#blockHandler) to [executorRemoved](ExternalBlockHandler.md#executorRemoved).
+`executorRemoved` 调用 [ExternalBlockHandler](#blockHandler) 的 [executorRemoved](ExternalBlockHandler.md#executorRemoved)。
 
-`executorRemoved` is used when:
+以下情况会使用 `executorRemoved`：
 
-* `Worker` ([Spark Standalone]({{ book.spark_standalone }}/Worker)) is requested to `handleExecutorStateChanged`
+* 调用 `Worker`（[Spark Standalone]({{ book.spark_standalone }}/Worker)）的 `handleExecutorStateChanged` 时
 
-## <span id="applicationRemoved"> Application Finished Notification
+## <span id="applicationRemoved"> 应用程序结束通知 { #application-finished-notification }
 
 ```scala
 applicationRemoved(
   appId: String): Unit
 ```
 
-`applicationRemoved` requests the [ExternalBlockHandler](#blockHandler) to [applicationRemoved](ExternalBlockHandler.md#applicationRemoved) (with `cleanupLocalDirs` flag enabled).
+`applicationRemoved` 调用 [ExternalBlockHandler](#blockHandler) 的 [applicationRemoved](ExternalBlockHandler.md#applicationRemoved)（启用 `cleanupLocalDirs` 标志）。
 
-`applicationRemoved` is used when:
+以下情况会使用 `applicationRemoved`：
 
-* `Worker` ([Spark Standalone]({{ book.spark_standalone }}/Worker)) is requested to handle `WorkDirCleanup` message and `maybeCleanupApplication`
+* 请求 `Worker`（[Spark Standalone]({{ book.spark_standalone }}/Worker)）处理 `WorkDirCleanup` 消息以及调用其 `maybeCleanupApplication` 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.deploy.ExternalShuffleService` logger to see what happens inside.
+为 `org.apache.spark.deploy.ExternalShuffleService` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.deploy.ExternalShuffleService=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

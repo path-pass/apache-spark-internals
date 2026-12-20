@@ -1,13 +1,13 @@
 ---
 title: Java 25
 ---
-# Build and Run Spark on Java 25
+# 在 Java 25 上构建和运行 Spark { #build-and-run-spark-on-java-25 }
 
-Among the [Highlights](https://spark.apache.org/releases/spark-release-4-2-0.html#highlights) of Apache Spark 4.2.0 was [[SPARK-51167] Build and run Spark on Java 25]({{ spark.jira }}/SPARK-51167).
+Apache Spark 4.2.0 的[亮点](https://spark.apache.org/releases/spark-release-4-2-0.html#highlights)之一是 [[SPARK-51167] Build and run Spark on Java 25]({{ spark.jira }}/SPARK-51167)。
 
-## Build It Yourself
+## 自己动手构建 { #build-it-yourself }
 
-This procedure is based on [.github/workflows/build_maven_java25.yml]({{ spark.github }}/.github/workflows/build_maven_java25.yml).
+以下步骤参照 [.github/workflows/build_maven_java25.yml]({{ spark.github }}/.github/workflows/build_maven_java25.yml)。
 
 ```console
 $ java --version
@@ -16,13 +16,13 @@ OpenJDK Runtime Environment Zulu25.34+17-CA (build 25.0.3+9-LTS)
 OpenJDK 64-Bit Server VM Zulu25.34+17-CA (build 25.0.3+9-LTS, mixed mode, sharing)
 ```
 
-Optionally, wipe out local build directories.
+（可选）清空本地构建目录。
 
 ```shell
 rm -rf ~/.ivy2/local ~/.ivy2/cache
 ```
 
-Check out [v4.2.0]({{ spark.github }}) tag.
+检出 [v4.2.0]({{ spark.github }}) 标签。
 
 ```shell
 gswc v4.2.0 v4.2.0
@@ -41,7 +41,7 @@ gswc v4.2.0 v4.2.0
     clean install
 ```
 
-You should see a similar summary at the end of the build.
+构建结束时，应该会看到类似的摘要。
 
 ```text
 [INFO] ------------------------------------------------------------------------
@@ -52,7 +52,7 @@ You should see a similar summary at the end of the build.
 [INFO] ------------------------------------------------------------------------
 ```
 
-Spark 4.2.0 on Java 25 is ready for prime time! 🥳
+Java 25 上的 Spark 4.2.0 已经可以正式投入使用了！🥳
 
 ```console
 $ ./bin/spark-shell --version

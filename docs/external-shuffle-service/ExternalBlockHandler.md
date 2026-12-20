@@ -1,89 +1,89 @@
-# ExternalBlockHandler
+# ExternalBlockHandler { #externalblockhandler }
 
-`ExternalBlockHandler` is an `RpcHandler`.
+`ExternalBlockHandler` 是一个 `RpcHandler`。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExternalBlockHandler` takes the following to be created:
+创建 `ExternalBlockHandler` 需要以下参数：
 
 * <span id="conf"> [TransportConf](../network/TransportConf.md)
-* [Registered Executors File](#registeredExecutorFile)
+* [已注册 Executor 信息文件](#registeredExecutorFile)
 
-`ExternalBlockHandler` creates the following:
+`ExternalBlockHandler` 会创建以下对象：
 
 * [ShuffleMetrics](#metrics)
 * [OneForOneStreamManager](#streamManager)
 * [ExternalShuffleBlockResolver](#blockManager)
 
-`ExternalBlockHandler` is created when:
+以下情况会创建 `ExternalBlockHandler`：
 
-* `ExternalShuffleService` is requested for an [ExternalBlockHandler](ExternalShuffleService.md#newShuffleBlockHandler)
-* `YarnShuffleService` is requested to `serviceInit`
+* 从 `ExternalShuffleService` 获取 [ExternalBlockHandler](ExternalShuffleService.md#newShuffleBlockHandler) 时
+* 调用 `YarnShuffleService` 的 `serviceInit` 时
 
-## <span id="streamManager"> OneForOneStreamManager
+## <span id="streamManager"> OneForOneStreamManager { #oneforonestreammanager }
 
-`ExternalBlockHandler` can be given or creates an `OneForOneStreamManager` when [created](#creating-instance).
+`ExternalBlockHandler` 在[创建](#creating-instance)时可以接收一个 `OneForOneStreamManager`，也可以自己创建一个。
 
-## <span id="blockManager"><span id="getBlockResolver"><span id="ExternalShuffleBlockResolver"> ExternalShuffleBlockResolver
+## <span id="blockManager"><span id="getBlockResolver"><span id="ExternalShuffleBlockResolver"> ExternalShuffleBlockResolver { #externalshuffleblockresolver }
 
-`ExternalBlockHandler` can be given or creates an [ExternalShuffleBlockResolver](ExternalShuffleBlockResolver.md) to be [created](#creating-instance).
+`ExternalBlockHandler` 在[创建](#creating-instance)时可以接收一个 [ExternalShuffleBlockResolver](ExternalShuffleBlockResolver.md)，也可以自己创建一个。
 
-`ExternalShuffleBlockResolver` is used for the following:
+`ExternalShuffleBlockResolver` 用于以下场合：
 
-* [registerExecutor](ExternalShuffleBlockResolver.md#registerExecutor) when `ExternalBlockHandler` is requested to [handle a RegisterExecutor message](#RegisterExecutor)
-* [removeBlocks](ExternalShuffleBlockResolver.md#removeBlocks) when `ExternalBlockHandler` is requested to [handle a RemoveBlocks message](#RemoveBlocks)
-* [getLocalDirs](ExternalShuffleBlockResolver.md#getLocalDirs) when `ExternalBlockHandler` is requested to [handle a GetLocalDirsForExecutors message](#GetLocalDirsForExecutors)
-* [applicationRemoved](ExternalShuffleBlockResolver.md#applicationRemoved) when `ExternalBlockHandler` is requested to [applicationRemoved](#applicationRemoved)
-* [executorRemoved](ExternalShuffleBlockResolver.md#executorRemoved) when `ExternalBlockHandler` is requested to [executorRemoved](#executorRemoved)
-* [registerExecutor](ExternalShuffleBlockResolver.md#registerExecutor) when `ExternalBlockHandler` is requested to [reregisterExecutor](#reregisterExecutor)
+* 请求 `ExternalBlockHandler` [处理 RegisterExecutor 消息](#RegisterExecutor)时，使用 [registerExecutor](ExternalShuffleBlockResolver.md#registerExecutor)
+* 请求 `ExternalBlockHandler` [处理 RemoveBlocks 消息](#RemoveBlocks)时，使用 [removeBlocks](ExternalShuffleBlockResolver.md#removeBlocks)
+* 请求 `ExternalBlockHandler` [处理 GetLocalDirsForExecutors 消息](#GetLocalDirsForExecutors)时，使用 [getLocalDirs](ExternalShuffleBlockResolver.md#getLocalDirs)
+* 调用 `ExternalBlockHandler` 的 [applicationRemoved](#applicationRemoved) 时，使用 [applicationRemoved](ExternalShuffleBlockResolver.md#applicationRemoved)
+* 调用 `ExternalBlockHandler` 的 [executorRemoved](#executorRemoved) 时，使用 [executorRemoved](ExternalShuffleBlockResolver.md#executorRemoved)
+* 调用 `ExternalBlockHandler` 的 [reregisterExecutor](#reregisterExecutor) 时，使用 [registerExecutor](ExternalShuffleBlockResolver.md#registerExecutor)
 
-`ExternalShuffleBlockResolver` is used for the following:
+`ExternalShuffleBlockResolver` 还用于以下场合：
 
-* [getBlockData](ExternalShuffleBlockResolver.md#getBlockData) and [getRddBlockData](ExternalShuffleBlockResolver.md#getRddBlockData) for `ManagedBufferIterator`
-* [getBlockData](ExternalShuffleBlockResolver.md#getBlockData) and [getContinuousBlocksData](ExternalShuffleBlockResolver.md#getContinuousBlocksData) for `ShuffleManagedBufferIterator`
+* `ManagedBufferIterator` 使用 [getBlockData](ExternalShuffleBlockResolver.md#getBlockData) 和 [getRddBlockData](ExternalShuffleBlockResolver.md#getRddBlockData)
+* `ShuffleManagedBufferIterator` 使用 [getBlockData](ExternalShuffleBlockResolver.md#getBlockData) 和 [getContinuousBlocksData](ExternalShuffleBlockResolver.md#getContinuousBlocksData)
 
-`ExternalShuffleBlockResolver` is [closed](ExternalShuffleBlockResolver.md#registerExecutor) when is [ExternalBlockHandler](#close).
+关闭 [ExternalBlockHandler](#close) 时，会[关闭](ExternalShuffleBlockResolver.md#registerExecutor) `ExternalShuffleBlockResolver`。
 
-## <span id="registeredExecutorFile"> Registered Executors File
+## <span id="registeredExecutorFile"> 已注册 Executor 信息文件 { #registered-executors-file }
 
-`ExternalBlockHandler` can be given a Java's [File]({{ java.api }}/java/io/File.html) (or `null`) to be [created](#creating-instance).
+[创建](#creating-instance) `ExternalBlockHandler` 时，可以传入一个 Java [File]({{ java.api }}/java/io/File.html) 对象（或 `null`）。
 
-This file is simply to create an [ExternalShuffleBlockResolver](#blockManager).
+这个文件只用于创建 [ExternalShuffleBlockResolver](#blockManager)。
 
-## <span id="receive"><span id="handleMessage"><span id="messages"> Messages
+## <span id="receive"><span id="handleMessage"><span id="messages"> 消息 { #messages }
 
-### <span id="FetchShuffleBlocks"> FetchShuffleBlocks
+### <span id="FetchShuffleBlocks"> FetchShuffleBlocks { #fetchshuffleblocks }
 
-Request to read a set of blocks
+读取一组数据块的请求
 
-"Posted" (created) when:
+以下情况会“发送”（创建）这条消息：
 
-* `OneForOneBlockFetcher` is requested to [createFetchShuffleBlocksMsg](../storage/OneForOneBlockFetcher.md#createFetchShuffleBlocksMsg)
+* 调用 `OneForOneBlockFetcher` 的 [createFetchShuffleBlocksMsg](../storage/OneForOneBlockFetcher.md#createFetchShuffleBlocksMsg) 时
 
-When received, `ExternalBlockHandler` requests the [OneForOneStreamManager](#streamManager) to `registerStream` (with a `ShuffleManagedBufferIterator`).
+收到这条消息时，`ExternalBlockHandler` 请求 [OneForOneStreamManager](#streamManager) 执行 `registerStream`（传入一个 `ShuffleManagedBufferIterator`）。
 
-`ExternalBlockHandler` prints out the following TRACE message to the logs:
+`ExternalBlockHandler` 会记录如下 TRACE 日志：
 
 ```text
 Registered streamId [streamId] with [numBlockIds] buffers for client [clientId] from host [remoteAddress]
 ```
 
-In the end, `ExternalBlockHandler` responds with a `StreamHandle` (of `streamId` and `numBlockIds`).
+最后，`ExternalBlockHandler` 以一个 `StreamHandle`（包含 `streamId` 和 `numBlockIds`）作为响应。
 
-### <span id="GetLocalDirsForExecutors"> GetLocalDirsForExecutors
+### <span id="GetLocalDirsForExecutors"> GetLocalDirsForExecutors { #getlocaldirsforexecutors }
 
-### <span id="OpenBlocks"> OpenBlocks
+### <span id="OpenBlocks"> OpenBlocks { #openblocks }
 
 !!! note
-    For backward compatibility and like [FetchShuffleBlocks](#FetchShuffleBlocks).
+    用于向后兼容，作用类似 [FetchShuffleBlocks](#FetchShuffleBlocks)。
 
-### <span id="RegisterExecutor"> RegisterExecutor
+### <span id="RegisterExecutor"> RegisterExecutor { #registerexecutor }
 
-### <span id="RemoveBlocks"> RemoveBlocks
+### <span id="RemoveBlocks"> RemoveBlocks { #removeblocks }
 
-## <span id="metrics"> ShuffleMetrics
+## <span id="metrics"> ShuffleMetrics { #shufflemetrics }
 
-## <span id="executorRemoved"> Executor Removed Notification
+## <span id="executorRemoved"> Executor 移除通知 { #executor-removed-notification }
 
 ```java
 void executorRemoved(
@@ -91,13 +91,13 @@ void executorRemoved(
   String appId)
 ```
 
-`executorRemoved` requests the [ExternalShuffleBlockResolver](#blockManager) to [executorRemoved](ExternalShuffleBlockResolver.md#executorRemoved).
+`executorRemoved` 调用 [ExternalShuffleBlockResolver](#blockManager) 的 [executorRemoved](ExternalShuffleBlockResolver.md#executorRemoved)。
 
-`executorRemoved` is used when:
+以下情况会使用 `executorRemoved`：
 
-* `ExternalShuffleService` is requested to [executorRemoved](ExternalShuffleService.md#executorRemoved)
+* 调用 `ExternalShuffleService` 的 [executorRemoved](ExternalShuffleService.md#executorRemoved) 时
 
-## <span id="applicationRemoved"> Application Finished Notification
+## <span id="applicationRemoved"> 应用程序结束通知 { #application-finished-notification }
 
 ```java
 void applicationRemoved(
@@ -105,21 +105,21 @@ void applicationRemoved(
   boolean cleanupLocalDirs)
 ```
 
-`applicationRemoved` requests the [ExternalShuffleBlockResolver](#blockManager) to [applicationRemoved](ExternalShuffleBlockResolver.md#applicationRemoved).
+`applicationRemoved` 调用 [ExternalShuffleBlockResolver](#blockManager) 的 [applicationRemoved](ExternalShuffleBlockResolver.md#applicationRemoved)。
 
-`applicationRemoved` is used when:
+以下情况会使用 `applicationRemoved`：
 
-* `ExternalShuffleService` is requested to [applicationRemoved](ExternalShuffleService.md#applicationRemoved)
-* `YarnShuffleService` (Spark on YARN) is requested to `stopApplication`
+* 调用 `ExternalShuffleService` 的 [applicationRemoved](ExternalShuffleService.md#applicationRemoved) 时
+* 调用 `YarnShuffleService`（Spark on YARN）的 `stopApplication` 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.network.shuffle.ExternalBlockHandler` logger to see what happens inside.
+为 `org.apache.spark.network.shuffle.ExternalBlockHandler` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.network.shuffle.ExternalBlockHandler=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

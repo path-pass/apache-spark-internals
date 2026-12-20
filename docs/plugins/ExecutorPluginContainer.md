@@ -1,43 +1,43 @@
-# ExecutorPluginContainer
+# ExecutorPluginContainer { #executorplugincontainer }
 
-`ExecutorPluginContainer` is a [PluginContainer](PluginContainer.md) for [Executor](../executor/Executor.md#plugins)s.
+`ExecutorPluginContainer` 是供 [Executor](../executor/Executor.md#plugins) 使用的 [PluginContainer](PluginContainer.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExecutorPluginContainer` takes the following to be created:
+创建 `ExecutorPluginContainer` 需要以下参数：
 
 * <span id="env"> [SparkEnv](../SparkEnv.md)
-* <span id="resources"> Resources (`Map[String, ResourceInformation]`)
-* <span id="plugins"> [SparkPlugin](SparkPlugin.md)s
+* <span id="resources"> 资源（`Map[String, ResourceInformation]`）
+* <span id="plugins"> [SparkPlugin](SparkPlugin.md)
 
-`ExecutorPluginContainer` is created when:
+以下情况会创建 `ExecutorPluginContainer`：
 
-* `PluginContainer` utility is used to [create a PluginContainer](PluginContainer.md#apply) (for [Executor](../executor/Executor.md#plugins)s)
+* 使用 `PluginContainer` 工具为 [Executor](../executor/Executor.md#plugins) [创建 PluginContainer](PluginContainer.md#apply) 时
 
-## <span id="executorPlugins"> ExecutorPlugins
+## <span id="executorPlugins"> ExecutorPlugins { #executorplugins }
 
-`ExecutorPluginContainer` [initializes](#initialization) `executorPlugins` internal registry of [ExecutorPlugin](ExecutorPlugin.md)s when [created](#creating-instance).
+`ExecutorPluginContainer` 在[创建](#creating-instance)时[初始化](#initialization)内部注册表 `executorPlugins`，其中保存 [ExecutorPlugin](ExecutorPlugin.md)。
 
-### Initialization
+### 初始化 { #initialization }
 
-`executorPlugins` finds all the configuration properties with `spark.plugins.internal.conf.` prefix (in the [SparkConf](../SparkEnv.md#conf)) for extra configuration of every [ExecutorPlugin](SparkPlugin.md#executorPlugin) of the given [SparkPlugin](#plugins)s.
+`executorPlugins` 在 [SparkConf](../SparkEnv.md#conf) 中查找所有带 `spark.plugins.internal.conf.` 前缀的配置属性，作为给定 [SparkPlugin](#plugins) 中每个 [ExecutorPlugin](SparkPlugin.md#executorPlugin) 的额外配置。
 
-For every `SparkPlugin` (in the given [SparkPlugin](#plugins)s) that defines an [ExecutorPlugin](SparkPlugin.md#executorPlugin), `executorPlugins` creates a [PluginContextImpl](PluginContextImpl.md), requests the `ExecutorPlugin` to [init](ExecutorPlugin.md#init) (with the `PluginContextImpl` and the extra configuration) and the `PluginContextImpl` to [registerMetrics](PluginContextImpl.md#registerMetrics).
+对于给定的各个 [SparkPlugin](#plugins)，如果某个 `SparkPlugin` 定义了 [ExecutorPlugin](SparkPlugin.md#executorPlugin)，`executorPlugins` 就会创建一个 [PluginContextImpl](PluginContextImpl.md)，然后调用 `ExecutorPlugin` 的 [init](ExecutorPlugin.md#init)，传入该 `PluginContextImpl` 和额外配置，最后调用 `PluginContextImpl` 的 [registerMetrics](PluginContextImpl.md#registerMetrics)。
 
-In the end, `executorPlugins` prints out the following INFO message to the logs (for every `ExecutorPlugin`):
+最后，`executorPlugins` 会为每个 `ExecutorPlugin` 记录如下 INFO 日志：
 
 ```text
 Initialized executor component for plugin [name].
 ```
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.internal.plugin.ExecutorPluginContainer` logger to see what happens inside.
+为 `org.apache.spark.internal.plugin.ExecutorPluginContainer` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.internal.plugin.ExecutorPluginContainer=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

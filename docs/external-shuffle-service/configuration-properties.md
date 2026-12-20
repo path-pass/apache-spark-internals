@@ -1,58 +1,58 @@
-# Spark Configuration Properties of External Shuffle Service
+# 外部 Shuffle 服务的 Spark 配置属性 { #spark-configuration-properties-of-external-shuffle-service }
 
-The following are configuration properties of [External Shuffle Service](index.md).
+以下是[外部 Shuffle 服务](index.md)的配置属性。
 
-## <span id="spark.shuffle.service.db.enabled"><span id="SHUFFLE_SERVICE_DB_ENABLED"> spark.shuffle.service.db.enabled
+## <span id="spark.shuffle.service.db.enabled"><span id="SHUFFLE_SERVICE_DB_ENABLED"> spark.shuffle.service.db.enabled { #sparkshuffleservicedbenabled }
 
-Whether to use db in [ExternalShuffleService](ExternalShuffleService.md). Note that this only affects standalone mode.
+[ExternalShuffleService](ExternalShuffleService.md) 是否使用数据库。注意，这只影响 standalone 模式。
 
-Default: `true`
+默认值：`true`
 
-Used when:
+以下情况会使用：
 
-* `ExternalShuffleService` is requested for an [ExternalBlockHandler](ExternalShuffleService.md#newShuffleBlockHandler)
-* `Worker` ([Spark Standalone]({{ book.spark_standalone }}/Worker)) is requested to handle a `WorkDirCleanup` message
+* 从 `ExternalShuffleService` 获取 [ExternalBlockHandler](ExternalShuffleService.md#newShuffleBlockHandler) 时
+* 请求 `Worker`（[Spark Standalone]({{ book.spark_standalone }}/Worker)）处理 `WorkDirCleanup` 消息时
 
-## <span id="spark.shuffle.service.enabled"><span id="SHUFFLE_SERVICE_ENABLED"> spark.shuffle.service.enabled
+## <span id="spark.shuffle.service.enabled"><span id="SHUFFLE_SERVICE_ENABLED"> spark.shuffle.service.enabled { #sparkshuffleserviceenabled }
 
-Controls whether to use the [External Shuffle Service](ExternalShuffleService.md)
+控制是否使用[外部 Shuffle 服务](ExternalShuffleService.md)
 
-Default: `false`
+默认值：`false`
 
 !!! note
-    `LocalSparkCluster` turns this property off explicitly when started.
+    `LocalSparkCluster` 启动时会显式关闭这个属性。
 
-Used when:
+以下情况会使用：
 
-* `BlacklistTracker` is requested to [updateBlacklistForFetchFailure](../scheduler/BlacklistTracker.md#updateBlacklistForFetchFailure)
-* `ExecutorMonitor` is created
-* `ExecutorAllocationManager` is requested to [validateSettings](../dynamic-allocation/ExecutorAllocationManager.md#validateSettings)
-* `SparkEnv` utility is requested to [create a "base" SparkEnv](../SparkEnv.md#create)
-* `ExternalShuffleService` is [created](ExternalShuffleService.md#enabled) and [started](ExternalShuffleService.md#main)
-* `Worker` (Spark Standalone) is requested to handle a `WorkDirCleanup` message or started
-* `ExecutorRunnable` (Spark on YARN) is requested to `startContainer`
+* 调用 `BlacklistTracker` 的 [updateBlacklistForFetchFailure](../scheduler/BlacklistTracker.md#updateBlacklistForFetchFailure) 时
+* 创建 `ExecutorMonitor` 时
+* 调用 `ExecutorAllocationManager` 的 [validateSettings](../dynamic-allocation/ExecutorAllocationManager.md#validateSettings) 时
+* 使用 `SparkEnv` 工具[创建“基础” SparkEnv](../SparkEnv.md#create) 时
+* [创建](ExternalShuffleService.md#enabled)和[启动](ExternalShuffleService.md#main) `ExternalShuffleService` 时
+* 请求 `Worker`（Spark Standalone）处理 `WorkDirCleanup` 消息，或启动 `Worker` 时
+* 调用 `ExecutorRunnable`（Spark on YARN）的 `startContainer` 时
 
-## <span id="spark.shuffle.service.fetch.rdd.enabled"><span id="SHUFFLE_SERVICE_FETCH_RDD_ENABLED"> spark.shuffle.service.fetch.rdd.enabled
+## <span id="spark.shuffle.service.fetch.rdd.enabled"><span id="SHUFFLE_SERVICE_FETCH_RDD_ENABLED"> spark.shuffle.service.fetch.rdd.enabled { #sparkshuffleservicefetchrddenabled }
 
-Enables [ExternalShuffleService](ExternalShuffleService.md) for fetching disk persisted RDD blocks.
+启用后，可以通过 [ExternalShuffleService](ExternalShuffleService.md) 拉取持久化到磁盘的 RDD 数据块。
 
-When enabled with [Dynamic Resource Allocation](../dynamic-allocation/index.md) executors having only disk persisted blocks are considered idle after [spark.dynamicAllocation.executorIdleTimeout](../dynamic-allocation/configuration-properties.md#spark.dynamicAllocation.executorIdleTimeout) and will be released accordingly.
+同时启用此选项和[动态资源分配](../dynamic-allocation/index.md)时，经过 [spark.dynamicAllocation.executorIdleTimeout](../dynamic-allocation/configuration-properties.md#spark.dynamicAllocation.executorIdleTimeout) 指定的时长后，Spark 会将仅持有磁盘持久化数据块的 executor 视为空闲并将其释放。
 
-Default: `false`
+默认值：`false`
 
-Used when:
+以下情况会使用：
 
-* `ExternalShuffleBlockResolver` is [created](ExternalShuffleBlockResolver.md#rddFetchEnabled)
-* `SparkEnv` utility is requested to [create a "base" SparkEnv](../SparkEnv.md#create)
-* `ExecutorMonitor` is [created](../dynamic-allocation/ExecutorMonitor.md#fetchFromShuffleSvcEnabled)
+* [创建](ExternalShuffleBlockResolver.md#rddFetchEnabled) `ExternalShuffleBlockResolver` 时
+* 使用 `SparkEnv` 工具[创建“基础” SparkEnv](../SparkEnv.md#create) 时
+* [创建](../dynamic-allocation/ExecutorMonitor.md#fetchFromShuffleSvcEnabled) `ExecutorMonitor` 时
 
-## <span id="spark.shuffle.service.port"><span id="SHUFFLE_SERVICE_PORT"> spark.shuffle.service.port
+## <span id="spark.shuffle.service.port"><span id="SHUFFLE_SERVICE_PORT"> spark.shuffle.service.port { #sparkshuffleserviceport }
 
-Port of the [external shuffle service](ExternalShuffleService.md)
+[外部 shuffle 服务](ExternalShuffleService.md)的端口
 
-Default: `7337`
+默认值：`7337`
 
-Used when:
+以下情况会使用：
 
-* `ExternalShuffleService` is [created](ExternalShuffleService.md#port)
-* `StorageUtils` utility is requested for the [port of an external shuffle service](../storage/StorageUtils.md#externalShuffleServicePort)
+* [创建](ExternalShuffleService.md#port) `ExternalShuffleService` 时
+* 从 `StorageUtils` 工具获取[外部 shuffle 服务的端口](../storage/StorageUtils.md#externalShuffleServicePort)时

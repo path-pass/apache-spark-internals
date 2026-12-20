@@ -1,38 +1,38 @@
-# DriverPluginContainer
+# DriverPluginContainer { #driverplugincontainer }
 
-`DriverPluginContainer` is a [PluginContainer](PluginContainer.md).
+`DriverPluginContainer` 是一个 [PluginContainer](PluginContainer.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`DriverPluginContainer` takes the following to be created:
+创建 `DriverPluginContainer` 需要以下参数：
 
 * <span id="sc"> [SparkContext](../SparkContext.md)
-* <span id="resources"> Resources (`Map[String, ResourceInformation]`)
-* <span id="plugins"> [SparkPlugin](SparkPlugin.md)s
+* <span id="resources"> 资源（`Map[String, ResourceInformation]`）
+* <span id="plugins"> [SparkPlugin](SparkPlugin.md)
 
-`DriverPluginContainer` is created when:
+以下情况会创建 `DriverPluginContainer`：
 
-* `PluginContainer` utility is used for a [PluginContainer](PluginContainer.md#apply) (at [SparkContext](../SparkContext-creating-instance-internals.md#PluginContainer) startup)
+* 使用 `PluginContainer` 工具获取 [PluginContainer](PluginContainer.md#apply) 时（[SparkContext](../SparkContext-creating-instance-internals.md#PluginContainer) 启动时）
 
-## <span id="registerMetrics"> Registering Metrics
+## <span id="registerMetrics"> 注册指标 { #registering-metrics }
 
 ```scala
 registerMetrics(
   appId: String): Unit
 ```
 
-`registerMetrics` is part of the [PluginContainer](PluginContainer.md#registerMetrics) abstraction.
+`registerMetrics` 是 [PluginContainer](PluginContainer.md#registerMetrics) 抽象的一部分。
 
-For every [driver plugin](#driverPlugins), `registerMetrics` requests it to [register metrics](DriverPlugin.md#registerMetrics) and the associated [PluginContextImpl](PluginContextImpl.md) for the [same](PluginContextImpl.md#registerMetrics).
+对于每个 [driver 插件](#driverPlugins)，`registerMetrics` 都会请求该插件[注册指标](DriverPlugin.md#registerMetrics)，并请求与之关联的 [PluginContextImpl](PluginContextImpl.md) 也[注册指标](PluginContextImpl.md#registerMetrics)。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.internal.plugin.DriverPluginContainer` logger to see what happens inside.
+为 `org.apache.spark.internal.plugin.DriverPluginContainer` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.internal.plugin.DriverPluginContainer=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

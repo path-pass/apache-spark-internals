@@ -1,33 +1,33 @@
-# Spark Logging
+# Spark 日志 { #spark-logging }
 
-Apache Spark uses [Apache Log4j 2](https://logging.apache.org/log4j/2.x/index.html) for logging.
+Apache Spark 使用 [Apache Log4j 2](https://logging.apache.org/log4j/2.x/index.html) 记录日志。
 
-## conf/log4j2.properties
+## conf/log4j2.properties { #conflog4j2properties }
 
-The default logging for Spark applications is in `conf/log4j2.properties`.
+Spark 应用程序的默认日志配置位于 `conf/log4j2.properties`。
 
-Use `conf/log4j2.properties.template` as a starting point.
+可以从 `conf/log4j2.properties.template` 这个模板开始配置。
 
-## <span id="levels"> Logging Levels
+## <span id="levels"> 日志级别 { #logging-levels }
 
-The valid logging levels are [log4j's Levels](https://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/Level.html) (from most specific to least):
+有效的日志级别就是 [log4j 的 Level](https://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/Level.html)（从最严格到最宽松）：
 
-Name | Description
+名称 | 说明
 -----|-------------
- `OFF` | No events will be logged
- `FATAL` | A fatal event that will prevent the application from continuing
- `ERROR` | An error in the application, possibly recoverable
- `WARN` | An event that might possible lead to an error
- `INFO` | An event for informational purposes
- `DEBUG` | A general debugging event
- `TRACE` | A fine-grained debug message, typically capturing the flow through the application
- `ALL` | All events should be logged
+ `OFF` | 不记录任何事件
+ `FATAL` | 致命事件，会导致应用程序无法继续运行
+ `ERROR` | 应用程序中的错误，有可能恢复
+ `WARN` | 可能导致错误的事件
+ `INFO` | 用于提供信息的事件
+ `DEBUG` | 一般性的调试事件
+ `TRACE` | 细粒度的调试消息，通常用于记录应用程序的执行流程
+ `ALL` | 记录所有事件
 
-The names of the logging levels are case-insensitive.
+日志级别的名称不区分大小写。
 
-## Turn Logging Off
+## 关闭日志 { #turn-logging-off }
 
-The following sample `conf/log4j2.properties` turns all logging of Apache Spark (and Apache Hadoop) off.
+下面这个 `conf/log4j2.properties` 示例会关闭 Apache Spark（以及 Apache Hadoop）的所有日志。
 
 ```text
 # Set to debug or trace if log4j initialization fails
@@ -53,13 +53,13 @@ logger.hadoop.name = org.apache.hadoop
 logger.hadoop.level = off
 ```
 
-## <span id="setting-default-log-level"> Setting Default Log Level Programatically
+## <span id="setting-default-log-level"> 以编程方式设置默认日志级别 { #setting-default-log-level-programatically }
 
-[Setting Default Log Level Programatically](SparkContext.md#setting-default-log-level)
+[以编程方式设置默认日志级别](SparkContext.md#setting-default-log-level)
 
-## <span id="setting-log-levels-applications"> Setting Log Levels in Spark Applications
+## <span id="setting-log-levels-applications"> 在 Spark 应用程序中设置日志级别 { #setting-log-levels-in-spark-applications }
 
-In standalone Spark applications or while in [Spark Shell](tools/spark-shell.md) session, use the following:
+在独立的 Spark 应用程序中，或在 [Spark Shell](tools/spark-shell.md) 会话里，使用以下代码：
 
 ```text
 import org.apache.log4j.{Level, Logger}

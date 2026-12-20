@@ -3,28 +3,28 @@ tags:
   - DeveloperApi
 ---
 
-# SparkPlugin
+# SparkPlugin { #sparkplugin }
 
-`SparkPlugin` is an [abstraction](#contract) of custom extensions for Spark applications.
+`SparkPlugin` 是对 Spark 应用程序自定义扩展的[抽象](#contract)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="driverPlugin"> Driver-side Component
+### <span id="driverPlugin"> Driver 端组件 { #driver-side-component }
 
 ```java
 DriverPlugin driverPlugin()
 ```
 
-Used when:
+以下情况会使用：
 
-* `DriverPluginContainer` is [created](DriverPluginContainer.md#driverPlugins)
+* [创建](DriverPluginContainer.md#driverPlugins) `DriverPluginContainer` 时
 
-### <span id="executorPlugin"> Executor-side Component
+### <span id="executorPlugin"> Executor 端组件 { #executor-side-component }
 
 ```java
 ExecutorPlugin executorPlugin()
 ```
 
-Used when:
+以下情况会使用：
 
-* `ExecutorPluginContainer` is [created](ExecutorPluginContainer.md#executorPlugins)
+* [创建](ExecutorPluginContainer.md#executorPlugins) `ExecutorPluginContainer` 时
