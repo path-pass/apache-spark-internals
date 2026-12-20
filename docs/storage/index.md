@@ -1,3 +1,3 @@
-# Storage System
+# 存储系统 { #storage-system }
 
-**Storage System** is a core component of Apache Spark that uses [BlockManager](BlockManager.md) to manage blocks in [memory](MemoryStore.md) and on [disk](DiskStore.md) (based on [StorageLevel](StorageLevel.md)).
+**存储系统** 是 Apache Spark 的核心组件，它使用 [BlockManager](BlockManager.md)，根据 [StorageLevel](StorageLevel.md) 管理[内存](MemoryStore.md)中和[磁盘](DiskStore.md)上的数据块。

@@ -1,49 +1,49 @@
-# BlockInfo
+# BlockInfo { #blockinfo }
 
-`BlockInfo` is a metadata of [data block](BlockId.md)s (stored in [MemoryStore](MemoryStore.md) or [DiskStore](DiskStore.md)).
+`BlockInfo` 是存储在 [MemoryStore](MemoryStore.md) 或 [DiskStore](DiskStore.md) 中的[数据块](BlockId.md)的元数据。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`BlockInfo` takes the following to be created:
+创建 `BlockInfo` 需要以下参数：
 
 * <span id="level"> [StorageLevel](StorageLevel.md)
 * <span id="classTag"> `ClassTag` ([Scala]({{ scala.api }}/scala/reflect/ClassTag.html))
-* <span id="tellMaster"> `tellMaster` flag
+* <span id="tellMaster"> `tellMaster` 标志
 
-`BlockInfo` is created when:
+以下情况会创建 `BlockInfo`：
 
-* `BlockManager` is requested to [doPut](BlockManager.md#doPut)
+* 调用 `BlockManager` 的 [doPut](BlockManager.md#doPut) 时
 
-## <span id="size"><span id="_size"> Block Size
+## <span id="size"><span id="_size"> 数据块大小 { #block-size }
 
-`BlockInfo` knows the size of the block (in bytes).
+`BlockInfo` 记录数据块的大小，单位为字节。
 
-The size is `0` by default and changes when:
+该大小默认为 `0`，在以下情况下会改变：
 
-* `BlockStoreUpdater` is requested to [save](BlockStoreUpdater.md#save)
-* `BlockManager` is requested to [doPutIterator](BlockManager.md#doPutIterator)
+* 调用 `BlockStoreUpdater` 的 [save](BlockStoreUpdater.md#save) 时
+* 调用 `BlockManager` 的 [doPutIterator](BlockManager.md#doPutIterator) 时
 
-## <span id="readerCount"> Reader Count
+## <span id="readerCount"> 读者计数 { #reader-count }
 
-`readerCount` is the number of times that this block has been locked for reading
+`readerCount` 表示该数据块当前持有的读锁数量
 
-`readerCount` is `0` by default.
+`readerCount` 默认为 `0`。
 
-`readerCount` changes back to `0` when:
+以下情况下 `readerCount` 会重置为 `0`：
 
-* `BlockInfoManager` is requested to [remove a block](BlockInfoManager.md#removeBlock) and [clear](BlockInfoManager.md#clear)
+* 请求 `BlockInfoManager` [移除数据块](BlockInfoManager.md#removeBlock)以及调用其 [clear](BlockInfoManager.md#clear) 时
 
-`readerCount` is incremented when a [read lock is acquired](BlockInfoManager.md#lockForReading) and decreases when the following happens:
+[获取读锁](BlockInfoManager.md#lockForReading)时 `readerCount` 加一，在以下情况下减少：
 
-* `BlockInfoManager` is requested to [release a lock](BlockInfoManager.md#unlock) and [releaseAllLocksForTask](BlockInfoManager.md#releaseAllLocksForTask)
+* 请求 `BlockInfoManager` [释放锁](BlockInfoManager.md#unlock)和调用其 [releaseAllLocksForTask](BlockInfoManager.md#releaseAllLocksForTask) 时
 
-## <span id="writerTask"><span id="NO_WRITER"> Writer Task
+## <span id="writerTask"><span id="NO_WRITER"> 写者任务 { #writer-task }
 
-`writerTask` attribute is the task ID that owns the [write lock for the block](BlockInfoManager.md#lockForWriting) or the following:
+属性 `writerTask` 是持有[该数据块写锁](BlockInfoManager.md#lockForWriting)的任务 ID，或者是以下值之一：
 
-* <span id="NO_WRITER"> `-1` for no writers and hence no write lock in use
-* <span id="NON_TASK_WRITER"> `-1024` for non-task threads (by a driver thread or by unit test code)
+* <span id="NO_WRITER"> `-1`：没有写者，因此没有线程持有写锁
+* <span id="NON_TASK_WRITER"> `-1024`：由非任务线程持有写锁，例如由 driver 线程或单元测试代码获取写锁
 
-`writerTask` is assigned a task ID when:
+以下情况下会将任务 ID 赋给 `writerTask`：
 
-* `BlockInfoManager` is requested to [lockForWriting](BlockInfoManager.md#lockForWriting), [unlock](#unlock), [releaseAllLocksForTask](#releaseAllLocksForTask), [removeBlock](#removeBlock), [clear](#clear)
+* 调用 `BlockInfoManager` 的 [lockForWriting](BlockInfoManager.md#lockForWriting)、[unlock](#unlock)、[releaseAllLocksForTask](#releaseAllLocksForTask)、[removeBlock](#removeBlock)、[clear](#clear) 时

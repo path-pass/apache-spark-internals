@@ -1,10 +1,10 @@
-# BlockEvictionHandler
+# BlockEvictionHandler { #blockevictionhandler }
 
-`BlockEvictionHandler` is an [abstraction](#contract) of [block eviction handlers](#implementations) that can [drop blocks from memory](#dropFromMemory).
+`BlockEvictionHandler` 是[数据块驱逐处理器](#implementations)的[抽象](#contract)，这些处理器可以[从内存中删除数据块](#dropFromMemory)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="dropFromMemory"> Dropping Block from Memory
+### <span id="dropFromMemory"> 从内存中删除数据块 { #dropping-block-from-memory }
 
 ```scala
 dropFromMemory[T: ClassTag](
@@ -12,10 +12,10 @@ dropFromMemory[T: ClassTag](
   data: () => Either[Array[T], ChunkedByteBuffer]): StorageLevel
 ```
 
-Used when:
+以下情况会使用：
 
-* `MemoryStore` is requested to [evict blocks](MemoryStore.md#evictBlocksToFreeSpace)
+* 请求 `MemoryStore` [驱逐数据块](MemoryStore.md#evictBlocksToFreeSpace)时
 
-## Implementations
+## 实现 { #implementations }
 
 * [BlockManager](BlockManager.md)

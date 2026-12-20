@@ -109,6 +109,11 @@ def fix_parens(line: str) -> str:
     for m in re.finditer(r"`+[^`]*`+", line):
         for k in range(m.start(), m.end()):
             code[k] = True
+    # 纯英文的链接文字（如 JIRA 标题原文）照原样保留,不改括号
+    for m in re.finditer(r"\[([^\[\]]*)\]\(", line):
+        if not re.search(rf"[{CJK}]", m.group(1)):
+            for k in range(m.start(), m.end() - 1):
+                code[k] = True
     chars, stack = list(line), []
     has_cjk = bool(re.search(rf"[{CJK}]", re.sub(r"`+[^`]*`+", "", line)))
     is_cjk = lambda c: bool(re.match(rf"[{CJK}\u3000-\u303f\uff01-\uff60]", c))
@@ -176,6 +181,7 @@ def process(src: str) -> str:
 
 def selfcheck():
     assert process("是一个**框架**,带有") == "是一个 **框架**，带有"
+    assert process("由 [SPARK-1 Foo (Bar)](u) 引入") == "由 [SPARK-1 Foo (Bar)](u) 引入"
     assert process("驱动(driver)和 `a,b` 以及 [x](y.md#a,b)") == "驱动（driver）和 `a,b` 以及 [x](y.md#a,b)"
     assert process("见 https://a.b/c_d[少即是多]。") == "见 [少即是多](https://a.b/c_d)。"
     assert process("使用 ++https://a.b/x#c-d-++[S.load] 方法") == "使用 [S.load](https://a.b/x#c-d-) 方法"

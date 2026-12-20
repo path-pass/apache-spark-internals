@@ -1,3 +1,3 @@
-# BlockManagerId
+# BlockManagerId { #blockmanagerid }
 
-BlockManagerId is a unique identifier (_address_) of a [BlockManager](BlockManager.md).
+BlockManagerId 是 [BlockManager](BlockManager.md) 的唯一标识符，即 _地址_。

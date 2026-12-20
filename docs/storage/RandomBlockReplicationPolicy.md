@@ -1,3 +1,3 @@
-# RandomBlockReplicationPolicy
+# RandomBlockReplicationPolicy { #randomblockreplicationpolicy }
 
-`RandomBlockReplicationPolicy` is...FIXME
+`RandomBlockReplicationPolicy` 是……FIXME

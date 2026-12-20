@@ -1,26 +1,26 @@
-# ShuffleFetchCompletionListener
+# ShuffleFetchCompletionListener { #shufflefetchcompletionlistener }
 
-`ShuffleFetchCompletionListener` is a [TaskCompletionListener](../TaskCompletionListener.md) (that [ShuffleBlockFetcherIterator](#data) uses to [clean up](ShuffleBlockFetcherIterator.md#cleanup) after the owning task is completed).
+`ShuffleFetchCompletionListener` 是一种 [TaskCompletionListener](../TaskCompletionListener.md)，[ShuffleBlockFetcherIterator](#data) 用它在所属任务完成后进行[清理](ShuffleBlockFetcherIterator.md#cleanup)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ShuffleFetchCompletionListener` takes the following to be created:
+创建 `ShuffleFetchCompletionListener` 需要以下参数：
 
 * <span id="data"> [ShuffleBlockFetcherIterator](ShuffleBlockFetcherIterator.md)
 
-`ShuffleFetchCompletionListener` is created when:
+以下情况会创建 `ShuffleFetchCompletionListener`：
 
-* `ShuffleBlockFetcherIterator` is [created](ShuffleBlockFetcherIterator.md#onCompleteCallback)
+* [创建](ShuffleBlockFetcherIterator.md#onCompleteCallback) `ShuffleBlockFetcherIterator` 时
 
-## <span id="onTaskCompletion"><span id="onComplete"> onTaskCompletion
+## <span id="onTaskCompletion"><span id="onComplete"> onTaskCompletion { #ontaskcompletion }
 
 ```scala
 onTaskCompletion(
   context: TaskContext): Unit
 ```
 
-`onTaskCompletion` is part of the [TaskCompletionListener](../TaskCompletionListener.md#onTaskCompletion) abstraction.
+`onTaskCompletion` 是 [TaskCompletionListener](../TaskCompletionListener.md#onTaskCompletion) 抽象的一部分。
 
-`onTaskCompletion` requests the [ShuffleBlockFetcherIterator](#data) (if available) to [cleanup](ShuffleBlockFetcherIterator.md#cleanup).
+如果 [ShuffleBlockFetcherIterator](#data) 可用，`onTaskCompletion` 会调用它的 [cleanup](ShuffleBlockFetcherIterator.md#cleanup)。
 
-In the end, `onTaskCompletion` nulls out the reference to the [ShuffleBlockFetcherIterator](#data) (to make it available for garbage collection).
+最后，`onTaskCompletion` 把对 [ShuffleBlockFetcherIterator](#data) 的引用置为 null，使其可以被垃圾回收。

@@ -1,3 +1,3 @@
 = BlockManagerInfo
 
-*BlockManagerInfo* is...FIXME
+*BlockManagerInfo* 是……FIXME

@@ -1,15 +1,15 @@
-# StorageUtils
+# StorageUtils { #storageutils }
 
-## <span id="externalShuffleServicePort"> Port of External Shuffle Service
+## <span id="externalShuffleServicePort"> 外部 Shuffle 服务的端口 { #port-of-external-shuffle-service }
 
 ```scala
 externalShuffleServicePort(
   conf: SparkConf): Int
 ```
 
-`externalShuffleServicePort`...FIXME
+`externalShuffleServicePort`……FIXME
 
-`externalShuffleServicePort` is used when:
+以下情况会使用 `externalShuffleServicePort`：
 
-* `BlockManager` is [created](BlockManager.md#externalShuffleServicePort)
-* `BlockManagerMasterEndpoint` is [created](BlockManagerMasterEndpoint.md#externalShuffleServicePort)
+* [创建](BlockManager.md#externalShuffleServicePort) `BlockManager` 时
+* [创建](BlockManagerMasterEndpoint.md#externalShuffleServicePort) `BlockManagerMasterEndpoint` 时

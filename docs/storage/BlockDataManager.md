@@ -1,16 +1,16 @@
-# BlockDataManager
+# BlockDataManager { #blockdatamanager }
 
-`BlockDataManager` is an [abstraction](#contract) of [block data managers](#implementations) that manage storage for blocks of data (aka _block storage management API_).
+`BlockDataManager` 是[数据块存储管理器](#implementations)的[抽象](#contract)，这些管理器负责管理数据块的存储，又称 _数据块存储管理 API_。
 
-`BlockDataManager` uses [BlockId](BlockId.md) to uniquely identify blocks of data and `ManagedBuffer` to represent them.
+`BlockDataManager` 使用 [BlockId](BlockId.md) 唯一标识数据块，并用 `ManagedBuffer` 表示数据块。
 
-`BlockDataManager` is used to initialize a [BlockTransferService](BlockTransferService.md#init).
+初始化 [BlockTransferService](BlockTransferService.md#init) 时会使用 `BlockDataManager`。
 
-`BlockDataManager` is used to create a [NettyBlockRpcServer](NettyBlockRpcServer.md).
+创建 [NettyBlockRpcServer](NettyBlockRpcServer.md) 时会使用 `BlockDataManager`。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="diagnoseShuffleBlockCorruption"> diagnoseShuffleBlockCorruption
+### <span id="diagnoseShuffleBlockCorruption"> diagnoseShuffleBlockCorruption { #diagnoseshuffleblockcorruption }
 
 ```scala
 diagnoseShuffleBlockCorruption(
@@ -19,7 +19,7 @@ diagnoseShuffleBlockCorruption(
   algorithm: String): Cause
 ```
 
-### <span id="getHostLocalShuffleData"> getHostLocalShuffleData
+### <span id="getHostLocalShuffleData"> getHostLocalShuffleData { #gethostlocalshuffledata }
 
 ```scala
 getHostLocalShuffleData(
@@ -27,32 +27,32 @@ getHostLocalShuffleData(
   dirs: Array[String]): ManagedBuffer
 ```
 
-Used when:
+以下情况会使用：
 
-* `ShuffleBlockFetcherIterator` is requested to [fetchHostLocalBlock](ShuffleBlockFetcherIterator.md#fetchHostLocalBlock)
+* 调用 `ShuffleBlockFetcherIterator` 的 [fetchHostLocalBlock](ShuffleBlockFetcherIterator.md#fetchHostLocalBlock) 时
 
-### <span id="getLocalBlockData"> getLocalBlockData
+### <span id="getLocalBlockData"> getLocalBlockData { #getlocalblockdata }
 
 ```scala
 getLocalBlockData(
   blockId: BlockId): ManagedBuffer
 ```
 
-Used when:
+以下情况会使用：
 
-* `NettyBlockRpcServer` is requested to [receive a request](NettyBlockRpcServer.md#receive) (`OpenBlocks` and `FetchShuffleBlocks`)
+* 请求 `NettyBlockRpcServer` [接收请求](NettyBlockRpcServer.md#receive)（`OpenBlocks` 和 `FetchShuffleBlocks`）时
 
-### <span id="getLocalDiskDirs"> getLocalDiskDirs
+### <span id="getLocalDiskDirs"> getLocalDiskDirs { #getlocaldiskdirs }
 
 ```scala
 getLocalDiskDirs: Array[String]
 ```
 
-Used when:
+以下情况会使用：
 
-* `NettyBlockRpcServer` is requested to [handle a GetLocalDirsForExecutors request](NettyBlockRpcServer.md#receive)
+* 请求 `NettyBlockRpcServer` [处理 GetLocalDirsForExecutors 请求](NettyBlockRpcServer.md#receive)时
 
-### <span id="putBlockData"> putBlockData
+### <span id="putBlockData"> putBlockData { #putblockdata }
 
 ```scala
 putBlockData(
@@ -62,13 +62,13 @@ putBlockData(
   classTag: ClassTag[_]): Boolean
 ```
 
-Stores (_puts_) a block data (as a `ManagedBuffer`) for the given [BlockId](BlockId.md). Returns `true` when completed successfully or `false` when failed.
+将给定 [BlockId](BlockId.md) 对应的数据块以 `ManagedBuffer` 的形式存储（_写入_）。成功完成时返回 `true`，失败时返回 `false`。
 
-Used when:
+以下情况会使用：
 
-* `NettyBlockRpcServer` is requested to [receive a UploadBlock request](NettyBlockRpcServer.md#UploadBlock)
+* 请求 `NettyBlockRpcServer` [接收 UploadBlock 请求](NettyBlockRpcServer.md#UploadBlock)时
 
-### <span id="putBlockDataAsStream"> putBlockDataAsStream
+### <span id="putBlockDataAsStream"> putBlockDataAsStream { #putblockdataasstream }
 
 ```scala
 putBlockDataAsStream(
@@ -77,11 +77,11 @@ putBlockDataAsStream(
   classTag: ClassTag[_]): StreamCallbackWithID
 ```
 
-Used when:
+以下情况会使用：
 
-* `NettyBlockRpcServer` is requested to [receiveStream](NettyBlockRpcServer.md#receiveStream)
+* 调用 `NettyBlockRpcServer` 的 [receiveStream](NettyBlockRpcServer.md#receiveStream) 时
 
-### <span id="releaseLock"> releaseLock
+### <span id="releaseLock"> releaseLock { #releaselock }
 
 ```scala
 releaseLock(
@@ -89,11 +89,11 @@ releaseLock(
   taskContext: Option[TaskContext]): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `TorrentBroadcast` is requested to [releaseBlockManagerLock](../broadcast-variables/TorrentBroadcast.md#releaseBlockManagerLock)
-* `BlockManager` is requested to [handleLocalReadFailure](BlockManager.md#handleLocalReadFailure), [getLocalValues](BlockManager.md#getLocalValues), [getOrElseUpdate](BlockManager.md#getOrElseUpdate), [doPut](BlockManager.md#doPut), [releaseLockAndDispose](BlockManager.md#releaseLockAndDispose)
+* 调用 `TorrentBroadcast` 的 [releaseBlockManagerLock](../broadcast-variables/TorrentBroadcast.md#releaseBlockManagerLock) 时
+* 调用 `BlockManager` 的 [handleLocalReadFailure](BlockManager.md#handleLocalReadFailure)、[getLocalValues](BlockManager.md#getLocalValues)、[getOrElseUpdate](BlockManager.md#getOrElseUpdate)、[doPut](BlockManager.md#doPut)、[releaseLockAndDispose](BlockManager.md#releaseLockAndDispose) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [BlockManager](BlockManager.md)

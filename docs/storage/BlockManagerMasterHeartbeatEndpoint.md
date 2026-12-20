@@ -1,3 +1,3 @@
-# BlockManagerMasterHeartbeatEndpoint
+# BlockManagerMasterHeartbeatEndpoint { #blockmanagermasterheartbeatendpoint }
 
-`BlockManagerMasterHeartbeatEndpoint` is...FIXME
+`BlockManagerMasterHeartbeatEndpoint` 是……FIXME

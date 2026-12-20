@@ -1,47 +1,47 @@
-# BlockTransferService
+# BlockTransferService { #blocktransferservice }
 
-`BlockTransferService` is an [extension](#contract) of the [BlockStoreClient](BlockStoreClient.md) abstraction for [shuffle clients](#implementations) that can [fetch](#fetchBlocks) and [upload](#uploadBlock) blocks of data (synchronously or asynchronously).
+`BlockTransferService` 是 [BlockStoreClient](BlockStoreClient.md) 抽象的[扩展](#contract)，面向能够同步或异步地[拉取](#fetchBlocks)和[上传](#uploadBlock)数据块的 [shuffle 客户端](#implementations)。
 
-`BlockTransferService` is a network service available by a [host name](#hostName) and a [port](#port).
+`BlockTransferService` 是一种网络服务，通过[主机名](#hostName)和[端口](#port)访问。
 
-`BlockTransferService` was introduced in [SPARK-3019 Pluggable block transfer interface (BlockTransferService)](https://issues.apache.org/jira/browse/SPARK-3019).
+`BlockTransferService` 由 [SPARK-3019 Pluggable block transfer interface (BlockTransferService)](https://issues.apache.org/jira/browse/SPARK-3019) 引入。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="hostName"> Host Name
+### <span id="hostName"> 主机名 { #host-name }
 
 ```scala
 hostName: String
 ```
 
-Host name this service is listening on
+该服务监听的主机名
 
-Used when:
+以下情况会使用：
 
-* `BlockManager` is requested to [initialize](BlockManager.md#initialize)
+* 调用 `BlockManager` 的 [initialize](BlockManager.md#initialize) 时
 
-### <span id="init"> Initializing
+### <span id="init"> 初始化 { #initializing }
 
 ```scala
 init(
   blockDataManager: BlockDataManager): Unit
 ```
 
-Used when:
+以下情况会使用：
 
-* `BlockManager` is requested to [initialize](BlockManager.md#initialize)
+* 调用 `BlockManager` 的 [initialize](BlockManager.md#initialize) 时
 
-### <span id="port"> Port
+### <span id="port"> 端口 { #port }
 
 ```scala
 port: Int
 ```
 
-Used when:
+以下情况会使用：
 
-* `BlockManager` is requested to [initialize](BlockManager.md#initialize)
+* 调用 `BlockManager` 的 [initialize](BlockManager.md#initialize) 时
 
-### <span id="uploadBlock"> Uploading Block Asynchronously
+### <span id="uploadBlock"> 异步上传数据块 { #uploading-block-asynchronously }
 
 ```scala
 uploadBlock(
@@ -54,15 +54,15 @@ uploadBlock(
   classTag: ClassTag[_]): Future[Unit]
 ```
 
-Used when:
+以下情况会使用：
 
-* `BlockTransferService` is requested to [uploadBlockSync](#uploadBlockSync)
+* 调用 `BlockTransferService` 的 [uploadBlockSync](#uploadBlockSync) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [NettyBlockTransferService](NettyBlockTransferService.md)
 
-## <span id="uploadBlockSync"> Uploading Block Synchronously
+## <span id="uploadBlockSync"> 同步上传数据块 { #uploading-block-synchronously }
 
 ```scala
 uploadBlockSync(
@@ -75,9 +75,9 @@ uploadBlockSync(
   classTag: ClassTag[_]): Unit
 ```
 
-`uploadBlockSync` [uploadBlock](#uploadBlock) and waits till it finishes.
+`uploadBlockSync` 执行 [uploadBlock](#uploadBlock)，并等待其完成。
 
-`uploadBlockSync` is used when:
+以下情况会使用 `uploadBlockSync`：
 
-* `BlockManager` is requested to [replicate](BlockManager.md#replicate)
-* `ShuffleMigrationRunnable` is requested to [run](ShuffleMigrationRunnable.md#run)
+* 调用 `BlockManager` 的 [replicate](BlockManager.md#replicate) 时
+* 调用 `ShuffleMigrationRunnable` 的 [run](ShuffleMigrationRunnable.md#run) 时

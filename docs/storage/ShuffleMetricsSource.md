@@ -1,25 +1,25 @@
 = ShuffleMetricsSource
 
-*ShuffleMetricsSource* is the metrics:spark-metrics-Source.md[metrics source] of a storage:BlockManager.md[] for <<metrics, shuffle metrics>>.
+*ShuffleMetricsSource* 是 storage:BlockManager.md[] 用于 <<metrics, shuffle 指标>> 的 metrics:spark-metrics-Source.md[指标源]。
 
-ShuffleMetricsSource lives on a Spark executor and is executor:Executor.md#creating-instance-BlockManager-shuffleMetricsSource[registered only when a Spark application runs in a non-local / cluster mode].
+ShuffleMetricsSource 位于 Spark executor 上，executor:Executor.md#creating-instance-BlockManager-shuffleMetricsSource[仅在 Spark 应用程序以非本地（集群）模式运行时注册]。
 
-.Registering ShuffleMetricsSource with "executor" MetricsSystem
+.向 "executor" MetricsSystem 注册 ShuffleMetricsSource
 image::ShuffleMetricsSource.png[align="center"]
 
-== [[creating-instance]] Creating Instance
+== [[creating-instance]] 创建实例
 
-ShuffleMetricsSource takes the following to be created:
+创建 ShuffleMetricsSource 需要以下参数：
 
-* <<sourceName, Source Name>>
+* <<sourceName, 源名称>>
 * <<metricSet, MetricSet>>
 
-ShuffleMetricsSource is created when BlockManager is requested for the storage:BlockManager.md#shuffleMetricsSource[shuffle metrics source].
+从 BlockManager 获取 storage:BlockManager.md#shuffleMetricsSource[shuffle 指标源]时，会创建 ShuffleMetricsSource。
 
-== [[sourceName]] Source Name
+== [[sourceName]] 源名称
 
-ShuffleMetricsSource is given a name when <<creating-instance, created>> that is one of the following:
+<<creating-instance, 创建>> ShuffleMetricsSource 时会传入一个名称，取以下值之一：
 
-* **NettyBlockTransfer** when [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) configuration property is off (`false`)
+* **NettyBlockTransfer**：配置属性 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) 关闭（`false`）时
 
-* **ExternalShuffle** when [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) configuration property is on (`true`)
+* **ExternalShuffle**：配置属性 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) 开启（`true`）时

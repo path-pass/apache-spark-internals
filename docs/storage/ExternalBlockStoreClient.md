@@ -1,16 +1,16 @@
-# ExternalBlockStoreClient
+# ExternalBlockStoreClient { #externalblockstoreclient }
 
-`ExternalBlockStoreClient` is a [BlockStoreClient](BlockStoreClient.md) that the driver and executors use when [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) configuration property is enabled.
+`ExternalBlockStoreClient` 是一种 [BlockStoreClient](BlockStoreClient.md)，启用配置属性 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) 时，driver 和 executor 会使用它。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExternalBlockStoreClient` takes the following to be created:
+创建 `ExternalBlockStoreClient` 需要以下参数：
 
 * <span id="conf"> [TransportConf](../network/TransportConf.md)
 * <span id="secretKeyHolder"> `SecretKeyHolder`
-* <span id="authEnabled"> `authEnabled` flag
+* <span id="authEnabled"> `authEnabled` 标志
 * <span id="registrationTimeoutMs"> `registrationTimeoutMs`
 
-`ExternalBlockStoreClient` is created when:
+以下情况会创建 `ExternalBlockStoreClient`：
 
-* `SparkEnv` utility is requested to [create a SparkEnv](../SparkEnv.md#create) (for the driver and executors) with [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) configuration property enabled
+* 在启用配置属性 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) 的情况下，请求 `SparkEnv` 工具为 driver 和 executor [创建 SparkEnv](../SparkEnv.md#create) 时

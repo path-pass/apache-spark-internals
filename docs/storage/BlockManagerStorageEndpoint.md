@@ -1,23 +1,23 @@
-# BlockManagerStorageEndpoint
+# BlockManagerStorageEndpoint { #blockmanagerstorageendpoint }
 
-`BlockManagerStorageEndpoint` is an [IsolatedRpcEndpoint](../rpc/RpcEndpoint.md#IsolatedRpcEndpoint).
+`BlockManagerStorageEndpoint` 是一种 [IsolatedRpcEndpoint](../rpc/RpcEndpoint.md#IsolatedRpcEndpoint)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`BlockManagerStorageEndpoint` takes the following to be created:
+创建 `BlockManagerStorageEndpoint` 需要以下参数：
 
 * <span id="rpcEnv"> [RpcEnv](../rpc/RpcEnv.md)
 * <span id="blockManager"> [BlockManager](BlockManager.md)
 * <span id="mapOutputTracker"> [MapOutputTracker](../scheduler/MapOutputTracker.md)
 
-`BlockManagerStorageEndpoint` is created when:
+以下情况会创建 `BlockManagerStorageEndpoint`：
 
-* `BlockManager` is [created](BlockManager.md#storageEndpoint)
+* [创建](BlockManager.md#storageEndpoint) `BlockManager` 时
 
-## Messages
+## 消息 { #messages }
 
-### <span id="DecommissionBlockManager"> DecommissionBlockManager
+### <span id="DecommissionBlockManager"> DecommissionBlockManager { #decommissionblockmanager }
 
-When received, `receiveAndReply` requests the [BlockManager](#blockManager) to [decommissionSelf](BlockManager.md#decommissionSelf).
+收到该消息时，`receiveAndReply` 会调用 [BlockManager](#blockManager) 的 [decommissionSelf](BlockManager.md#decommissionSelf)。
 
-`DecommissionBlockManager` is sent out when `BlockManager` is requested to [decommissionBlockManager](BlockManager.md#decommissionBlockManager).
+调用 `BlockManager` 的 [decommissionBlockManager](BlockManager.md#decommissionBlockManager) 时，会发送 `DecommissionBlockManager`。

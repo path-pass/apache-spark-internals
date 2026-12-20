@@ -1,3 +1,3 @@
-# BlockReplicationPolicy
+# BlockReplicationPolicy { #blockreplicationpolicy }
 
-`BlockReplicationPolicy` is...FIXME
+`BlockReplicationPolicy` 是……FIXME

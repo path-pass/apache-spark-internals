@@ -1,3 +1,3 @@
-# RDDInfo
+# RDDInfo { #rddinfo }
 
-`RDDInfo` is...FIXME
+`RDDInfo` 是……FIXME

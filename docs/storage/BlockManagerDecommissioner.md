@@ -1,14 +1,14 @@
-# BlockManagerDecommissioner
+# BlockManagerDecommissioner { #blockmanagerdecommissioner }
 
-`BlockManagerDecommissioner` is a decommissioning process used by [BlockManager](BlockManager.md#decommissioner).
+`BlockManagerDecommissioner` 是 [BlockManager](BlockManager.md#decommissioner) 使用的下线流程。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`BlockManagerDecommissioner` takes the following to be created:
+创建 `BlockManagerDecommissioner` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 * <span id="bm"> [BlockManager](BlockManager.md)
 
-`BlockManagerDecommissioner` is created when:
+以下情况会创建 `BlockManagerDecommissioner`：
 
-* `BlockManager` is requested to [decommissionSelf](BlockManager.md#decommissionSelf)
+* 调用 `BlockManager` 的 [decommissionSelf](BlockManager.md#decommissionSelf) 时
