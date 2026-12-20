@@ -1,15 +1,15 @@
 ---
 title: RDD
-subtitle: Resilient Distributed Dataset
+subtitle: 弹性分布式数据集
 ---
 
-# RDD &mdash; Description of Distributed Computation
+# RDD：分布式计算的描述 { #rdd-description-of-distributed-computation }
 
-`RDD[T]` is an [abstraction](#contract) of [fault-tolerant resilient distributed datasets](#implementations) that are mere descriptions of computations over a distributed collection of records (of type `T`).
+`RDD[T]` 是[容错的弹性分布式数据集](#implementations)的[抽象](#contract)。这些数据集仅描述如何对分布式记录集合进行计算，其中每条记录的类型为 `T`。
 
-## Contract
+## 契约 { #contract }
 
-### Computing Partition { #compute }
+### 计算分区 { #compute }
 
 ```scala
 compute(
@@ -17,39 +17,39 @@ compute(
   context: TaskContext): Iterator[T]
 ```
 
-Computes the input [Partition](Partition.md) (with the [TaskContext](../scheduler/TaskContext.md)) to produce values (of type `T`)
+使用 [TaskContext](../scheduler/TaskContext.md) 计算输入的 [Partition](Partition.md)，生成类型为 `T` 的值
 
-See:
+参见：
 
 * [LocalCheckpointRDD](LocalCheckpointRDD.md#compute)
 * [MapPartitionsRDD](MapPartitionsRDD.md#compute)
 * [ReliableCheckpointRDD](ReliableCheckpointRDD.md#compute)
 * [ShuffledRDD](ShuffledRDD.md#compute)
 
-Used when:
+以下情况会使用：
 
-* `RDD` is requested to [computeOrReadCheckpoint](#computeOrReadCheckpoint)
+* 调用 `RDD` 的 [computeOrReadCheckpoint](#computeOrReadCheckpoint) 时
 
-### Partitions { #getPartitions }
+### 分区 { #getPartitions }
 
 ```scala
 getPartitions: Array[Partition]
 ```
 
-[Partition](Partition.md)s of this `RDD`
+这个 `RDD` 的 [Partition](Partition.md)
 
-See:
+参见：
 
 * [LocalCheckpointRDD](LocalCheckpointRDD.md#getPartitions)
 * [MapPartitionsRDD](MapPartitionsRDD.md#getPartitions)
 * [ReliableCheckpointRDD](ReliableCheckpointRDD.md#getPartitions)
 * [ShuffledRDD](ShuffledRDD.md#getPartitions)
 
-Used when:
+以下情况会使用：
 
-* `RDD` is requested for the [partitions](#partitions)
+* 获取 `RDD` 的 [partitions](#partitions) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [CheckpointRDD](CheckpointRDD.md)
 * [CoalescedRDD](CoalescedRDD.md)
@@ -60,23 +60,23 @@ Used when:
 * [ParallelCollectionRDD](ParallelCollectionRDD.md)
 * [ReliableCheckpointRDD](ReliableCheckpointRDD.md)
 * [ShuffledRDD](ShuffledRDD.md)
-* _others_
+* *其他*
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`RDD` takes the following to be created:
+创建 `RDD` 需要以下参数：
 
 * <span id="_sc"> [SparkContext](../SparkContext.md)
-* <span id="deps"> [Dependencies](Dependency.md) (**Parent RDDs** that should be computed successfully before this RDD)
+* <span id="deps"> [依赖](Dependency.md)（在这个 RDD 之前必须成功计算的 **父 RDD**）
 
-??? note "Abstract Class"
-    `RDD` is an abstract class and cannot be created directly. It is created indirectly for the [concrete RDDs](#implementations).
+??? note "抽象类"
+    `RDD` 是一个抽象类，不能直接创建，只能通过[具体的 RDD](#implementations) 间接创建。
 
-## Barrier RDD
+## 屏障 RDD { #barrier-rdd }
 
-**Barrier RDD** is a `RDD` with the [isBarrier](#isBarrier) flag enabled.
+**屏障 RDD** 是打开了标志 [isBarrier](#isBarrier) 的 `RDD`。
 
-[ShuffledRDD](ShuffledRDD.md) can never be a barrier RDD as it overrides [isBarrier](ShuffledRDD.md#isBarrier) method to be always disabled (`false`).
+[ShuffledRDD](ShuffledRDD.md) 永远不可能是屏障 RDD，因为它覆盖了方法 [isBarrier](ShuffledRDD.md#isBarrier)，使其始终为 `false`。
 
 ### isBarrier { #isBarrier }
 
@@ -84,16 +84,16 @@ Used when:
 isBarrier(): Boolean
 ```
 
-`isBarrier` is the value of [isBarrier_](#isBarrier_).
+`isBarrier` 取 [isBarrier_](#isBarrier_) 的值。
 
 ---
 
-`isBarrier` is used when:
+以下情况会使用 `isBarrier`：
 
-* `DAGScheduler` is requested to [submitMissingTasks](../scheduler/DAGScheduler.md#submitMissingTasks) (that are either [ShuffleMapStage](../scheduler/ShuffleMapStage.md)s to create [ShuffleMapTask](../scheduler/ShuffleMapTask.md#isBarrier)s or [ResultStage](../scheduler/ResultStage.md) to create [ResultTask](../scheduler/ResultTask.md#isBarrier)s)
-* `RDDInfo` is [created](../storage/RDDInfo.md#isBarrier)
-* `ShuffleDependency` is requested to [canShuffleMergeBeEnabled](ShuffleDependency.md#canShuffleMergeBeEnabled)
-* `DAGScheduler` is requested to [checkBarrierStageWithRDDChainPattern](../scheduler/DAGScheduler.md#checkBarrierStageWithRDDChainPattern), [checkBarrierStageWithDynamicAllocation](../scheduler/DAGScheduler.md#checkBarrierStageWithDynamicAllocation), [checkBarrierStageWithNumSlots](../scheduler/DAGScheduler.md#checkBarrierStageWithNumSlots), [handleTaskCompletion](../scheduler/DAGScheduler.md#handleTaskCompletion) (`FetchFailed` case to mark a map stage as broken)
+* 调用 `DAGScheduler` 的 [submitMissingTasks](../scheduler/DAGScheduler.md#submitMissingTasks) 时（为 [ShuffleMapStage](../scheduler/ShuffleMapStage.md) 创建 [ShuffleMapTask](../scheduler/ShuffleMapTask.md#isBarrier)，或为 [ResultStage](../scheduler/ResultStage.md) 创建 [ResultTask](../scheduler/ResultTask.md#isBarrier)）
+* [创建](../storage/RDDInfo.md#isBarrier) `RDDInfo` 时
+* 调用 `ShuffleDependency` 的 [canShuffleMergeBeEnabled](ShuffleDependency.md#canShuffleMergeBeEnabled) 时
+* 调用 `DAGScheduler` 的 [checkBarrierStageWithRDDChainPattern](../scheduler/DAGScheduler.md#checkBarrierStageWithRDDChainPattern)、[checkBarrierStageWithDynamicAllocation](../scheduler/DAGScheduler.md#checkBarrierStageWithDynamicAllocation)、[checkBarrierStageWithNumSlots](../scheduler/DAGScheduler.md#checkBarrierStageWithNumSlots)、[handleTaskCompletion](../scheduler/DAGScheduler.md#handleTaskCompletion) 时（在 `FetchFailed` 情况下把 map 阶段标记为损坏）
 
 ### isBarrier\_ { #isBarrier_ }
 
@@ -103,14 +103,14 @@ isBarrier_ : Boolean // (1)!
 
 1. `@transient protected lazy val`
 
-`isBarrier_` is enabled (`true`) when there is at least one [barrier RDD](#isBarrier) among the [parent RDDs](Dependency.md#rdd) (excluding [ShuffleDependency](ShuffleDependency.md)ies).
+如果[父 RDD](Dependency.md#rdd)（通过 [ShuffleDependency](ShuffleDependency.md) 关联的除外）中至少有一个[屏障 RDD](#isBarrier)，`isBarrier_` 就为 `true`。
 
 !!! note
-    `isBarrier_` is overriden by `PythonRDD` and [MapPartitionsRDD](MapPartitionsRDD.md#isBarrier_) that both accept `isFromBarrier` flag.
+    `PythonRDD` 和 [MapPartitionsRDD](MapPartitionsRDD.md#isBarrier_) 覆盖了 `isBarrier_`，二者都接受标志 `isFromBarrier`。
 
-## ResourceProfile (Stage-Level Scheduling) { #resourceProfile }
+## ResourceProfile（阶段级调度） { #resourceProfile }
 
-`RDD` can be assigned a [ResourceProfile](../stage-level-scheduling/ResourceProfile.md) using [RDD.withResources](#withResources) method.
+可以用方法 [RDD.withResources](#withResources) 为 `RDD` 分配 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md)。
 
 ```scala
 val rdd: RDD[_] = ...
@@ -119,9 +119,9 @@ rdd
   .mapPartitions(...) // the computation
 ```
 
-`RDD` uses `resourceProfile` internal registry for the [ResourceProfile](../stage-level-scheduling/ResourceProfile.md) that is undefined initially.
+`RDD` 用内部字段 `resourceProfile` 保存 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md)，它最初未定义。
 
-The `ResourceProfile` is available using [RDD.getResourceProfile](#getResourceProfile) method.
+可以用方法 [RDD.getResourceProfile](#getResourceProfile) 获取该 `ResourceProfile`。
 
 ### withResources { #withResources }
 
@@ -130,7 +130,7 @@ withResources(
   rp: ResourceProfile): this.type
 ```
 
-`withResources` sets the given [ResourceProfile](../stage-level-scheduling/ResourceProfile.md) as the [resourceProfile](#resourceProfile) and requests the [ResourceProfileManager](../SparkContext.md#resourceProfileManager) to [add the resource profile](../stage-level-scheduling/ResourceProfileManager.md#addResourceProfile).
+`withResources` 把给定的 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md) 设为 [resourceProfile](#resourceProfile)，并请求 [ResourceProfileManager](../SparkContext.md#resourceProfileManager) [添加该资源配置](../stage-level-scheduling/ResourceProfileManager.md#addResourceProfile)。
 
 ### getResourceProfile { #getResourceProfile }
 
@@ -138,105 +138,105 @@ withResources(
 getResourceProfile(): ResourceProfile
 ```
 
-`getResourceProfile` returns the [resourceProfile](#resourceProfile) (if defined) or `null`.
+`getResourceProfile` 返回 [resourceProfile](#resourceProfile)（如已定义），否则返回 `null`。
 
 ---
 
-`getResourceProfile` is used when:
+以下情况会使用 `getResourceProfile`：
 
-* `DAGScheduler` is requested for the [ShuffleDependencies and ResourceProfiles of an RDD](../scheduler/DAGScheduler.md#getShuffleDependenciesAndResourceProfiles)
+* 从 `DAGScheduler` 获取 [RDD 的 ShuffleDependency 和 ResourceProfile](../scheduler/DAGScheduler.md#getShuffleDependenciesAndResourceProfiles) 时
 
-## Preferred Locations (Placement Preferences of Partition) { #preferredLocations }
+## 首选位置（分区的放置偏好） { #preferredLocations }
 
 ```scala
 preferredLocations(
   split: Partition): Seq[String]
 ```
 
-??? note "Final Method"
-    `preferredLocations` is a Scala **final method** and may not be overridden in [subclasses](#implementations).
+??? note "final 方法"
+    `preferredLocations` 是 Scala 的 **final 方法**，不能在[子类](#implementations)中覆盖。
 
-    Learn more in the [Scala Language Specification]({{ scala.spec }}/05-classes-and-objects.html#final).
+    详见 [Scala 语言规范]({{ scala.spec }}/05-classes-and-objects.html#final)。
 
-`preferredLocations` requests the [CheckpointRDD](#checkpointRDD) for the [preferred locations](#getPreferredLocations) for the given [Partition](Partition.md) if this `RDD` is checkpointed or[getPreferredLocations](#getPreferredLocations).
-
----
-
-`preferredLocations` is a template method that uses [getPreferredLocations](#getPreferredLocations) that custom `RDD`s can override to specify placement preferences on their own.
+如果这个 `RDD` 已生成检查点，`preferredLocations` 会从 [CheckpointRDD](#checkpointRDD) 获取给定 [Partition](Partition.md) 的[首选位置](#getPreferredLocations)，否则调用 [getPreferredLocations](#getPreferredLocations)。
 
 ---
 
-`preferredLocations` is used when:
+`preferredLocations` 是一个模板方法，它使用 [getPreferredLocations](#getPreferredLocations)，自定义 `RDD` 可以覆盖后者，自行指定放置偏好。
 
-* `DAGScheduler` is requested for [preferred locations](../scheduler/DAGScheduler.md#getPreferredLocs)
+---
 
-## Partitions
+以下情况会使用 `preferredLocations`：
+
+* 从 `DAGScheduler` 获取[首选位置](../scheduler/DAGScheduler.md#getPreferredLocs)时
+
+## 分区 { #partitions }
 
 ```scala
 partitions: Array[Partition]
 ```
 
-??? note "Final Method"
-    `partitions` is a Scala **final method** and may not be overridden in [subclasses](#implementations).
+??? note "final 方法"
+    `partitions` 是 Scala 的 **final 方法**，不能在[子类](#implementations)中覆盖。
 
-    Learn more in the [Scala Language Specification]({{ scala.spec }}/05-classes-and-objects.html#final).
+    详见 [Scala 语言规范]({{ scala.spec }}/05-classes-and-objects.html#final)。
 
-`partitions` requests the [CheckpointRDD](#checkpointRDD) for the partitions if this `RDD` is checkpointed.
+如果这个 `RDD` 已生成检查点，`partitions` 会从 [CheckpointRDD](#checkpointRDD) 获取分区。
 
-Otherwise, when this `RDD` is not checkpointed, `partitions` [getPartitions](#getPartitions) (and caches it in the [partitions_](#partitions_)).
+否则（这个 `RDD` 尚未生成检查点），`partitions` 调用 [getPartitions](#getPartitions)（并把结果缓存在 [partitions_](#partitions_) 中）。
 
 !!! note
-    `getPartitions` is an abstract method that custom `RDD`s are required to provide.
+    `getPartitions` 是一个抽象方法，自定义 `RDD` 必须提供它。
 
 ---
 
-`partitions` has the property that their internal index should be equal to their position in this `RDD`.
+`partitions` 有这样的性质：每个分区的内部索引应等于它在这个 `RDD` 中的位置。
 
 ---
 
-`partitions` is used when:
+以下情况会使用 `partitions`：
 
-* `DAGScheduler` is requested to [getPreferredLocsInternal](../scheduler/DAGScheduler.md#getPreferredLocsInternal)
-* `SparkContext` is requested to [run a job](../SparkContext.md#runJob)
-* _others_
+* 调用 `DAGScheduler` 的 [getPreferredLocsInternal](../scheduler/DAGScheduler.md#getPreferredLocsInternal) 时
+* 请求 `SparkContext` [运行作业](../SparkContext.md#runJob)时
+* *其他*
 
-## dependencies
+## dependencies { #dependencies }
 
 ```scala
 dependencies: Seq[Dependency[_]]
 ```
 
-??? note "Final Method"
-    `dependencies` is a Scala **final method** and may not be overridden in [subclasses](#implementations).
+??? note "final 方法"
+    `dependencies` 是 Scala 的 **final 方法**，不能在[子类](#implementations)中覆盖。
 
-    Learn more in the [Scala Language Specification]({{ scala.spec }}/05-classes-and-objects.html#final).
+    详见 [Scala 语言规范]({{ scala.spec }}/05-classes-and-objects.html#final)。
 
-`dependencies` branches off based on [checkpointRDD](#checkpointRDD) (and availability of [CheckpointRDD](#CheckpointRDD)).
+`dependencies` 根据 [checkpointRDD](#checkpointRDD)（以及 [CheckpointRDD](#CheckpointRDD) 是否可用）分支处理。
 
-With [CheckpointRDD](#CheckpointRDD) available (this `RDD` is checkpointed), `dependencies` returns a [OneToOneDependency](Dependency.md#OneToOneDependency) with the `CheckpointRDD`.
+[CheckpointRDD](#CheckpointRDD) 可用时（这个 `RDD` 已生成检查点），`dependencies` 返回一个指向该 `CheckpointRDD` 的 [OneToOneDependency](Dependency.md#OneToOneDependency)。
 
-Otherwise, when this `RDD` is not checkpointed, `dependencies` [getDependencies](#getDependencies) (and caches it in the [dependencies_](#dependencies_)).
+否则（这个 `RDD` 尚未生成检查点），`dependencies` 调用 [getDependencies](#getDependencies)（并把结果缓存在 [dependencies_](#dependencies_) 中）。
 
 !!! note
-    `getDependencies` is an abstract method that custom `RDD`s are required to provide.
+    `getDependencies` 是一个抽象方法，自定义 `RDD` 必须提供它。
 
-## Reliable Checkpointing { #checkpoint }
+## 可靠检查点 { #checkpoint }
 
 ```scala
 checkpoint(): Unit
 ```
 
-!!! note "Public API"
-    `checkpoint` is part of the public API.
+!!! note "公共 API"
+    `checkpoint` 是公共 API 的一部分。
 
-??? warning "Procedure"
-    `checkpoint` is a procedure (returns `Unit`) so _what happens inside stays inside_ (paraphrasing the [former advertising slogan of Las Vegas, Nevada](https://idioms.thefreedictionary.com/what+happens+in+Vegas+stays+in+Vegas)).
+??? warning "过程"
+    `checkpoint` 是一个过程（返回 `Unit`），所以 *过程里发生的事，就留在过程里*（化用[内华达州拉斯维加斯以前的广告语](https://idioms.thefreedictionary.com/what+happens+in+Vegas+stays+in+Vegas)）。
 
-`checkpoint` creates a new [ReliableRDDCheckpointData](ReliableRDDCheckpointData.md) (with this `RDD`) and saves it in [checkpointData](#checkpointData) registry.
+`checkpoint`（用这个 `RDD`）新建一个 [ReliableRDDCheckpointData](ReliableRDDCheckpointData.md)，并保存到字段 [checkpointData](#checkpointData) 中。
 
-`checkpoint` does nothing when the [checkpointData](#checkpointData) registry has already been defined.
+如果字段 [checkpointData](#checkpointData) 已经定义，`checkpoint` 什么也不做。
 
-`checkpoint` throws a `SparkException` when the [checkpoint directory](../SparkContext.md#checkpointDir) is not specified:
+没有指定[检查点目录](../SparkContext.md#checkpointDir)时，`checkpoint` 抛出 `SparkException`：
 
 ```text
 Checkpoint directory has not been set in the SparkContext
@@ -248,16 +248,16 @@ Checkpoint directory has not been set in the SparkContext
 checkpointData: Option[RDDCheckpointData[T]]
 ```
 
-`RDD` defines `checkpointData` internal registry for a [RDDCheckpointData[T]](RDDCheckpointData.md) (of `T` type of this `RDD`).
+`RDD` 定义了内部字段 `checkpointData`，用于保存（类型参数与这个 `RDD` 相同的）[RDDCheckpointData[T]](RDDCheckpointData.md)。
 
-The `checkpointData` registry is undefined (`None`) initially when this `RDD` is [created](#creating-instance) and can hold a value after the following `RDD` API operators:
+[创建](#creating-instance)这个 `RDD` 时，字段 `checkpointData` 最初未定义（`None`），执行以下 `RDD` API 算子后，该字段可能有值：
 
-RDD Operator | RDDCheckpointData
+RDD 算子 | RDDCheckpointData
 -------------|------------------
  [RDD.checkpoint](#checkpoint) | [ReliableRDDCheckpointData](ReliableRDDCheckpointData.md)
  [RDD.localCheckpoint](#localCheckpoint) | [LocalRDDCheckpointData](LocalRDDCheckpointData.md)
 
-`checkpointData` is used when:
+以下情况会使用 `checkpointData`：
 
 * [isCheckpointedAndMaterialized](#isCheckpointedAndMaterialized)
 * [isLocallyCheckpointed](#isLocallyCheckpointed)
@@ -271,13 +271,13 @@ RDD Operator | RDDCheckpointData
 checkpointRDD: Option[CheckpointRDD[T]]
 ```
 
-`checkpointRDD` returns the [CheckpointRDD](RDDCheckpointData.md#checkpointRDD) of the [RDDCheckpointData](#checkpointData) (if defined and so this `RDD` checkpointed).
+`checkpointRDD` 返回 [RDDCheckpointData](#checkpointData) 的 [CheckpointRDD](RDDCheckpointData.md#checkpointRDD)（如已定义，即这个 `RDD` 已生成检查点）。
 
 ---
 
-`checkpointRDD` is used when:
+以下情况会使用 `checkpointRDD`：
 
-* `RDD` is requested for the [dependencies](#dependencies), [partitions](#partitions) and [preferred locations](#preferredLocations) (all using _final_ methods!)
+* 获取 `RDD` 的 [dependencies](#dependencies)、[partitions](#partitions) 和[首选位置](#preferredLocations)时（这些都是 *final* 方法！）
 
 ## doCheckpoint { #doCheckpoint }
 
@@ -285,44 +285,44 @@ checkpointRDD: Option[CheckpointRDD[T]]
 doCheckpoint(): Unit
 ```
 
-!!! note "RDD.doCheckpoint, SparkContext.runJob and Dataset.checkpoint"
-    `doCheckpoint` is called every time a Spark job is submitted (using [SparkContext.runJob](../SparkContext.md#runJob)).
+!!! note "RDD.doCheckpoint、SparkContext.runJob 和 Dataset.checkpoint"
+    每次（用 [SparkContext.runJob](../SparkContext.md#runJob)）提交 Spark 作业时，都会调用 `doCheckpoint`。
 
-    I found it quite interesting at the very least.
+    至少我觉得这一点相当有意思。
 
-    `doCheckpoint` is triggered when `Dataset.checkpoint` operator ([Spark SQL]({{ book.spark_sql }}/Dataset/#checkpoint)) is executed (with `eager` flag on) which will likely trigger one or more Spark jobs on the underlying RDD anyway.
+    启用标志 `eager` 后，执行算子 `Dataset.checkpoint`（[Spark SQL]({{ book.spark_sql }}/Dataset/#checkpoint)）会触发 `doCheckpoint`。执行该算子本身就很可能在底层 RDD 上触发一个或多个 Spark 作业。
 
-??? warning "Procedure"
-    `doCheckpoint` is a procedure (returns `Unit`) so _what happens inside stays inside_ (paraphrasing the [former advertising slogan of Las Vegas, Nevada](https://idioms.thefreedictionary.com/what+happens+in+Vegas+stays+in+Vegas)).
+??? warning "过程"
+    `doCheckpoint` 是一个过程（返回 `Unit`），所以 *过程里发生的事，就留在过程里*（化用[内华达州拉斯维加斯以前的广告语](https://idioms.thefreedictionary.com/what+happens+in+Vegas+stays+in+Vegas)）。
 
-??? note "Does nothing unless checkpointData is defined"
-    My understanding is that `doCheckpoint` does nothing (_noop_) unless the [RDDCheckpointData](#checkpointData) is defined.
+??? note "checkpointData 未定义时什么也不做"
+    我的理解是，除非定义了 [RDDCheckpointData](#checkpointData)，否则 `doCheckpoint` 什么也不做（*空操作*）。
 
-`doCheckpoint` executes all the following in [checkpoint](RDDOperationScope.md#withScope) scope.
+`doCheckpoint` 在 [checkpoint](RDDOperationScope.md#withScope) 作用域中执行以下所有步骤。
 
-`doCheckpoint` turns the [doCheckpointCalled](#doCheckpointCalled) flag on (to prevent multiple executions).
+`doCheckpoint` 打开标志 [doCheckpointCalled](#doCheckpointCalled)（防止重复执行）。
 
-`doCheckpoint` branches off based on whether a [RDDCheckpointData](#checkpointData) is defined or not:
+`doCheckpoint` 根据 [RDDCheckpointData](#checkpointData) 是否已定义分支处理：
 
-1. With the `RDDCheckpointData` defined, `doCheckpoint` checks out the [checkpointAllMarkedAncestors](#checkpointAllMarkedAncestors) flag and if enabled, `doCheckpoint` requests the [Dependencies](#dependencies) for the [RDD](Dependency.md#rdd) that are in turn requested to [doCheckpoint](#doCheckpoint) themselves. Otherwise, `doCheckpoint` requests the [RDDCheckpointData](#checkpointData) to [checkpoint](RDDCheckpointData.md#checkpoint).
+1. 定义了 `RDDCheckpointData` 时，`doCheckpoint` 检查标志 [checkpointAllMarkedAncestors](#checkpointAllMarkedAncestors)：如果已打开，就从各[依赖](#dependencies)获取 [RDD](Dependency.md#rdd)，再调用这些 RDD 自己的 [doCheckpoint](#doCheckpoint)；否则调用 [RDDCheckpointData](#checkpointData) 的 [checkpoint](RDDCheckpointData.md#checkpoint)。
 
-1. With the [RDDCheckpointData](#checkpointData) undefined, `doCheckpoint` requests the [Dependencies](#dependencies) (of this RDD) for their [RDD](Dependency.md#rdd)s that are in turn requested to [doCheckpoint](#doCheckpoint) themselves (recursively).
+1. 没有定义 [RDDCheckpointData](#checkpointData) 时，`doCheckpoint` 从（这个 RDD 的）各[依赖](#dependencies)获取 [RDD](Dependency.md#rdd)，再（递归地）调用这些 RDD 自己的 [doCheckpoint](#doCheckpoint)。
 
 !!! note
-    With the `RDDCheckpointData` defined, requesting [doCheckpoint](#doCheckpoint) of the [Dependencies](#dependencies) is guarded by [checkpointAllMarkedAncestors](#checkpointAllMarkedAncestors) flag.
+    定义了 `RDDCheckpointData` 时，是否对各[依赖](#dependencies)调用 [doCheckpoint](#doCheckpoint) 由标志 [checkpointAllMarkedAncestors](#checkpointAllMarkedAncestors) 控制。
 
-`doCheckpoint` skips execution if [called earlier](#doCheckpointCalled).
+如果[之前已调用过](#doCheckpointCalled)，`doCheckpoint` 会跳过执行。
 
 !!! note "CheckpointRDD"
-    [CheckpointRDD](CheckpointRDD.md) is not checkpoint again (and does nothing when requested to do so).
+    [CheckpointRDD](CheckpointRDD.md) 不会再次设置检查点，即使请求它这样做，它也不会执行任何操作。
 
 ---
 
-`doCheckpoint` is used when:
+以下情况会使用 `doCheckpoint`：
 
-* `SparkContext` is requested to [run a job synchronously](../SparkContext.md#runJob)
+* 请求 `SparkContext` [同步运行作业](../SparkContext.md#runJob)时
 
-## <span id="iterator"> iterator
+## <span id="iterator"> iterator { #iterator }
 
 ```scala
 iterator(
@@ -330,12 +330,12 @@ iterator(
   context: TaskContext): Iterator[T]
 ```
 
-`iterator`...FIXME
+`iterator`……FIXME
 
-!!! note "Final Method"
-    `iterator` is a `final` method and may not be overridden in subclasses. See [5.2.6 final]({{ scala.spec }}/05-classes-and-objects.html) in the [Scala Language Specification]({{ scala.spec }}).
+!!! note "final 方法"
+    `iterator` 是 `final` 方法，不能在子类中覆盖。参见 [Scala 语言规范]({{ scala.spec }})中的 [5.2.6 final]({{ scala.spec }}/05-classes-and-objects.html)。
 
-### <span id="getOrCompute"> getOrCompute
+### <span id="getOrCompute"> getOrCompute { #getorcompute }
 
 ```scala
 getOrCompute(
@@ -343,9 +343,9 @@ getOrCompute(
   context: TaskContext): Iterator[T]
 ```
 
-`getOrCompute`...FIXME
+`getOrCompute`……FIXME
 
-### <span id="computeOrReadCheckpoint"> computeOrReadCheckpoint
+### <span id="computeOrReadCheckpoint"> computeOrReadCheckpoint { #computeorreadcheckpoint }
 
 ```scala
 computeOrReadCheckpoint(
@@ -353,15 +353,15 @@ computeOrReadCheckpoint(
   context: TaskContext): Iterator[T]
 ```
 
-`computeOrReadCheckpoint`...FIXME
+`computeOrReadCheckpoint`……FIXME
 
-## <span id="toDebugString"> Debugging Recursive Dependencies
+## <span id="toDebugString"> 调试递归依赖 { #debugging-recursive-dependencies }
 
 ```scala
 toDebugString: String
 ```
 
-`toDebugString` returns a [RDD Lineage Graph](lineage.md).
+`toDebugString` 返回 [RDD 血缘图](lineage.md)。
 
 ```text
 val wordCount = sc.textFile("README.md")
@@ -377,16 +377,16 @@ scala> println(wordCount.toDebugString)
     |  README.md HadoopRDD[17] at textFile at <console>:24 []
 ```
 
-`toDebugString` uses indentations to indicate a shuffle boundary.
+`toDebugString` 用缩进表示 shuffle 边界。
 
-The numbers in round brackets show the level of parallelism at each stage, e.g. `(2)` in the above output.
+圆括号中的数字表示每个阶段的并行度，例如上面输出中的 `(2)`。
 
 ```text
 scala> println(wordCount.getNumPartitions)
 2
 ```
 
-With [spark.logLineage](../configuration-properties.md#spark.logLineage) enabled, `toDebugString` is printed out when executing an action.
+启用 [spark.logLineage](../configuration-properties.md#spark.logLineage) 后，执行行动操作时会打印 `toDebugString` 的返回值。
 
 ```text
 $ ./bin/spark-shell --conf spark.logLineage=true
@@ -399,7 +399,7 @@ scala> sc.textFile("README.md", 4).count
  |  README.md HadoopRDD[0] at textFile at <console>:25 []
 ```
 
-## <span id="coalesce"> coalesce
+## <span id="coalesce"> coalesce { #coalesce }
 
 ```scala
 coalesce(
@@ -409,26 +409,26 @@ coalesce(
   (implicit ord: Ordering[T] = null): RDD[T]
 ```
 
-`coalesce`...FIXME
+`coalesce`……FIXME
 
 ---
 
-`coalesce` is used when:
+以下情况会使用 `coalesce`：
 
-* [RDD.repartition](#repartition) high-level operator is used
+* 使用高层算子 [RDD.repartition](#repartition) 时
 
-## Implicit Methods
+## 隐式方法 { #implicit-methods }
 
-### <span id="rddToOrderedRDDFunctions"> rddToOrderedRDDFunctions
+### <span id="rddToOrderedRDDFunctions"> rddToOrderedRDDFunctions { #rddtoorderedrddfunctions }
 
 ```scala
 rddToOrderedRDDFunctions[K : Ordering : ClassTag, V: ClassTag](
   rdd: RDD[(K, V)]): OrderedRDDFunctions[K, V, (K, V)]
 ```
 
-`rddToOrderedRDDFunctions` is an Scala implicit method that creates an [OrderedRDDFunctions](OrderedRDDFunctions.md).
+`rddToOrderedRDDFunctions` 是一个 Scala 隐式方法，创建一个 [OrderedRDDFunctions](OrderedRDDFunctions.md)。
 
-`rddToOrderedRDDFunctions` is used (implicitly) when:
+以下情况会（隐式地）使用 `rddToOrderedRDDFunctions`：
 
 * [RDD.sortBy](spark-rdd-transformations.md#sortBy)
 * [PairRDDFunctions.combineByKey](PairRDDFunctions.md#combineByKey)
@@ -440,10 +440,10 @@ withScope[U](
   body: => U): U
 ```
 
-`withScope` [withScope](RDDOperationScope.md#withScope) with this [SparkContext](#sc).
+`withScope` 用这个 [SparkContext](#sc) 执行 [withScope](RDDOperationScope.md#withScope)。
 
 !!! note
-    `withScope` is used for most (if not all) `RDD` API operators.
+    大多数（甚至全部）`RDD` API 算子都会使用 `withScope`。
 
 ## mapPartitionsWithEvaluator { #mapPartitionsWithEvaluator }
 
@@ -452,7 +452,7 @@ mapPartitionsWithEvaluator[U: ClassTag](
   evaluatorFactory: PartitionEvaluatorFactory[T, U]): RDD[U]
 ```
 
-`mapPartitionsWithEvaluator` creates a [MapPartitionsWithEvaluatorRDD](MapPartitionsWithEvaluatorRDD.md) for this `RDD` and the given [PartitionEvaluatorFactory](../PartitionEvaluatorFactory.md).
+`mapPartitionsWithEvaluator` 用这个 `RDD` 和给定的 [PartitionEvaluatorFactory](../PartitionEvaluatorFactory.md) 创建一个 [MapPartitionsWithEvaluatorRDD](MapPartitionsWithEvaluatorRDD.md)。
 
 ## zipPartitionsWithEvaluator { #zipPartitionsWithEvaluator }
 
@@ -462,7 +462,7 @@ zipPartitionsWithEvaluator[U: ClassTag](
   evaluatorFactory: PartitionEvaluatorFactory[T, U]): RDD[U]
 ```
 
-`zipPartitionsWithEvaluator` creates a [ZippedPartitionsWithEvaluatorRDD](ZippedPartitionsWithEvaluatorRDD.md) for this `RDD` and the given `RDD` and the [PartitionEvaluatorFactory](../PartitionEvaluatorFactory.md).
+`zipPartitionsWithEvaluator` 用这个 `RDD`、给定的 `RDD` 和 [PartitionEvaluatorFactory](../PartitionEvaluatorFactory.md) 创建一个 [ZippedPartitionsWithEvaluatorRDD](ZippedPartitionsWithEvaluatorRDD.md)。
 
 <!---
 ## Review Me
