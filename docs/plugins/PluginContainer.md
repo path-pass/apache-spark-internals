@@ -102,7 +102,7 @@ apply(
   resources: java.util.Map[String, ResourceInformation]): Option[PluginContainer]
 ```
 
-`apply` 根据第一个参数的类型创建 `PluginContainer`:参数为 [SparkContext](../SparkContext.md) 时为 driver 创建，参数为 [SparkEnv](../SparkEnv.md) 时为 executor 创建。
+`apply` 根据第一个参数的类型创建 `PluginContainer`：参数为 [SparkContext](../SparkContext.md) 时为 driver 创建，参数为 [SparkEnv](../SparkEnv.md) 时为 executor 创建。
 
 `apply` 首先加载配置属性 [spark.plugins](../configuration-properties.md#spark.plugins) 所定义的 [SparkPlugin](SparkPlugin.md)。
 

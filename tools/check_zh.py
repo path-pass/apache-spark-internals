@@ -111,10 +111,10 @@ def main() -> int:
         body = re.sub(r"`[^`\n]*`", "", body)
         body = re.sub(r"\]\([^)]*\)", "]", body)
         punct = re.findall(rf"[{CJK}][,;:?!(]|[,;)][{CJK}]", body)
-        zh = re.sub(r"`[^`\n]*`", "C", FENCE.sub("", new))
+        zh = re.sub(r"`[^`\n]*`", "\x00", FENCE.sub("", new))
         zh = re.sub(r"\]\([^)]*\)", "]", zh)
         punct += [m for l in zh.split("\n") if re.search(rf"[{CJK}]", l)
-                  for m in re.findall(r",(?![\s\d])|(?<=[*_]):(?![\s/])|(?<=\]):(?![\s/])|(?<=\])\.(?=\s*$)", l)]
+                  for m in re.findall(r",(?![\s\d])|(?<=[*_\x00]):(?![\s/])|(?<=\]):(?![\s/])|(?<=\])\.(?=\s*$)", l)]
         if punct:
             problems.append(f"punct: 半角标点 {len(punct)} 处")
         status = "OK " if not problems else "BAD"

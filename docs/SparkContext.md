@@ -1,175 +1,175 @@
-# SparkContext
+# SparkContext { #sparkcontext }
 
-`SparkContext` is the entry point to all of the components of Apache Spark (execution engine) and so the heart of a Spark application. In fact, you can consider an application a Spark application only when it uses a SparkContext (directly or indirectly).
+`SparkContext` 是 Apache Spark（执行引擎）所有组件的入口，因此也是 Spark 应用程序的核心。事实上，只有（直接或间接）使用了 SparkContext 的应用程序，才能算作 Spark 应用程序。
 
-![Spark context acts as the master of your Spark application](images/diagrams/sparkcontext-services.png)
+![SparkContext 充当 Spark 应用程序的 master](images/diagrams/sparkcontext-services.png)
 
 !!! important
-    There should be one active `SparkContext` per JVM and Spark developers should use [SparkContext.getOrCreate](#getOrCreate) utility for sharing it (e.g. across threads).
+    每个 JVM 中应该只有一个活动的 `SparkContext`，Spark 开发者应该使用 [SparkContext.getOrCreate](#getOrCreate) 工具方法来共享它（例如在多个线程之间）。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`SparkContext` takes the following to be created:
+创建 `SparkContext` 需要以下参数：
 
 * <span id="config"> [SparkConf](SparkConf.md)
 
-`SparkContext` is created (directly or indirectly using [getOrCreate](#getOrCreate) utility).
+`SparkContext` 可以直接创建，也可以通过 [getOrCreate](#getOrCreate) 工具方法间接创建。
 
-While being created, `SparkContext` [sets up core services](SparkContext-creating-instance-internals.md) and establishes a connection to a cluster manager.
+创建过程中，`SparkContext` 会[设置核心服务](SparkContext-creating-instance-internals.md)，并与集群管理器建立连接。
 
-## <span id="checkpointDir"> Checkpoint Directory
+## <span id="checkpointDir"> 检查点目录 { #checkpoint-directory }
 
-`SparkContext` defines `checkpointDir` internal registry for the path to a checkpoint directory.
+`SparkContext` 定义了内部字段 `checkpointDir`，用于保存检查点目录的路径。
 
-`checkpointDir` is undefined (`None`) when `SparkContext` is [created](#creating-instance) and is set using [setCheckpointDir](#setCheckpointDir).
+[创建](#creating-instance) `SparkContext` 时，`checkpointDir` 未定义（`None`），之后通过 [setCheckpointDir](#setCheckpointDir) 设置。
 
-`checkpointDir` is required for [Reliable Checkpointing](rdd/RDD.md#checkpoint).
+[可靠检查点](rdd/RDD.md#checkpoint)需要 `checkpointDir`。
 
-`checkpointDir` is available using [getCheckpointDir](#getCheckpointDir).
+`checkpointDir` 可以通过 [getCheckpointDir](#getCheckpointDir) 访问。
 
-### <span id="getCheckpointDir"> getCheckpointDir
+### <span id="getCheckpointDir"> getCheckpointDir { #getcheckpointdir }
 
 ```scala
 getCheckpointDir: Option[String]
 ```
 
-`getCheckpointDir` returns the [checkpointDir](#checkpointDir).
+`getCheckpointDir` 返回 [checkpointDir](#checkpointDir)。
 
-`getCheckpointDir` is used when:
+以下情况会使用 `getCheckpointDir`：
 
-* `ReliableRDDCheckpointData` is requested for the [checkpoint path](rdd/ReliableRDDCheckpointData.md#checkpointPath)
+* 从 `ReliableRDDCheckpointData` 获取[检查点路径](rdd/ReliableRDDCheckpointData.md#checkpointPath)时
 
-## <span id="submitMapStage"> Submitting MapStage for Execution
+## <span id="submitMapStage"> 提交 MapStage 以供执行 { #submitting-mapstage-for-execution }
 
 ```scala
 submitMapStage[K, V, C](
   dependency: ShuffleDependency[K, V, C]): SimpleFutureAction[MapOutputStatistics]
 ```
 
-`submitMapStage` requests the [DAGScheduler](#dagScheduler) to [submit](scheduler/DAGScheduler.md#submitMapStage) the given [ShuffleDependency](rdd/ShuffleDependency.md) for execution (that eventually produces a [MapOutputStatistics](scheduler/MapOutputStatistics.md)).
+`submitMapStage` 请求 [DAGScheduler](#dagScheduler) [提交](scheduler/DAGScheduler.md#submitMapStage)给定的 [ShuffleDependency](rdd/ShuffleDependency.md) 以供执行（最终产生一个 [MapOutputStatistics](scheduler/MapOutputStatistics.md)）。
 
-`submitMapStage` is used when:
+以下情况会使用 `submitMapStage`：
 
-* `ShuffleExchangeExec` ([Spark SQL]({{ book.spark_sql }}/physical-operators/ShuffleExchangeExec#mapOutputStatisticsFuture)) unary physical operator is executed
+* 执行一元物理算子 `ShuffleExchangeExec`（[Spark SQL]({{ book.spark_sql }}/physical-operators/ShuffleExchangeExec#mapOutputStatisticsFuture)）时
 
-## <span id="ExecutorMetricsSource"><span id="_executorMetricsSource"> ExecutorMetricsSource
+## <span id="ExecutorMetricsSource"><span id="_executorMetricsSource"> ExecutorMetricsSource { #executormetricssource }
 
-`SparkContext` creates an [ExecutorMetricsSource](executor/ExecutorMetricsSource.md) when [created](#creating-instance) with [spark.metrics.executorMetricsSource.enabled](metrics/configuration-properties.md#spark.metrics.executorMetricsSource.enabled) enabled.
+如果启用了 [spark.metrics.executorMetricsSource.enabled](metrics/configuration-properties.md#spark.metrics.executorMetricsSource.enabled)，`SparkContext` 会在[初始化](#creating-instance)过程中创建一个 [ExecutorMetricsSource](executor/ExecutorMetricsSource.md)。
 
-`SparkContext` requests the `ExecutorMetricsSource` to [register](executor/ExecutorMetricsSource.md#register) with the [MetricsSystem](SparkEnv.md#metricsSystem).
+`SparkContext` 调用 `ExecutorMetricsSource` 的 [register](executor/ExecutorMetricsSource.md#register) 方法，向 [MetricsSystem](SparkEnv.md#metricsSystem) 注册。
 
-`SparkContext` uses the `ExecutorMetricsSource` to create the [Heartbeater](#_heartbeater).
+`SparkContext` 使用 `ExecutorMetricsSource` 创建 [Heartbeater](#_heartbeater)。
 
-## Services
+## 服务 { #services }
 
-* <span id="executorAllocationManager"><span id="_executorAllocationManager"><span id="ExecutorAllocationManager"> [ExecutorAllocationManager](dynamic-allocation/ExecutorAllocationManager.md) (optional)
+* <span id="executorAllocationManager"><span id="_executorAllocationManager"><span id="ExecutorAllocationManager"> [ExecutorAllocationManager](dynamic-allocation/ExecutorAllocationManager.md)（可选）
 
 * <span id="schedulerBackend"> [SchedulerBackend](scheduler/SchedulerBackend.md)
 
-## <span id="_resourceProfileManager"><span id="ResourceProfileManager"> ResourceProfileManager
+## <span id="_resourceProfileManager"><span id="ResourceProfileManager"> ResourceProfileManager { #resourceprofilemanager }
 
-`SparkContext` creates a [ResourceProfileManager](stage-level-scheduling/ResourceProfileManager.md) when [created](#creating-instance).
+[初始化](#creating-instance)过程中，`SparkContext` 会创建一个 [ResourceProfileManager](stage-level-scheduling/ResourceProfileManager.md)。
 
-### <span id="resourceProfileManager"> resourceProfileManager
+### <span id="resourceProfileManager"> resourceProfileManager { #resourceprofilemanager_1 }
 
 ```scala
 resourceProfileManager: ResourceProfileManager
 ```
 
-`resourceProfileManager` returns the [ResourceProfileManager](#_resourceProfileManager).
+`resourceProfileManager` 返回 [ResourceProfileManager](#_resourceProfileManager)。
 
-`resourceProfileManager` is used when:
+以下情况会使用 `resourceProfileManager`：
 
-* `KubernetesClusterSchedulerBackend` ([Spark on Kubernetes]({{ book.spark_k8s }}/KubernetesClusterSchedulerBackend)) is created
-* _others_
+* 创建 `KubernetesClusterSchedulerBackend`（[Spark on Kubernetes]({{ book.spark_k8s }}/KubernetesClusterSchedulerBackend)）时
+* _其他_
 
-## <span id="_driverLogger"><span id="DriverLogger"> DriverLogger
+## <span id="_driverLogger"><span id="DriverLogger"> DriverLogger { #driverlogger }
 
-`SparkContext` can [create a DriverLogger](DriverLogger.md#apply) when [created](#creating-instance).
+[初始化](#creating-instance)过程中，`SparkContext` 可能会[创建一个 DriverLogger](DriverLogger.md#apply)。
 
-`SparkContext` requests the `DriverLogger` to [startSync](DriverLogger.md#startSync) in [postApplicationStart](#postApplicationStart).
+在 [postApplicationStart](#postApplicationStart) 中，`SparkContext` 调用 `DriverLogger` 的 [startSync](DriverLogger.md#startSync)。
 
-## <span id="appStatusSource"> AppStatusSource
+## <span id="appStatusSource"> AppStatusSource { #appstatussource }
 
-`SparkContext` can [create an AppStatusSource](status/AppStatusSource.md#createSource) when [created](#creating-instance) (based on the [spark.metrics.appStatusSource.enabled](metrics/configuration-properties.md#spark.metrics.appStatusSource.enabled) configuration property).
+[初始化](#creating-instance)过程中，`SparkContext` 会根据配置属性 [spark.metrics.appStatusSource.enabled](metrics/configuration-properties.md#spark.metrics.appStatusSource.enabled) 决定是否[创建 AppStatusSource](status/AppStatusSource.md#createSource)。
 
-`SparkContext` uses the `AppStatusSource` to create the [AppStatusStore](#_statusStore).
+`SparkContext` 使用 `AppStatusSource` 创建 [AppStatusStore](#_statusStore)。
 
-If configured, `SparkContext` [registers](metrics/MetricsSystem.md#registerSource) the `AppStatusSource` with the [MetricsSystem](SparkEnv.md#metricsSystem).
+如果配置了 `AppStatusSource`，`SparkContext` 会把它[注册](metrics/MetricsSystem.md#registerSource)到 [MetricsSystem](SparkEnv.md#metricsSystem)。
 
-## <span id="_statusStore"><span id="AppStatusStore"> AppStatusStore
+## <span id="_statusStore"><span id="AppStatusStore"> AppStatusStore { #appstatusstore }
 
-`SparkContext` [creates an AppStatusStore](status/AppStatusStore.md#createLiveStore) when [created](#creating-instance) (with itself and the [AppStatusSource](#appStatusSource)).
+[初始化](#creating-instance)过程中，`SparkContext` 会使用自身和 [AppStatusSource](#appStatusSource) [创建一个 AppStatusStore](status/AppStatusStore.md#createLiveStore)。
 
-`SparkContext` requests `AppStatusStore` for the [AppStatusListener](status/AppStatusStore.md#listener) and requests the [LiveListenerBus](#listenerBus) to [add it to the application status queue](scheduler/LiveListenerBus.md#addToStatusQueue).
+`SparkContext` 从 `AppStatusStore` 获取 [AppStatusListener](status/AppStatusStore.md#listener)，并请求 [LiveListenerBus](#listenerBus) [把它添加到应用程序状态队列](scheduler/LiveListenerBus.md#addToStatusQueue)。
 
-`SparkContext` uses the `AppStatusStore` to create the following:
+`SparkContext` 使用 `AppStatusStore` 创建以下对象：
 
 * [SparkStatusTracker](#_statusTracker)
 * [SparkUI](#_ui)
 
-`AppStatusStore` is requested to [status/AppStatusStore.md#close](#close) in [stop](#stop).
+在 [stop](#stop) 中会调用 `AppStatusStore` 的 [status/AppStatusStore.md#close](#close)。
 
-### <span id="statusStore"> statusStore
+### <span id="statusStore"> statusStore { #statusstore }
 
 ```scala
 statusStore: AppStatusStore
 ```
 
-`statusStore` returns the [AppStatusStore](#_statusStore).
+`statusStore` 返回 [AppStatusStore](#_statusStore)。
 
-`statusStore` is used when:
+以下情况会使用 `statusStore`：
 
-* `SparkContext` is requested to [getRDDStorageInfo](#getRDDStorageInfo)
-* `ConsoleProgressBar` is requested to [refresh](ConsoleProgressBar.md#refresh)
-* `HiveThriftServer2` is requested to `createListenerAndUI`
-* `SharedState` ([Spark SQL]({{ book.spark_sql }}/SharedState)) is requested for a `SQLAppStatusStore` and a `StreamingQueryStatusListener`
+* 调用 `SparkContext` 的 [getRDDStorageInfo](#getRDDStorageInfo) 时
+* 调用 `ConsoleProgressBar` 的 [refresh](ConsoleProgressBar.md#refresh) 时
+* 调用 `HiveThriftServer2` 的 `createListenerAndUI` 时
+* 从 `SharedState`（[Spark SQL]({{ book.spark_sql }}/SharedState)）获取 `SQLAppStatusStore` 和 `StreamingQueryStatusListener` 时
 
-## <span id="_statusTracker"><span id="SparkStatusTracker"> SparkStatusTracker
+## <span id="_statusTracker"><span id="SparkStatusTracker"> SparkStatusTracker { #sparkstatustracker }
 
-`SparkContext` creates a [SparkStatusTracker](SparkStatusTracker.md) when [created](#creating-instance) (with itself and the [AppStatusStore](#_statusStore)).
+[初始化](#creating-instance)过程中，`SparkContext` 会使用自身和 [AppStatusStore](#_statusStore) 创建一个 [SparkStatusTracker](SparkStatusTracker.md)。
 
-### <span id="statusTracker"> statusTracker
+### <span id="statusTracker"> statusTracker { #statustracker }
 
 ```scala
 statusTracker: SparkStatusTracker
 ```
 
-`statusTracker` returns the [SparkStatusTracker](#_statusTracker).
+`statusTracker` 返回 [SparkStatusTracker](#_statusTracker)。
 
-## <span id="localProperties"><span id="getLocalProperties"><span id="setLocalProperties"><span id="setLocalProperty"> Local Properties
+## <span id="localProperties"><span id="getLocalProperties"><span id="setLocalProperties"><span id="setLocalProperty"> 本地属性 { #local-properties }
 
 ```scala
 localProperties: InheritableThreadLocal[Properties]
 ```
 
-`SparkContext` uses an `InheritableThreadLocal` ([Java]({{ java.api }}/java/lang/InheritableThreadLocal.html)) of key-value pairs of thread-local properties to pass extra information from a parent thread (on the driver) to child threads.
+`SparkContext` 使用一个保存线程本地属性键值对的 `InheritableThreadLocal`（[Java]({{ java.api }}/java/lang/InheritableThreadLocal.html)），把额外信息从 driver 上的父线程传递给子线程。
 
-`localProperties` is meant to be used by developers using [SparkContext.setLocalProperty](#setLocalProperty) and [SparkContext.getLocalProperty](#getLocalProperty).
+开发者可以通过 [SparkContext.setLocalProperty](#setLocalProperty) 和 [SparkContext.getLocalProperty](#getLocalProperty) 使用 `localProperties`。
 
-Local Properties are available using [TaskContext.getLocalProperty](scheduler/TaskContext.md#getLocalProperty).
+本地属性可以通过 [TaskContext.getLocalProperty](scheduler/TaskContext.md#getLocalProperty) 访问。
 
-Local Properties are available to [SparkListener](SparkListener.md)s using the following events:
+[SparkListener](SparkListener.md) 可以通过以下事件访问本地属性：
 
 * [SparkListenerJobStart](SparkListenerEvent.md#SparkListenerJobStart)
 * [SparkListenerStageSubmitted](SparkListenerEvent.md#SparkListenerStageSubmitted)
 
-`localProperties` are passed down when `SparkContext` is requested for the following:
+`SparkContext` 执行以下操作时会向下传递 `localProperties`：
 
-* [Running Job](#runJob) (that in turn makes the local properties available to the [DAGScheduler](#dagScheduler) to [run a job](scheduler/DAGScheduler.md#runJob))
-* [Running Approximate Job](#runApproximateJob)
-* [Submitting Job](#submitJob)
-* [Submitting MapStage](#submitMapStage)
+* [运行作业](#runJob)（进而让 [DAGScheduler](#dagScheduler) 在[运行作业](scheduler/DAGScheduler.md#runJob)时可以使用这些本地属性）
+* [运行近似作业](#runApproximateJob)
+* [提交作业](#submitJob)
+* [提交 MapStage](#submitMapStage)
 
-`DAGScheduler` passes down local properties when scheduling:
+`DAGScheduler` 在调度以下对象时会向下传递本地属性：
 
-* [ShuffleMapTask](scheduler/ShuffleMapTask.md#localProperties)s
-* [ResultTask](scheduler/ResultTask.md#localProperties)s
-* [TaskSet](scheduler/TaskSet.md#properties)s
+* [ShuffleMapTask](scheduler/ShuffleMapTask.md#localProperties)
+* [ResultTask](scheduler/ResultTask.md#localProperties)
+* [TaskSet](scheduler/TaskSet.md#properties)
 
-Spark (Core) defines the following local properties.
+Spark（Core）定义了以下本地属性。
 
-Name | Default Value | Setter
+名称 | 默认值 | 设置方法
 -----|---------------|-------------
  <span id="LONG_FORM"> `callSite.long` |
  <span id="SHORT_FORM"><span id="setCallSite"> `callSite.short` | | `SparkContext.setCallSite`
@@ -178,22 +178,22 @@ Name | Default Value | Setter
  <span id="SPARK_JOB_GROUP_ID"><span id="setJobGroup"> `spark.jobGroup.id` | | `SparkContext.setJobGroup`
  <span id="SPARK_SCHEDULER_POOL"> `spark.scheduler.pool` | |
 
-## <span id="shuffleDriverComponents"><span id="_shuffleDriverComponents"> ShuffleDriverComponents
+## <span id="shuffleDriverComponents"><span id="_shuffleDriverComponents"> ShuffleDriverComponents { #shuffledrivercomponents }
 
-`SparkContext` creates a [ShuffleDriverComponents](shuffle/ShuffleDriverComponents.md) when [created](#creating-instance).
+[初始化](#creating-instance)过程中，`SparkContext` 会创建一个 [ShuffleDriverComponents](shuffle/ShuffleDriverComponents.md)。
 
-`SparkContext` [loads the ShuffleDataIO](shuffle/ShuffleDataIOUtils.md#loadShuffleDataIO) that is in turn requested for the [ShuffleDriverComponents](shuffle/ShuffleDataIO.md#driver). `SparkContext` requests the `ShuffleDriverComponents` to [initialize](shuffle/ShuffleDriverComponents.md#initializeApplication).
+`SparkContext` [加载 ShuffleDataIO](shuffle/ShuffleDataIOUtils.md#loadShuffleDataIO)，再从中获取 [ShuffleDriverComponents](shuffle/ShuffleDataIO.md#driver)。`SparkContext` 请求 `ShuffleDriverComponents` 执行[初始化](shuffle/ShuffleDriverComponents.md#initializeApplication)操作。
 
-The `ShuffleDriverComponents` is used when:
+以下情况会使用 `ShuffleDriverComponents`：
 
-* `ShuffleDependency` is [created](rdd/ShuffleDependency.md)
-* `SparkContext` creates the [ContextCleaner](#cleaner) (if enabled)
+* [创建](rdd/ShuffleDependency.md) `ShuffleDependency` 时
+* `SparkContext` 创建 [ContextCleaner](#cleaner)（如果已启用）时
 
-`SparkContext` requests the `ShuffleDriverComponents` to [clean up](shuffle/ShuffleDriverComponents.md#cleanupApplication) when [stopping](#stop).
+`SparkContext` [停止](#stop)时会请求 `ShuffleDriverComponents` 执行[清理](shuffle/ShuffleDriverComponents.md#cleanupApplication)操作。
 
-## Static Files
+## 静态文件 { #static-files }
 
-### <span id="addFile"> addFile
+### <span id="addFile"> addFile { #addfile }
 
 ```scala
 addFile(
@@ -204,87 +204,87 @@ addFile(
   path: String): Unit
 ```
 
-Firstly, `addFile` validate the schema of given `path`. For a no-schema path, `addFile` converts it to a canonical form. For a local schema path, `addFile` prints out the following WARN message to the logs and exits.
+首先，`addFile` 校验给定 `path` 的 scheme。对于没有 scheme 的路径，`addFile` 把它转换为规范形式。对于 scheme 为 local 的路径，`addFile` 会记录如下 WARN 日志并退出。
 
 ```text
 File with 'local' scheme is not supported to add to file server, since it is already available on every node.
 ```
-And for other schema path, `addFile` creates a Hadoop Path from the given path.
+对于其他 scheme 的路径，`addFile` 根据给定路径创建一个 Hadoop Path。
 
-`addFile` Will validate the URL if the path is an HTTP, HTTPS or FTP URI.
+如果路径是 HTTP、HTTPS 或 FTP URI，`addFile` 会校验该 URL。
 
-`addFile` Will throw `SparkException` with below message if path is local directories but not in local mode.
+如果路径是本地目录，但不是在本地模式下运行，`addFile` 会抛出带有以下消息的 `SparkException`。
 
 ```text
 addFile does not support local directories when not running local mode.
 ```
 
-`addFile` Will throw `SparkException` with below message if path is directories but not turn on `recursive` flag.
+如果路径是目录，但没有开启 `recursive` 标志，`addFile` 会抛出带有以下消息的 `SparkException`。
 
 ```text
 Added file $hadoopPath is a directory and recursive is not turned on.
 ```
 
-In the end, `addFile` adds the file to the [addedFiles](#addedFiles) internal registry (with the current timestamp):
+最后，`addFile` 把文件（连同当前时间戳）添加到内部注册表 [addedFiles](#addedFiles) 中：
 
-* For new files, `addFile` prints out the following INFO message to the logs, [fetches the file](Utils.md#fetchFile) (to the root directory and without using the cache) and [postEnvironmentUpdate](#postEnvironmentUpdate).
+* 对于新文件，`addFile` 会记录如下 INFO 日志，将[文件拉取](Utils.md#fetchFile)到根目录（不使用缓存），然后执行 [postEnvironmentUpdate](#postEnvironmentUpdate)。
 
     ```text
     Added file [path] at [key] with timestamp [timestamp]
     ```
 
-* For files that were already added, `addFile` prints out the following WARN message to the logs:
+* 对于已经添加过的文件，`addFile` 会记录如下 WARN 日志：
 
     ```text
     The path [path] has been added already. Overwriting of added paths is not supported in the current version.
     ```
 
-`addFile` is used when:
+以下情况会使用 `addFile`：
 
-* `SparkContext` is [created](SparkContext-creating-instance-internals.md#addFile)
+* [创建](SparkContext-creating-instance-internals.md#addFile) `SparkContext` 时
 
-### <span id="listFiles"> listFiles
+### <span id="listFiles"> listFiles { #listfiles }
 
 ```scala
 listFiles(): Seq[String]
 ```
 
-`listFiles` is the [files added](#addedFiles).
+`listFiles` 返回[已添加的文件](#addedFiles)。
 
-### <span id="addedFiles"> addedFiles Internal Registry
+### <span id="addedFiles"> 内部注册表 addedFiles { #addedfiles-internal-registry }
 
 ```scala
 addedFiles: Map[String, Long]
 ```
 
-`addedFiles` is a collection of static files by the timestamp the were [added](#addFile) at.
+`addedFiles` 是静态文件的集合，记录每个文件[添加](#addFile)时的时间戳。
 
-`addedFiles` is used when:
+以下情况会使用 `addedFiles`：
 
-* `SparkContext` is requested to [postEnvironmentUpdate](#postEnvironmentUpdate) and [listFiles](#listFiles)
-* `TaskSetManager` is [created](scheduler/TaskSetManager.md#addedFiles) (and [resourceOffer](scheduler/TaskSetManager.md#resourceOffer))
+* 调用 `SparkContext` 的 [postEnvironmentUpdate](#postEnvironmentUpdate) 和 [listFiles](#listFiles) 时
+* [创建](scheduler/TaskSetManager.md#addedFiles) `TaskSetManager` 或调用其 [resourceOffer](scheduler/TaskSetManager.md#resourceOffer) 方法时
 
-### <span id="files"><span id="_files"> files
+### <span id="files"><span id="_files"> files { #files }
 
 ```scala
 files: Seq[String]
 ```
 
-`files` is a collection of file paths defined by [spark.files](configuration-properties.md#spark.files) configuration property.
+`files` 是由配置属性 [spark.files](configuration-properties.md#spark.files) 定义的文件路径集合。
 
-## <span id="postEnvironmentUpdate"> Posting SparkListenerEnvironmentUpdate Event
+## <span id="postEnvironmentUpdate"> 发布 SparkListenerEnvironmentUpdate 事件 { #posting-sparklistenerenvironmentupdate-event }
 
 ```scala
 postEnvironmentUpdate(): Unit
 ```
 
-`postEnvironmentUpdate`...FIXME
+`postEnvironmentUpdate`……FIXME
 
-`postEnvironmentUpdate` is used when:
+以下情况会使用 `postEnvironmentUpdate`：
 
-* `SparkContext` is requested to [addFile](#addFile) and [addJar](#addJar)
+* 调用 `SparkContext` 的 [addFile](#addFile) 和 [addJar](#addJar) 时
 
-## <span id="getOrCreate"> getOrCreate Utility
+## <span id="getOrCreate"> getOrCreate 工具方法 { #getorcreate-utility }
 
 ```scala
 getOrCreate(): SparkContext
@@ -292,19 +292,19 @@ getOrCreate(
   config: SparkConf): SparkContext
 ```
 
-`getOrCreate`...FIXME
+`getOrCreate`……FIXME
 
-## <span id="_plugins"><span id="PluginContainer"> PluginContainer
+## <span id="_plugins"><span id="PluginContainer"> PluginContainer { #plugincontainer }
 
-`SparkContext` creates a [PluginContainer](plugins/PluginContainer.md) when [created](#creating-instance).
+[初始化](#creating-instance)过程中，`SparkContext` 会创建一个 [PluginContainer](plugins/PluginContainer.md)。
 
-`PluginContainer` is created (for the driver where `SparkContext` lives) using [PluginContainer.apply](plugins/PluginContainer.md#apply) utility.
+使用 [PluginContainer.apply](plugins/PluginContainer.md#apply) 工具方法为 `SparkContext` 所在的 driver 创建 `PluginContainer`。
 
-`PluginContainer` is then requested to [registerMetrics](plugins/PluginContainer.md#registerMetrics) with the [applicationId](#applicationId).
+随后会用 [applicationId](#applicationId) 调用 `PluginContainer` 的 [registerMetrics](plugins/PluginContainer.md#registerMetrics)。
 
-`PluginContainer` is requested to [shutdown](plugins/PluginContainer.md#shutdown) when `SparkContext` is requested to [stop](#stop).
+调用 `SparkContext` 的 [stop](#stop) 时，会调用 `PluginContainer` 的 [shutdown](plugins/PluginContainer.md#shutdown)。
 
-## <span id="createTaskScheduler"> Creating SchedulerBackend and TaskScheduler
+## <span id="createTaskScheduler"> 创建 SchedulerBackend 和 TaskScheduler { #creating-schedulerbackend-and-taskscheduler }
 
 ```scala
 createTaskScheduler(
@@ -313,48 +313,48 @@ createTaskScheduler(
   deployMode: String): (SchedulerBackend, TaskScheduler)
 ```
 
-`createTaskScheduler` creates a [SchedulerBackend](scheduler/SchedulerBackend.md) and a [TaskScheduler](scheduler/TaskScheduler.md) for the given master URL and deployment mode.
+`createTaskScheduler` 根据给定的 master URL 和部署模式创建 [SchedulerBackend](scheduler/SchedulerBackend.md) 和 [TaskScheduler](scheduler/TaskScheduler.md)。
 
-![SparkContext creates Task Scheduler and Scheduler Backend](images/diagrams/sparkcontext-createtaskscheduler.png)
+![SparkContext 创建任务调度器和调度后端](images/diagrams/sparkcontext-createtaskscheduler.png)
 
-Internally, `createTaskScheduler` branches off per the given master URL to select the requested implementations.
+在内部，`createTaskScheduler` 根据给定的 master URL 选择相应的实现。
 
-`createTaskScheduler` accepts the following master URLs:
+`createTaskScheduler` 接受以下 master URL：
 
-* `local` - local mode with 1 thread only
-* `local[n]` or `local[*]` - local mode with `n` threads
-* `local[n, m]` or `local[*, m]` -- local mode with `n` threads and `m` number of failures
-* `spark://hostname:port` for Spark Standalone
-* `local-cluster[n, m, z]` -- local cluster with `n` workers, `m` cores per worker, and `z` memory per worker
-* Other URLs are simply handed over to [getClusterManager](#getClusterManager) to load an external cluster manager if available
+* `local`：只有 1 个线程的本地模式
+* `local[n]` 或 `local[*]`：有 `n` 个线程的本地模式
+* `local[n, m]` 或 `local[*, m]`：有 `n` 个线程、允许 `m` 次失败的本地模式
+* `spark://hostname:port`：用于 Spark Standalone
+* `local-cluster[n, m, z]`：本地集群，有 `n` 个 worker，每个 worker 有 `m` 个核心，内存大小为 `z`
+* 其他 URL 直接交给 [getClusterManager](#getClusterManager)，用于加载外部集群管理器（如果有的话）
 
-`createTaskScheduler` is used when `SparkContext` is [created](#creating-instance).
+[创建](#creating-instance) `SparkContext` 时会使用 `createTaskScheduler`。
 
-## <span id="getClusterManager"> Loading ExternalClusterManager
+## <span id="getClusterManager"> 加载 ExternalClusterManager { #loading-externalclustermanager }
 
 ```scala
 getClusterManager(
   url: String): Option[ExternalClusterManager]
 ```
 
-`getClusterManager` uses Java's [ServiceLoader]({{ java.api }}/java/util/ServiceLoader.html) to find and load an [ExternalClusterManager](scheduler/ExternalClusterManager.md) that [supports](scheduler/ExternalClusterManager.md#canCreate) the given master URL.
+`getClusterManager` 使用 Java 的 [ServiceLoader]({{ java.api }}/java/util/ServiceLoader.html) 查找并加载[支持](scheduler/ExternalClusterManager.md#canCreate)给定 master URL 的 [ExternalClusterManager](scheduler/ExternalClusterManager.md)。
 
-!!! note "ExternalClusterManager Service Discovery"
-    For [ServiceLoader]({{ java.api }}/java/util/ServiceLoader.html) to find [ExternalClusterManager](scheduler/ExternalClusterManager.md)s, they have to be registered using the following file:
+!!! note "ExternalClusterManager 服务发现"
+    要让 [ServiceLoader]({{ java.api }}/java/util/ServiceLoader.html) 找到 [ExternalClusterManager](scheduler/ExternalClusterManager.md)，必须通过以下文件注册它们：
     
     ```text
     META-INF/services/org.apache.spark.scheduler.ExternalClusterManager
     ```
 
-`getClusterManager` throws a `SparkException` when multiple cluster managers were found:
+找到多个集群管理器时，`getClusterManager` 会抛出 `SparkException`：
 
 ```text
 Multiple external cluster managers registered for the url [url]: [serviceLoaders]
 ```
 
-`getClusterManager` is used when `SparkContext` is requested for a [SchedulerBackend and TaskScheduler](#createTaskScheduler).
+从 `SparkContext` 获取 [SchedulerBackend 和 TaskScheduler](#createTaskScheduler) 时会使用 `getClusterManager`。
 
-## Running Job (Synchronously) { #runJob }
+## 运行作业（同步） { #runJob }
 
 ```scala
 runJob[T, U: ClassTag](
@@ -386,44 +386,44 @@ runJob[T, U: ClassTag](
   partitions: Seq[Int]): Array[U]
 ```
 
-1. Requests the [DAGScheduler](#dagScheduler) to [run a job](scheduler/DAGScheduler.md#runJob)
+1. 请求 [DAGScheduler](#dagScheduler) [运行作业](scheduler/DAGScheduler.md#runJob)
 
-![Executing action](images/spark-runjob.png)
+![执行行动操作](images/spark-runjob.png)
 
-`runJob` determines the [call site](#getCallSite) and [cleans up](#clean) the given `func` function.
+`runJob` 确定[调用点](#getCallSite)，并[清理](#clean)给定的 `func` 函数。
 
-`runJob` prints out the following INFO message to the logs:
+`runJob` 会记录如下 INFO 日志：
 
 ```text
 Starting job: [callSite]
 ```
 
-With [spark.logLineage](configuration-properties.md#spark.logLineage) enabled, `runJob` requests the given `RDD` for the [recursive dependencies](rdd/RDD.md#toDebugString) and prints out the following INFO message to the logs:
+启用 [spark.logLineage](configuration-properties.md#spark.logLineage) 时，`runJob` 从给定的 `RDD` 获取[递归依赖](rdd/RDD.md#toDebugString)，并记录如下 INFO 日志：
 
 ```text
 RDD's recursive dependencies:
 [toDebugString]
 ```
 
-`runJob` requests the [DAGScheduler](#dagScheduler) to [run a job](scheduler/DAGScheduler.md#runJob) with the following:
+`runJob` 使用以下参数请求 [DAGScheduler](#dagScheduler) [运行作业](scheduler/DAGScheduler.md#runJob)：
 
-* The given `rdd`
-* The given `func` [cleaned up](#clean)
-* The given `partitions`
-* The [call site](#getCallSite)
-* The given `resultHandler` function (_procedure_)
-* The [local properties](#localProperties)
+* 给定的 `rdd`
+* 给定的 `func`（已经过[清理](#clean)）
+* 给定的 `partitions`
+* [调用点](#getCallSite)
+* 给定的 `resultHandler` 函数（_过程_）
+* [本地属性](#localProperties)
 
 !!! note
-    `runJob` is blocked until the job has finished (regardless of the result, successful or not).
+    `runJob` 会一直阻塞，直到作业结束（无论成功与否）。
 
-`runJob` requests the [ConsoleProgressBar](#progressBar) (if available) to [finishAll](ConsoleProgressBar.md#finishAll).
+如果有 [ConsoleProgressBar](#progressBar)，`runJob` 会调用它的 [finishAll](ConsoleProgressBar.md#finishAll)。
 
-In the end, `runJob` requests the given `RDD` to [doCheckpoint](rdd/RDD.md#doCheckpoint).
+最后，`runJob` 调用给定 `RDD` 的 [doCheckpoint](rdd/RDD.md#doCheckpoint)。
 
-### Demo { #runJob-demo }
+### 演示 { #runJob-demo }
 
-`runJob` is essentially executing a `func` function on all or a subset of partitions of an RDD and returning the result as an array (with elements being the results per partition).
+`runJob` 本质上是在 RDD 的全部或部分分区上执行 `func` 函数，并以数组形式返回结果（每个元素是一个分区的结果）。
 
 ```scala
 sc.setLocalProperty("callSite.short", "runJob Demo")
@@ -441,21 +441,21 @@ assert(result.length == partitionsNumber)
 sc.clearCallSite()
 ```
 
-## <span id="getCallSite"> Call Site
+## <span id="getCallSite"> 调用点 { #call-site }
 
 ```scala
 getCallSite(): CallSite
 ```
 
-`getCallSite`...FIXME
+`getCallSite`……FIXME
 
-`getCallSite` is used when:
+以下情况会使用 `getCallSite`：
 
-* `SparkContext` is requested to [broadcast](#broadcast), [runJob](#runJob), [runApproximateJob](#runApproximateJob), [submitJob](#submitJob) and [submitMapStage](#submitMapStage)
-* `AsyncRDDActions` is requested to [takeAsync](rdd/AsyncRDDActions.md#takeAsync)
-* `RDD` is [created](rdd/RDD.md#creationSite)
+* 调用 `SparkContext` 的 [broadcast](#broadcast)、[runJob](#runJob)、[runApproximateJob](#runApproximateJob)、[submitJob](#submitJob) 和 [submitMapStage](#submitMapStage) 时
+* 调用 `AsyncRDDActions` 的 [takeAsync](rdd/AsyncRDDActions.md#takeAsync) 时
+* [创建](rdd/RDD.md#creationSite) `RDD` 时
 
-## <span id="clean"> Closure Cleaning
+## <span id="clean"> 闭包清理 { #closure-cleaning }
 
 ```scala
 clean(
@@ -463,20 +463,20 @@ clean(
   checkSerializable: Boolean = true): F
 ```
 
-`clean` cleans up the given `f` closure (using `ClosureCleaner.clean` utility).
+`clean` 使用工具方法 `ClosureCleaner.clean` 清理给定的闭包 `f`。
 
 !!! tip
-    Enable `DEBUG` logging level for `org.apache.spark.util.ClosureCleaner` logger to see what happens inside the class.
+    为 `org.apache.spark.util.ClosureCleaner` logger 启用 `DEBUG` 日志级别，即可查看该类的内部运行情况。
 
-    Add the following line to `conf/log4j.properties`:
+    在 `conf/log4j.properties` 中添加以下内容：
 
     ```
     log4j.logger.org.apache.spark.util.ClosureCleaner=DEBUG
     ```
 
-    Refer to [Logging](spark-logging.md).
+    参见[日志](spark-logging.md)。
 
-With `DEBUG` logging level you should see the following messages in the logs:
+在 `DEBUG` 日志级别下，日志中会出现以下消息：
 
 ```text
 +++ Cleaning closure [func] ([func.getClass.getName]) +++
@@ -486,20 +486,20 @@ With `DEBUG` logging level you should see the following messages in the logs:
 +++ closure [func] ([func.getClass.getName]) is now cleaned +++
 ```
 
-## Maximum Number of Concurrent Tasks { #maxNumConcurrentTasks }
+## 最大并发任务数 { #maxNumConcurrentTasks }
 
 ```scala
 maxNumConcurrentTasks(
   rp: ResourceProfile): Int
 ```
 
-`maxNumConcurrentTasks` requests the [SchedulerBackend](#schedulerBackend) for the [maximum number of tasks that can be launched concurrently](scheduler/SchedulerBackend.md#maxNumConcurrentTasks) (with the given [ResourceProfile](stage-level-scheduling/ResourceProfile.md)).
+`maxNumConcurrentTasks` 从 [SchedulerBackend](#schedulerBackend) 获取在给定 [ResourceProfile](stage-level-scheduling/ResourceProfile.md) 下[可以并发启动的最大任务数](scheduler/SchedulerBackend.md#maxNumConcurrentTasks)。
 
 ---
 
-`maxNumConcurrentTasks` is used when:
+以下情况会使用 `maxNumConcurrentTasks`：
 
-* `DAGScheduler` is requested to [checkBarrierStageWithNumSlots](scheduler/DAGScheduler.md#checkBarrierStageWithNumSlots)
+* 调用 `DAGScheduler` 的 [checkBarrierStageWithNumSlots](scheduler/DAGScheduler.md#checkBarrierStageWithNumSlots) 时
 
 ## withScope { #withScope }
 
@@ -508,12 +508,12 @@ withScope[U](
   body: => U): U
 ```
 
-`withScope` [withScope](rdd/RDDOperationScope.md#withScope) with this `SparkContext`.
+`withScope` 将当前 `SparkContext` 作为参数，调用 `RDDOperationScope` 的 [withScope](rdd/RDDOperationScope.md#withScope) 方法。
 
 !!! note
-    `withScope` is used for most (if not all) `SparkContext` API operators.
+    大多数（甚至全部）`SparkContext` API 算子都使用了 `withScope`。
 
-## Finding Preferred Locations for RDD Partition { #getPreferredLocs }
+## 查找 RDD 分区的首选位置 { #getPreferredLocs }
 
 ```scala
 getPreferredLocs(
@@ -521,31 +521,31 @@ getPreferredLocs(
   partition: Int): Seq[TaskLocation]
 ```
 
-`getPreferredLocs` requests the [DAGScheduler](#dagScheduler) for the [preferred locations](scheduler/DAGScheduler.md#getPreferredLocs) of the given `partition` (of the given [RDD](rdd/RDD.md)).
+`getPreferredLocs` 从 [DAGScheduler](#dagScheduler) 获取指定 [RDD](rdd/RDD.md) 中分区 `partition` 的[首选位置](scheduler/DAGScheduler.md#getPreferredLocs)。
 
 !!! note
-    **Preferred locations** of a RDD partition are also referred to as _placement preferences_ or _locality preferences_.
+    RDD 分区的 **首选位置** 也称为 *放置偏好* 或 *本地性偏好*。
 
 ---
 
-`getPreferredLocs` is used when:
+以下情况会使用 `getPreferredLocs`：
 
-* `CoalescedRDDPartition` is requested to `localFraction`
-* `DefaultPartitionCoalescer` is requested to `currPrefLocs`
-* `PartitionerAwareUnionRDD` is requested to `currPrefLocs`
+* 调用 `CoalescedRDDPartition` 的 `localFraction` 时
+* 调用 `DefaultPartitionCoalescer` 的 `currPrefLocs` 时
+* 调用 `PartitionerAwareUnionRDD` 的 `currPrefLocs` 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.SparkContext` logger to see what happens inside.
+为 `org.apache.spark.SparkContext` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j2.properties`:
+在 `conf/log4j2.properties` 中添加以下内容：
 
 ```text
 logger.SparkContext.name = org.apache.spark.SparkContext
 logger.SparkContext.level = all
 ```
 
-Refer to [Logging](spark-logging.md).
+参见[日志](spark-logging.md)。
 
 <!---
 ## To Be Reviewed
@@ -939,8 +939,6 @@ It is used in:
 == [[spark-configuration]] Spark Configuration
 
 CAUTION: FIXME
-
-<a id="sparkcontext-and-rdd"></a>
 
 == [[sparkcontext-and-rdd]] SparkContext and RDDs
 

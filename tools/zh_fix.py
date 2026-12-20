@@ -140,8 +140,13 @@ def fix_url_brackets(line: str) -> str:
 
 
 def process(src: str) -> str:
-    out, fence = [], None
+    out, fence, comment = [], None, False
     for line in src.splitlines(keepends=True):
+        # 多行 HTML 注释不渲染,原样保留英文
+        if comment or ("<!--" in line and "-->" not in line.split("<!--", 1)[1]):
+            comment = "-->" not in line if comment else True
+            out.append(line)
+            continue
         m = re.match(r"^\s*(```+|~~~+)", line)
         if m:
             tok = m.group(1)
@@ -172,6 +177,7 @@ def selfcheck():
     assert process("驱动(driver)和 `a,b` 以及 [x](y.md#a,b)") == "驱动（driver）和 `a,b` 以及 [x](y.md#a,b)"
     assert process("见 https://a.b/c_d[少即是多]。") == "见 [少即是多](https://a.b/c_d)。"
     assert process("```\n中文,代码\n```\n") == "```\n中文,代码\n```\n"
+    assert process("<!---\nsee https://a.b[x],中文\n-->\n中文,好") == "<!---\nsee https://a.b[x],中文\n-->\n中文，好"
     assert process("[运行 X](并为 Y)") == "[运行 X](并为 Y)"  # 已是链接语法的不动,交给 linkdiff 检查
     assert process("{{ book.title }},内部") == "{{ book.title }}，内部"
     assert process("例如**甲**和**乙**\u3002") == "例如 **甲** 和 **乙**\u3002"
