@@ -1,126 +1,126 @@
-# AbstractCommandBuilder
+# AbstractCommandBuilder { #abstractcommandbuilder }
 
-`AbstractCommandBuilder` is an [abstraction](#contract) of [launch command builders](#implementations).
+`AbstractCommandBuilder` 是[启动命令构建器](#implementations)的[抽象](#contract)。
 
-## Contract
+## 契约 { #contract }
 
-### Building Command { #buildCommand }
+### 构建命令 { #buildCommand }
 
 ```java
 List<String> buildCommand(
   Map<String, String> env)
 ```
 
-Builds a command to launch a script on command line
+构建在命令行上启动脚本的命令
 
-See:
+参见：
 
 * [SparkClassCommandBuilder](SparkClassCommandBuilder.md#buildCommand)
 * [SparkSubmitCommandBuilder](spark-submit/SparkSubmitCommandBuilder.md#buildCommand)
 
-Used when:
+以下情况会使用：
 
-* `Main` is requested to [build a command](Main.md#buildCommand)
+* 请求 `Main` [构建命令](Main.md#buildCommand)时
 
-## Implementations
+## 实现 { #implementations }
 
 * [SparkClassCommandBuilder](SparkClassCommandBuilder.md)
 * [SparkSubmitCommandBuilder](spark-submit/SparkSubmitCommandBuilder.md)
 * WorkerCommandBuilder
 
-## <span id="buildJavaCommand"> buildJavaCommand
+## <span id="buildJavaCommand"> buildJavaCommand { #buildjavacommand }
 
 ```java
 List<String> buildJavaCommand(
   String extraClassPath)
 ```
 
-`buildJavaCommand` builds the Java command for a Spark application (which is a collection of elements with the path to `java` executable, JVM options from `java-opts` file, and a class path).
+`buildJavaCommand` 为 Spark 应用程序构建 Java 命令（由以下元素组成：可执行文件 `java` 的路径、文件 `java-opts` 中的 JVM 选项，以及类路径）。
 
-If `javaHome` is set, `buildJavaCommand` adds `[javaHome]/bin/java` to the result Java command. Otherwise, it uses `JAVA_HOME` or, when no earlier checks succeeded, falls through to `java.home` Java's system property.
+如果设置了 `javaHome`，`buildJavaCommand` 把 `[javaHome]/bin/java` 添加到生成的 Java 命令中。否则使用 `JAVA_HOME`；如果前面的检查都不成功，最后退回到 Java 系统属性 `java.home`。
 
-CAUTION: FIXME Who sets `javaHome` internal property and when?
+CAUTION: FIXME 内部属性 `javaHome` 由谁、在何时设置？
 
-`buildJavaCommand` loads extra Java options from the `java-opts` file in [configuration directory](#configuration-directory) if the file exists and adds them to the result Java command.
+如果[配置目录](#configuration-directory)中存在文件 `java-opts`，`buildJavaCommand` 会从中加载额外的 Java 选项，并添加到生成的 Java 命令中。
 
-Eventually, `buildJavaCommand` [builds the class path](#buildClassPath) (with the extra class path if non-empty) and adds it as `-cp` to the result Java command.
+最后，`buildJavaCommand` [构建类路径](#buildClassPath)（额外类路径非空时一并加入），并将类路径作为 `-cp` 选项的参数添加到生成的 Java 命令中。
 
-## <span id="buildClassPath"> buildClassPath
+## <span id="buildClassPath"> buildClassPath { #buildclasspath }
 
 ```java
 List<String> buildClassPath(
   String appClassPath)
 ```
 
-`buildClassPath` builds the classpath for a Spark application.
+`buildClassPath` 为 Spark 应用程序构建类路径。
 
 !!! NOTE
-    Directories always end up with the OS-specific file separator at the end of their paths.
+    目录路径的末尾总是带有操作系统特定的文件分隔符。
 
-`buildClassPath` adds the following in that order:
+`buildClassPath` 按以下顺序添加：
 
-1. `SPARK_CLASSPATH` environment variable
-2. The input `appClassPath`
-3. The [configuration directory](#getConfDir)
-4. (only with `SPARK_PREPEND_CLASSES` set or `SPARK_TESTING` being `1`) Locally compiled Spark classes in `classes`, `test-classes` and Core's jars.
+1. 环境变量 `SPARK_CLASSPATH`
+2. 输入的 `appClassPath`
+3. [配置目录](#getConfDir)
+4. （仅当设置了 `SPARK_PREPEND_CLASSES` 或 `SPARK_TESTING` 为 `1` 时）`classes`、`test-classes` 中本地编译的 Spark 类，以及 Core 的 jar。
 +
-CAUTION: FIXME Elaborate on "locally compiled Spark classes".
+CAUTION: FIXME 详述“本地编译的 Spark 类”。
 
-5. (only with `SPARK_SQL_TESTING` being `1`) ...
+5. （仅当 `SPARK_SQL_TESTING` 为 `1` 时）……
 +
-CAUTION: FIXME Elaborate on the SQL testing case
+CAUTION: FIXME 详述 SQL 测试的情况
 
-6. `HADOOP_CONF_DIR` environment variable
+6. 环境变量 `HADOOP_CONF_DIR`
 
-7. `YARN_CONF_DIR` environment variable
+7. 环境变量 `YARN_CONF_DIR`
 
-8. `SPARK_DIST_CLASSPATH` environment variable
+8. 环境变量 `SPARK_DIST_CLASSPATH`
 
-NOTE: `childEnv` is queried first before System properties. It is always empty for `AbstractCommandBuilder` (and `SparkSubmitCommandBuilder`, too).
+NOTE: 先查询 `childEnv`，再查询系统属性。对 `AbstractCommandBuilder`（以及 `SparkSubmitCommandBuilder`）来说，它总是为空。
 
-## <span id="loadPropertiesFile"> Loading Properties File
+## <span id="loadPropertiesFile"> 加载属性文件 { #loading-properties-file }
 
 ```java
 Properties loadPropertiesFile()
 ```
 
-`loadPropertiesFile` loads Spark settings from a properties file (when specified on the command line) or [spark-defaults.conf](../spark-properties.md#spark-defaults-conf) in the [configuration directory](#configuration-directory).
+`loadPropertiesFile` 从（命令行上指定的）属性文件或[配置目录](#configuration-directory)中的 [spark-defaults.conf](../spark-properties.md#spark-defaults-conf) 加载 Spark 设置。
 
-`loadPropertiesFile` loads the settings from the following files starting from the first and checking every location until the first properties file is found:
+`loadPropertiesFile` 从以下文件加载设置，从第一个开始依次检查每个位置，直到找到第一个属性文件为止：
 
-1. `propertiesFile` (if specified using `--properties-file` command-line option or set by `AbstractCommandBuilder.setPropertiesFile`).
+1. `propertiesFile`（如果用命令行选项 `--properties-file` 指定，或由 `AbstractCommandBuilder.setPropertiesFile` 设置）。
 2. `[SPARK_CONF_DIR]/spark-defaults.conf`
 3. `[SPARK_HOME]/conf/spark-defaults.conf`
 
-## <span id="getConfDir"><span id="configuration-directory"> Spark's Configuration Directory
+## <span id="getConfDir"><span id="configuration-directory"> Spark 的配置目录 { #sparks-configuration-directory }
 
-`AbstractCommandBuilder` uses `getConfDir` to compute the current configuration directory of a Spark application.
+`AbstractCommandBuilder` 用 `getConfDir` 确定 Spark 应用程序当前的配置目录。
 
-It uses `SPARK_CONF_DIR` (from `childEnv` which is always empty anyway or as a environment variable) and falls through to `[SPARK_HOME]/conf` (with `SPARK_HOME` from [getSparkHome](#getSparkHome)).
+它使用 `SPARK_CONF_DIR`（来自总是为空的 `childEnv`，或来自环境变量），否则退回到 `[SPARK_HOME]/conf`（`SPARK_HOME` 来自 [getSparkHome](#getSparkHome)）。
 
-## <span id="getSparkHome"><span id="home-directory"> Spark's Home Directory
+## <span id="getSparkHome"><span id="home-directory"> Spark 的主目录 { #sparks-home-directory }
 
-`AbstractCommandBuilder` uses `getSparkHome` to compute Spark's home directory for a Spark application.
+`AbstractCommandBuilder` 用 `getSparkHome` 确定 Spark 应用程序的 Spark 主目录。
 
-It uses `SPARK_HOME` (from `childEnv` which is always empty anyway or as a environment variable).
+它使用 `SPARK_HOME`（来自总是为空的 `childEnv`，或来自环境变量）。
 
-If `SPARK_HOME` is not set, Spark throws a `IllegalStateException`:
+如果没有设置 `SPARK_HOME`，Spark 抛出 `IllegalStateException`：
 
 ```text
 Spark home not found; set it explicitly or use the SPARK_HOME environment variable.
 ```
 
-## Application Resource { #appResource }
+## 应用程序资源 { #appResource }
 
 ```java
 String appResource
 ```
 
-`AbstractCommandBuilder` uses `appResource` variable for the name of an application resource.
+`AbstractCommandBuilder` 用变量 `appResource` 保存应用程序资源的名称。
 
-`appResource` can be one of the following application resource names:
+`appResource` 可以是以下应用程序资源名称之一：
 
-Identifier | appResource
+标识符 | appResource
 -----------|------------
  `pyspark-shell-main` | `pyspark-shell-main`
  `sparkr-shell-main` | `sparkr-shell-main`
@@ -128,13 +128,13 @@ Identifier | appResource
  `pyspark-shell` | [buildPySparkShellCommand](spark-submit/SparkSubmitCommandBuilder.md#buildPySparkShellCommand)
  `sparkr-shell` | [buildSparkRCommand](spark-submit/SparkSubmitCommandBuilder.md#buildSparkRCommand)
 
-`appResource` can be specified when:
+以下情况可以指定 `appResource`：
 
-* `AbstractLauncher` is requested to [setAppResource](AbstractLauncher.md#setAppResource)
-* `SparkSubmitCommandBuilder` is [created](spark-submit/SparkSubmitCommandBuilder.md#creating-instance)
-* `SparkSubmitCommandBuilder.OptionParser` is requested to handle [known](spark-submit/SparkSubmitCommandBuilder.OptionParser.md#handle) or [unknown](spark-submit/SparkSubmitCommandBuilder.OptionParser.md#handleUnknown) options
+* 调用 `AbstractLauncher` 的 [setAppResource](AbstractLauncher.md#setAppResource) 时
+* [创建](spark-submit/SparkSubmitCommandBuilder.md#creating-instance) `SparkSubmitCommandBuilder` 时
+* 请求 `SparkSubmitCommandBuilder.OptionParser` 处理[已知](spark-submit/SparkSubmitCommandBuilder.OptionParser.md#handle)或[未知](spark-submit/SparkSubmitCommandBuilder.OptionParser.md#handleUnknown)选项时
 
-`appResource` is used when:
+以下情况会使用 `appResource`：
 
-* `SparkLauncher` is requested to [startApplication](SparkLauncher.md#startApplication)
-* `SparkSubmitCommandBuilder` is requested to [build a command](spark-submit/SparkSubmitCommandBuilder.md#buildCommand), [buildSparkSubmitArgs](spark-submit/SparkSubmitCommandBuilder.md#buildSparkSubmitArgs)
+* 调用 `SparkLauncher` 的 [startApplication](SparkLauncher.md#startApplication) 时
+* 请求 `SparkSubmitCommandBuilder` [构建命令](spark-submit/SparkSubmitCommandBuilder.md#buildCommand)以及调用它的 [buildSparkSubmitArgs](spark-submit/SparkSubmitCommandBuilder.md#buildSparkSubmitArgs) 时

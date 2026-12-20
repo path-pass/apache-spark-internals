@@ -1,6 +1,6 @@
-# DependencyUtils Utilities
+# DependencyUtils 工具 { #dependencyutils-utilities }
 
-## <span id="resolveGlobPaths"> resolveGlobPaths
+## <span id="resolveGlobPaths"> resolveGlobPaths { #resolveglobpaths }
 
 ```scala
 resolveGlobPaths(
@@ -8,14 +8,14 @@ resolveGlobPaths(
   hadoopConf: Configuration): String
 ```
 
-`resolveGlobPaths`...FIXME
+`resolveGlobPaths`……FIXME
 
-`resolveGlobPaths` is used when:
+以下情况会使用 `resolveGlobPaths`：
 
-* `SparkSubmit` is requested to [prepareSubmitEnvironment](spark-submit/SparkSubmit.md#prepareSubmitEnvironment)
-* `DependencyUtils` is used to [resolveAndDownloadJars](#resolveAndDownloadJars)
+* 调用 `SparkSubmit` 的 [prepareSubmitEnvironment](spark-submit/SparkSubmit.md#prepareSubmitEnvironment) 时
+* 使用 `DependencyUtils` 执行 [resolveAndDownloadJars](#resolveAndDownloadJars) 时
 
-## <span id="downloadFile"> downloadFile
+## <span id="downloadFile"> downloadFile { #downloadfile }
 
 ```scala
 downloadFile(
@@ -26,17 +26,17 @@ downloadFile(
   secMgr: SecurityManager): String
 ```
 
-`downloadFile` resolves the path to a well-formed URI and branches off based on the scheme:
+`downloadFile` 把路径解析为格式正确的 URI，然后根据 scheme 分支处理：
 
-* For `file` and `local` schemes, `downloadFile` returns the input `path`
-* For other schemes, `downloadFile`...FIXME
+* 对于 scheme `file` 和 `local`，`downloadFile` 返回输入的 `path`
+* 对于其他 scheme，`downloadFile`……FIXME
 
-`downloadFile` is used when:
+以下情况会使用 `downloadFile`：
 
-* `SparkSubmit` is requested to [prepareSubmitEnvironment](spark-submit/SparkSubmit.md#prepareSubmitEnvironment)
-* `DependencyUtils` is used to [downloadFileList](#downloadFileList)
+* 调用 `SparkSubmit` 的 [prepareSubmitEnvironment](spark-submit/SparkSubmit.md#prepareSubmitEnvironment) 时
+* 使用 `DependencyUtils` 执行 [downloadFileList](#downloadFileList) 时
 
-## <span id="downloadFileList"> downloadFileList
+## <span id="downloadFileList"> downloadFileList { #downloadfilelist }
 
 ```scala
 downloadFileList(
@@ -47,14 +47,14 @@ downloadFileList(
   secMgr: SecurityManager): String
 ```
 
-`downloadFileList`...FIXME
+`downloadFileList`……FIXME
 
-`downloadFileList` is used when:
+以下情况会使用 `downloadFileList`：
 
-* `SparkSubmit` is requested to [prepareSubmitEnvironment](spark-submit/SparkSubmit.md#prepareSubmitEnvironment)
-* `DependencyUtils` is used to [resolveAndDownloadJars](#resolveAndDownloadJars)
+* 调用 `SparkSubmit` 的 [prepareSubmitEnvironment](spark-submit/SparkSubmit.md#prepareSubmitEnvironment) 时
+* 使用 `DependencyUtils` 执行 [resolveAndDownloadJars](#resolveAndDownloadJars) 时
 
-## <span id="resolveMavenDependencies"> resolveMavenDependencies
+## <span id="resolveMavenDependencies"> resolveMavenDependencies { #resolvemavendependencies }
 
 ```scala
 resolveMavenDependencies(
@@ -65,13 +65,13 @@ resolveMavenDependencies(
   ivySettingsPath: Option[String]): String
 ```
 
-`resolveMavenDependencies`...FIXME
+`resolveMavenDependencies`……FIXME
 
-`resolveMavenDependencies` is used when:
+以下情况会使用 `resolveMavenDependencies`：
 
-* `SparkSubmit` is requested to [prepareSubmitEnvironment](spark-submit/SparkSubmit.md#prepareSubmitEnvironment) (for all resource managers but Spark Standalone and Apache Mesos)
+* 调用 `SparkSubmit` 的 [prepareSubmitEnvironment](spark-submit/SparkSubmit.md#prepareSubmitEnvironment) 时（适用于除 Spark Standalone 和 Apache Mesos 之外的所有资源管理器）
 
-## <span id="addJarToClasspath"> Adding Local Jars to ClassLoader
+## <span id="addJarToClasspath"> 把本地 jar 添加到 ClassLoader { #adding-local-jars-to-classloader }
 
 ```scala
 addJarToClasspath(
@@ -79,24 +79,24 @@ addJarToClasspath(
   loader: MutableURLClassLoader): Unit
 ```
 
-`addJarToClasspath` adds `file` and `local` jars (as `localJar`) to the `loader` classloader.
+`addJarToClasspath` 把 `file` 和 `local` jar（即 `localJar`）添加到类加载器 `loader` 中。
 
-`addJarToClasspath` resolves the URI of `localJar`. If the URI is `file` or `local` and the file denoted by `localJar` exists, `localJar` is added to `loader`. Otherwise, the following warning is printed out to the logs:
+`addJarToClasspath` 解析 `localJar` 的 URI。如果 URI 是 `file` 或 `local`，且 `localJar` 指向的文件存在，就把 `localJar` 添加到 `loader`。否则会记录如下警告日志：
 
 ```text
 Warning: Local jar /path/to/fake.jar does not exist, skipping.
 ```
 
-For all other URIs, the following warning is printed out to the logs:
+对于其他所有 URI，会记录如下警告日志：
 
 ```text
 Warning: Skip remote jar hdfs://fake.jar.
 ```
 
 !!! note
-    `addJarToClasspath` assumes `file` URI when `localJar` has no URI specified, e.g. `/path/to/local.jar`.
+    如果 `localJar` 没有指定 URI（例如 `/path/to/local.jar`），`addJarToClasspath` 默认它是 `file` URI。
 
-## <span id="resolveAndDownloadJars"> resolveAndDownloadJars
+## <span id="resolveAndDownloadJars"> resolveAndDownloadJars { #resolveanddownloadjars }
 
 ```scala
 resolveAndDownloadJars(
@@ -107,8 +107,8 @@ resolveAndDownloadJars(
   secMgr: SecurityManager): String
 ```
 
-`resolveAndDownloadJars`...FIXME
+`resolveAndDownloadJars`……FIXME
 
-`resolveAndDownloadJars` is used when:
+以下情况会使用 `resolveAndDownloadJars`：
 
-* `DriverWrapper` is requested to `setupDependencies` (Spark Standalone cluster mode)
+* 调用 `DriverWrapper` 的 `setupDependencies` 时（Spark Standalone 集群模式）
