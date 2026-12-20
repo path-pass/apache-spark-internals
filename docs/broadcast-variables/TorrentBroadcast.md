@@ -1,89 +1,89 @@
-# TorrentBroadcast
+# TorrentBroadcast { #torrentbroadcast }
 
-`TorrentBroadcast` is a [Broadcast](Broadcast.md) that uses a BitTorrent-like protocol for broadcast blocks distribution.
+`TorrentBroadcast` 是一种 [Broadcast](Broadcast.md)，它使用类似 BitTorrent 的协议分发广播数据块。
 
-![TorrentBroadcast -- Broadcasting using BitTorrent](../images/sparkcontext-broadcast-bittorrent.png)
+![TorrentBroadcast：使用 BitTorrent 进行广播](../images/sparkcontext-broadcast-bittorrent.png)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`TorrentBroadcast` takes the following to be created:
+创建 `TorrentBroadcast` 需要以下参数：
 
-* <span id="obj"> Broadcast Value (of type `T`)
-* <span id="id"> Identifier
+* <span id="obj"> 广播值（类型为 `T`）
+* <span id="id"> 标识符
 
-`TorrentBroadcast` is created when:
+以下情况会创建 `TorrentBroadcast`：
 
-* `TorrentBroadcastFactory` is requested for a [new broadcast variable](TorrentBroadcastFactory.md#newBroadcast)
+* 向 `TorrentBroadcastFactory` 请求[新的广播变量](TorrentBroadcastFactory.md#newBroadcast)时
 
-## <span id="broadcastId"> BroadcastBlockId
+## <span id="broadcastId"> BroadcastBlockId { #broadcastblockid }
 
-`TorrentBroadcast` creates a [BroadcastBlockId](../storage/BlockId.md#BroadcastBlockId) (with the [id](#id)) when [created](#creating-instance)
+[创建](#creating-instance)时，`TorrentBroadcast` 用 [id](#id) 创建一个 [BroadcastBlockId](../storage/BlockId.md#BroadcastBlockId)
 
-## <span id="numBlocks"> Number of Block Chunks
+## <span id="numBlocks"> 数据块分块数 { #number-of-block-chunks }
 
-`TorrentBroadcast` uses `numBlocks` for the number of blocks of a broadcast variable (that [was blockified into](#writeBlocks) when [created](#creating-instance)).
+`TorrentBroadcast` 用 `numBlocks` 表示广播变量的数据块数（即[创建](#creating-instance)时[切分成](#writeBlocks)的块数）。
 
-## <span id="_value"> Transient Lazy Broadcast Value
+## <span id="_value"> transient 惰性广播值 { #transient-lazy-broadcast-value }
 
 ```scala
 _value: T
 ```
 
-`TorrentBroadcast` uses `_value` transient registry for the value that is [computed](#readBroadcastBlock) on demand (and cached afterwards).
+`TorrentBroadcast` 用 transient 内部字段 `_value` 保存按需[计算](#readBroadcastBlock)（之后缓存）的值。
 
-`_value` is a `@transient private lazy val` and uses the following Scala language features:
+`_value` 是一个 `@transient private lazy val`，用到了以下 Scala 语言特性：
 
-1. It is not serialized when the `TorrentBroadcast` is serialized to be sent over the wire to executors (and has to be [re-computed](#readBroadcastBlock) afterwards)
-1. It is lazily instantiated when first requested and cached afterwards
+1. 将 `TorrentBroadcast` 序列化并通过网络发送给 executor 时，不会序列化该字段（之后必须[重新计算](#readBroadcastBlock)）
+1. 该字段采用惰性初始化，首次访问时才创建实例，随后缓存起来
 
-## <span id="getValue"> Value
+## <span id="getValue"> 值 { #value }
 
 ```scala
 getValue(): T
 ```
 
-`getValue` uses the [_value](#_value) transient registry for the value if available (non-`null`).
+如果 transient 内部字段 [_value](#_value) 中已有值（非 `null`），`getValue` 就使用它。
 
-Otherwise, `getValue` [reads the broadcast block](#readBroadcastBlock) (from the local [BroadcastManager](BroadcastManager.md), [BlockManager](../storage/BlockManager.md) or falls back to [readBlocks](#readBlocks)).
+否则，`getValue` [读取广播数据块](#readBroadcastBlock)（从本地 [BroadcastManager](BroadcastManager.md)、[BlockManager](../storage/BlockManager.md) 读取，或退回到 [readBlocks](#readBlocks)）。
 
-`getValue` saves the object in the [_value](#_value) registry.
+`getValue` 把该对象保存到内部字段 [_value](#_value) 中。
 
 ---
 
-`getValue` is part of the [Broadcast](Broadcast.md#getValue) abstraction.
+`getValue` 是 [Broadcast](Broadcast.md#getValue) 抽象的一部分。
 
-### <span id="readBroadcastBlock"> Reading Broadcast Block
+### <span id="readBroadcastBlock"> 读取广播数据块 { #reading-broadcast-block }
 
 ```scala
 readBroadcastBlock(): T
 ```
 
-`readBroadcastBlock` looks up the [BroadcastBlockId](#broadcastId) in (the cache of) [BroadcastManager](BroadcastManager.md) and returns the value if found.
+`readBroadcastBlock` 根据 [BroadcastBlockId](#broadcastId) 在 [BroadcastManager](BroadcastManager.md) 的缓存中查找广播值，找到就返回。
 
-Otherwise, `readBroadcastBlock` [setConf](#setConf) and requests the [BlockManager](../storage/BlockManager.md) for the [locally-stored broadcast data](../storage/BlockManager.md#getLocalValues).
+否则，`readBroadcastBlock` 执行 [setConf](#setConf)，并从 [BlockManager](../storage/BlockManager.md) 获取[本地存储的广播数据](../storage/BlockManager.md#getLocalValues)。
 
-If the broadcast block is found locally, `readBroadcastBlock` requests the `BroadcastManager` to [cache it](BroadcastManager.md#cachedValues) and returns the value.
+如果在本地找到了广播数据块，`readBroadcastBlock` 请求 `BroadcastManager` [缓存它](BroadcastManager.md#cachedValues)，并返回该值。
 
-If not found locally, `readBroadcastBlock` multiplies the [numBlocks](#numBlocks) by the [blockSize](#blockSize) for an estimated size of the broadcast block. `readBroadcastBlock` prints out the following INFO message to the logs:
+如果本地没有找到，`readBroadcastBlock` 用 [numBlocks](#numBlocks) 乘以 [blockSize](#blockSize) 估算广播数据块的大小，并记录如下 INFO 日志：
 
 ```text
 Started reading broadcast variable [id] with [numBlocks] pieces
 (estimated total size [estimatedTotalSize])
 ```
 
-`readBroadcastBlock` [readBlocks](#readBlocks) and prints out the following INFO message to the logs:
+`readBroadcastBlock` 执行 [readBlocks](#readBlocks)，并记录如下 INFO 日志：
 
 ```text
 Reading broadcast variable [id] took [time] ms
 ```
 
-`readBroadcastBlock` [unblockifies the block chunks into an object](#unBlockifyObject) (using the [Serializer](../serializer/Serializer.md) and the [CompressionCodec](#compressionCodec)).
+`readBroadcastBlock` 使用 [Serializer](../serializer/Serializer.md) 和 [CompressionCodec](#compressionCodec)，[把各分块合并还原为一个对象](#unBlockifyObject)。
 
-`readBroadcastBlock` requests the [BlockManager](../storage/BlockManager.md) to [store the merged copy](../storage/BlockManager.md#putSingle) (so other tasks on this executor don't need to re-fetch it). `readBroadcastBlock` uses `MEMORY_AND_DISK` storage level and the `tellMaster` flag off.
+`readBroadcastBlock` 请求 [BlockManager](../storage/BlockManager.md) [存储合并后的副本](../storage/BlockManager.md#putSingle)（这样该 executor 上的其他任务就无需再次拉取）。`readBroadcastBlock` 使用存储级别 `MEMORY_AND_DISK`，并关闭 `tellMaster` 标志。
 
-`readBroadcastBlock` requests the `BroadcastManager` to [cache it](BroadcastManager.md#cachedValues) and returns the value.
+`readBroadcastBlock` 请求 `BroadcastManager` [缓存它](BroadcastManager.md#cachedValues)，并返回该值。
 
-### <span id="unBlockifyObject"> Unblockifying Broadcast Value
+### <span id="unBlockifyObject"> 合并还原广播值 { #unblockifying-broadcast-value }
 
 ```scala
 unBlockifyObject(
@@ -92,82 +92,82 @@ unBlockifyObject(
   compressionCodec: Option[CompressionCodec]): T
 ```
 
-`unBlockifyObject`...FIXME
+`unBlockifyObject`……FIXME
 
-### <span id="readBlocks"> Reading Broadcast Block Chunks
+### <span id="readBlocks"> 读取广播数据块的分块 { #reading-broadcast-block-chunks }
 
 ```scala
 readBlocks(): Array[BlockData]
 ```
 
-`readBlocks` creates a collection of [BlockData](../storage/BlockData.md)s for [numBlocks](#numBlocks) block chunks.
+`readBlocks` 为 [numBlocks](#numBlocks) 个分块创建一个 [BlockData](../storage/BlockData.md) 集合。
 
-For every block (randomly-chosen by block ID between 0 and [numBlocks](#numBlocks)), `readBlocks` creates a [BroadcastBlockId](../storage/BlockId.md#BroadcastBlockId) for the [id](#id) (of the broadcast variable) and the chunk (identified by the `piece` prefix followed by the ID).
+对于每个数据块（按 0 到 [numBlocks](#numBlocks) 之间的数据块 ID 随机选取），`readBlocks` 用广播变量的 [id](#id) 和分块标识（前缀 `piece` 后接数据块 ID）创建一个 [BroadcastBlockId](../storage/BlockId.md#BroadcastBlockId)。
 
-`readBlocks` prints out the following DEBUG message to the logs:
+`readBlocks` 会记录如下 DEBUG 日志：
 
 ```text
 Reading piece [pieceId] of [broadcastId]
 ```
 
-`readBlocks` first tries to look up the piece locally by requesting the `BlockManager` to [getLocalBytes](../storage/BlockManager.md#getLocalBytes) and, if found, stores the reference in the local block array (for the piece ID).
+`readBlocks` 先调用 `BlockManager` 的 [getLocalBytes](../storage/BlockManager.md#getLocalBytes)，尝试在本地查找该分块；如果找到，就把引用（按分块 ID）存入本地的数据块数组。
 
-If not found in the local `BlockManager`, `readBlocks` requests the `BlockManager` to [getRemoteBytes](../storage/BlockManager.md#getRemoteBytes).
+如果本地 `BlockManager` 中没有找到，`readBlocks` 调用 `BlockManager` 的 [getRemoteBytes](../storage/BlockManager.md#getRemoteBytes)。
 
-With [checksumEnabled](#checksumEnabled), `readBlocks`...FIXME
+启用 [checksumEnabled](#checksumEnabled) 时，`readBlocks`……FIXME
 
-`readBlocks` requests the `BlockManager` to [store the chunk](../storage/BlockManager.md#putBytes) (so other tasks on this executor don't need to re-fetch it) using `MEMORY_AND_DISK_SER` storage level and reporting to the driver (so other executors can pull these chunks from this executor as well).
+`readBlocks` 请求 `BlockManager` 以存储级别 `MEMORY_AND_DISK_SER` [存储该分块](../storage/BlockManager.md#putBytes)（这样该 executor 上的其他任务就无需再次拉取），并上报给 driver（这样其他 executor 也可以从该 executor 拉取这些分块）。
 
-`readBlocks` creates a [ByteBufferBlockData](../storage/BlockData.md#ByteBufferBlockData) for the chunk (and stores it in the `blocks` array).
+`readBlocks` 为该分块创建一个 [ByteBufferBlockData](../storage/BlockData.md#ByteBufferBlockData)，并存入数组 `blocks`。
 
 ---
 
-`readBlocks` throws a `SparkException` for blocks neither available locally nor remotely:
+如果某个数据块在本地和远程都获取不到，`readBlocks` 会抛出 `SparkException`：
 
 ```text
 Failed to get [pieceId] of [broadcastId]
 ```
 
-## <span id="compressionCodec"> CompressionCodec
+## <span id="compressionCodec"> CompressionCodec { #compressioncodec }
 
 ```scala
 compressionCodec: Option[CompressionCodec]
 ```
 
-`TorrentBroadcast` uses the [spark.broadcast.compress](../configuration-properties.md#spark.broadcast.compress) configuration property for the `CompressionCodec` to use for [writeBlocks](#writeBlocks) and [readBroadcastBlock](#readBroadcastBlock).
+`TorrentBroadcast` 为 [writeBlocks](#writeBlocks) 和 [readBroadcastBlock](#readBroadcastBlock) 配置 `CompressionCodec` 时，会用到配置属性 [spark.broadcast.compress](../configuration-properties.md#spark.broadcast.compress)。
 
-## <span id="blockSize"> Broadcast Block Chunk Size
+## <span id="blockSize"> 广播数据块的分块大小 { #broadcast-block-chunk-size }
 
-`TorrentBroadcast` uses the [spark.broadcast.blockSize](../configuration-properties.md#spark.broadcast.blockSize) configuration property for the size of the chunks (_pieces_) of a broadcast block.
+`TorrentBroadcast` 用配置属性 [spark.broadcast.blockSize](../configuration-properties.md#spark.broadcast.blockSize) 作为广播数据块分块（*piece*）的大小。
 
-`TorrentBroadcast` uses the size for [writeBlocks](#writeBlocks) and [readBroadcastBlock](#readBroadcastBlock).
+`TorrentBroadcast` 在 [writeBlocks](#writeBlocks) 和 [readBroadcastBlock](#readBroadcastBlock) 中使用该大小。
 
-## <span id="writeBlocks"> Persisting Broadcast (to BlockManager)
+## <span id="writeBlocks">（向 BlockManager）持久化广播值 { #persisting-broadcast-to-blockmanager }
 
 ```scala
 writeBlocks(
   value: T): Int
 ```
 
-`writeBlocks` returns the [number of blocks](#numBlocks) (_chunks_) this broadcast variable ([was blockified into](#blockifyObject)).
+`writeBlocks` 返回将该广播变量[切分](#blockifyObject)后得到的[数据块数](#numBlocks)（*分块数*）。
 
-The whole broadcast value is stored in the local `BlockManager` with `MEMORY_AND_DISK` storage level while the block chunks with `MEMORY_AND_DISK_SER` storage level.
+完整的广播值以存储级别 `MEMORY_AND_DISK` 存入本地 `BlockManager`，各分块则以存储级别 `MEMORY_AND_DISK_SER` 存储。
 
-`writeBlocks` is used when:
+以下情况会使用 `writeBlocks`：
 
-* `TorrentBroadcast` is [created](#numBlocks) (that happens on the driver only)
+* [创建](#numBlocks) `TorrentBroadcast` 时（只会发生在 driver 上）
 
 ---
 
-`writeBlocks` requests the [BlockManager](../storage/BlockManager.md) to [store the given broadcast value](../storage/BlockManager.md#putSingle) (to be identified as the [broadcastId](#broadcastId) and with the `MEMORY_AND_DISK` storage level).
+`writeBlocks` 请求 [BlockManager](../storage/BlockManager.md) 以 [broadcastId](#broadcastId) 为标识、以存储级别 `MEMORY_AND_DISK` [存储给定的广播值](../storage/BlockManager.md#putSingle)。
 
-`writeBlocks` [blockify the object](#blockifyObject) (into chunks of the [block size](#blockSize), the [Serializer](../serializer/Serializer.md), and the optional [compressionCodec](#compressionCodec)).
+`writeBlocks` 使用 [Serializer](../serializer/Serializer.md) 和可选的 [compressionCodec](#compressionCodec)，按指定的[分块大小](#blockSize)[切分对象](#blockifyObject)。
 
-With [checksumEnabled](#checksumEnabled) `writeBlocks`...FIXME
+启用 [checksumEnabled](#checksumEnabled) 时，`writeBlocks`……FIXME
 
-For every block, `writeBlocks` creates a [BroadcastBlockId](../storage/BlockId.md#BroadcastBlockId) for the [id](#id) and `piece[index]` identifier, and requests the `BlockManager` to [store the chunk bytes](../storage/BlockManager.md#putBytes) (with `MEMORY_AND_DISK_SER` storage level and reporting to the driver).
+对于每个数据块，`writeBlocks` 用 [id](#id) 和标识符 `piece[index]` 创建一个 [BroadcastBlockId](../storage/BlockId.md#BroadcastBlockId)，并请求 `BlockManager` 以存储级别 `MEMORY_AND_DISK_SER` [存储分块字节](../storage/BlockManager.md#putBytes)，同时上报给 driver。
 
-### <span id="blockifyObject"> Blockifying Broadcast Variable
+### <span id="blockifyObject"> 切分广播变量 { #blockifying-broadcast-variable }
 
 ```scala
 blockifyObject(
@@ -177,11 +177,11 @@ blockifyObject(
   compressionCodec: Option[CompressionCodec]): Array[ByteBuffer]
 ```
 
-`blockifyObject` divides (_blockifies_) the input `obj` broadcast value into blocks (`ByteBuffer` chunks). `blockifyObject` uses the given [Serializer](../serializer/Serializer.md) to write the value in a serialized format to a `ChunkedByteBufferOutputStream` of the given `blockSize` size with the optional `CompressionCodec`.
+`blockifyObject` 把输入的广播值 `obj` 切分（*blockify*）成数据块（`ByteBuffer` 分块）。`blockifyObject` 使用给定的 [Serializer](../serializer/Serializer.md)，配合可选的 `CompressionCodec`，把该值以序列化格式写入分块大小为 `blockSize` 的 `ChunkedByteBufferOutputStream`。
 
-### <span id="writeBlocks-exceptions"> Error Handling
+### <span id="writeBlocks-exceptions"> 错误处理 { #error-handling }
 
-In case of any error, `writeBlocks` prints out the following ERROR message to the logs and requests the local `BlockManager` to [remove the broadcast](../storage/BlockManager.md#removeBroadcast).
+发生任何错误时，`writeBlocks` 会记录如下 ERROR 日志，并请求本地 `BlockManager` [移除该广播](../storage/BlockManager.md#removeBroadcast)。
 
 ```text
 Store broadcast [broadcastId] fail, remove all pieces of the broadcast
@@ -189,7 +189,7 @@ Store broadcast [broadcastId] fail, remove all pieces of the broadcast
 
 ---
 
-In case of an error while storing the value itself, `writeBlocks` throws a `SparkException`:
+如果存储值本身时出错，`writeBlocks` 会抛出 `SparkException`：
 
 ```text
 Failed to store [broadcastId] in BlockManager
@@ -197,35 +197,35 @@ Failed to store [broadcastId] in BlockManager
 
 ---
 
-In case of an error while storing the chunks of the blockified value, `writeBlocks` throws a `SparkException`:
+如果在存储广播值切分后得到的各分块时出错，`writeBlocks` 会抛出 `SparkException`：
 
 ```text
 Failed to store [pieceId] of [broadcastId] in local BlockManager
 ```
 
-## <span id="doDestroy"> Destroying Variable
+## <span id="doDestroy"> 销毁变量 { #destroying-variable }
 
 ```scala
 doDestroy(
   blocking: Boolean): Unit
 ```
 
-`doDestroy` [removes the persisted state](#unpersist) (associated with the broadcast variable) on all the nodes in a Spark application (the driver and executors).
+`doDestroy` 在 Spark 应用程序的所有节点（driver 和 executor）上[移除与该广播变量关联的持久化状态](#unpersist)。
 
-`doDestroy` is part of the [Broadcast](Broadcast.md#doDestroy) abstraction.
+`doDestroy` 是 [Broadcast](Broadcast.md#doDestroy) 抽象的一部分。
 
-## <span id="doUnpersist"> Unpersisting Variable
+## <span id="doUnpersist"> 取消持久化变量 { #unpersisting-variable }
 
 ```scala
 doUnpersist(
   blocking: Boolean): Unit
 ```
 
-`doUnpersist` [removes the persisted state](#unpersist) (associated with the broadcast variable) on executors only.
+`doUnpersist` 只在 executor 上[移除与该广播变量关联的持久化状态](#unpersist)。
 
-`doUnpersist` is part of the [Broadcast](Broadcast.md#doUnpersist) abstraction.
+`doUnpersist` 是 [Broadcast](Broadcast.md#doUnpersist) 抽象的一部分。
 
-## <span id="unpersist"> Removing Persisted State (Broadcast Blocks) of Broadcast Variable
+## <span id="unpersist"> 移除广播变量的持久化状态（广播数据块） { #removing-persisted-state-broadcast-blocks-of-broadcast-variable }
 
 ```scala
 unpersist(
@@ -234,40 +234,40 @@ unpersist(
   blocking: Boolean): Unit
 ```
 
-`unpersist` prints out the following DEBUG message to the logs:
+`unpersist` 会记录如下 DEBUG 日志：
 
 ```text
 Unpersisting TorrentBroadcast [id]
 ```
 
-In the end, `unpersist` requests the [BlockManagerMaster](../storage/BlockManagerMaster.md) to [remove the blocks of the given broadcast](../storage/BlockManagerMaster.md#removeBroadcast).
+最后，`unpersist` 请求 [BlockManagerMaster](../storage/BlockManagerMaster.md) [移除给定广播的数据块](../storage/BlockManagerMaster.md#removeBroadcast)。
 
-`unpersist` is used when:
+以下情况会使用 `unpersist`：
 
-* `TorrentBroadcast` is requested to [unpersist](#doUnpersist) and [destroy](#doDestroy)
-* `TorrentBroadcastFactory` is requested to [unbroadcast](TorrentBroadcastFactory.md#unbroadcast)
+* 调用 `TorrentBroadcast` 的 [unpersist](#doUnpersist) 和 [destroy](#doDestroy) 时
+* 调用 `TorrentBroadcastFactory` 的 [unbroadcast](TorrentBroadcastFactory.md#unbroadcast) 时
 
-## <span id="setConf"> setConf
+## <span id="setConf"> setConf { #setconf }
 
 ```scala
 setConf(
   conf: SparkConf): Unit
 ```
 
-`setConf` uses the given [SparkConf](../SparkConf.md) to initialize the [compressionCodec](#compressionCodec), the [blockSize](#blockSize) and the [checksumEnabled](#checksumEnabled).
+`setConf` 用给定的 [SparkConf](../SparkConf.md) 初始化 [compressionCodec](#compressionCodec)、[blockSize](#blockSize) 和 [checksumEnabled](#checksumEnabled)。
 
-`setConf` is used when:
+以下情况会使用 `setConf`：
 
-* `TorrentBroadcast` is [created](#creating-instance) and [re-created](#readBroadcastBlock) (when deserialized on executors)
+* [创建](#creating-instance) `TorrentBroadcast` 以及（在 executor 上反序列化时）[重新创建](#readBroadcastBlock)它时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.broadcast.TorrentBroadcast` logger to see what happens inside.
+为 `org.apache.spark.broadcast.TorrentBroadcast` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.broadcast.TorrentBroadcast=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
