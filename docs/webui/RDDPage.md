@@ -1,23 +1,23 @@
 == [[RDDPage]] RDDPage
 
 [[prefix]]
-`RDDPage` is a spark-webui-WebUIPage.md[WebUIPage] with *rdd* spark-webui-WebUIPage.md#prefix[prefix].
+`RDDPage` 是一种 spark-webui-WebUIPage.md[WebUIPage]，其 spark-webui-WebUIPage.md#prefix[前缀]为 *rdd*。
 
-`RDDPage` is <<creating-instance, created>> exclusively when `StorageTab` is spark-webui-StorageTab.md#creating-instance[created].
+只有在 spark-webui-StorageTab.md#creating-instance[创建] `StorageTab` 时，才会<<creating-instance, 创建>> `RDDPage`。
 
 [[creating-instance]]
-`RDDPage` takes the following when created:
+创建 `RDDPage` 需要以下参数：
 
-* [[parent]] Parent spark-webui-SparkUITab.md[SparkUITab]
+* [[parent]] 父 spark-webui-SparkUITab.md[SparkUITab]
 * [[store]] core:AppStatusStore.md[]
 
-=== [[render]] `render` Method
+=== [[render]] 方法 `render`
 
 [source, scala]
 ----
 render(request: HttpServletRequest): Seq[Node]
 ----
 
-NOTE: `render` is part of spark-webui-WebUIPage.md#render[WebUIPage Contract] to...FIXME.
+NOTE: `render` 是 spark-webui-WebUIPage.md#render[WebUIPage 契约]的一部分，用于……FIXME。
 
-`render`...FIXME
+`render`……FIXME

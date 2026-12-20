@@ -1,14 +1,14 @@
-# PrometheusResource
+# PrometheusResource { #prometheusresource }
 
-## <span id="getServletHandler"> getServletHandler
+## <span id="getServletHandler"> getServletHandler { #getservlethandler }
 
 ```scala
 getServletHandler(
   uiRoot: UIRoot): ServletContextHandler
 ```
 
-`getServletHandler`...FIXME
+`getServletHandler`……FIXME
 
-`getServletHandler` is used when:
+以下情况会使用 `getServletHandler`：
 
-* `SparkUI` is requested to [initialize](SparkUI.md#initialize)
+* 调用 `SparkUI` 的 [initialize](SparkUI.md#initialize) 时

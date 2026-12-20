@@ -1,8 +1,8 @@
 == [[UIUtils]] UIUtils
 
-`UIUtils` is a utility object for...FIXME
+`UIUtils` 是一个工具对象，用于……FIXME
 
-=== [[headerSparkPage]] `headerSparkPage` Method
+=== [[headerSparkPage]] 方法 `headerSparkPage`
 
 [source, scala]
 ----
@@ -17,6 +17,6 @@ headerSparkPage(
   useDataTables: Boolean = false): Seq[Node]
 ----
 
-`headerSparkPage`...FIXME
+`headerSparkPage`……FIXME
 
-NOTE: `headerSparkPage` is used when...FIXME
+NOTE: 以下情况会使用 `headerSparkPage`：……FIXME

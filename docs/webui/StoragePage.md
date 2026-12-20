@@ -1,39 +1,39 @@
-# StoragePage
+# StoragePage { #storagepage }
 
-`StoragePage` is a [WebUIPage](WebUIPage.md) of [StorageTab](StorageTab.md).
+`StoragePage` 是 [StorageTab](StorageTab.md) 的一个 [WebUIPage](WebUIPage.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`StoragePage` takes the following to be created:
+创建 `StoragePage` 需要以下参数：
 
-* <span id="parent"> Parent [SparkUITab](SparkUITab.md)
+* <span id="parent"> 父 [SparkUITab](SparkUITab.md)
 * <span id="store"> [AppStatusStore](../status/AppStatusStore.md)
 
-`StoragePage` is created when:
+以下情况会创建 `StoragePage`：
 
-* [StorageTab](StorageTab.md) is created
+* 创建 [StorageTab](StorageTab.md) 时
 
-## <span id="render"> Rendering Page
+## <span id="render"> 渲染页面 { #rendering-page }
 
 ```scala
 render(
   request: HttpServletRequest): Seq[Node]
 ```
 
-`render` is part of the [WebUIPage](WebUIPage.md#render) abstraction.
+`render` 是 [WebUIPage](WebUIPage.md#render) 抽象的一部分。
 
-`render` renders a `Storage` page with the [RDDs](../status/AppStatusStore.md#rddList) and [streaming blocks](../status/AppStatusStore.md#streamBlocksList) (from the [AppStatusStore](#store)).
+`render` 从 [AppStatusStore](#store) 获取 [RDD](../status/AppStatusStore.md#rddList) 和[流数据块](../status/AppStatusStore.md#streamBlocksList)，用它们渲染 `Storage` 页面。
 
-## <span id="rddHeader"> RDD Table's Headers
+## <span id="rddHeader"> RDD 表格的表头 { #rdd-tables-headers }
 
-`StoragePage` uses the following headers and tooltips for the RDD table.
+`StoragePage` 为 RDD 表格使用以下表头和提示文字。
 
-Header   | Tooltip
+表头   | 提示文字
 ---------|----------
  ID |
- RDD Name | Name of the persisted RDD
- Storage Level | StorageLevel displays where the persisted RDD is stored, format of the persisted RDD (serialized or de-serialized) and replication factor of the persisted RDD
- Cached Partitions | Number of partitions cached
- Fraction Cached | Fraction of total partitions cached
- Size in Memory | Total size of partitions in memory
- Size on Disk | Total size of partitions on the disk
+ RDD Name | 已持久化 RDD 的名称
+ Storage Level | StorageLevel 显示已持久化 RDD 的存储位置、格式（序列化或反序列化）和副本数
+ Cached Partitions | 已缓存的分区数
+ Fraction Cached | 已缓存分区占总分区的比例
+ Size in Memory | 内存中分区的总大小
+ Size on Disk | 磁盘上分区的总大小
