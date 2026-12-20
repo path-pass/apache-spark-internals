@@ -59,28 +59,34 @@ codec concatenation: [codecConcatenation], use old shuffle fetch protocol:
 <!---
 ## Review Me
 
-=== [[read]] Reading Combined Records For Reduce Task
+## Reading Combined Records For Reduce Task { #read }
 
-Internally, `read` first storage:ShuffleBlockFetcherIterator.md#creating-instance[creates a `ShuffleBlockFetcherIterator`] (passing in the values of <<spark_reducer_maxSizeInFlight, spark.reducer.maxSizeInFlight>>, <<spark_reducer_maxReqsInFlight, spark.reducer.maxReqsInFlight>> and <<spark_shuffle_detectCorrupt, spark.shuffle.detectCorrupt>> Spark properties).
+Internally, `read` first [creates a `ShuffleBlockFetcherIterator`](../storage/ShuffleBlockFetcherIterator.md#creating-instance) (passing in the values of spark.reducer.maxSizeInFlight, spark.reducer.maxReqsInFlight and spark.shuffle.detectCorrupt Spark properties).
 
-NOTE: `read` uses scheduler:MapOutputTracker.md#getMapSizesByExecutorId[`MapOutputTracker` to find the BlockManagers with the shuffle blocks and sizes] to create `ShuffleBlockFetcherIterator`.
+!!! note
 
-`read` creates a new serializer:SerializerInstance.md[SerializerInstance] (using [`Serializer` from ShuffleDependency](../rdd/ShuffleDependency.md#serializer)).
+    `read` uses [`MapOutputTracker` to find the BlockManagers with the shuffle blocks and sizes](../scheduler/MapOutputTracker.md#getMapSizesByExecutorId) to create `ShuffleBlockFetcherIterator`.
+
+`read` creates a new [SerializerInstance](../serializer/SerializerInstance.md) (using [`Serializer` from ShuffleDependency](../rdd/ShuffleDependency.md#serializer)).
 
 `read` creates a key/value iterator by `deserializeStream` every shuffle block stream.
 
 `read` updates the [context task metrics](../scheduler/TaskContext.md#taskMetrics) for each record read.
 
-NOTE: `read` uses `CompletionIterator` (to count the records read) and spark-InterruptibleIterator.md[InterruptibleIterator] (to support task cancellation).
+!!! note
+
+    `read` uses `CompletionIterator` (to count the records read) and [InterruptibleIterator](../InterruptibleIterator.md) (to support task cancellation).
 
 If the [`ShuffleDependency` has an `Aggregator` defined](../rdd/ShuffleDependency.md#aggregator), `read` wraps the current iterator inside an iterator defined by [Aggregator.combineCombinersByKey](../rdd/Aggregator.md#combineCombinersByKey) (for [`mapSideCombine` enabled](../rdd/ShuffleDependency.md#mapSideCombine)) or [Aggregator.combineValuesByKey](../rdd/Aggregator.md#combineValuesByKey) otherwise.
 
-NOTE: `run` reports an exception when [`ShuffleDependency` has no `Aggregator` defined](../rdd/ShuffleDependency.md#aggregator) with [`mapSideCombine` flag enabled](../rdd/ShuffleDependency.md#mapSideCombine).
+!!! note
+
+    `run` reports an exception when [`ShuffleDependency` has no `Aggregator` defined](../rdd/ShuffleDependency.md#aggregator) with [`mapSideCombine` flag enabled](../rdd/ShuffleDependency.md#mapSideCombine).
 
 For [keyOrdering](../rdd/ShuffleDependency.md#keyOrdering) defined in the `ShuffleDependency`, `run` does the following:
 
-1. shuffle:ExternalSorter.md#creating-instance[Creates an `ExternalSorter`]
-2. shuffle:ExternalSorter.md#insertAll[Inserts all the records] into the `ExternalSorter`
+1. [Creates an `ExternalSorter`](ExternalSorter.md#creating-instance)
+2. [Inserts all the records](ExternalSorter.md#insertAll) into the `ExternalSorter`
 3. Updates context `TaskMetrics`
 4. Returns a `CompletionIterator` for the `ExternalSorter`
 -->

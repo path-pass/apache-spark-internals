@@ -70,9 +70,9 @@ writeIndexFileAndCommit(
 
 `writeIndexFileAndCommit`……FIXME（待审校）
 
-`writeIndexFileAndCommit` 为输入的 `shuffleId` 和 `mapId` <<getDataFile, 获取 shuffle 数据块的数据文件>>。
+`writeIndexFileAndCommit` 为输入的 `shuffleId` 和 `mapId` [获取 shuffle 数据块的数据文件](#getDataFile)。
 
-`writeIndexFileAndCommit` <<checkIndexAndDataFile, 检查给定的索引文件和数据文件是否相互匹配>>（即 _一致性检查_）。
+`writeIndexFileAndCommit` [检查给定的索引文件和数据文件是否相互匹配](#checkIndexAndDataFile)（即 _一致性检查_）。
 
 如果一致性检查失败，说明同一任务的另一次尝试已经成功写入了 map 输出，因此会删除输入的 `dataTmp` 和临时索引文件（它们已不再正确）。
 

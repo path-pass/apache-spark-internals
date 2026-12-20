@@ -146,13 +146,17 @@ copyStream 根据 `in` 和 `out` 流的类型分两种情况处理，即它们�
 
 如果两者都是 `FileInputStream` 且启用了 `transferToEnabled`，copyStream 会获取它们的 `FileChannels`，把字节从输入文件传输到输出文件，并统计实际传输的字节数（可能为零）。
 
-NOTE: copyStream 使用 Java 的 {java-javadoc-url}/java/nio/channels/FileChannel.html[java.nio.channels.FileChannel] 管理文件通道。
+!!! note
+
+    copyStream 使用 Java 的 [java.nio.channels.FileChannel]({{ java.api }}/java/nio/channels/FileChannel.html) 管理文件通道。
 
 如果 `in` 和 `out` 输入流不都是 `FileInputStream`，或者关闭了 `transferToEnabled` 标志（默认），copyStream 会从 `in` 读取数据写入 `out`，并统计写入的字节数。
 
 copyStream 可以选择关闭 `in` 和 `out` 流：是否关闭由输入参数 `closeStreams` 决定，默认不关闭。
 
-NOTE: <<writePartitionedFile, BypassMergeSortShuffleWriter 把记录写入同一个 shuffle 数据块的数据文件>>时（以及其他一些地方）会使用 `Utils.copyStream`。
+!!! note
+
+    BypassMergeSortShuffleWriter 把记录写入同一个 shuffle 数据块的数据文件时（以及其他一些地方）会使用 `Utils.copyStream`。
 
 !!! tip
     访问 [JSR 51: New I/O APIs for the Java Platform](https://jcp.org/jsr/detail/51.jsp) 官网，并阅读 [java.nio 包]({{ java.api }}/java/nio/package-summary.html)的文档。

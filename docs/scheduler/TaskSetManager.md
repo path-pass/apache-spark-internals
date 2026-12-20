@@ -306,170 +306,367 @@ log4j.logger.org.apache.spark.scheduler.TaskSetManager=ALL
 <!---
 ## Review Me
 
-`TaskSetManager` is <<creating-instance, created>> exclusively when `TaskSchedulerImpl` is requested to TaskSchedulerImpl.md#createTaskSetManager[create one] (when submitting tasks for a given `TaskSet`).
+`TaskSetManager` is [created](#creating-instance) exclusively when `TaskSchedulerImpl` is requested to [create one](TaskSchedulerImpl.md#createTaskSetManager) (when submitting tasks for a given `TaskSet`).
 
-When <<creating-instance, created>> with a given <<taskSet, TaskSet>>, `TaskSetManager` <<addPendingTask, registers all the tasks as pending execution>>.
+When [created](#creating-instance) with a given [TaskSet](#taskSet), `TaskSetManager` registers all the tasks as pending execution.
 
-`TaskSetManager` is notified when a task (from the `TaskSet` it manages) finishes -- <<handleSuccessfulTask, sucessfully>> or due to a <<handleFailedTask, failure>> (in task execution or <<executorLost, an executor being lost>>).
+`TaskSetManager` is notified when a task (from the `TaskSet` it manages) finishes -- sucessfully or due to a failure (in task execution or an executor being lost).
 
-`TaskSetManager` uses <<maxTaskFailures, maxTaskFailures>> to control how many times a <<handleFailedTask, single task can fail>> before an <<abort, entire `TaskSet` gets aborted>> that can take the following values:
+`TaskSetManager` uses [maxTaskFailures](#maxTaskFailures) to control how many times a single task can fail before an entire `TaskSet` gets aborted that can take the following values:
 
-* `1` for local/spark-local.md[`local` run mode]
-* `maxFailures` in local/spark-local.md#local-with-retries[Spark local-with-retries] (i.e. `local[N, maxFailures]`)
-* configuration-properties.md#spark.task.maxFailures[spark.task.maxFailures] configuration property for local/spark-local.md[Spark local-cluster] and spark-cluster.md[Spark clustered] (using Spark Standalone, Mesos and YARN)
+* `1` for [`local` run mode](../local/index.md)
+* `maxFailures` in [Spark local-with-retries](../local/index.md#local-with-retries) (i.e. `local[N, maxFailures]`)
+* [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures) configuration property for [Spark local-cluster](../local/index.md) and Spark clustered (using Spark Standalone, Mesos and YARN)
 
 The responsibilities of a `TaskSetManager` include:
 
-* <<scheduling-tasks, Scheduling the tasks in a taskset>>
-* <<task-retries, Retrying tasks on failure>>
-* <<locality-aware-scheduling, Locality-aware scheduling via delay scheduling>>
+* Scheduling the tasks in a taskset
+* Retrying tasks on failure
+* Locality-aware scheduling via delay scheduling
 
-[[internal-registries]]
-.TaskSetManager's Internal Properties (e.g. Registries, Counters and Flags)
-[cols="1,3",options="header",width="100%"]
-|===
-| Name
-| Description
+<span id="internal-registries"></span>
 
-| [[allPendingTasks]] `allPendingTasks`
-| Indices of all the pending tasks to execute (regardless of their localization preferences).
+**TaskSetManager's Internal Properties (e.g. Registries, Counters and Flags)**
 
-Updated with an task index when `TaskSetManager` <<addPendingTask, registers a task as pending execution (per preferred locations)>>.
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">Name</th>
+<th markdown="span">Description</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| [[calculatedTasks]] `calculatedTasks`
-| The number of the tasks that have already completed execution.
+<span id="allPendingTasks"></span> `allPendingTasks`
 
-Starts from `0` when a <<creating-instance, `TaskSetManager` is created>> and is only incremented when the <<canFetchMoreResults, `TaskSetManager` checks that there is enough memory to fetch a task result>>.
+</td>
+<td markdown="block">
 
-| [[copiesRunning]] `copiesRunning`
-| The number of task copies currently running per task (index in its task set).
+Indices of all the pending tasks to execute (regardless of their localization preferences).
 
-The number of task copies of a task is increased when <<resourceOffer, finds a task for execution (given resource offer)>> or <<checkSpeculatableTasks, checking for speculatable tasks>> and decreased when <<handleFailedTask, a task fails>> or <<executorLost, an executor is lost>> (for a shuffle map stage and no external shuffle service).
+Updated with an task index when `TaskSetManager` registers a task as pending execution (per preferred locations).
 
-| [[currentLocalityIndex]] `currentLocalityIndex`
-|
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| [[epoch]] `epoch`
-| Current scheduler:MapOutputTracker.md#getEpoch[map output tracker epoch].
+<span id="calculatedTasks"></span> `calculatedTasks`
 
-| [[failedExecutors]] `failedExecutors`
-| Lookup table of [TaskInfo](TaskInfo.md) indices that failed to executor ids and the time of the failure.
+</td>
+<td markdown="block">
 
-Used in <<handleFailedTask, handleFailedTask>>.
+The number of the tasks that have already completed execution.
 
-| [[myLocalityLevels]] `myLocalityLevels`
-| scheduler:TaskSchedulerImpl.md#TaskLocality[`TaskLocality` locality preferences] of the pending tasks in the <<taskSet, TaskSet>> ranging from `PROCESS_LOCAL` through `NODE_LOCAL`, `NO_PREF`, and `RACK_LOCAL` to `ANY`.
+Starts from `0` when a [`TaskSetManager` is created](#creating-instance) and is only incremented when the `TaskSetManager` checks that there is enough memory to fetch a task result.
 
-NOTE: `myLocalityLevels` may contain only a few of all the available `TaskLocality` preferences with `ANY` as a mandatory task locality preference.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-<<computeValidLocalityLevels, Set>> immediately when <<creating-instance, `TaskSetManager` is created>>.
+<span id="copiesRunning"></span> `copiesRunning`
 
-<<recomputeLocality, Recomputed>> every change in the status of executors.
+</td>
+<td markdown="block">
 
-| [[numFailures]] `numFailures`
-| Array of the number of task failures per <<tasks, task>>.
+The number of task copies currently running per task (index in its task set).
 
-Incremented when `TaskSetManager` <<handleFailedTask, handles a task failure>> and immediatelly checked if above <<maxTaskFailures, acceptable number of task failures>>.
+The number of task copies of a task is increased when [finds a task for execution (given resource offer)](#resourceOffer) or checking for speculatable tasks and decreased when a task fails or an executor is lost (for a shuffle map stage and no external shuffle service).
 
-| [[numTasks]] `numTasks`
-| Number of <<tasks, tasks>> to compute.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| [[pendingTasksForExecutor]] `pendingTasksForExecutor`
-| Lookup table of the indices of tasks pending execution per executor.
+<span id="currentLocalityIndex"></span> `currentLocalityIndex`
 
-Updated with an task index and executor when `TaskSetManager` <<addPendingTask, registers a task as pending execution (per preferred locations)>> (and the location is a `ExecutorCacheTaskLocation` or `HDFSCacheTaskLocation`).
+</td>
+<td markdown="block">
 
-| [[pendingTasksForHost]] `pendingTasksForHost`
-| Lookup table of the indices of tasks pending execution per host.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-Updated with an task index and host when `TaskSetManager` <<addPendingTask, registers a task as pending execution (per preferred locations)>>.
+<span id="epoch"></span> `epoch`
 
-| [[pendingTasksForRack]] `pendingTasksForRack`
-| Lookup table of the indices of tasks pending execution per rack.
+</td>
+<td markdown="block">
 
-Updated with an task index and rack when `TaskSetManager` <<addPendingTask, registers a task as pending execution (per preferred locations)>>.
+Current [map output tracker epoch](MapOutputTracker.md).
 
-| [[pendingTasksWithNoPrefs]] `pendingTasksWithNoPrefs`
-| Lookup table of the indices of tasks pending execution with no location preferences.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-Updated with an task index when `TaskSetManager` <<addPendingTask, registers a task as pending execution (per preferred locations)>>.
+<span id="failedExecutors"></span> `failedExecutors`
 
-| [[runningTasksSet]] `runningTasksSet`
-| Collection of running tasks that a `TaskSetManager` manages.
+</td>
+<td markdown="block">
 
-Used to implement <<runningTasks, runningTasks>> (that is simply the size of `runningTasksSet` but a required part of any spark-scheduler-Schedulable.md#contract[Schedulable]). `runningTasksSet` is expanded when <<addRunningTask, registering a running task>> and shrinked when <<removeRunningTask, unregistering a running task>>.
+Lookup table of [TaskInfo](TaskInfo.md) indices that failed to executor ids and the time of the failure.
 
-Used in scheduler:TaskSchedulerImpl.md#cancelTasks[`TaskSchedulerImpl` to cancel tasks].
+Used in handleFailedTask.
 
-| [[stageId]] `stageId`
-| The stage's id a `TaskSetManager` runs for.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-Set when <<creating-instance, `TaskSetManager` is created>>.
+<span id="myLocalityLevels"></span> `myLocalityLevels`
 
-NOTE: `stageId` is part of spark-scheduler-Schedulable.md#contract[Schedulable contract].
+</td>
+<td markdown="block">
 
-| [[successful]] `successful`
-| Status of <<tasks, tasks>> (with a boolean flag, i.e. `true` or `false`, per task).
+[`TaskLocality` locality preferences](TaskSchedulerImpl.md#TaskLocality) of the pending tasks in the [TaskSet](#taskSet) ranging from `PROCESS_LOCAL` through `NODE_LOCAL`, `NO_PREF`, and `RACK_LOCAL` to `ANY`.
 
-All tasks start with their flags disabled, i.e. `false`, when <<creating-instance, `TaskSetManager` is created>>.
+!!! note
 
-The flag for a task is turned on, i.e. `true`, when a task finishes <<handleSuccessfulTask, successfully>> but also <<handleFailedTask, with a failure>>.
+    `myLocalityLevels` may contain only a few of all the available `TaskLocality` preferences with `ANY` as a mandatory task locality preference.
 
-A flag is explicitly turned off only for <<executorLost, `ShuffleMapTask` tasks when their executor is lost>>.
+[Set](#computeValidLocalityLevels) immediately when [`TaskSetManager` is created](#creating-instance).
 
-| [[taskAttempts]] `taskAttempts`
-| Registry of [TaskInfo](TaskInfo.md)s per every task attempt per task.
+[Recomputed](#recomputeLocality) every change in the status of executors.
 
-| [[taskInfos]] `taskInfos`
-| Registry of [TaskInfo](TaskInfo.md)s per task id.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-Updated with the task (id) and the corresponding `TaskInfo` when `TaskSetManager` <<resourceOffer, finds a task for execution (given resource offer)>>.
+<span id="numFailures"></span> `numFailures`
 
-NOTE: It _appears_ that the entires stay forever, i.e. are never removed (perhaps because the maintenance overhead is not needed given a `TaskSetManager` is a short-lived entity).
+</td>
+<td markdown="block">
 
-| [[tasks]] `tasks`
-| Lookup table of scheduler:Task.md[Tasks] (per partition id) to schedule execution of.
+Array of the number of task failures per task.
 
-NOTE: The tasks all belong to a single <<taskSet, TaskSet>> that was given when <<creating-instance, `TaskSetManager` was created>> (which actually represent a single scheduler:Stage.md[Stage]).
+Incremented when `TaskSetManager` handles a task failure and immediatelly checked if above [acceptable number of task failures](#maxTaskFailures).
 
-| [[tasksSuccessful]] `tasksSuccessful`
-|
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| [[totalResultSize]] `totalResultSize`
-| The current total size of the result of all the tasks that have finished.
+<span id="numTasks"></span> `numTasks`
 
-Starts from `0` when <<creating-instance, `TaskSetManager` is created>>.
+</td>
+<td markdown="block">
 
-Only increased with the size of a task result whenever a `TaskSetManager` <<canFetchMoreResults, checks that there is enough memory to fetch the task result>>.
-|===
+Number of tasks to compute.
 
-=== [[abortIfCompletelyBlacklisted]] `abortIfCompletelyBlacklisted` Internal Method
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-[source, scala]
-----
+<span id="pendingTasksForExecutor"></span> `pendingTasksForExecutor`
+
+</td>
+<td markdown="block">
+
+Lookup table of the indices of tasks pending execution per executor.
+
+Updated with an task index and executor when `TaskSetManager` registers a task as pending execution (per preferred locations) (and the location is a `ExecutorCacheTaskLocation` or `HDFSCacheTaskLocation`).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="pendingTasksForHost"></span> `pendingTasksForHost`
+
+</td>
+<td markdown="block">
+
+Lookup table of the indices of tasks pending execution per host.
+
+Updated with an task index and host when `TaskSetManager` registers a task as pending execution (per preferred locations).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="pendingTasksForRack"></span> `pendingTasksForRack`
+
+</td>
+<td markdown="block">
+
+Lookup table of the indices of tasks pending execution per rack.
+
+Updated with an task index and rack when `TaskSetManager` registers a task as pending execution (per preferred locations).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="pendingTasksWithNoPrefs"></span> `pendingTasksWithNoPrefs`
+
+</td>
+<td markdown="block">
+
+Lookup table of the indices of tasks pending execution with no location preferences.
+
+Updated with an task index when `TaskSetManager` registers a task as pending execution (per preferred locations).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="runningTasksSet"></span> `runningTasksSet`
+
+</td>
+<td markdown="block">
+
+Collection of running tasks that a `TaskSetManager` manages.
+
+Used to implement runningTasks (that is simply the size of `runningTasksSet` but a required part of any [Schedulable](Schedulable.md#contract)). `runningTasksSet` is expanded when registering a running task and shrinked when unregistering a running task.
+
+Used in [`TaskSchedulerImpl` to cancel tasks](TaskSchedulerImpl.md#cancelTasks).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="stageId"></span> `stageId`
+
+</td>
+<td markdown="block">
+
+The stage's id a `TaskSetManager` runs for.
+
+Set when [`TaskSetManager` is created](#creating-instance).
+
+!!! note
+
+    `stageId` is part of [Schedulable contract](Schedulable.md#contract).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="successful"></span> `successful`
+
+</td>
+<td markdown="block">
+
+Status of tasks (with a boolean flag, i.e. `true` or `false`, per task).
+
+All tasks start with their flags disabled, i.e. `false`, when [`TaskSetManager` is created](#creating-instance).
+
+The flag for a task is turned on, i.e. `true`, when a task finishes successfully but also with a failure.
+
+A flag is explicitly turned off only for `ShuffleMapTask` tasks when their executor is lost.
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="taskAttempts"></span> `taskAttempts`
+
+</td>
+<td markdown="block">
+
+Registry of [TaskInfo](TaskInfo.md)s per every task attempt per task.
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="taskInfos"></span> `taskInfos`
+
+</td>
+<td markdown="block">
+
+Registry of [TaskInfo](TaskInfo.md)s per task id.
+
+Updated with the task (id) and the corresponding `TaskInfo` when `TaskSetManager` [finds a task for execution (given resource offer)](#resourceOffer).
+
+!!! note
+
+    It _appears_ that the entires stay forever, i.e. are never removed (perhaps because the maintenance overhead is not needed given a `TaskSetManager` is a short-lived entity).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="tasks"></span> `tasks`
+
+</td>
+<td markdown="block">
+
+Lookup table of [Tasks](Task.md) (per partition id) to schedule execution of.
+
+!!! note
+
+    The tasks all belong to a single [TaskSet](#taskSet) that was given when [`TaskSetManager` was created](#creating-instance) (which actually represent a single [Stage](Stage.md)).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="tasksSuccessful"></span> `tasksSuccessful`
+
+</td>
+<td markdown="block">
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="totalResultSize"></span> `totalResultSize`
+
+</td>
+<td markdown="block">
+
+The current total size of the result of all the tasks that have finished.
+
+Starts from `0` when [`TaskSetManager` is created](#creating-instance).
+
+Only increased with the size of a task result whenever a `TaskSetManager` checks that there is enough memory to fetch the task result.
+
+</td>
+</tr>
+</table>
+
+## `abortIfCompletelyBlacklisted` Internal Method { #abortIfCompletelyBlacklisted }
+
+```scala
 abortIfCompletelyBlacklisted(
   hostToExecutors: HashMap[String, HashSet[String]]): Unit
-----
+```
 
 `abortIfCompletelyBlacklisted`...FIXME
 
-NOTE: `abortIfCompletelyBlacklisted` is used exclusively when `TaskSchedulerImpl` is requested to scheduler:TaskSchedulerImpl.md#resourceOffers[resourceOffers].
+!!! note
 
-=== [[schedulable]] TaskSetManager is Schedulable
+    `abortIfCompletelyBlacklisted` is used exclusively when `TaskSchedulerImpl` is requested to [resourceOffers](TaskSchedulerImpl.md#resourceOffers).
 
-`TaskSetManager` is a spark-scheduler-Schedulable.md[Schedulable] with the following implementation:
+## TaskSetManager is Schedulable { #schedulable }
+
+`TaskSetManager` is a [Schedulable](Schedulable.md) with the following implementation:
 
 * `name` is `TaskSet_[taskSet.stageId.toString]`
 * no `parent` is ever assigned, i.e. it is always `null`.
-+
-It means that it can only be a leaf in the tree of Schedulables (with spark-scheduler-Pool.md[Pools] being the nodes).
+
+    It means that it can only be a leaf in the tree of Schedulables (with [Pools](Pool.md) being the nodes).
 
 * `schedulingMode` always returns `SchedulingMode.NONE` (since there is nothing to schedule).
 * `weight` is always `1`.
 * `minShare` is always `0`.
 * `runningTasks` is the number of running tasks in the internal  `runningTasksSet`.
-* `priority` is the priority of the owned scheduler:TaskSet.md[TaskSet] (using `taskSet.priority`).
-* `stageId` is the stage id of the owned scheduler:TaskSet.md[TaskSet] (using `taskSet.stageId`).
+* `priority` is the priority of the owned [TaskSet](TaskSet.md) (using `taskSet.priority`).
+* `stageId` is the stage id of the owned [TaskSet](TaskSet.md) (using `taskSet.stageId`).
 
 * `schedulableQueue` returns no queue, i.e. `null`.
 * `addSchedulable` and `removeSchedulable` do nothing.
@@ -477,56 +674,58 @@ It means that it can only be a leaf in the tree of Schedulables (with spark-sche
 
 * `getSortedTaskSetQueue` returns a one-element collection with the sole element being itself.
 
-* <<executorLost, executorLost>>
-* <<checkSpeculatableTasks, checkSpeculatableTasks>>
+* executorLost
+* [checkSpeculatableTasks](#checkSpeculatableTasks)
 
-=== [[handleTaskGettingResult]] Marking Task As Fetching Indirect Result -- `handleTaskGettingResult` Method
+## Marking Task As Fetching Indirect Result -- `handleTaskGettingResult` Method { #handleTaskGettingResult }
 
-[source, scala]
-----
+```scala
 handleTaskGettingResult(tid: Long): Unit
-----
+```
 
-`handleTaskGettingResult` finds [TaskInfo](TaskInfo.md) for `tid` task in <<taskInfos, taskInfos>> internal registry and marks it as fetching indirect task result. It then scheduler:DAGScheduler.md#taskGettingResult[notifies `DAGScheduler`].
+`handleTaskGettingResult` finds [TaskInfo](TaskInfo.md) for `tid` task in taskInfos internal registry and marks it as fetching indirect task result. It then [notifies `DAGScheduler`](DAGScheduler.md#taskGettingResult).
 
-NOTE: `handleTaskGettingResult` is executed when scheduler:TaskSchedulerImpl.md#handleTaskGettingResult[`TaskSchedulerImpl` is notified about fetching indirect task result].
+!!! note
 
-=== [[addRunningTask]] Registering Running Task -- `addRunningTask` Method
+    `handleTaskGettingResult` is executed when [`TaskSchedulerImpl` is notified about fetching indirect task result](TaskSchedulerImpl.md#handleTaskGettingResult).
 
-[source, scala]
-----
+## Registering Running Task -- `addRunningTask` Method { #addRunningTask }
+
+```scala
 addRunningTask(tid: Long): Unit
-----
+```
 
-`addRunningTask` adds `tid` to <<runningTasksSet, runningTasksSet>> internal registry and spark-scheduler-Pool.md#increaseRunningTasks[requests the `parent` pool to increase the number of running tasks] (if defined).
+`addRunningTask` adds `tid` to runningTasksSet internal registry and [requests the `parent` pool to increase the number of running tasks](Pool.md#increaseRunningTasks) (if defined).
 
-=== [[removeRunningTask]] Unregistering Running Task -- `removeRunningTask` Method
+## Unregistering Running Task -- `removeRunningTask` Method { #removeRunningTask }
 
-[source, scala]
-----
+```scala
 removeRunningTask(tid: Long): Unit
-----
+```
 
-`removeRunningTask` removes `tid` from <<runningTasksSet, runningTasksSet>> internal registry and spark-scheduler-Pool.md#decreaseRunningTasks[requests the `parent` pool to decrease the number of running task] (if defined).
+`removeRunningTask` removes `tid` from runningTasksSet internal registry and [requests the `parent` pool to decrease the number of running task](Pool.md#decreaseRunningTasks) (if defined).
 
-=== [[checkSpeculatableTasks]] Checking Speculatable Tasks -- `checkSpeculatableTasks` Method
+## Checking Speculatable Tasks -- `checkSpeculatableTasks` Method { #checkSpeculatableTasks }
 
-[source, scala]
-----
+```scala
 checkSpeculatableTasks(minTimeToSpeculation: Int): Boolean
-----
+```
 
-NOTE: `checkSpeculatableTasks` is part of the spark-scheduler-Schedulable.md#contract[Schedulable Contract].
+!!! note
+
+    `checkSpeculatableTasks` is part of the [Schedulable Contract](Schedulable.md#contract).
 
 `checkSpeculatableTasks` checks whether there are speculatable tasks in a `TaskSet`.
 
-NOTE: `checkSpeculatableTasks` is called when for speculative-execution-of-tasks.md[].
+!!! note
 
-If the TaskSetManager is <<zombie-state, zombie>> or has a single task in TaskSet, it assumes no speculatable tasks.
+    `checkSpeculatableTasks` is called when for [任务推测执行](../speculative-execution-of-tasks.md).
+
+If the TaskSetManager is zombie or has a single task in TaskSet, it assumes no speculatable tasks.
 
 The method goes on with the assumption of no speculatable tasks by default.
 
-It computes the minimum number of finished tasks for speculation (as configuration-properties.md#spark.speculation.quantile[spark.speculation.quantile] of all the finished tasks).
+It computes the minimum number of finished tasks for speculation (as [spark.speculation.quantile](../configuration-properties.md#spark.speculation.quantile) of all the finished tasks).
 
 You should see the DEBUG message in the logs:
 
@@ -536,7 +735,7 @@ DEBUG Checking for speculative tasks: minFinished = [minFinishedForSpeculation]
 
 It then checks whether the number is equal or greater than the number of tasks completed successfully (using `tasksSuccessful`).
 
-Having done that, it computes the median duration of all the successfully completed tasks (using <<taskInfos, `taskInfos` internal registry>>) and task length threshold using the median duration multiplied by configuration-properties.md#spark.speculation.multiplier[spark.speculation.multiplier] that has to be equal or less than `100`.
+Having done that, it computes the median duration of all the successfully completed tasks (using `taskInfos` internal registry) and task length threshold using the median duration multiplied by [spark.speculation.multiplier](../configuration-properties.md#spark.speculation.multiplier) that has to be equal or less than `100`.
 
 You should see the DEBUG message in the logs:
 
@@ -544,7 +743,7 @@ You should see the DEBUG message in the logs:
 DEBUG Task length threshold for speculation: [threshold]
 ```
 
-For each task (using <<taskInfos, `taskInfos` internal registry>>) that is not marked as successful yet (using `successful`) for which there is only one copy running (using `copiesRunning`) and the task takes more time than the calculated threshold, but it was not in `speculatableTasks` it is assumed *speculatable*.
+For each task (using `taskInfos` internal registry) that is not marked as successful yet (using `successful`) for which there is only one copy running (using `copiesRunning`) and the task takes more time than the calculated threshold, but it was not in `speculatableTasks` it is assumed *speculatable*.
 
 You should see the following INFO message in the logs:
 
@@ -554,52 +753,58 @@ INFO Marking task [index] in stage [taskSet.id] (on [info.host]) as speculatable
 
 The task gets added to the internal `speculatableTasks` collection. The method responds positively.
 
-=== [[getAllowedLocalityLevel]] `getAllowedLocalityLevel` Internal Method
+## `getAllowedLocalityLevel` Internal Method { #getAllowedLocalityLevel }
 
-[source, scala]
-----
+```scala
 getAllowedLocalityLevel(curTime: Long): TaskLocality.TaskLocality
-----
+```
 
 `getAllowedLocalityLevel`...FIXME
 
-NOTE: `getAllowedLocalityLevel` is used exclusively when `TaskSetManager` is requested to <<resourceOffer, find a task for execution (given a resource offer)>>.
+!!! note
 
-=== [[resourceOffer]] Finding Task For Execution (Given Resource Offer) -- `resourceOffer` Method
+    `getAllowedLocalityLevel` is used exclusively when `TaskSetManager` is requested to [find a task for execution (given a resource offer)](#resourceOffer).
 
-[source, scala]
-----
+## Finding Task For Execution (Given Resource Offer) -- `resourceOffer` Method { #resourceOffer }
+
+```scala
 resourceOffer(
   execId: String,
   host: String,
   maxLocality: TaskLocality): Option[TaskDescription]
-----
+```
 
-(only if <<taskSetBlacklistHelperOpt, TaskSetBlacklist>> is defined) `resourceOffer` requests `TaskSetBlacklist` to check if the input spark-scheduler-TaskSetBlacklist.md#isExecutorBlacklistedForTaskSet[`execId` executor] or spark-scheduler-TaskSetBlacklist.md#isNodeBlacklistedForTaskSet[`host` node] are blacklisted.
+(only if TaskSetBlacklist is defined) `resourceOffer` requests `TaskSetBlacklist` to check if the input [`execId` executor](TaskSetBlacklist.md#isExecutorBlacklistedForTaskSet) or [`host` node](TaskSetBlacklist.md#isNodeBlacklistedForTaskSet) are blacklisted.
 
-When `TaskSetManager` is a <<zombie-state, zombie>> or the resource offer (as executor and host) is blacklisted, `resourceOffer` finds no tasks to execute (and returns no [TaskDescription](TaskDescription.md)).
+When `TaskSetManager` is a zombie or the resource offer (as executor and host) is blacklisted, `resourceOffer` finds no tasks to execute (and returns no [TaskDescription](TaskDescription.md)).
 
-NOTE: `resourceOffer` finds a task to schedule for a resource offer when neither `TaskSetManager` is a <<zombie-state, zombie>> nor the resource offer is blacklisted.
+!!! note
 
-`resourceOffer` calculates the allowed task locality for task selection. When the input `maxLocality` is not `NO_PREF` task locality, `resourceOffer` <<getAllowedLocalityLevel, getAllowedLocalityLevel>> (for the current time) and sets it as the current task locality if more localized (specific).
+    `resourceOffer` finds a task to schedule for a resource offer when neither `TaskSetManager` is a zombie nor the resource offer is blacklisted.
 
-NOTE: scheduler:TaskSchedulerImpl.md[TaskLocality] can be the most localized `PROCESS_LOCAL`, `NODE_LOCAL` through `NO_PREF` and `RACK_LOCAL` to `ANY`.
+`resourceOffer` calculates the allowed task locality for task selection. When the input `maxLocality` is not `NO_PREF` task locality, `resourceOffer` getAllowedLocalityLevel (for the current time) and sets it as the current task locality if more localized (specific).
 
-`resourceOffer` <<dequeueTask, dequeues a task tor execution (given locality information)>>.
+!!! note
 
-If a task (index) is found, `resourceOffer` takes the scheduler:Task.md[Task] (from <<tasks, tasks>> registry).
+    [TaskLocality](TaskSchedulerImpl.md) can be the most localized `PROCESS_LOCAL`, `NODE_LOCAL` through `NO_PREF` and `RACK_LOCAL` to `ANY`.
 
-`resourceOffer` scheduler:TaskSchedulerImpl.md#newTaskId[requests `TaskSchedulerImpl` for the id for the new task].
+`resourceOffer` dequeues a task tor execution (given locality information).
 
-`resourceOffer` increments the <<copiesRunning, number of the copies of the task that are currently running>> and finds the task attempt number (as the size of <<taskAttempts, taskAttempts>> entries for the task index).
+If a task (index) is found, `resourceOffer` takes the [Task](Task.md) (from tasks registry).
 
-`resourceOffer` creates a [TaskInfo](TaskInfo.md) that is then registered in <<taskInfos, taskInfos>> and <<taskAttempts, taskAttempts>>.
+`resourceOffer` [requests `TaskSchedulerImpl` for the id for the new task](TaskSchedulerImpl.md).
 
-If the maximum acceptable task locality is not `NO_PREF`, `resourceOffer` <<getLocalityIndex, getLocalityIndex>> (using the task's locality) and records it as <<currentLocalityIndex, currentLocalityIndex>> with the current time as <<lastLaunchTime, lastLaunchTime>>.
+`resourceOffer` increments the number of the copies of the task that are currently running and finds the task attempt number (as the size of taskAttempts entries for the task index).
+
+`resourceOffer` creates a [TaskInfo](TaskInfo.md) that is then registered in taskInfos and taskAttempts.
+
+If the maximum acceptable task locality is not `NO_PREF`, `resourceOffer` [getLocalityIndex](#getLocalityIndex) (using the task's locality) and records it as [currentLocalityIndex](#currentLocalityIndex) with the current time as lastLaunchTime.
 
 `resourceOffer` serializes the task.
 
-NOTE: `resourceOffer` uses core:SparkEnv.md#closureSerializer[`SparkEnv` to access the closure `Serializer`] and serializer:Serializer.md#newInstance[create an instance thereof].
+!!! note
+
+    `resourceOffer` uses [`SparkEnv` to access the closure `Serializer`](../SparkEnv.md#closureSerializer) and [create an instance thereof](../serializer/Serializer.md#newInstance).
 
 If the task serialization fails, you should see the following ERROR message in the logs:
 
@@ -607,7 +812,7 @@ If the task serialization fails, you should see the following ERROR message in t
 Failed to serialize task [taskId], not attempting to retry it.
 ```
 
-`resourceOffer` <<abort, aborts the `TaskSet`>> with the following message and reports a `TaskNotSerializableException`.
+`resourceOffer` aborts the `TaskSet` with the following message and reports a `TaskNotSerializableException`.
 
 ```text
 Failed to serialize task [taskId], not attempting to retry it. Exception during serialization: [exception]
@@ -619,9 +824,11 @@ Failed to serialize task [taskId], not attempting to retry it. Exception during 
 Stage [id] contains a task of very large size ([size] KB). The maximum recommended task size is 100 KB.
 ```
 
-NOTE: The size of the serializable task, i.e. `100` kB, is not configurable.
+!!! note
 
-If however the serialization went well and the size is fine too, `resourceOffer` <<addRunningTask, registers the task as running>>.
+    The size of the serializable task, i.e. `100` kB, is not configurable.
+
+If however the serialization went well and the size is fine too, `resourceOffer` registers the task as running.
 
 You should see the following INFO message in the logs:
 
@@ -635,115 +842,140 @@ For example:
 Starting task 1.0 in stage 0.0 (TID 1, localhost, partition 1, PROCESS_LOCAL, 2054 bytes)
 ```
 
-`resourceOffer` scheduler:DAGScheduler.md#taskStarted[notifies `DAGScheduler` that the task has been started].
+`resourceOffer` [notifies `DAGScheduler` that the task has been started](DAGScheduler.md#taskStarted).
 
-IMPORTANT: This is the moment when `TaskSetManager` informs `DAGScheduler` that a task has started.
+!!! important
 
-NOTE: `resourceOffer` is used exclusively when `TaskSchedulerImpl` is requested to scheduler:TaskSchedulerImpl.md#resourceOfferSingleTaskSet[resourceOfferSingleTaskSet].
+    This is the moment when `TaskSetManager` informs `DAGScheduler` that a task has started.
 
-=== [[dequeueTask]] Dequeueing Task For Execution (Given Locality Information) -- `dequeueTask` Internal Method
+!!! note
 
-[source, scala]
-----
+    `resourceOffer` is used exclusively when `TaskSchedulerImpl` is requested to [resourceOfferSingleTaskSet](TaskSchedulerImpl.md#resourceOfferSingleTaskSet).
+
+## Dequeueing Task For Execution (Given Locality Information) -- `dequeueTask` Internal Method { #dequeueTask }
+
+```scala
 dequeueTask(execId: String, host: String, maxLocality: TaskLocality): Option[(Int, TaskLocality, Boolean)]
-----
+```
 
-`dequeueTask` tries to <<dequeueTaskFromList, find the higest task index>> (meeting localization requirements) using <<getPendingTasksForExecutor, tasks (indices) registered for execution on `execId` executor>>. If a task is found, `dequeueTask` returns its index, `PROCESS_LOCAL` task locality and the speculative marker disabled.
+`dequeueTask` tries to find the higest task index (meeting localization requirements) using tasks (indices) registered for execution on `execId` executor. If a task is found, `dequeueTask` returns its index, `PROCESS_LOCAL` task locality and the speculative marker disabled.
 
-`dequeueTask` then goes over all the possible scheduler:TaskSchedulerImpl.md#TaskLocality[task localities] and checks what locality is allowed given the input `maxLocality`.
+`dequeueTask` then goes over all the possible [task localities](TaskSchedulerImpl.md#TaskLocality) and checks what locality is allowed given the input `maxLocality`.
 
 `dequeueTask` checks out `NODE_LOCAL`, `NO_PREF`, `RACK_LOCAL` and `ANY` in that order.
 
-For `NODE_LOCAL` `dequeueTask` tries to <<dequeueTaskFromList, find the higest task index>> (meeting localization requirements) using <<getPendingTasksForHost, tasks (indices) registered for execution on `host` host>> and if found returns its index, `NODE_LOCAL` task locality and the speculative marker disabled.
+For `NODE_LOCAL` `dequeueTask` tries to find the higest task index (meeting localization requirements) using tasks (indices) registered for execution on `host` host and if found returns its index, `NODE_LOCAL` task locality and the speculative marker disabled.
 
-For `NO_PREF` `dequeueTask` tries to <<dequeueTaskFromList, find the higest task index>> (meeting localization requirements) using <<pendingTasksWithNoPrefs, pendingTasksWithNoPrefs>> internal registry and if found returns its index, `PROCESS_LOCAL` task locality and the speculative marker disabled.
+For `NO_PREF` `dequeueTask` tries to find the higest task index (meeting localization requirements) using pendingTasksWithNoPrefs internal registry and if found returns its index, `PROCESS_LOCAL` task locality and the speculative marker disabled.
 
-NOTE: For `NO_PREF` the task locality is `PROCESS_LOCAL`.
+!!! note
 
-For `RACK_LOCAL` `dequeueTask` scheduler:TaskSchedulerImpl.md#getRackForHost[finds the rack for the input `host`] and if available tries to <<dequeueTaskFromList, find the higest task index>> (meeting localization requirements) using <<getPendingTasksForRack, tasks (indices) registered for execution on the rack>>. If a task is found, `dequeueTask` returns its index, `RACK_LOCAL` task locality and the speculative marker disabled.
+    For `NO_PREF` the task locality is `PROCESS_LOCAL`.
 
-For `ANY` `dequeueTask` tries to <<dequeueTaskFromList, find the higest task index>> (meeting localization requirements) using <<allPendingTasks, allPendingTasks>> internal registry and if found returns its index, `ANY` task locality and the speculative marker disabled.
+For `RACK_LOCAL` `dequeueTask` [finds the rack for the input `host`](TaskSchedulerImpl.md) and if available tries to find the higest task index (meeting localization requirements) using tasks (indices) registered for execution on the rack. If a task is found, `dequeueTask` returns its index, `RACK_LOCAL` task locality and the speculative marker disabled.
 
-In the end, when no task could be found, `dequeueTask` <<dequeueSpeculativeTask, dequeueSpeculativeTask>> and if found returns its index, locality and the speculative marker enabled.
+For `ANY` `dequeueTask` tries to find the higest task index (meeting localization requirements) using allPendingTasks internal registry and if found returns its index, `ANY` task locality and the speculative marker disabled.
 
-NOTE: The speculative marker is enabled for a task only when `dequeueTask` did not manage to find a task for the available task localities and did find a speculative task.
+In the end, when no task could be found, `dequeueTask` dequeueSpeculativeTask and if found returns its index, locality and the speculative marker enabled.
 
-NOTE: `dequeueTask` is used exclusively when `TaskSetManager` is requested to <<resourceOffer, find a task for execution (given a resource offer)>>.
+!!! note
 
-=== [[dequeueTaskFromList]] Finding Higest Task Index (Not Blacklisted, With No Copies Running and Not Completed Already) -- `dequeueTaskFromList` Internal Method
+    The speculative marker is enabled for a task only when `dequeueTask` did not manage to find a task for the available task localities and did find a speculative task.
 
-[source, scala]
-----
+!!! note
+
+    `dequeueTask` is used exclusively when `TaskSetManager` is requested to [find a task for execution (given a resource offer)](#resourceOffer).
+
+## Finding Higest Task Index (Not Blacklisted, With No Copies Running and Not Completed Already) -- `dequeueTaskFromList` Internal Method { #dequeueTaskFromList }
+
+```scala
 dequeueTaskFromList(
   execId: String,
   host: String,
   list: ArrayBuffer[Int]): Option[Int]
-----
+```
 
-`dequeueTaskFromList` takes task indices from the input `list` backwards (from the last to the first entry). For every index `dequeueTaskFromList` checks if it is not <<isTaskBlacklistedOnExecOrNode, blacklisted on the input `execId` executor and `host`>> and if not, checks that:
+`dequeueTaskFromList` takes task indices from the input `list` backwards (from the last to the first entry). For every index `dequeueTaskFromList` checks if it is not blacklisted on the input `execId` executor and `host` and if not, checks that:
 
-* <<copiesRunning, number of the copies of the task currently running>> is `0`
+* number of the copies of the task currently running is `0`
 
-* the task has not been marked as <<successful, completed>>
+* the task has not been marked as completed
 
 If so, `dequeueTaskFromList` returns the task index.
 
 If `dequeueTaskFromList` has checked all the indices and no index has passed the checks, `dequeueTaskFromList` returns `None` (to indicate that no index has met the requirements).
 
-NOTE: `dequeueTaskFromList` is used exclusively when `TaskSetManager` is requested to <<dequeueTask, dequeue a task for execution (given a locality information)>>.
+!!! note
 
-=== [[getPendingTasksForExecutor]] Finding Tasks (Indices) Registered For Execution on Executor -- `getPendingTasksForExecutor` Internal Method
+    `dequeueTaskFromList` is used exclusively when `TaskSetManager` is requested to dequeue a task for execution (given a locality information).
 
-[source, scala]
-----
+## Finding Tasks (Indices) Registered For Execution on Executor -- `getPendingTasksForExecutor` Internal Method { #getPendingTasksForExecutor }
+
+```scala
 getPendingTasksForExecutor(executorId: String): ArrayBuffer[Int]
-----
+```
 
-`getPendingTasksForExecutor` finds pending tasks (indices) registered for execution on the input `executorId` executor (in <<pendingTasksForExecutor, pendingTasksForExecutor>> internal registry).
+`getPendingTasksForExecutor` finds pending tasks (indices) registered for execution on the input `executorId` executor (in pendingTasksForExecutor internal registry).
 
-NOTE: `getPendingTasksForExecutor` may find no matching tasks and return an empty collection.
+!!! note
 
-NOTE: `getPendingTasksForExecutor` is used exclusively when `TaskSetManager` is requested to <<dequeueTask, dequeue a task for execution (given a locality information)>>.
+    `getPendingTasksForExecutor` may find no matching tasks and return an empty collection.
 
-=== [[getPendingTasksForHost]] Finding Tasks (Indices) Registered For Execution on Host -- `getPendingTasksForHost` Internal Method
+!!! note
 
-[source, scala]
-----
+    `getPendingTasksForExecutor` is used exclusively when `TaskSetManager` is requested to dequeue a task for execution (given a locality information).
+
+## Finding Tasks (Indices) Registered For Execution on Host -- `getPendingTasksForHost` Internal Method { #getPendingTasksForHost }
+
+```scala
 getPendingTasksForHost(host: String): ArrayBuffer[Int]
-----
+```
 
-`getPendingTasksForHost` finds pending tasks (indices) registered for execution on the input `host` host (in <<pendingTasksForHost, pendingTasksForHost>> internal registry).
+`getPendingTasksForHost` finds pending tasks (indices) registered for execution on the input `host` host (in pendingTasksForHost internal registry).
 
-NOTE: `getPendingTasksForHost` may find no matching tasks and return an empty collection.
+!!! note
 
-NOTE: `getPendingTasksForHost` is used exclusively when `TaskSetManager` is requested to <<dequeueTask, dequeue a task for execution (given a locality information)>>.
+    `getPendingTasksForHost` may find no matching tasks and return an empty collection.
 
-=== [[getPendingTasksForRack]] Finding Tasks (Indices) Registered For Execution on Rack -- `getPendingTasksForRack` Internal Method
+!!! note
 
-[source, scala]
-----
+    `getPendingTasksForHost` is used exclusively when `TaskSetManager` is requested to dequeue a task for execution (given a locality information).
+
+## Finding Tasks (Indices) Registered For Execution on Rack -- `getPendingTasksForRack` Internal Method { #getPendingTasksForRack }
+
+```scala
 getPendingTasksForRack(rack: String): ArrayBuffer[Int]
-----
+```
 
-`getPendingTasksForRack` finds pending tasks (indices) registered for execution on the input `rack` rack (in <<pendingTasksForRack, pendingTasksForRack>> internal registry).
+`getPendingTasksForRack` finds pending tasks (indices) registered for execution on the input `rack` rack (in pendingTasksForRack internal registry).
 
-NOTE: `getPendingTasksForRack` may find no matching tasks and return an empty collection.
+!!! note
 
-NOTE: `getPendingTasksForRack` is used exclusively when `TaskSetManager` is requested to <<dequeueTask, dequeue a task for execution (given a locality information)>>.
+    `getPendingTasksForRack` may find no matching tasks and return an empty collection.
 
-=== [[scheduling-tasks]] Scheduling Tasks in TaskSet
+!!! note
 
-CAUTION: FIXME
+    `getPendingTasksForRack` is used exclusively when `TaskSetManager` is requested to dequeue a task for execution (given a locality information).
 
-For each submitted <<taskset, TaskSet>>, a new `TaskSetManager` is created. The TaskSetManager completely and exclusively owns a TaskSet submitted for execution.
+## Scheduling Tasks in TaskSet { #scheduling-tasks }
 
-CAUTION: FIXME A picture with `TaskSetManager` owning TaskSet
+!!! caution
 
-CAUTION: FIXME What component knows about TaskSet and TaskSetManager. Isn't it that TaskSets are *created* by  DAGScheduler while TaskSetManager is used by TaskSchedulerImpl only?
+    FIXME
+
+For each submitted TaskSet, a new `TaskSetManager` is created. The TaskSetManager completely and exclusively owns a TaskSet submitted for execution.
+
+!!! caution
+
+    FIXME A picture with `TaskSetManager` owning TaskSet
+
+!!! caution
+
+    FIXME What component knows about TaskSet and TaskSetManager. Isn't it that TaskSets are *created* by  DAGScheduler while TaskSetManager is used by TaskSchedulerImpl only?
 
 TaskSetManager keeps track of the tasks pending execution per executor, host, rack or with no locality preferences.
 
-=== [[locality-aware-scheduling]] Locality-Aware Scheduling aka Delay Scheduling
+## Locality-Aware Scheduling aka Delay Scheduling { #locality-aware-scheduling }
 
 TaskSetManager computes locality levels for the TaskSet for delay scheduling. While computing you should see the following DEBUG in the logs:
 
@@ -751,79 +983,91 @@ TaskSetManager computes locality levels for the TaskSet for delay scheduling. Wh
 DEBUG Valid locality levels for [taskSet]:  [levels]
 ```
 
-CAUTION: FIXME What's delay scheduling?
+!!! caution
 
-=== [[events]] Events
+    FIXME What's delay scheduling?
 
-Once a task has finished, `TaskSetManager` informs scheduler:DAGScheduler.md#taskEnded[DAGScheduler].
+## Events { #events }
 
-CAUTION: FIXME
+Once a task has finished, `TaskSetManager` informs [DAGScheduler](DAGScheduler.md#taskEnded).
 
-=== [[handleSuccessfulTask]] Recording Successful Task And Notifying DAGScheduler -- `handleSuccessfulTask` Method
+!!! caution
 
-[source, scala]
-----
+    FIXME
+
+## Recording Successful Task And Notifying DAGScheduler -- `handleSuccessfulTask` Method { #handleSuccessfulTask }
+
+```scala
 handleSuccessfulTask(
   tid: Long,
   result: DirectTaskResult[_]): Unit
-----
+```
 
-`handleSuccessfulTask` records the `tid` task as finished, scheduler:DAGScheduler.md#taskEnded[notifies the `DAGScheduler` that the task has ended] and <<maybeFinishTaskSet, attempts to mark the `TaskSet` finished>>.
+`handleSuccessfulTask` records the `tid` task as finished, [notifies the `DAGScheduler` that the task has ended](DAGScheduler.md#taskEnded) and attempts to mark the `TaskSet` finished.
 
-NOTE: `handleSuccessfulTask` is executed after scheduler:TaskSchedulerImpl.md#handleSuccessfulTask[`TaskSchedulerImpl` has been informed that `tid` task finished successfully (and the task result was deserialized)].
+!!! note
 
-Internally, `handleSuccessfulTask` finds [TaskInfo](TaskInfo.md) (in <<taskInfos, taskInfos>> internal registry) and marks it as `FINISHED`.
+    `handleSuccessfulTask` is executed after [`TaskSchedulerImpl` has been informed that `tid` task finished successfully (and the task result was deserialized)](TaskSchedulerImpl.md#handleSuccessfulTask).
 
-It then removes `tid` task from <<runningTasksSet, runningTasksSet>> internal registry.
+Internally, `handleSuccessfulTask` finds [TaskInfo](TaskInfo.md) (in taskInfos internal registry) and marks it as `FINISHED`.
 
-`handleSuccessfulTask` scheduler:DAGScheduler.md#taskEnded[notifies `DAGScheduler` that `tid` task ended successfully] (with the `Task` object from <<tasks, tasks>> internal registry and the result as `Success`).
+It then removes `tid` task from runningTasksSet internal registry.
 
-At this point, `handleSuccessfulTask` finds the other <<taskAttempts, running task attempts>> of `tid` task and scheduler:SchedulerBackend.md#killTask[requests `SchedulerBackend` to kill them] (since they are no longer necessary now when at least one task attempt has completed successfully). You should see the following INFO message in the logs:
+`handleSuccessfulTask` [notifies `DAGScheduler` that `tid` task ended successfully](DAGScheduler.md#taskEnded) (with the `Task` object from tasks internal registry and the result as `Success`).
+
+At this point, `handleSuccessfulTask` finds the other running task attempts of `tid` task and [requests `SchedulerBackend` to kill them](SchedulerBackend.md#killTask) (since they are no longer necessary now when at least one task attempt has completed successfully). You should see the following INFO message in the logs:
 
 ```text
 Killing attempt [attemptNumber] for task [id] in stage [id] (TID [id]) on [host] as the attempt [attemptNumber] succeeded on [host]
 ```
 
-CAUTION: FIXME Review `taskAttempts`
+!!! caution
 
-If `tid` has _not_ yet been recorded as <<successful, successful>>, `handleSuccessfulTask` increases <<tasksSuccessful, tasksSuccessful>> counter. You should see the following INFO message in the logs:
+    FIXME Review `taskAttempts`
+
+If `tid` has _not_ yet been recorded as successful, `handleSuccessfulTask` increases tasksSuccessful counter. You should see the following INFO message in the logs:
 
 ```text
 Finished task [id] in stage [id] (TID [taskId]) in [duration] ms on [host] (executor [executorId]) ([tasksSuccessful]/[numTasks])
 ```
 
-`tid` task is marked as <<successful, successful>>. If the number of task that have finished successfully is exactly the number of the tasks to execute (in the `TaskSet`), the `TaskSetManager` becomes a <<isZombie, zombie>>.
+`tid` task is marked as successful. If the number of task that have finished successfully is exactly the number of the tasks to execute (in the `TaskSet`), the `TaskSetManager` becomes a zombie.
 
-If `tid` task was already recorded as <<successful, successful>>, you should _merely_ see the following INFO message in the logs:
+If `tid` task was already recorded as successful, you should _merely_ see the following INFO message in the logs:
 
 ```text
 Ignoring task-finished event for [id] in stage [id] because task [index] has already completed successfully
 ```
 
-Ultimately, `handleSuccessfulTask` <<maybeFinishTaskSet, attempts to mark the `TaskSet` finished>>.
+Ultimately, `handleSuccessfulTask` attempts to mark the `TaskSet` finished.
 
-NOTE: `handleSuccessfulTask` is used exclusively when `TaskSchedulerImpl` is requested to scheduler:TaskSchedulerImpl.md#handleSuccessfulTask[handleSuccessfulTask].
+!!! note
 
-=== [[maybeFinishTaskSet]] Attempting to Mark TaskSet Finished -- `maybeFinishTaskSet` Internal Method
+    `handleSuccessfulTask` is used exclusively when `TaskSchedulerImpl` is requested to [handleSuccessfulTask](TaskSchedulerImpl.md#handleSuccessfulTask).
 
-[source, scala]
-----
+## Attempting to Mark TaskSet Finished -- `maybeFinishTaskSet` Internal Method { #maybeFinishTaskSet }
+
+```scala
 maybeFinishTaskSet(): Unit
-----
+```
 
-`maybeFinishTaskSet` scheduler:TaskSchedulerImpl.md#taskSetFinished[notifies `TaskSchedulerImpl` that a `TaskSet` has finished] when there are no other <<runningTasksSet, running tasks>> and the <<isZombie, TaskSetManager is not in zombie state>>.
+`maybeFinishTaskSet` [notifies `TaskSchedulerImpl` that a `TaskSet` has finished](TaskSchedulerImpl.md#taskSetFinished) when there are no other running tasks and the TaskSetManager is not in zombie state.
 
-=== [[task-retries]] Retrying Tasks on Failure
+## Retrying Tasks on Failure { #task-retries }
 
-CAUTION: FIXME
+!!! caution
 
-Up to configuration-properties.md#spark.task.maxFailures[spark.task.maxFailures] attempts
+    FIXME
 
-=== Task retries and `spark.task.maxFailures`
+Up to [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures) attempts
 
-When you start Spark program you set up configuration-properties.md#spark.task.maxFailures[spark.task.maxFailures] for the number of failures that are acceptable until `TaskSetManager` gives up and marks a job failed.
+## Task retries and `spark.task.maxFailures`
 
-TIP: In Spark shell with local master, configuration-properties.md#spark.task.maxFailures[spark.task.maxFailures] is fixed to `1` and you need to use local/spark-local.md[local-with-retries master] to change it to some other value.
+When you start Spark program you set up [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures) for the number of failures that are acceptable until `TaskSetManager` gives up and marks a job failed.
+
+!!! tip
+
+    In Spark shell with local master, [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures) is fixed to `1` and you need to use [local-with-retries master](../local/index.md) to change it to some other value.
 
 In the following example, you are going to execute a job with two partitions and keep one failing at all times (by throwing an exception). The aim is to learn the behavior of retrying task execution in a stage in TaskSet. You will only look at a single task execution, namely `0.0`.
 
@@ -862,55 +1106,60 @@ java.lang.Exception: Partition 2 marked failed
 org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 1.0 failed 5 times, most recent failure: Lost task 0.4 in stage 1.0 (TID 7, localhost): java.lang.Exception: Partition 2 marked failed
 ```
 
-=== [[abort]] Aborting TaskSet -- `abort` Method
+## Aborting TaskSet -- `abort` Method { #abort }
 
-[source, scala]
-----
+```scala
 abort(
   message: String,
   exception: Option[Throwable] = None): Unit
-----
+```
 
-`abort` informs scheduler:DAGScheduler.md#taskSetFailed[`DAGScheduler` that the `TaskSet` has been aborted].
+`abort` informs [`DAGScheduler` that the `TaskSet` has been aborted](DAGScheduler.md#taskSetFailed).
 
-CAUTION: FIXME image with DAGScheduler call
+!!! caution
 
-The TaskSetManager enters <<zombie-state, zombie state>>.
+    FIXME image with DAGScheduler call
 
-In the end, `abort` <<maybeFinishTaskSet, attempts to mark the `TaskSet` finished>>.
+The TaskSetManager enters zombie state.
+
+In the end, `abort` attempts to mark the `TaskSet` finished.
 
 `abort` is used when:
 
-* `TaskResultGetter` is requested to scheduler:TaskResultGetter.md#enqueueSuccessfulTask[enqueueSuccessfulTask] (that has failed)
+* `TaskResultGetter` is requested to [enqueueSuccessfulTask](TaskResultGetter.md#enqueueSuccessfulTask) (that has failed)
 
-* `TaskSchedulerImpl` is requested to scheduler:TaskSchedulerImpl.md#cancelTasks[cancelTasks] and scheduler:TaskSchedulerImpl.md#error[error]
+* `TaskSchedulerImpl` is requested to [cancelTasks](TaskSchedulerImpl.md#cancelTasks) and [error](TaskSchedulerImpl.md)
 
-* `TaskSetManager` is requested to <<resourceOffer, resourceOffer>>, <<abortIfCompletelyBlacklisted, abortIfCompletelyBlacklisted>>, <<canFetchMoreResults, canFetchMoreResults>>, and <<handleFailedTask, handleFailedTask>>
+* `TaskSetManager` is requested to [resourceOffer](#resourceOffer), abortIfCompletelyBlacklisted, canFetchMoreResults, and handleFailedTask
 
 * `DriverEndpoint` is requested to [launch tasks on executors](DriverEndpoint.md#launchTasks)
 
-=== [[handleFailedTask]] Getting Notified that Task Failed -- `handleFailedTask` Method
+## Getting Notified that Task Failed -- `handleFailedTask` Method { #handleFailedTask }
 
-[source, scala]
-----
+```scala
 handleFailedTask(
   tid: Long,
   state: TaskState,
   reason: TaskFailedReason): Unit
-----
+```
 
-`handleFailedTask` finds [TaskInfo](TaskInfo.md) of `tid` task in <<taskInfos, taskInfos>> internal registry and simply quits if the task is already marked as failed or killed.
+`handleFailedTask` finds [TaskInfo](TaskInfo.md) of `tid` task in taskInfos internal registry and simply quits if the task is already marked as failed or killed.
 
-.TaskSetManager Gets Notified that Task Has Failed
-image::TaskSetManager-handleFailedTask.png[align="center"]
+**TaskSetManager Gets Notified that Task Has Failed**
 
-NOTE: `handleFailedTask` is executed after TaskSchedulerImpl.md#handleFailedTask[`TaskSchedulerImpl` has been informed that `tid` task failed] or <<executorLost, an executor was lost>>. In either case, tasks could not finish successfully or could not report their status back.
+![](../images/TaskSetManager-handleFailedTask.png)
 
-`handleFailedTask` <<removeRunningTask, unregisters `tid` task from the internal registry of running tasks>> and then [marks the corresponding `TaskInfo` as finished](TaskInfo.md#markFinished) (passing in the input `state`).
+!!! note
 
-`handleFailedTask` decrements the number of the running copies of `tid` task (in <<copiesRunning, copiesRunning>> internal registry).
+    `handleFailedTask` is executed after [`TaskSchedulerImpl` has been informed that `tid` task failed](TaskSchedulerImpl.md#handleFailedTask) or an executor was lost. In either case, tasks could not finish successfully or could not report their status back.
 
-NOTE: With speculative-execution-of-tasks.md[] enabled, there can be many copies of a task running simultaneuosly.
+`handleFailedTask` unregisters `tid` task from the internal registry of running tasks and then [marks the corresponding `TaskInfo` as finished](TaskInfo.md#markFinished) (passing in the input `state`).
+
+`handleFailedTask` decrements the number of the running copies of `tid` task (in copiesRunning internal registry).
+
+!!! note
+
+    With [任务推测执行](../speculative-execution-of-tasks.md) enabled, there can be many copies of a task running simultaneuosly.
 
 `handleFailedTask` uses the following pattern as the reason of the failure:
 
@@ -920,28 +1169,34 @@ Lost task [id] in stage [taskSetId] (TID [tid], [host], executor [executorId]): 
 
 `handleFailedTask` then calculates the failure exception per the input `reason` (follow the links for more details):
 
-* <<handleFailedTask-FetchFailed, FetchFailed>>
-* <<handleFailedTask-ExceptionFailure, ExceptionFailure>>
-* <<handleFailedTask-ExecutorLostFailure, ExecutorLostFailure>>
-* <<handleFailedTask-TaskFailedReason, other TaskFailedReasons>>
+* FetchFailed
+* ExceptionFailure
+* ExecutorLostFailure
+* other TaskFailedReasons
 
-NOTE: Description of how the final failure exception is "computed" was moved to respective sections below to make the reading slightly more pleasant and comprehensible.
+!!! note
 
-`handleFailedTask` DAGScheduler.md#taskEnded[informs `DAGScheduler` that `tid` task has ended] (passing on the `Task` instance from <<tasks, tasks>> internal registry, the input `reason`, `null` result, calculated `accumUpdates` per failure, and the [TaskInfo](TaskInfo.md)).
+    Description of how the final failure exception is "computed" was moved to respective sections below to make the reading slightly more pleasant and comprehensible.
 
-IMPORTANT: This is the moment when `TaskSetManager` informs `DAGScheduler` that a task has ended.
+`handleFailedTask` [informs `DAGScheduler` that `tid` task has ended](DAGScheduler.md#taskEnded) (passing on the `Task` instance from tasks internal registry, the input `reason`, `null` result, calculated `accumUpdates` per failure, and the [TaskInfo](TaskInfo.md)).
 
-If `tid` task has already been marked as completed (in <<successful, successful>> internal registry) you should see the following INFO message in the logs:
+!!! important
+
+    This is the moment when `TaskSetManager` informs `DAGScheduler` that a task has ended.
+
+If `tid` task has already been marked as completed (in successful internal registry) you should see the following INFO message in the logs:
 
 ```text
 Task [id] in stage [id] (TID [tid]) failed, but the task will not be re-executed (either because the task failed with a shuffle data fetch failure, so the previous stage needs to be re-run, or because a different copy of the task has already succeeded).
 ```
 
-TIP: Read up on speculative-execution-of-tasks.md[] to find out why a single task could be executed multiple times.
+!!! tip
 
-If however `tid` task was not recorded as <<successful, completed>>, `handleFailedTask` <<addPendingTask, records it as pending>>.
+    Read up on [任务推测执行](../speculative-execution-of-tasks.md) to find out why a single task could be executed multiple times.
 
-If the `TaskSetManager` is not a <<zombie-state, zombie>> and the task failed `reason` should be counted towards the maximum number of times the task is allowed to fail before the stage is aborted (i.e. `TaskFailedReason.countTowardsTaskFailures` attribute is enabled), the optional spark-scheduler-TaskSetBlacklist.md#updateBlacklistForFailedTask[`TaskSetBlacklist` is notified] (passing on the host, executor and the task's index). `handleFailedTask` then increments the <<numFailures, number of failures>> for `tid` task and checks if the number of failures is equal or greater than the <<maxTaskFailures, allowed number of task failures per `TaskSet`>> (as defined when the <<creating-instance, `TaskSetManager` was created>>).
+If however `tid` task was not recorded as completed, `handleFailedTask` records it as pending.
+
+If the `TaskSetManager` is not a zombie and the task failed `reason` should be counted towards the maximum number of times the task is allowed to fail before the stage is aborted (i.e. `TaskFailedReason.countTowardsTaskFailures` attribute is enabled), the optional [`TaskSetBlacklist` is notified](TaskSetBlacklist.md#updateBlacklistForFailedTask) (passing on the host, executor and the task's index). `handleFailedTask` then increments the number of failures for `tid` task and checks if the number of failures is equal or greater than the [allowed number of task failures per `TaskSet`](#maxTaskFailures) (as defined when the [`TaskSetManager` was created](#creating-instance)).
 
 If so, i.e. the number of task failures of `tid` task reached the maximum value, you should see the following ERROR message in the logs:
 
@@ -949,24 +1204,23 @@ If so, i.e. the number of task failures of `tid` task reached the maximum value,
 ERROR Task [id] in stage [id] failed [maxTaskFailures] times; aborting job
 ```
 
-And `handleFailedTask` <<abort, aborts the `TaskSet`>> with the following message and then quits:
+And `handleFailedTask` aborts the `TaskSet` with the following message and then quits:
 
 ```
 Task [index] in stage [id] failed [maxTaskFailures] times, most recent failure: [failureReason]
 ```
 
-In the end (except when the number of failures of `tid` task grew beyond the acceptable number), `handleFailedTask` <<maybeFinishTaskSet, attempts to mark the `TaskSet` as finished>>.
+In the end (except when the number of failures of `tid` task grew beyond the acceptable number), `handleFailedTask` attempts to mark the `TaskSet` as finished.
 
-[NOTE]
-====
-`handleFailedTask` is used when:
+!!! note
 
-* `TaskSchedulerImpl` is requested to TaskSchedulerImpl.md#handleFailedTask[handle a failed task]
+    `handleFailedTask` is used when:
 
-* `TaskSetManager` is requested to <<handleSuccessfulTask, handle a successful task>> and <<executorLost, handle a lost executor>>
-====
+    * `TaskSchedulerImpl` is requested to [handle a failed task](TaskSchedulerImpl.md#handleFailedTask)
 
-==== [[handleFailedTask-FetchFailed]] `FetchFailed` TaskFailedReason
+    * `TaskSetManager` is requested to handle a successful task and handle a lost executor
+
+### `FetchFailed` TaskFailedReason { #handleFailedTask-FetchFailed }
 
 For `FetchFailed` you should see the following WARN message in the logs:
 
@@ -974,13 +1228,13 @@ For `FetchFailed` you should see the following WARN message in the logs:
 WARN Lost task [id] in stage [id] (TID [tid], [host], executor [id]): [reason]
 ```
 
-Unless `tid` has already been marked as successful (in <<successful, successful>> internal registry), it becomes so and the <<tasksSuccessful, number of successful tasks in `TaskSet`>> gets increased.
+Unless `tid` has already been marked as successful (in successful internal registry), it becomes so and the number of successful tasks in `TaskSet` gets increased.
 
-The `TaskSetManager` enters <<isZombie, zombie state>>.
+The `TaskSetManager` enters zombie state.
 
 The failure exception is empty.
 
-==== [[handleFailedTask-ExceptionFailure]] `ExceptionFailure` TaskFailedReason
+### `ExceptionFailure` TaskFailedReason { #handleFailedTask-ExceptionFailure }
 
 For `ExceptionFailure`, `handleFailedTask` checks if the exception is of type `NotSerializableException`. If so, you should see the following ERROR message in the logs:
 
@@ -988,11 +1242,11 @@ For `ExceptionFailure`, `handleFailedTask` checks if the exception is of type `N
 ERROR Task [id] in stage [id] (TID [tid]) had a not serializable result: [description]; not retrying
 ```
 
-And `handleFailedTask` <<abort, aborts the `TaskSet`>> and then quits.
+And `handleFailedTask` aborts the `TaskSet` and then quits.
 
 Otherwise, if the exception is not of type `NotSerializableException`, `handleFailedTask` accesses accumulators and calculates whether to print the WARN message (with the failure reason) or the INFO message.
 
-If the failure has already been reported (and is therefore a duplication), configuration-properties.md#spark.logging.exceptionPrintInterval[spark.logging.exceptionPrintInterval] is checked before reprinting the duplicate exception in its entirety.
+If the failure has already been reported (and is therefore a duplication), [spark.logging.exceptionPrintInterval](../configuration-properties.md) is checked before reprinting the duplicate exception in its entirety.
 
 For full printout of the `ExceptionFailure`, the following WARN appears in the logs:
 
@@ -1008,7 +1262,7 @@ INFO Lost task [id] in stage [id] (TID [tid]) on [host], executor [id]: [classNa
 
 The exception in `ExceptionFailure` becomes the failure exception.
 
-==== [[handleFailedTask-ExecutorLostFailure]] `ExecutorLostFailure` TaskFailedReason
+### `ExecutorLostFailure` TaskFailedReason { #handleFailedTask-ExecutorLostFailure }
 
 For `ExecutorLostFailure` if not `exitCausedByApp`, you should see the following INFO in the logs:
 
@@ -1018,7 +1272,7 @@ INFO Task [tid] failed because while it was being computed, its executor exited 
 
 The failure exception is empty.
 
-==== [[handleFailedTask-TaskFailedReason]] Other TaskFailedReasons
+### Other TaskFailedReasons { #handleFailedTask-TaskFailedReason }
 
 For the other TaskFailedReasons, you should see the following WARN message in the logs:
 
@@ -1028,22 +1282,21 @@ WARN Lost task [id] in stage [id] (TID [tid], [host], executor [id]): [reason]
 
 The failure exception is empty.
 
-=== [[addPendingTask]] Registering Task As Pending Execution (Per Preferred Locations) -- `addPendingTask` Internal Method
+## Registering Task As Pending Execution (Per Preferred Locations) -- `addPendingTask` Internal Method { #addPendingTask }
 
-[source, scala]
-----
+```scala
 addPendingTask(index: Int): Unit
-----
+```
 
 `addPendingTask` registers a `index` task in the pending-task lists that the task should be eventually scheduled to (per its preferred locations).
 
-Internally, `addPendingTask` takes the Task.md#preferredLocations[preferred locations of the task] (given `index`) and registers the task in the internal pending-task registries for every preferred location:
+Internally, `addPendingTask` takes the [preferred locations of the task](Task.md#preferredLocations) (given `index`) and registers the task in the internal pending-task registries for every preferred location:
 
-* <<pendingTasksForExecutor, pendingTasksForExecutor>> when the TaskLocation.md[TaskLocation] is `ExecutorCacheTaskLocation`.
-* <<pendingTasksForHost, pendingTasksForHost>> for the hosts of a TaskLocation.md[TaskLocation].
-* <<pendingTasksForRack, pendingTasksForRack>> for the TaskSchedulerImpl.md#getRackForHost[racks from  `TaskSchedulerImpl` per the host] (of a TaskLocation.md[TaskLocation]).
+* pendingTasksForExecutor when the [TaskLocation](TaskLocation.md) is `ExecutorCacheTaskLocation`.
+* pendingTasksForHost for the hosts of a [TaskLocation](TaskLocation.md).
+* pendingTasksForRack for the [racks from  `TaskSchedulerImpl` per the host](TaskSchedulerImpl.md) (of a [TaskLocation](TaskLocation.md)).
 
-For a TaskLocation.md[TaskLocation] being `HDFSCacheTaskLocation`, `addPendingTask` TaskSchedulerImpl.md#getExecutorsAliveOnHost[requests `TaskSchedulerImpl` for the executors on the host] (of a preferred location) and registers the task in <<pendingTasksForExecutor, pendingTasksForExecutor>> for every executor (if available).
+For a [TaskLocation](TaskLocation.md) being `HDFSCacheTaskLocation`, `addPendingTask` [requests `TaskSchedulerImpl` for the executors on the host](TaskSchedulerImpl.md) (of a preferred location) and registers the task in pendingTasksForExecutor for every executor (if available).
 
 You should see the following INFO message in the logs:
 
@@ -1057,44 +1310,59 @@ When `addPendingTask` could not find executors for a `HDFSCacheTaskLocation` pre
 DEBUG Pending task [index] has a cached location at [host] , but there are no executors alive there.
 ```
 
-If the task has no location preferences, `addPendingTask` registers it in <<pendingTasksWithNoPrefs, pendingTasksWithNoPrefs>>.
+If the task has no location preferences, `addPendingTask` registers it in pendingTasksWithNoPrefs.
 
-`addPendingTask` always registers the task in <<allPendingTasks, allPendingTasks>>.
+`addPendingTask` always registers the task in allPendingTasks.
 
-NOTE: `addPendingTask` is used immediatelly when `TaskSetManager` <<creating-instance, is created>> and later when handling a <<handleFailedTask, task failure>> or <<executorLost, lost executor>>.
+!!! note
 
-=== [[executorLost]] Re-enqueuing ShuffleMapTasks (with no ExternalShuffleService) and Reporting All Running Tasks on Lost Executor as Failed -- `executorLost` Method
+    `addPendingTask` is used immediatelly when `TaskSetManager` [is created](#creating-instance) and later when handling a task failure or lost executor.
 
-[source, scala]
-----
+## Re-enqueuing ShuffleMapTasks (with no ExternalShuffleService) and Reporting All Running Tasks on Lost Executor as Failed -- `executorLost` Method { #executorLost }
+
+```scala
 executorLost(execId: String, host: String, reason: ExecutorLossReason): Unit
-----
+```
 
-`executorLost` re-enqueues all the ShuffleMapTask.md[ShuffleMapTasks] that have completed already on the lost executor (when [external shuffle service](../external-shuffle-service/index.md) is not in use) and <<handleFailedTask, reports all currently-running tasks on the lost executor as failed>>.
+`executorLost` re-enqueues all the [ShuffleMapTasks](ShuffleMapTask.md) that have completed already on the lost executor (when [external shuffle service](../external-shuffle-service/index.md) is not in use) and reports all currently-running tasks on the lost executor as failed.
 
-NOTE: `executorLost` is part of the spark-scheduler-Schedulable.md#contract[Schedulable contract] that TaskSchedulerImpl.md#removeExecutor[`TaskSchedulerImpl` uses to inform `TaskSetManagers` about lost executors].
+!!! note
 
-NOTE: Since `TaskSetManager` manages execution of the tasks in a single TaskSet.md[TaskSet], when an executor gets lost, the affected tasks that have been running on the failed executor need to be re-enqueued. `executorLost` is the mechanism to "announce" the event to all `TaskSetManagers`.
+    `executorLost` is part of the [Schedulable contract](Schedulable.md#contract) that [`TaskSchedulerImpl` uses to inform `TaskSetManagers` about lost executors](TaskSchedulerImpl.md#removeExecutor).
 
-Internally, `executorLost` first checks whether the <<tasks, tasks>> are ShuffleMapTask.md[ShuffleMapTasks] and whether an [external shuffle service](../external-shuffle-service/index.md) is enabled (that could serve the map shuffle outputs in case of failure).
+!!! note
 
-NOTE: `executorLost` checks out the first task in <<tasks, tasks>> as it is assumed the other belong to the same stage. If the task is a ShuffleMapTask.md[ShuffleMapTask], the entire <<taskSet, TaskSet>> is for a ShuffleMapStage.md[ShuffleMapStage].
+    Since `TaskSetManager` manages execution of the tasks in a single [TaskSet](TaskSet.md), when an executor gets lost, the affected tasks that have been running on the failed executor need to be re-enqueued. `executorLost` is the mechanism to "announce" the event to all `TaskSetManagers`.
 
-NOTE: `executorLost` uses core:SparkEnv.md#blockManager[`SparkEnv` to access the current `BlockManager`] and finds out whether an storage:BlockManager.md#externalShuffleServiceEnabled[external shuffle service is enabled] or not (based on [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) configuration property).
+Internally, `executorLost` first checks whether the tasks are [ShuffleMapTasks](ShuffleMapTask.md) and whether an [external shuffle service](../external-shuffle-service/index.md) is enabled (that could serve the map shuffle outputs in case of failure).
 
-If `executorLost` is indeed due to an executor lost that executed tasks for a ShuffleMapStage.md[ShuffleMapStage] (that this `TaskSetManager` manages) and no external shuffle server is enabled, `executorLost` finds <<taskInfos, all the tasks>> that were scheduled on this lost executor and marks the <<successful, ones that were already successfully completed>> as not executed yet.
+!!! note
 
-NOTE: `executorLost` uses records every tasks on the lost executor in <<successful, successful>> (as `false`) and decrements <<copiesRunning copiesRunning>>, and <<tasksSuccessful, tasksSuccessful>> for every task.
+    `executorLost` checks out the first task in tasks as it is assumed the other belong to the same stage. If the task is a [ShuffleMapTask](ShuffleMapTask.md), the entire [TaskSet](#taskSet) is for a [ShuffleMapStage](ShuffleMapStage.md).
 
-`executorLost` <<addPendingTask, registers every task as pending execution (per preferred locations)>> and DAGScheduler.md#taskEnded[informs `DAGScheduler` that the tasks (on the lost executor) have ended] (with DAGScheduler.md#handleTaskCompletion-Resubmitted[Resubmitted] reason).
+!!! note
 
-NOTE: `executorLost` uses TaskSchedulerImpl.md#dagScheduler[`TaskSchedulerImpl` to access the `DAGScheduler`]. `TaskSchedulerImpl` is given when the <<creating-instance, `TaskSetManager` was created>>.
+    `executorLost` uses [`SparkEnv` to access the current `BlockManager`](../SparkEnv.md#blockManager) and finds out whether an [external shuffle service is enabled](../storage/BlockManager.md#externalShuffleServiceEnabled) or not (based on [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) configuration property).
 
-Regardless of whether this `TaskSetManager` manages `ShuffleMapTasks` or not (it could also manage ResultTask.md[ResultTasks]) and whether the external shuffle service is used or not, `executorLost` finds all <<taskInfos, currently-running tasks>> on this lost executor and <<handleFailedTask, reports them as failed>> (with the task state `FAILED`).
+If `executorLost` is indeed due to an executor lost that executed tasks for a [ShuffleMapStage](ShuffleMapStage.md) (that this `TaskSetManager` manages) and no external shuffle server is enabled, `executorLost` finds all the tasks that were scheduled on this lost executor and marks the ones that were already successfully completed as not executed yet.
 
-NOTE: `executorLost` finds out if the reason for the executor lost is due to application fault, i.e. assumes ``ExecutorExited``'s exit status as the indicator, `ExecutorKilled` for non-application's fault and any other reason is an application fault.
+!!! note
 
-`executorLost` <<recomputeLocality, recomputes locality preferences>>.
+    `executorLost` uses records every tasks on the lost executor in successful (as `false`) and decrements [copiesRunning copiesRunning](#copiesRunning copiesRunning), and tasksSuccessful for every task.
+
+`executorLost` registers every task as pending execution (per preferred locations) and [informs `DAGScheduler` that the tasks (on the lost executor) have ended](DAGScheduler.md#taskEnded) (with [Resubmitted](DAGScheduler.md#handleTaskCompletion-Resubmitted) reason).
+
+!!! note
+
+    `executorLost` uses [`TaskSchedulerImpl` to access the `DAGScheduler`](TaskSchedulerImpl.md). `TaskSchedulerImpl` is given when the [`TaskSetManager` was created](#creating-instance).
+
+Regardless of whether this `TaskSetManager` manages `ShuffleMapTasks` or not (it could also manage [ResultTasks](ResultTask.md)) and whether the external shuffle service is used or not, `executorLost` finds all currently-running tasks on this lost executor and reports them as failed (with the task state `FAILED`).
+
+!!! note
+
+    `executorLost` finds out if the reason for the executor lost is due to application fault, i.e. assumes ``ExecutorExited``'s exit status as the indicator, `ExecutorKilled` for non-application's fault and any other reason is an application fault.
+
+`executorLost` [recomputes locality preferences](#recomputeLocality).
 
 ## <span id="canFetchMoreResults"> Checking Available Memory For More Task Results
 
@@ -1105,15 +1373,15 @@ canFetchMoreResults(
 
 `canFetchMoreResults` checks whether there is enough memory to fetch the result of a task.
 
-Internally, `canFetchMoreResults` increments the internal <<totalResultSize, totalResultSize>> with the input `size` (which is the size of the result of a task) and increments the internal <<calculatedTasks, calculatedTasks>>.
+Internally, `canFetchMoreResults` increments the internal totalResultSize with the input `size` (which is the size of the result of a task) and increments the internal calculatedTasks.
 
-If the current internal <<totalResultSize, totalResultSize>> is bigger than the configuration-properties.md#maxResultSize[maximum result size], `canFetchMoreResults` prints out the following ERROR message to the logs:
+If the current internal totalResultSize is bigger than the [maximum result size](../configuration-properties.md), `canFetchMoreResults` prints out the following ERROR message to the logs:
 
 ```text
 Total size of serialized results of [calculatedTasks] tasks ([totalResultSize]) is bigger than spark.driver.maxResultSize ([maxResultSize])
 ```
 
-In the end, `canFetchMoreResults` <<abort, aborts>> the <<taskSet, TaskSet>> and returns `false`.
+In the end, `canFetchMoreResults` aborts the [TaskSet](#taskSet) and returns `false`.
 
 Otherwise, `canFetchMoreResults` returns `true`.
 
