@@ -338,7 +338,7 @@ _plugins: Option[PluginContainer]
 `SparkContext` 以配置属性 [spark.metrics.staticSources.enabled](metrics/configuration-properties.md#spark.metrics.staticSources.enabled) 的值调用 `MetricsSystem` 的 [start](metrics/MetricsSystem.md#start)。
 
 !!! NOTE
-    `SparkContext` 在[设置 Spark 属性 spark.app.id](#spark.app.id)之后才启动 `MetricsSystem`，因为 `MetricsSystem` 要用它[为指标源构建唯一标识符](metrics/MetricsSystem.md#buildRegistryName)。
+    `SparkContext` 在[设置 Spark 属性 spark.app.id](#spark.app.id) 之后才启动 `MetricsSystem`，因为 `MetricsSystem` 要用它[为指标源构建唯一标识符](metrics/MetricsSystem.md#buildRegistryName)。
 
 ## <span id="attach-handlers"> 把 Servlet 处理器挂载到 Web UI { #attaching-servlet-handlers-to-web-ui }
 

@@ -1,4 +1,4 @@
-== 练习：用 Spark shell 和 Scala 编写 Spark 的 Hello World
+# 练习：用 Spark shell 和 Scala 编写 Spark 的 Hello World
 
 运行 Spark shell，用 MapReduce 模式统计文件中的单词数。
 

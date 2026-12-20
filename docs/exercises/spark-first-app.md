@@ -1,13 +1,14 @@
-== 你的第一个 Spark 应用程序（使用 Scala 和 sbt）
+# 你的第一个 Spark 应用程序（使用 Scala 和 sbt）
 
 本页给出用 [Scala](http://www.scala-lang.org/) 编程语言、以 [sbt](http://www.scala-sbt.org/) 为构建工具，开发并运行一个完整 Spark 应用程序的具体步骤。
 
-[TIP]
-参见官方文档中 Quick Start 的 [Self-Contained Applications](http://people.apache.org/~pwendell/spark-nightly/spark-master-docs/latest/quick-start.html#self-contained-applications)。
+!!! tip
+
+    参见官方文档中 Quick Start 的 [Self-Contained Applications](http://people.apache.org/~pwendell/spark-nightly/spark-master-docs/latest/quick-start.html#self-contained-applications)。
 
 名为 *SparkMe App* 的示例应用程序是……FIXME
 
-=== 概述
+## 概述
 
 你将用 [sbt](http://www.scala-sbt.org/) 作为项目构建工具。它用 `build.sbt` 描述项目及其依赖，例如 Apache Spark 等的版本。
 
@@ -15,9 +16,9 @@
 
 这些文件就位后，执行 `sbt package` 会生成一个可以用 `spark-submit` 部署到 Spark 集群的包。
 
-本示例将使用 Spark 的 local/spark-local.md[本地模式]。
+本示例将使用 Spark 的[本地模式](../local/index.md)。
 
-=== 项目构建：build.sbt
+## 项目构建：build.sbt
 
 由 sbt 管理的 Scala 项目都在 `build.sbt` 中集中配置各项内容，包括用 `libraryDependencies` 声明的项目依赖。
 
@@ -32,9 +33,10 @@ scalaVersion := "2.11.7"
 libraryDependencies += "org.apache.spark" %% "spark-core" % "1.6.0-SNAPSHOT"  // <1>
 resolvers += Resolver.mavenLocal
 ```
-<1> 使用 Spark 的开发版本 1.6.0-SNAPSHOT
 
-=== SparkMe 应用程序
+1. 使用 Spark 的开发版本 1.6.0-SNAPSHOT
+
+## SparkMe 应用程序
 
 该应用程序使用一个命令行参数（即 `args(0)`），也就是要处理的文件。程序读取该文件并打印行数。
 
@@ -57,7 +59,7 @@ object SparkMeApp {
 }
 ```
 
-=== sbt 版本：project/build.properties
+## sbt 版本：project/build.properties
 
 sbt 启动器通过文件 `project/build.properties` 确定实际使用的 sbt 版本。
 
@@ -65,9 +67,11 @@ sbt 启动器通过文件 `project/build.properties` 确定实际使用的 sbt �
 sbt.version=0.13.9
 ```
 
-TIP: 有了这个文件，构建结果更可预测，因为 sbt 的版本不再取决于 sbt 启动器。
+!!! tip
 
-=== 打包应用程序
+    有了这个文件，构建结果更可预测，因为 sbt 的版本不再取决于 sbt 启动器。
+
+## 打包应用程序
 
 执行 `sbt package` 打包应用程序。
 
@@ -86,13 +90,17 @@ TIP: 有了这个文件，构建结果更可预测，因为 sbt 的版本不再�
 
 `target/scala-2.11/sparkme-project_2.11-1.0.jar` 就是可以部署的最终应用程序。
 
-=== 把应用程序提交给 Spark（本地）
+## 把应用程序提交给 Spark（本地）
 
-NOTE: 应用程序将部署到 `local[*]`。可以改成你可用的任何集群（参见 spark-cluster.md[在集群中运行 Spark]）。
+!!! note
+
+    应用程序将部署到 `local[*]`。可以改成你可用的任何集群（参见在集群中运行 Spark）。
 
 用 `spark-submit` 提交 SparkMe 应用程序，并指定要处理的文件（这是该应用程序唯一且必需的输入参数），例如项目的 `build.sbt`。
 
-NOTE: `build.sbt` 是 sbt 的构建定义，这里只是为了演示而把它用作输入文件。*任何* 文件都可以。
+!!! note
+
+    `build.sbt` 是 sbt 的构建定义，这里只是为了演示而把它用作输入文件。*任何* 文件都可以。
 
 ```
 ➜  sparkme-app  ~/dev/oss/spark/bin/spark-submit --master "local[*]" --class pl.japila.spark.SparkMeApp target/scala-2.11/sparkme-project_2.11-1.0.jar build.sbt
@@ -103,6 +111,8 @@ To adjust logging level use sc.setLogLevel("INFO")
 There are 8 lines in build.sbt
 ```
 
-NOTE: 忽略上面的两条 WARN 日志。
+!!! note
+
+    忽略上面的两条 WARN 日志。
 
 大功告成，衷心祝贺！

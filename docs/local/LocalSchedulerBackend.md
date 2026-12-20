@@ -56,78 +56,110 @@ logger.LocalSchedulerBackend.level = all
 <!---
 ## Review Me
 
-While being <<creating-instance, created>>, LocalSchedulerBackend requests the <<launcherBackend, LauncherBackend>> to <<../spark-LauncherBackend.md#connect, connect>>.
+While being [created](#creating-instance), LocalSchedulerBackend requests the LauncherBackend to [connect](LauncherBackend.md#connect).
 
-When an executor sends task status updates (using `ExecutorBackend.statusUpdate`), they are passed along as <<messages, StatusUpdate>> to <<spark-LocalEndpoint.md#, LocalEndpoint>>.
+When an executor sends task status updates (using `ExecutorBackend.statusUpdate`), they are passed along as StatusUpdate to [LocalEndpoint](LocalEndpoint.md).
 
-[[appId]]
-[[applicationId]]
-When requested for the <<../SchedulerBackend.md#applicationId, applicationId>>, LocalSchedulerBackend uses *local-[currentTimeMillis]*.
+<span id="appId"></span>
 
-[[maxNumConcurrentTasks]]
-When requested for the <<../SchedulerBackend.md#maxNumConcurrentTasks, maxNumConcurrentTasks>>, LocalSchedulerBackend simply divides the <<totalCores, total number of CPU cores>> by scheduler:TaskSchedulerImpl.md#CPUS_PER_TASK[spark.task.cpus] configuration (default: `1`).
+<span id="applicationId"></span>
+When requested for the [applicationId](../scheduler/SchedulerBackend.md#applicationId), LocalSchedulerBackend uses *local-[currentTimeMillis]*.
 
-[[defaultParallelism]]
-When requested for the <<../SchedulerBackend.md#defaultParallelism, defaultParallelism>>, LocalSchedulerBackend uses <<../configuration-properties.md#spark.default.parallelism, spark.default.parallelism>> configuration (if defined) or the <<totalCores, total number of CPU cores>>.
+<span id="maxNumConcurrentTasks"></span>
+When requested for the [maxNumConcurrentTasks](../scheduler/SchedulerBackend.md#maxNumConcurrentTasks), LocalSchedulerBackend simply divides the [total number of CPU cores](#totalCores) by [spark.task.cpus](../scheduler/TaskSchedulerImpl.md#CPUS_PER_TASK) configuration (default: `1`).
 
-[[userClassPath]]
-When <<creating-instance, created>>, LocalSchedulerBackend <<getUserClasspath, uses>> the <<../configuration-properties.md#spark.executor.extraClassPath, spark.executor.extraClassPath>> configuration property (in the given <<conf, SparkConf>>) for the *user-defined class path for executors* that is used exclusively when LocalSchedulerBackend is requested to <<start, start>> (and creates a <<spark-LocalEndpoint.md#, LocalEndpoint>> that in turn uses it to create the one <<spark-LocalEndpoint.md#executor, Executor>>).
+<span id="defaultParallelism"></span>
+When requested for the [defaultParallelism](../scheduler/SchedulerBackend.md#defaultParallelism), LocalSchedulerBackend uses [spark.default.parallelism](../configuration-properties.md) configuration (if defined) or the [total number of CPU cores](#totalCores).
 
-[[internal-registries]]
-.LocalSchedulerBackend's Internal Properties (e.g. Registries, Counters and Flags)
-[cols="1m,3",options="header",width="100%"]
-|===
-| Name
-| Description
+<span id="userClassPath"></span>
+When [created](#creating-instance), LocalSchedulerBackend uses the [spark.executor.extraClassPath](../configuration-properties.md) configuration property (in the given [SparkConf](#conf)) for the *user-defined class path for executors* that is used exclusively when LocalSchedulerBackend is requested to start (and creates a [LocalEndpoint](LocalEndpoint.md) that in turn uses it to create the one [Executor](LocalEndpoint.md#executor)).
 
-| localEndpoint
-a| [[localEndpoint]] rpc:RpcEndpointRef.md[RpcEndpointRef] to *LocalSchedulerBackendEndpoint* RPC endpoint (that is <<spark-LocalEndpoint.md#, LocalEndpoint>> which LocalSchedulerBackend registers when <<start, started>>)
+<span id="internal-registries"></span>
+
+**LocalSchedulerBackend's Internal Properties (e.g. Registries, Counters and Flags)**
+
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">Name</th>
+<th markdown="span">Description</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+localEndpoint
+
+</td>
+<td markdown="block">
+
+<span id="localEndpoint"></span> [RpcEndpointRef](../rpc/RpcEndpointRef.md) to *LocalSchedulerBackendEndpoint* RPC endpoint (that is [LocalEndpoint](LocalEndpoint.md) which LocalSchedulerBackend registers when started)
 
 Used when LocalSchedulerBackend is requested for the following:
 
-* <<reviveOffers, reviveOffers>> (and sends a <<spark-LocalEndpoint.md#ReviveOffers, ReviveOffers>> one-way asynchronous message)
+* reviveOffers (and sends a [ReviveOffers](LocalEndpoint.md#ReviveOffers) one-way asynchronous message)
 
-* <<killTask, killTask>> (and sends a <<spark-LocalEndpoint.md#KillTask, KillTask>> one-way asynchronous message)
+* killTask (and sends a [KillTask](LocalEndpoint.md#KillTask) one-way asynchronous message)
 
-* <<statusUpdate, statusUpdate>> (and sends a <<spark-LocalEndpoint.md#StatusUpdate, StatusUpdate>> one-way asynchronous message)
+* statusUpdate (and sends a [StatusUpdate](LocalEndpoint.md#StatusUpdate) one-way asynchronous message)
 
-* <<stop, stop>> (and sends a <<spark-LocalEndpoint.md#StopExecutor, StopExecutor>> asynchronous message)
+* stop (and sends a [StopExecutor](LocalEndpoint.md#StopExecutor) asynchronous message)
 
-| launcherBackend
-a| [[launcherBackend]] <<../spark-LauncherBackend.md#, LauncherBackend>>
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-Used when LocalSchedulerBackend is <<creating-instance, created>>, <<start, started>> and <<stop, stopped>>
+launcherBackend
 
-| listenerBus
-a| [[listenerBus]] scheduler:LiveListenerBus.md[] that is used exclusively when LocalSchedulerBackend is requested to <<start, start>>
+</td>
+<td markdown="block">
 
-|===
+<span id="launcherBackend"></span> [LauncherBackend](LauncherBackend.md)
 
-== [[start]] Starting Scheduling Backend -- `start` Method
+Used when LocalSchedulerBackend is [created](#creating-instance), started and stopped
 
-[source, scala]
-----
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+listenerBus
+
+</td>
+<td markdown="block">
+
+<span id="listenerBus"></span> [LiveListenerBus](../scheduler/LiveListenerBus.md) that is used exclusively when LocalSchedulerBackend is requested to start
+
+</td>
+</tr>
+</table>
+
+## Starting Scheduling Backend -- `start` Method { #start }
+
+```scala
 start(): Unit
-----
+```
 
-NOTE: `start` is part of the <<../SchedulerBackend.md#start, SchedulerBackend Contract>> to start the scheduling backend.
+!!! note
 
-`start` requests the `SparkEnv` object for the current core:SparkEnv.md#rpcEnv[RpcEnv].
+    `start` is part of the [SchedulerBackend Contract](../scheduler/SchedulerBackend.md#start) to start the scheduling backend.
 
-`start` then creates a <<spark-LocalEndpoint.md#, LocalEndpoint>> and requests the `RpcEnv` to rpc:RpcEnv.md#setupEndpoint[register it] as *LocalSchedulerBackendEndpoint* RPC endpoint.
+`start` requests the `SparkEnv` object for the current [RpcEnv](../SparkEnv.md#rpcEnv).
 
-`start` requests the <<listenerBus, LiveListenerBus>> to scheduler:LiveListenerBus.md#post[post] a SparkListener.md#SparkListenerExecutorAdded[SparkListenerExecutorAdded] event.
+`start` then creates a [LocalEndpoint](LocalEndpoint.md) and requests the `RpcEnv` to [register it](../rpc/RpcEnv.md#setupEndpoint) as *LocalSchedulerBackendEndpoint* RPC endpoint.
 
-In the end, `start` requests the <<launcherBackend, LauncherBackend>> to <<../spark-LauncherBackend.md#setAppId, setAppId>> as the <<appId, appId>> and <<../spark-LauncherBackend.md#setState, setState>> as `RUNNING`.
+`start` requests the LiveListenerBus to [post](../scheduler/LiveListenerBus.md#post) a [SparkListenerExecutorAdded](../SparkListener.md) event.
 
-== [[getUserClasspath]] User-Defined Class Path for Executors -- `getUserClasspath` Method
+In the end, `start` requests the LauncherBackend to [setAppId](LauncherBackend.md#setAppId) as the appId and [setState](LauncherBackend.md#setState) as `RUNNING`.
 
-[source, scala]
-----
+## User-Defined Class Path for Executors -- `getUserClasspath` Method { #getUserClasspath }
+
+```scala
 getUserClasspath(conf: SparkConf): Seq[URL]
-----
+```
 
-`getUserClasspath` simply requests the given `SparkConf` for the <<../configuration-properties.md#spark.executor.extraClassPath, spark.executor.extraClassPath>> configuration property and converts the entries (separated by the system-dependent path separator) to URLs.
+`getUserClasspath` simply requests the given `SparkConf` for the [spark.executor.extraClassPath](../configuration-properties.md) configuration property and converts the entries (separated by the system-dependent path separator) to URLs.
 
-NOTE: `getUserClasspath` is used exclusively when LocalSchedulerBackend is <<userClassPath, created>>.
--->
+!!! note
+
+    `getUserClasspath` is used exclusively when LocalSchedulerBackend is created.
+    -->

@@ -1,6 +1,8 @@
-== Spark Standalone：用 ZooKeeper 实现 Master 高可用
+# Spark Standalone：用 ZooKeeper 实现 Master 高可用
 
-TIP: 阅读 ../spark-standalone-Master.md#recovery-mode[恢复模式]，了解相关原理。
+!!! tip
+
+    阅读恢复模式，了解相关原理。
 
 你将启动两个 standalone Master。
 
@@ -24,7 +26,9 @@ spark.deploy.zookeeper.dir=/spark
 
 启动第二个 standalone Master。
 
-NOTE: 无法用 `./sbin/start-master.sh` 在同一台机器上再启动一个 standalone Master 实例，因为该脚本假定每台机器只有一个实例。我们将修改脚本，使之成为可能。
+!!! note
+
+    无法用 `./sbin/start-master.sh` 在同一台机器上再启动一个 standalone Master 实例，因为该脚本假定每台机器只有一个实例。我们将修改脚本，使之成为可能。
 
 ```
 $ cp ./sbin/start-master{,-2}.sh

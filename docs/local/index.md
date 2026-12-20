@@ -2,7 +2,7 @@
 
 *Spark local* 是 Apache Spark 可用的运行环境之一。它是唯一不需要真正集群管理器的运行环境（因此很多人称之为 *伪集群*，不过 Spark 中确实存在伪集群这一概念，而且含义略有不同）。
 
-以下 *master URL*（通过 <<../SparkConf.md#, SparkConf.setMaster>> 方法或配置属性 <<../configuration-properties.md#spark.master, spark.master>> 指定）会使用 Spark local：
+以下 *master URL*（通过 [SparkConf.setMaster](../SparkConf.md) 方法或配置属性 [spark.master](../configuration-properties.md#spark.master) 指定）会使用 Spark local：
 
 * *local*（恰好 1 个 CPU 核）
 
@@ -14,13 +14,13 @@
 
 * *local[\*, m]*（CPU 核总数等于本机可用的 CPU 核数）
 
-在内部，Spark local 使用 <<spark-LocalSchedulerBackend.md#, LocalSchedulerBackend>> 作为 <<../SchedulerBackend.md#, SchedulerBackend>> 和 executor:ExecutorBackend.md[]。
+在内部，Spark local 使用 [LocalSchedulerBackend](LocalSchedulerBackend.md) 作为 [SchedulerBackend](../scheduler/SchedulerBackend.md) 和 [ExecutorBackend](../executor/ExecutorBackend.md)。
 
 ![Spark local 的架构](../images/diagrams/spark-local-architecture.png)
 
-在这种非分布式的多线程运行环境中，Spark 在同一个 JVM 中创建所有主要执行组件，即 spark-driver.md[driver] 和一个 executor:Executor.md[]。
+在这种非分布式的多线程运行环境中，Spark 在同一个 JVM 中创建所有主要执行组件，即 [driver](../driver.md) 和一个 [Executor](../executor/Executor.md)。
 
-默认并行度是 <<masterURL, master URL>> 中指定的线程数。这是唯一由 driver 执行任务的模式（driver 同时充当 driver 和唯一的 executor）。
+默认并行度是 master URL 中指定的线程数。这是唯一由 driver 执行任务的模式（driver 同时充当 driver 和唯一的 executor）。
 
 local 模式无需事先做任何设置就能启动 Spark 应用程序，因此非常适合测试、调试或演示。
 
@@ -40,9 +40,9 @@ scala> sc.master
 res0: String = local[*]
 ```
 
-在 local 模式下，任务失败后不会重新执行（除非使用 <<masterURL, local-with-retries master URL>>）。
+在 local 模式下，任务失败后不会重新执行（除非使用 local-with-retries master URL）。
 
-在 local 模式下，scheduler:TaskScheduler.md[任务调度器]与任务调度后端 local/spark-LocalSchedulerBackend.md[LocalSchedulerBackend] 配合工作。
+在 local 模式下，[任务调度器](../scheduler/TaskScheduler.md)与任务调度后端 [LocalSchedulerBackend](LocalSchedulerBackend.md) 配合工作。
 
 ## Master URL { #master-url }
 
@@ -56,17 +56,20 @@ URL 说明总共可以使用多少个线程：
 
 * `local[*]` 使用的线程数等于 Java 虚拟机可用的处理器数（通过 [Runtime.getRuntime.availableProcessors()](https://docs.oracle.com/javase/8/docs/api/java/lang/Runtime.html#availableProcessors--) 获取该数值）。
 
-NOTE: 如果 CPU 核数少于 master URL `local[n]` 中的 `n`，会怎样？调度会被 *“打乱”*，因为 Spark 会以为有更多 CPU 核可以执行任务。
+!!! note
 
-* [[local-with-retries]] `local[N, maxFailures]`（称为 *local-with-retries*），其中 `N` 为 `*` 或要使用的线程数（如上所述），`maxFailures` 为配置属性 <<../configuration-properties.md#spark.task.maxFailures, spark.task.maxFailures>> 的值。
+    如果 CPU 核数少于 master URL `local[n]` 中的 `n`，会怎样？调度会被 *“打乱”*，因为 Spark 会以为有更多 CPU 核可以执行任务。
 
-== [[task-submission]] 任务提交（即 reviveOffers）
+* <span id="local-with-retries"></span> `local[N, maxFailures]`（称为 *local-with-retries*），其中 `N` 为 `*` 或要使用的线程数（如上所述），`maxFailures` 为配置属性 [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures) 的值。
 
-.local 模式下的 TaskSchedulerImpl.submitTasks
-image::taskscheduler-submitTasks-local-mode.png[align="center"]
+## 任务提交（即 reviveOffers） { #task-submission }
 
-收到 `ReviveOffers` 或 `StatusUpdate` 消息时，local/spark-LocalEndpoint.md[LocalEndpoint] 通过 `TaskSchedulerImpl.resourceOffers` 向 `TaskSchedulerImpl` 提供资源 offer。
+**local 模式下的 TaskSchedulerImpl.submitTasks**
+
+![](../images/taskscheduler-submitTasks-local-mode.png)
+
+收到 `ReviveOffers` 或 `StatusUpdate` 消息时，[LocalEndpoint](LocalEndpoint.md) 通过 `TaskSchedulerImpl.resourceOffers` 向 `TaskSchedulerImpl` 提供资源 offer。
 
 如果有一个或多个任务与该 offer 匹配，就通过 `executor.launchTask` 方法启动它们。
 
-要启动的任务数由 <<masterURL, master URL>> 中指定的线程数控制。executor 使用线程来运行这些任务。
+要启动的任务数由 master URL 中指定的线程数控制。executor 使用线程来运行这些任务。

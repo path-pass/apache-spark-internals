@@ -191,6 +191,8 @@ class Converter:
         s = ANCHOR_RE.sub(lambda m: f'<span id="{m.group(1)}"></span>', s)
         s = re.sub(f"(?<=[{ZH}]) \x01", "\x01", s)
         s = re.sub(f"\x02 (?=[{ZH}])", "\x02", s)
+        s = re.sub("(?<=[一-鿿])\x03", " \x03", s)  # 英文开头/结尾的链接与汉字之间留空格(项目惯例)
+        s = re.sub("\x04(?=[一-鿿])", "\x04 ", s)
         s = re.sub("[\x01-\x04]", "", s)
         return re.sub(r"\x00(\d+)\x00", lambda m: codes[int(m.group(1))], s)
 
@@ -228,6 +230,7 @@ class Converter:
                     k = re.match(r"\s*(\d+)\*", c)
                     cols += int(k.group(1)) if k else 1
             header = "header" in attrs
+        body = [re.sub(r"(^|(?<=\s))a(?=\|)", "", l) for l in body]  # 单元格前缀 a|(按 AsciiDoc 渲染)
         text = "\n".join(body)
         lines = [l for l in body if l.strip()]
         if cols is None:
@@ -440,6 +443,8 @@ def selfcheck():
     assert cv("=== \"Scala\"\n\n    x") == "=== \"Scala\"\n\n    x"
     assert cv("* a\n** b") == "* a\n    * b"
     assert cv("# T\n\n=== [[a]] A\n") == "# T\n\n## A { #a }\n"
+    assert cv("可以<<FIXME, FIXME>>，见<<b, `b`>>时") == "可以 [FIXME](#FIXME)，见 [`b`](#b) 时"
+    assert cv('[cols="1,2",options="header"]\n|===\n| A | B\n| x\na| y\n|===\n') == "| A | B |\n|---|---|\n| x | y |\n"
     assert cv("# T\n\n## B\n\n=== [[a]] A\n") == "# T\n\n## B\n\n## A { #a }\n"
     assert cv("默认 `$\\{X}` 和 $\\{SPARK_HOME}/conf") == "默认 `${X}` 和 ${SPARK_HOME}/conf"
     assert cv("Java {java-javadoc-url}/java/A.html[执行器]，") == "Java [执行器]({{ java.api }}/java/A.html)，"

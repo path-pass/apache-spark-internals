@@ -1,10 +1,10 @@
-== [[ApplicationCacheOperations]] ApplicationCacheOperations
+# ApplicationCacheOperations { #ApplicationCacheOperations }
 
-`ApplicationCacheOperations` 是……FIXME 的<<contract, 契约>>
+`ApplicationCacheOperations` 是……FIXME 的[契约](#contract)
 
-[[contract]]
-[source, scala]
-----
+<span id="contract"></span>
+
+```scala
 package org.apache.spark.deploy.history
 
 trait ApplicationCacheOperations {
@@ -18,27 +18,61 @@ trait ApplicationCacheOperations {
     completed: Boolean): Unit
   def detachSparkUI(appId: String, attemptId: Option[String], ui: SparkUI): Unit
 }
-----
+```
 
-NOTE: `ApplicationCacheOperations` 是一个 `private[history]` 契约。
+!!! note
 
-.ApplicationCacheOperations 契约（部分）
-[cols="1,2",options="header",width="100%"]
-|===
-| 方法
-| 说明
+    `ApplicationCacheOperations` 是一个 `private[history]` 契约。
 
-| `getAppUI`
-| [[getAppUI]] spark-webui-SparkUI.md[SparkUI]（Spark 应用程序的 UI）
+**ApplicationCacheOperations 契约（部分）**
 
-仅在调用 `ApplicationCache` 的 ApplicationCache.md#loadApplicationEntry[loadApplicationEntry] 时使用
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">方法</th>
+<th markdown="span">说明</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| `attachSparkUI`
-| [[attachSparkUI]]
+`getAppUI`
 
-| `detachSparkUI`
-| [[detachSparkUI]]
-|===
+</td>
+<td markdown="block">
 
-[[implementations]]
-NOTE: HistoryServer.md[HistoryServer] 是 Apache Spark 中 <<contract, ApplicationCacheOperations 契约>>唯一已知的实现。
+<span id="getAppUI"></span> [SparkUI](../webui/SparkUI.md)（Spark 应用程序的 UI）
+
+仅在调用 `ApplicationCache` 的 [loadApplicationEntry](ApplicationCache.md#loadApplicationEntry) 时使用
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`attachSparkUI`
+
+</td>
+<td markdown="block">
+
+<span id="attachSparkUI"></span>
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+`detachSparkUI`
+
+</td>
+<td markdown="block">
+
+<span id="detachSparkUI"></span>
+
+</td>
+</tr>
+</table>
+
+<span id="implementations"></span>
+
+!!! note
+
+    [HistoryServer](HistoryServer.md) 是 Apache Spark 中 [ApplicationCacheOperations 契约](#contract)唯一已知的实现。

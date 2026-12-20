@@ -13,11 +13,13 @@ replay(
   maybeTruncated: Boolean = false): Unit
 ```
 
-`replay` 从 `logData` 中读取 JSON 编码的 SparkListener.md#SparkListenerEvent[SparkListenerEvent] 事件（每行一个事件），并把它们发布给所有已注册的 [SparkListenerInterface](../SparkListenerInterface.md)。
+`replay` 从 `logData` 中读取 JSON 编码的 [SparkListenerEvent](../SparkListener.md) 事件（每行一个事件），并把它们发布给所有已注册的 [SparkListenerInterface](../SparkListenerInterface.md)。
 
-`replay` 使用 spark-history-server:JsonProtocol.md#sparkEventFromJson[`JsonProtocol` 把 JSON 编码的事件转换为 `SparkListenerEvent` 对象]。
+`replay` 使用 [`JsonProtocol` 把 JSON 编码的事件转换为 `SparkListenerEvent` 对象](JsonProtocol.md#sparkEventFromJson)。
 
-NOTE: `replay` 使用 [json4s](http://json4s.org/) 库中的 *jackson* 解析 JSON 的 AST。
+!!! note
+
+    `replay` 使用 [json4s](http://json4s.org/) 库中的 *jackson* 解析 JSON 的 AST。
 
 解析 JSON 事件出现异常时，日志中可能会出现如下 WARN 消息（针对最后一行），或者抛出 `JsonParseException`。
 
@@ -32,4 +34,6 @@ ERROR Exception parsing Spark event log: [sourceName]
 ERROR Malformed line #[lineNumber]: [currentLine]
 ```
 
-NOTE: 输入参数 `sourceName` 只用于消息中。
+!!! note
+
+    输入参数 `sourceName` 只用于消息中。

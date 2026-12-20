@@ -843,7 +843,6 @@ FIXME
 <td markdown="block">
 
 spark.blockManager.port
-a
 
 </td>
 <td markdown="block">
@@ -860,7 +859,6 @@ In Spark on Kubernetes the default port is `7079`
 <td markdown="block">
 
 spark.default.parallelism
-a
 
 </td>
 <td markdown="block">
@@ -879,7 +877,6 @@ a
 <td markdown="block">
 
 spark.driver.blockManager.port
-a
 
 </td>
 <td markdown="block">
@@ -894,7 +891,6 @@ Default: spark.blockManager.port
 <td markdown="block">
 
 spark.executor.extraClassPath
-a
 
 </td>
 <td markdown="block">
@@ -923,7 +919,6 @@ Used when:
 <td markdown="block">
 
 spark.executor.extraJavaOptions
-a
 
 </td>
 <td markdown="block">
@@ -938,7 +933,6 @@ Used when Spark on YARN's `ExecutorRunnable` is requested to prepare the command
 <td markdown="block">
 
 spark.executor.extraLibraryPath
-a
 
 </td>
 <td markdown="block">
@@ -953,7 +947,6 @@ Used when Spark on YARN's `ExecutorRunnable` is requested to prepare the command
 <td markdown="block">
 
 spark.executor.uri
-a
 
 </td>
 <td markdown="block">
@@ -966,7 +959,6 @@ a
 <td markdown="block">
 
 spark.executor.logs.rolling.time.interval
-a
 
 </td>
 <td markdown="block">
@@ -979,7 +971,6 @@ a
 <td markdown="block">
 
 spark.executor.logs.rolling.strategy
-a
 
 </td>
 <td markdown="block">
@@ -992,7 +983,6 @@ a
 <td markdown="block">
 
 spark.executor.logs.rolling.maxRetainedFiles
-a
 
 </td>
 <td markdown="block">
@@ -1005,7 +995,6 @@ a
 <td markdown="block">
 
 spark.executor.logs.rolling.maxSize
-a
 
 </td>
 <td markdown="block">
@@ -1018,7 +1007,6 @@ a
 <td markdown="block">
 
 spark.executor.port
-a
 
 </td>
 <td markdown="block">
@@ -1031,7 +1019,6 @@ a
 <td markdown="block">
 
 spark.launcher.port
-a
 
 </td>
 <td markdown="block">
@@ -1044,7 +1031,6 @@ a
 <td markdown="block">
 
 spark.launcher.secret
-a
 
 </td>
 <td markdown="block">
@@ -1057,7 +1043,6 @@ a
 <td markdown="block">
 
 spark.logging.exceptionPrintInterval
-a
 
 </td>
 <td markdown="block">
@@ -1072,7 +1057,6 @@ Default: `10000`
 <td markdown="block">
 
 spark.scheduler.allocation.file
-a
 
 </td>
 <td markdown="block">
@@ -1087,7 +1071,6 @@ Default: `fairscheduler.xml` (on a Spark application's class path)
 <td markdown="block">
 
 spark.scheduler.executorTaskBlacklistTime
-a
 
 </td>
 <td markdown="block">
@@ -1102,7 +1085,6 @@ Default: `0L`
 <td markdown="block">
 
 spark.scheduler.mode
-a
 
 </td>
 <td markdown="block">
@@ -1126,7 +1108,6 @@ Scheduling mode is particularly useful in multi-tenant environments in which a s
 <td markdown="block">
 
 spark.starvation.timeout
-a
 
 </td>
 <td markdown="block">
@@ -1141,7 +1122,6 @@ Default: `15s`
 <td markdown="block">
 
 spark.storage.exceptionOnPinLeak
-a
 
 </td>
 <td markdown="block">
@@ -1154,7 +1134,6 @@ a
 <td markdown="block">
 
 spark.unsafe.exceptionOnMemoryLeak
-a
 
 </td>
 <td markdown="block">

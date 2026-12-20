@@ -1,47 +1,48 @@
-== 使用从 JDBC 数据源读取的 Dataset（以 PostgreSQL 为例）
+# 使用从 JDBC 数据源读取的 Dataset（以 PostgreSQL 为例）
 
 带上所用数据库的 JDBC 驱动启动 `spark-shell`。本例中是 PostgreSQL JDBC 驱动。
 
-NOTE: 直接从 [Maven 仓库](http://central.maven.org/maven2/org/postgresql/postgresql/42.1.1/postgresql-42.1.1.jar) 下载 PostgreSQL JDBC 驱动 42.1.1 的 jar。
+!!! note
 
-[TIP]
-====
-执行以下命令，让 `spark-shell` 自己把 jar 下载到目录 `~/.ivy2/jars`：
+    直接从 [Maven 仓库](http://central.maven.org/maven2/org/postgresql/postgresql/42.1.1/postgresql-42.1.1.jar) 下载 PostgreSQL JDBC 驱动 42.1.1 的 jar。
 
-```
-./bin/spark-shell --packages org.postgresql:postgresql:42.1.1
-```
+!!! tip
 
-驱动文件的完整路径类似于 `/Users/jacek/.ivy2/jars/org.postgresql_postgresql-42.1.1.jar`。
+    执行以下命令，让 `spark-shell` 自己把 jar 下载到目录 `~/.ivy2/jars`：
 
-`spark-shell` 下载驱动时会出现以下输出。
+    ```
+    ./bin/spark-shell --packages org.postgresql:postgresql:42.1.1
+    ```
 
-```
-Ivy Default Cache set to: /Users/jacek/.ivy2/cache
-The jars for the packages stored in: /Users/jacek/.ivy2/jars
-:: loading settings :: url = jar:file:/Users/jacek/dev/oss/spark/assembly/target/scala-2.11/jars/ivy-2.4.0.jar!/org/apache/ivy/core/settings/ivysettings.xml
-org.postgresql#postgresql added as a dependency
-:: resolving dependencies :: org.apache.spark#spark-submit-parent;1.0
-	confs: [default]
-	found org.postgresql#postgresql;42.1.1 in central
-downloading https://repo1.maven.org/maven2/org/postgresql/postgresql/42.1.1/postgresql-42.1.1.jar ...
-	[SUCCESSFUL ] org.postgresql#postgresql;42.1.1!postgresql.jar(bundle) (205ms)
-:: resolution report :: resolve 1887ms :: artifacts dl 207ms
-	:: modules in use:
-	org.postgresql#postgresql;42.1.1 from central in [default]
-	---------------------------------------------------------------------
-	|                  |            modules            ||   artifacts   |
-	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
-	---------------------------------------------------------------------
-	|      default     |   1   |   1   |   1   |   0   ||   1   |   1   |
-	---------------------------------------------------------------------
-:: retrieving :: org.apache.spark#spark-submit-parent
-	confs: [default]
-	1 artifacts copied, 0 already retrieved (695kB/8ms)
-```
-====
+    驱动文件的完整路径类似于 `/Users/jacek/.ivy2/jars/org.postgresql_postgresql-42.1.1.jar`。
 
-启动 `./bin/spark-shell` 时，用命令行选项 spark-submit/index.md#driver-class-path[--driver-class-path] 指定驱动 jar 的路径。
+    `spark-shell` 下载驱动时会出现以下输出。
+
+    ```
+    Ivy Default Cache set to: /Users/jacek/.ivy2/cache
+    The jars for the packages stored in: /Users/jacek/.ivy2/jars
+    :: loading settings :: url = jar:file:/Users/jacek/dev/oss/spark/assembly/target/scala-2.11/jars/ivy-2.4.0.jar!/org/apache/ivy/core/settings/ivysettings.xml
+    org.postgresql#postgresql added as a dependency
+    :: resolving dependencies :: org.apache.spark#spark-submit-parent;1.0
+    	confs: [default]
+    	found org.postgresql#postgresql;42.1.1 in central
+    downloading https://repo1.maven.org/maven2/org/postgresql/postgresql/42.1.1/postgresql-42.1.1.jar ...
+    	[SUCCESSFUL ] org.postgresql#postgresql;42.1.1!postgresql.jar(bundle) (205ms)
+    :: resolution report :: resolve 1887ms :: artifacts dl 207ms
+    	:: modules in use:
+    	org.postgresql#postgresql;42.1.1 from central in [default]
+    	---------------------------------------------------------------------
+    	|                  |            modules            ||   artifacts   |
+    	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+    	---------------------------------------------------------------------
+    	|      default     |   1   |   1   |   1   |   0   ||   1   |   1   |
+    	---------------------------------------------------------------------
+    :: retrieving :: org.apache.spark#spark-submit-parent
+    	confs: [default]
+    	1 artifacts copied, 0 already retrieved (695kB/8ms)
+    ```
+
+启动 `./bin/spark-shell` 时，用命令行选项 [--driver-class-path](../tools/spark-submit/index.md#driver-class-path) 指定驱动 jar 的路径。
 
 ```
 SPARK_PRINT_LAUNCH_COMMAND=1 ./bin/spark-shell --driver-class-path /Users/jacek/.ivy2/jars/org.postgresql_postgresql-42.1.1.jar
@@ -51,8 +52,7 @@ SPARK_PRINT_LAUNCH_COMMAND=1 ./bin/spark-shell --driver-class-path /Users/jacek/
 
 执行以下代码，访问 `sparkdb` 中的表 `projects`。
 
-[source, scala]
-----
+```scala
 // that gives an one-partition Dataset
 val opts = Map(
   "url" -> "jdbc:postgresql:sparkdb",
@@ -62,12 +62,13 @@ val df = spark.
   format("jdbc").
   options(opts).
   load
-----
+```
 
-NOTE: 如有需要，可以用选项 `user` 和 `password` 指定凭据。
+!!! note
 
-[source, scala]
-----
+    如有需要，可以用选项 `user` 和 `password` 指定凭据。
+
+```scala
 // Note the number of partition (aka numPartitions)
 scala> df.explain
 == Physical Plan ==
@@ -107,15 +108,15 @@ scala> df4parts.show(truncate = false)
 |3  |Apache Kafka|http://kafka.apache.org|
 |4  |Apache Flink|http://flink.apache.org|
 +---+------------+-----------------------+
-----
+```
 
-=== 故障排除
+## 故障排除
 
 可能出错的事，迟早会出错。下面列出可能遇到的问题及其解决办法。
 
-==== java.sql.SQLException: No suitable driver
+### java.sql.SQLException: No suitable driver
 
-确保 JDBC 驱动位于 CLASSPATH 中。按上文所述使用 spark-submit/index.md#driver-class-path[--driver-class-path]（`--packages` 或 `--jars` 都不行）。
+确保 JDBC 驱动位于 CLASSPATH 中。按上文所述使用 [--driver-class-path](../tools/spark-submit/index.md#driver-class-path)（`--packages` 或 `--jars` 都不行）。
 
 ```
 scala> val df = spark.
@@ -137,25 +138,29 @@ java.sql.SQLException: No suitable driver
   ... 52 elided
 ```
 
-=== 配置 PostgreSQL
+## 配置 PostgreSQL
 
-NOTE: 我用的是 Mac OS X，所以你的情况可能不同（YMMV，即 *Your Mileage May Vary*）。
+!!! note
+
+    我用的是 Mac OS X，所以你的情况可能不同（YMMV，即 *Your Mileage May Vary*）。
 
 按以下各节配置好 PostgreSQL 数据库。
 
-* <<installation, 安装>>
-* <<starting-database-server, 启动数据库服务器>>
-* <<creating-database, 创建数据库>>
-* <<accessing-database, 访问数据库>>
-* <<creating-table, 创建表>>
-* <<dropping-database, 删除数据库>>
-* <<stopping-database-server, 停止数据库服务器>>
+* [安装](#installation)
+* [启动数据库服务器](#starting-database-server)
+* [创建数据库](#creating-database)
+* 访问数据库
+* 创建表
+* 删除数据库
+* 停止数据库服务器
 
-==== [[installation]] 安装
+### 安装 { #installation }
 
 按相关说明安装 PostgreSQL（TK，出处待补）。
 
-CAUTION: 本页是作者自用的速查表，这样就不必在网上搜索安装步骤了。
+!!! caution
+
+    本页是作者自用的速查表，这样就不必在网上搜索安装步骤了。
 
 ```
 $ initdb /usr/local/var/postgres -E utf8
@@ -199,20 +204,21 @@ Success. You can now start the database server using:
     pg_ctl -D /usr/local/var/postgres -l logfile start
 ```
 
-==== [[starting-database-server]] 启动数据库服务器
+### 启动数据库服务器 { #starting-database-server }
 
-NOTE: 参阅官方文档中的 [17.3. Starting the Database Server](http://www.postgresql.org/docs/current/static/server-start.html)。
+!!! note
 
-[TIP]
-====
-在 PostgreSQL 中将语句日志记录选项设为 `all`，以便在日志中查看查询语句。
+    参阅官方文档中的 [17.3. Starting the Database Server](http://www.postgresql.org/docs/current/static/server-start.html)。
 
-```
-log_statement = 'all'
-```
+!!! tip
 
-在用 `brew` 安装了 PostgreSQL 的 Mac OS X 上，把 `log_statement = 'all'` 添加到 `/usr/local/var/postgres/postgresql.conf`。 { #add-log_statement-all-to-usrlocalvarpostgrespostgresqlconf-on-mac-os-x-with-postgresql-installed-using-brew }
-====
+    在 PostgreSQL 中将语句日志记录选项设为 `all`，以便在日志中查看查询语句。
+
+    ```
+    log_statement = 'all'
+    ```
+
+    在用 `brew` 安装了 PostgreSQL 的 Mac OS X 上，把 `log_statement = 'all'` 添加到 `/usr/local/var/postgres/postgresql.conf`。
 
 用 `pg_ctl` 启动数据库服务器。
 
@@ -227,15 +233,17 @@ server starting
 $ postgres -D /usr/local/var/postgres
 ```
 
-==== [[creating-database]] 创建数据库
+### 创建数据库 { #creating-database }
 
 ```
 $ createdb sparkdb
 ```
 
-TIP: 参阅官方文档中的 [createdb](http://www.postgresql.org/docs/current/static/app-createdb.html)。
+!!! tip
 
-==== 访问数据库
+    参阅官方文档中的 [createdb](http://www.postgresql.org/docs/current/static/app-createdb.html)。
+
+### 访问数据库
 
 用 `psql sparkdb` 访问数据库。
 
@@ -259,7 +267,7 @@ sparkdb=# SELECT version();
 
 用 `\h` 获取帮助，用 `\q` 退出会话。
 
-==== 创建表
+### 创建表
 
 用命令 `CREATE TABLE` 创建表。
 
@@ -293,15 +301,17 @@ sparkdb=# select * from projects;
 (4 rows)
 ```
 
-==== 删除数据库
+### 删除数据库
 
 ```
 $ dropdb sparkdb
 ```
 
-TIP: 参阅官方文档中的 [dropdb](http://www.postgresql.org/docs/current/static/app-dropdb.html)。
+!!! tip
 
-==== 停止数据库服务器
+    参阅官方文档中的 [dropdb](http://www.postgresql.org/docs/current/static/app-dropdb.html)。
+
+### 停止数据库服务器
 
 ```
 pg_ctl -D /usr/local/var/postgres stop

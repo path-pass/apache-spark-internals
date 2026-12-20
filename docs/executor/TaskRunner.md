@@ -205,7 +205,7 @@ run [从 `FetchFailedException` 获取 `TaskFailedReason`](../shuffle/FetchFaile
 
 !!! note
 
-    `ExecutorBackend` 是在[创建 TaskRunner](#creating-instance)时指定的。
+    `ExecutorBackend` 是在[创建 TaskRunner](#creating-instance) 时指定的。
 
 !!! note
 

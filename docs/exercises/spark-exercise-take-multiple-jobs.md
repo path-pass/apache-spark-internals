@@ -1,4 +1,4 @@
-== 练习：通过行动操作 take 了解作业与分区
+# 练习：通过行动操作 take 了解作业与分区
 
 本练习旨在介绍行动操作 `take`，以及 `spark-shell` 和 Web UI 的使用，带你了解分区和作业的概念。
 
@@ -42,14 +42,20 @@ scala> r1.foreachPartition(it => println(">>> partition size: " + it.size))
 
 执行 `r1.take(1)` 时只会运行一个作业，因为只需在一个分区上执行一个任务。
 
-CAUTION: FIXME Web UI 截图：注意任务数
+!!! caution
+
+    FIXME Web UI 截图：注意任务数
 
 然而，执行 `r1.take(2)` 时会运行两个作业，因为 `take` 的实现假定第一个作业只需处理一个分区；如果得到的元素总数没有达到 `take` 请求的元素数，后续作业要处理的分区数就变为原来的 4 倍。
 
-CAUTION: FIXME Web UI 截图：注意任务数
+!!! caution
+
+    FIXME Web UI 截图：注意任务数
 
 你能猜出 `r1.take(15)` 会运行多少个作业吗？每个作业有多少个任务？
 
-CAUTION: FIXME Web UI 截图：注意任务数
+!!! caution
+
+    FIXME Web UI 截图：注意任务数
 
 答案：3。
