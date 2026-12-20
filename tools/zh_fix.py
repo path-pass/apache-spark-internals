@@ -143,7 +143,9 @@ def fix_parens(line: str) -> str:
 def fix_url_brackets(line: str) -> str:
     # https://x[文字] → [文字](https://x);原文这种 AsciiDoc 写法在 MkDocs 下本来就是坏链接
     # ++url++[文字] 是 AsciiDoc 直通写法,++ 只是定界符
-    return re.sub(r"(?<![(\[<])(\+\+)?(https?://[^\s\[\]()<>]+?)(?(1)\+\+)\[([^\]\n]+)\]", r"[\3](\2)", line)
+    # 文字里可含转义的 \],未转义的 [ 要转义,否则 Markdown 链接文字括号不配对
+    return re.sub(r"(?<![(\[<])(\+\+)?(https?://[^\s\[\]()<>]+?)(?(1)\+\+)\[((?:\\.|[^\]\n\\])+)\]",
+                  lambda m: "[" + re.sub(r"(?<!\\)\[", r"\\[", m.group(3)) + "](" + m.group(2) + ")", line)
 
 
 def process(src: str) -> str:
@@ -187,6 +189,7 @@ def selfcheck():
     assert process("使用 ++https://a.b/x#c-d-++[S.load] 方法") == "使用 [S.load](https://a.b/x#c-d-) 方法"
     assert process("```\n中文,代码\n```\n") == "```\n中文,代码\n```\n"
     assert process("<!---\nsee https://a.b[x],中文\n-->\n中文,好") == "<!---\nsee https://a.b[x],中文\n-->\n中文，好"
+    assert process("见 https://a.b/c[[SPARK-1\\] 标题]。") == "见 [\\[SPARK-1\\] 标题](https://a.b/c)。"
     assert process("[运行 X](并为 Y)") == "[运行 X](并为 Y)"  # 已是链接语法的不动,交给 linkdiff 检查
     assert process("{{ book.title }},内部") == "{{ book.title }}，内部"
     assert process("例如**甲**和**乙**\u3002") == "例如 **甲** 和 **乙**\u3002"
