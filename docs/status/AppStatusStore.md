@@ -1,19 +1,19 @@
-# AppStatusStore
+# AppStatusStore { #appstatusstore }
 
-`AppStatusStore` stores the state of a Spark application in a [data store](#store) (listening to state changes using [AppStatusListener](#listener)).
+`AppStatusStore` 把 Spark 应用程序的状态存入[数据存储](#store)，并通过 [AppStatusListener](#listener) 监听状态变化。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`AppStatusStore` takes the following to be created:
+创建 `AppStatusStore` 需要以下参数：
 
 * <span id="store"> [KVStore](../core/KVStore.md)
 * <span id="listener"> [AppStatusListener](../status/AppStatusListener.md)
 
-`AppStatusStore` is created using [createLiveStore](#createLiveStore) utility.
+`AppStatusStore` 由工具方法 [createLiveStore](#createLiveStore) 创建。
 
-![AppStatusStore in Spark Application](../images/core/AppStatusStore-createLiveStore.png)
+![Spark 应用程序中的 AppStatusStore](../images/core/AppStatusStore-createLiveStore.png)
 
-## <span id="createLiveStore"> Creating In-Memory Store for Live Spark Application
+## <span id="createLiveStore"> 为运行中的 Spark 应用程序创建内存存储 { #creating-in-memory-store-for-live-spark-application }
 
 ```scala
 createLiveStore(
@@ -21,107 +21,107 @@ createLiveStore(
   appStatusSource: Option[AppStatusSource] = None): AppStatusStore
 ```
 
-`createLiveStore` creates an [ElementTrackingStore](ElementTrackingStore.md) (with [InMemoryStore](../core/InMemoryStore.md) and the [SparkConf](../SparkConf.md)).
+`createLiveStore` 用 [InMemoryStore](../core/InMemoryStore.md) 和 [SparkConf](../SparkConf.md) 创建一个 [ElementTrackingStore](ElementTrackingStore.md)。
 
-`createLiveStore` creates an [AppStatusListener](../status/AppStatusListener.md) (with the `ElementTrackingStore`, [live](../status/AppStatusListener.md#live) flag on and the `AppStatusSource`).
+`createLiveStore` 用该 `ElementTrackingStore`、开启的 [live](../status/AppStatusListener.md#live) 标志和 `AppStatusSource` 创建一个 [AppStatusListener](../status/AppStatusListener.md)。
 
-In the end, creates an [AppStatusStore](#creating-instance) (with the `ElementTrackingStore` and `AppStatusListener`).
+最后，用该 `ElementTrackingStore` 和 `AppStatusListener` 创建一个 [AppStatusStore](#creating-instance)。
 
-`createLiveStore` is used when:
+以下情况会使用 `createLiveStore`：
 
-* `SparkContext` is [created](../SparkContext-creating-instance-internals.md#_statusStore)
+* [创建](../SparkContext-creating-instance-internals.md#_statusStore) `SparkContext` 时
 
-## <span id="SparkContext"> Accessing AppStatusStore
+## <span id="SparkContext"> 访问 AppStatusStore { #accessing-appstatusstore }
 
-`AppStatusStore` is available using [SparkContext](../SparkContext.md#statusStore).
+可以通过 [SparkContext](../SparkContext.md#statusStore) 获取 `AppStatusStore`。
 
-## <span id="SparkStatusTracker"> SparkStatusTracker
+## <span id="SparkStatusTracker"> SparkStatusTracker { #sparkstatustracker }
 
-`AppStatusStore` is used to create [SparkStatusTracker](../SparkStatusTracker.md).
+`AppStatusStore` 用于创建 [SparkStatusTracker](../SparkStatusTracker.md)。
 
-## <span id="SparkUI"> SparkUI
+## <span id="SparkUI"> SparkUI { #sparkui }
 
-`AppStatusStore` is used to create [SparkUI](../webui/SparkUI.md).
+`AppStatusStore` 用于创建 [SparkUI](../webui/SparkUI.md)。
 
-## <span id="rddList"> RDDs
+## <span id="rddList"> RDDs { #rdds }
 
 ```scala
 rddList(
   cachedOnly: Boolean = true): Seq[v1.RDDStorageInfo]
 ```
 
-`rddList` requests the [KVStore](#store) for (a [view](../core/KVStore.md#view) over) `RDDStorageInfo`s (cached or not based on the given `cachedOnly` flag).
+`rddList` 从 [KVStore](#store) 获取 `RDDStorageInfo` 的[视图](../core/KVStore.md#view)，根据给定的 `cachedOnly` 标志决定是否只包含已缓存 RDD 的存储信息。
 
-`rddList` is used when:
+以下情况会使用 `rddList`：
 
-* `AbstractApplicationResource` is requested for the [RDDs](../rest/AbstractApplicationResource.md#rddList)
-* `StageTableBase` is created (and renders a stage table for [AllStagesPage](../webui/AllStagesPage.md), [JobPage](../webui/JobPage.md) and [PoolPage](../webui/PoolPage.md))
-* `StoragePage` is requested to [render](../webui/StoragePage.md#render)
+* 从 `AbstractApplicationResource` 获取 [RDD](../rest/AbstractApplicationResource.md#rddList) 时
+* 创建 `StageTableBase`（并为 [AllStagesPage](../webui/AllStagesPage.md)、[JobPage](../webui/JobPage.md) 和 [PoolPage](../webui/PoolPage.md) 渲染阶段表）时
+* 调用 `StoragePage` 的 [render](../webui/StoragePage.md#render) 时
 
-## <span id="streamBlocksList"> Streaming Blocks
+## <span id="streamBlocksList"> 流数据块 { #streaming-blocks }
 
 ```scala
 streamBlocksList(): Seq[StreamBlockData]
 ```
 
-`streamBlocksList` requests the [KVStore](#store) for (a [view](../core/KVStore.md#view) over) `StreamBlockData`s.
+`streamBlocksList` 从 [KVStore](#store) 获取 `StreamBlockData` 的[视图](../core/KVStore.md#view)。
 
-`streamBlocksList` is used when:
+以下情况会使用 `streamBlocksList`：
 
-* `StoragePage` is requested to [render](../webui/StoragePage.md#render)
+* 调用 `StoragePage` 的 [render](../webui/StoragePage.md#render) 时
 
-## <span id="stageList"> Stages
+## <span id="stageList"> 阶段 { #stages }
 
 ```scala
 stageList(
   statuses: JList[v1.StageStatus]): Seq[v1.StageData]
 ```
 
-`stageList` requests the [KVStore](#store) for (a [view](../core/KVStore.md#view) over) `StageData`s.
+`stageList` 从 [KVStore](#store) 获取 `StageData` 的[视图](../core/KVStore.md#view)。
 
-`stageList` is used when:
+以下情况会使用 `stageList`：
 
-* `SparkStatusTracker` is requested for [active stage IDs](../SparkStatusTracker.md#getActiveStageIds)
-* `StagesResource` is requested for [stages](../rest/StagesResource.md#stages)
-* `AllStagesPage` is requested to [render](../webui/AllStagesPage.md#render)
+* 从 `SparkStatusTracker` 获取[活动阶段的 ID](../SparkStatusTracker.md#getActiveStageIds) 时
+* 从 `StagesResource` 获取[阶段](../rest/StagesResource.md#stages)时
+* 调用 `AllStagesPage` 的 [render](../webui/AllStagesPage.md#render) 时
 
-## <span id="jobsList"> Jobs
+## <span id="jobsList"> 作业 { #jobs }
 
 ```scala
 jobsList(
   statuses: JList[JobExecutionStatus]): Seq[v1.JobData]
 ```
 
-`jobsList` requests the [KVStore](#store) for (a [view](../core/KVStore.md#view) over) `JobData`s.
+`jobsList` 从 [KVStore](#store) 获取 `JobData` 的[视图](../core/KVStore.md#view)。
 
-`jobsList` is used when:
+以下情况会使用 `jobsList`：
 
-* `SparkStatusTracker` is requested for [getJobIdsForGroup](../SparkStatusTracker.md#getJobIdsForGroup) and [getActiveJobIds](../SparkStatusTracker.md#getActiveJobIds)
-* `AbstractApplicationResource` is requested for [jobs](../rest/AbstractApplicationResource.md#jobsList)
-* `AllJobsPage` is requested to [render](../webui/AllJobsPage.md#render)
+* 调用 `SparkStatusTracker` 的 [getJobIdsForGroup](../SparkStatusTracker.md#getJobIdsForGroup) 和 [getActiveJobIds](../SparkStatusTracker.md#getActiveJobIds) 时
+* 从 `AbstractApplicationResource` 获取[作业](../rest/AbstractApplicationResource.md#jobsList)时
+* 调用 `AllJobsPage` 的 [render](../webui/AllJobsPage.md#render) 时
 
-## <span id="executorList"> Executors
+## <span id="executorList"> Executor { #executors }
 
 ```scala
 executorList(
   activeOnly: Boolean): Seq[v1.ExecutorSummary]
 ```
 
-`executorList` requests the [KVStore](#store) for (a [view](../core/KVStore.md#view) over) `ExecutorSummary`s.
+`executorList` 从 [KVStore](#store) 获取 `ExecutorSummary` 的[视图](../core/KVStore.md#view)。
 
-`executorList` is used when:
+以下情况会使用 `executorList`：
 
 * FIXME
 
-## <span id="appSummary"> Application Summary
+## <span id="appSummary"> 应用程序摘要 { #application-summary }
 
 ```scala
 appSummary(): AppSummary
 ```
 
-`appSummary` requests the [KVStore](#store) to [read](../core/KVStore.md#read) the `AppSummary`.
+`appSummary` 调用 [KVStore](#store) 的 [read](../core/KVStore.md#read) 方法读取 `AppSummary`。
 
-`appSummary` is used when:
+以下情况会使用 `appSummary`：
 
-* `AllJobsPage` is requested to [render](../webui/AllJobsPage.md#render)
-* `AllStagesPage` is requested to [render](../webui/AllStagesPage.md#render)
+* 调用 `AllJobsPage` 的 [render](../webui/AllJobsPage.md#render) 时
+* 调用 `AllStagesPage` 的 [render](../webui/AllStagesPage.md#render) 时

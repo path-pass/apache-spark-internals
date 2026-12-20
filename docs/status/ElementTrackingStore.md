@@ -1,31 +1,31 @@
-# ElementTrackingStore
+# ElementTrackingStore { #elementtrackingstore }
 
-`ElementTrackingStore` is a [KVStore](../core/KVStore.md) that tracks the number of entities (_elements_) of specific types in a [store](#store) and triggers actions once they reach a threshold.
+`ElementTrackingStore` 是一种 [KVStore](../core/KVStore.md)，它跟踪[存储](#store)中特定类型实体（_元素_）的数量，并在数量达到阈值时触发相应操作。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ElementTrackingStore` takes the following to be created:
+创建 `ElementTrackingStore` 需要以下参数：
 
 * <span id="store"> [KVStore](../core/KVStore.md)
 * <span id="conf"> [SparkConf](../SparkConf.md)
 
-`ElementTrackingStore` is created when:
+以下情况会创建 `ElementTrackingStore`：
 
-* `AppStatusStore` is requested to [createLiveStore](AppStatusStore.md#createLiveStore)
-* `FsHistoryProvider` is requested to [rebuildAppStore](../history-server/FsHistoryProvider.md#rebuildAppStore)
+* 调用 `AppStatusStore` 的 [createLiveStore](AppStatusStore.md#createLiveStore) 时
+* 调用 `FsHistoryProvider` 的 [rebuildAppStore](../history-server/FsHistoryProvider.md#rebuildAppStore) 时
 
-## <span id="write"> Writing Value to Store
+## <span id="write"> 向存储写入值 { #writing-value-to-store }
 
 ```scala
 write(
   value: Any): Unit
 ```
 
-`write` is part of the [KVStore](../core/KVStore.md#write) abstraction.
+`write` 是 [KVStore](../core/KVStore.md#write) 抽象的一部分。
 
-`write` requests the [KVStore](#store) to [write the value](../core/KVStore.md#write)
+`write` 请求 [KVStore](#store) [写入该值](../core/KVStore.md#write)
 
-## <span id="write-checkTriggers"> Writing Value to Store and Checking Triggers
+## <span id="write-checkTriggers"> 向存储写入值并检查触发器 { #writing-value-to-store-and-checking-triggers }
 
 ```scala
 write(
@@ -33,27 +33,27 @@ write(
   checkTriggers: Boolean): WriteQueueResult
 ```
 
-`write` [writes the value](#write).
+`write` [写入该值](#write)。
 
-`write`...FIXME
+`write`……FIXME
 
-`write` is used when:
+以下情况会使用 `write`：
 
-* `LiveEntity` is requested to [write](LiveEntity.md#write)
-* `StreamingQueryStatusListener` (Spark Structured Streaming) is requested to `onQueryStarted` and `onQueryTerminated`
+* 调用 `LiveEntity` 的 [write](LiveEntity.md#write) 时
+* 调用 `StreamingQueryStatusListener`（Spark Structured Streaming）的 `onQueryStarted` 和 `onQueryTerminated` 时
 
-## <span id="view"> Creating View of Specific Entities
+## <span id="view"> 创建特定实体的视图 { #creating-view-of-specific-entities }
 
 ```scala
 view[T](
   klass: Class[T]): KVStoreView[T]
 ```
 
-`view` is part of the [KVStore](../core/KVStore.md#view) abstraction.
+`view` 是 [KVStore](../core/KVStore.md#view) 抽象的一部分。
 
-`view` requests the [KVStore](#store) for a [view](../core/KVStore.md#view) of `klass` entities.
+`view` 从 [KVStore](#store) 获取 `klass` 实体的[视图](../core/KVStore.md#view)。
 
-## <span id="addTrigger"> Registering Trigger
+## <span id="addTrigger"> 注册触发器 { #registering-trigger }
 
 ```scala
 addTrigger(
@@ -62,11 +62,11 @@ addTrigger(
   action: Long => Unit): Unit
 ```
 
-`addTrigger`...FIXME
+`addTrigger`……FIXME
 
-`addTrigger` is used when:
+以下情况会使用 `addTrigger`：
 
-* `AppStatusListener` is [created](AppStatusListener.md#kvstore)
-* `HiveThriftServer2Listener` (Spark Thrift Server) is created
-* `SQLAppStatusListener` (Spark SQL) is created
-* `StreamingQueryStatusListener` (Spark Structured Streaming) is created
+* [创建](AppStatusListener.md#kvstore) `AppStatusListener` 时
+* 创建 `HiveThriftServer2Listener`（Spark Thrift Server）时
+* 创建 `SQLAppStatusListener`（Spark SQL）时
+* 创建 `StreamingQueryStatusListener`（Spark Structured Streaming）时

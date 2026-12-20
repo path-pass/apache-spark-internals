@@ -1,22 +1,22 @@
-# LiveEntity
+# LiveEntity { #liveentity }
 
-`LiveEntity` is an [abstraction](#contract) of [entities](#implementations) of a running (_live_) Spark application.
+`LiveEntity` 是运行中（_live_）Spark 应用程序的[实体](#implementations)的[抽象](#contract)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="doUpdate"> doUpdate
+### <span id="doUpdate"> doUpdate { #doupdate }
 
 ```scala
 doUpdate(): Any
 ```
 
-Updated view of this entity's data
+该实体数据的最新视图
 
-Used when:
+以下情况会使用：
 
-* `LiveEntity` is requested to [write out to the store](#write)
+* 请求 `LiveEntity` [向存储写入数据](#write)时
 
-## Implementations
+## 实现 { #implementations }
 
 * LiveExecutionData (Spark SQL)
 * LiveExecutionData (Spark Thrift Server)
@@ -30,7 +30,7 @@ Used when:
 * LiveTask
 * SchedulerPool
 
-## <span id="write"> Writing Out to Store
+## <span id="write"> 向存储写入数据 { #writing-out-to-store }
 
 ```scala
 write(
@@ -39,10 +39,10 @@ write(
   checkTriggers: Boolean = false): Unit
 ```
 
-`write`...FIXME
+`write`……FIXME
 
-`write` is used when:
+以下情况会使用 `write`：
 
-* `AppStatusListener` is requested to [update](AppStatusListener.md#update)
-* `HiveThriftServer2Listener` (Spark Thrift Server) is requested to `updateStoreWithTriggerEnabled` and `updateLiveStore`
-* `SQLAppStatusListener` (Spark SQL) is requested to `update`
+* 调用 `AppStatusListener` 的 [update](AppStatusListener.md#update) 时
+* 调用 `HiveThriftServer2Listener`（Spark Thrift Server）的 `updateStoreWithTriggerEnabled` 和 `updateLiveStore` 时
+* 调用 `SQLAppStatusListener`（Spark SQL）的 `update` 时

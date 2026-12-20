@@ -1,3 +1,3 @@
-# AppStatusSource
+# AppStatusSource { #appstatussource }
 
-`AppStatusSource` is...FIXME
+`AppStatusSource` 是……FIXME
