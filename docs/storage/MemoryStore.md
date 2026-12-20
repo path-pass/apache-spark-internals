@@ -1,12 +1,12 @@
-# MemoryStore
+# MemoryStore { #memorystore }
 
-`MemoryStore` manages [blocks of data](#entries) in memory for [BlockManager](BlockManager.md#memoryStore).
+`MemoryStore` 为 [BlockManager](BlockManager.md#memoryStore) 管理内存中的[数据块](#entries)。
 
-![MemoryStore and BlockManager](../images/storage/MemoryStore-BlockManager.png)
+![MemoryStore 与 BlockManager](../images/storage/MemoryStore-BlockManager.png)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`MemoryStore` takes the following to be created:
+创建 `MemoryStore` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 * [BlockInfoManager](#blockInfoManager)
@@ -14,50 +14,50 @@
 * <span id="memoryManager"> [MemoryManager](../memory/MemoryManager.md)
 * <span id="blockEvictionHandler"> [BlockEvictionHandler](BlockEvictionHandler.md)
 
-`MemoryStore` is created when:
+以下情况会创建 `MemoryStore`：
 
-* `BlockManager` is [created](BlockManager.md#memoryStore)
+* [创建](BlockManager.md#memoryStore) `BlockManager` 时
 
-![Creating MemoryStore](../images/storage/spark-MemoryStore.png)
+![创建 MemoryStore](../images/storage/spark-MemoryStore.png)
 
-## <span id="entries"><span id="MemoryEntry"><span id="contains"> Blocks
+## <span id="entries"><span id="MemoryEntry"><span id="contains"> 数据块 { #blocks }
 
 ```scala
 entries: LinkedHashMap[BlockId, MemoryEntry[_]]
 ```
 
-`MemoryStore` creates a `LinkedHashMap` ([Java]({{ java.api }}/java/util/LinkedHashMap.html)) of blocks (as `MemoryEntries` per [BlockId](BlockId.md)) when [created](#creating-instance).
+[创建](#creating-instance) `MemoryStore` 时，它会创建一个存放数据块的 `LinkedHashMap`（[Java]({{ java.api }}/java/util/LinkedHashMap.html)），按 [BlockId](BlockId.md) 存放 `MemoryEntries`。
 
-`entries` uses **access-order** ordering mode where the order of iteration is the order in which the entries were last accessed (from least-recently accessed to most-recently). That gives **LRU cache** behaviour when `MemoryStore` is requested to [evict blocks](#evictBlocksToFreeSpace).
+`entries` 使用 **访问顺序** 排序模式，迭代顺序就是各条目最近一次被访问的顺序，从最久未访问到最近访问。因此，请求 `MemoryStore` [驱逐数据块](#evictBlocksToFreeSpace)时，会采用 **LRU 缓存** 的驱逐策略。
 
-`MemoryEntries` are added in [putBytes](#putBytes) and [putIterator](#putIterator).
+`MemoryEntries` 在 [putBytes](#putBytes) 和 [putIterator](#putIterator) 中添加。
 
-`MemoryEntries` are removed in [remove](#remove), [clear](#clear), and while [evicting blocks to free up memory](#evictBlocksToFreeSpace).
+`MemoryEntries` 在 [remove](#remove)、[clear](#clear) 以及[驱逐数据块以释放内存](#evictBlocksToFreeSpace)时移除。
 
-### <span id="DeserializedMemoryEntry"> DeserializedMemoryEntry
+### <span id="DeserializedMemoryEntry"> DeserializedMemoryEntry { #deserializedmemoryentry }
 
-`DeserializedMemoryEntry` is a `MemoryEntry` for block values with the following:
+`DeserializedMemoryEntry` 是用于数据块值的 `MemoryEntry`，包含以下内容：
 
-* `Array[T]` (for the values)
+* `Array[T]`，用于存放值
 * `size`
-* `ON_HEAP` memory mode
+* 内存模式 `ON_HEAP`
 
-### <span id="SerializedMemoryEntry"> SerializedMemoryEntry
+### <span id="SerializedMemoryEntry"> SerializedMemoryEntry { #serializedmemoryentry }
 
-`SerializedMemoryEntry` is a `MemoryEntry` for block bytes with the following:
+`SerializedMemoryEntry` 是用于数据块字节的 `MemoryEntry`，包含以下内容：
 
-* `ChunkedByteBuffer` (for the serialized values)
+* `ChunkedByteBuffer`，用于存放序列化后的值
 * `size`
 * `MemoryMode`
 
-## <span id="unrollMemoryThreshold"> spark.storage.unrollMemoryThreshold
+## <span id="unrollMemoryThreshold"> spark.storage.unrollMemoryThreshold { #sparkstorageunrollmemorythreshold }
 
-`MemoryStore` uses [spark.storage.unrollMemoryThreshold](../configuration-properties.md#spark.storage.unrollMemoryThreshold) configuration property when requested for the following:
+执行以下操作时，`MemoryStore` 会使用配置属性 [spark.storage.unrollMemoryThreshold](../configuration-properties.md#spark.storage.unrollMemoryThreshold)：
 
 * [putIterator](#putIterator)
 * [putIteratorAsBytes](#putIteratorAsBytes)
 
-## <span id="evictBlocksToFreeSpace"> Evicting Blocks
+## <span id="evictBlocksToFreeSpace"> 驱逐数据块 { #evicting-blocks }
 
 ```scala
 evictBlocksToFreeSpace(
@@ -66,35 +66,35 @@ evictBlocksToFreeSpace(
   memoryMode: MemoryMode): Long
 ```
 
-`evictBlocksToFreeSpace` finds blocks to evict in the [entries](#entries) registry (based on least-recently accessed order and until the required `space` to free up is met or there are no more blocks).
+`evictBlocksToFreeSpace` 在注册表 [entries](#entries) 中从最久未访问的数据块开始，依次查找要驱逐的数据块，直到所选数据块可释放的内存达到 `space` 指定的大小，或已遍历所有数据块为止。
 
-Once done, `evictBlocksToFreeSpace` returns the memory freed up.
+完成后，`evictBlocksToFreeSpace` 返回释放的内存量。
 
-When there is enough blocks to drop to free up memory, `evictBlocksToFreeSpace` prints out the following INFO message to the logs:
+如果有足够的数据块可以删除以释放内存，`evictBlocksToFreeSpace` 会记录如下 INFO 日志：
 
 ```text
 [n] blocks selected for dropping ([freedMemory]) bytes)
 ```
 
-`evictBlocksToFreeSpace` [drops the blocks](#dropBlock) one by one.
+`evictBlocksToFreeSpace` 逐个[删除这些数据块](#dropBlock)。
 
-`evictBlocksToFreeSpace` prints out the following INFO message to the logs:
+`evictBlocksToFreeSpace` 会记录如下 INFO 日志：
 
 ```text
 After dropping [n] blocks, free memory is [memory]
 ```
 
-When there is not enough blocks to drop to make room for the given block (if any), `evictBlocksToFreeSpace` prints out the following INFO message to the logs:
+如果可供删除的数据块不足以为给定的数据块（如有）腾出空间，`evictBlocksToFreeSpace` 会记录如下 INFO 日志：
 
 ```text
 Will not store [blockId]
 ```
 
-`evictBlocksToFreeSpace` is used when:
+以下情况会使用 `evictBlocksToFreeSpace`：
 
-* `StorageMemoryPool` is requested to [acquire memory](../memory/StorageMemoryPool.md#acquireMemory) and [free up space to shrink pool](../memory/StorageMemoryPool.md#freeSpaceToShrinkPool)
+* 请求 `StorageMemoryPool` [获取内存](../memory/StorageMemoryPool.md#acquireMemory)以及[释放空间以收缩内存池](../memory/StorageMemoryPool.md#freeSpaceToShrinkPool)时
 
-### <span id="dropBlock"> Dropping Block
+### <span id="dropBlock"> 删除数据块 { #dropping-block }
 
 ```scala
 dropBlock[T](
@@ -102,52 +102,52 @@ dropBlock[T](
   entry: MemoryEntry[T]): Unit
 ```
 
-`dropBlock` requests the [BlockEvictionHandler](#blockEvictionHandler) to [drop the block from memory](BlockEvictionHandler.md#dropFromMemory).
+`dropBlock` 请求 [BlockEvictionHandler](#blockEvictionHandler) [从内存中删除该数据块](BlockEvictionHandler.md#dropFromMemory)。
 
-If the block is no longer available in any other store, `dropBlock` requests the [BlockInfoManager](#blockInfoManager) to [remove the block (info)](BlockInfoManager.md#removeBlock).
+如果其他任何存储中都已没有该数据块，`dropBlock` 会请求 [BlockInfoManager](#blockInfoManager) [移除该数据块的信息](BlockInfoManager.md#removeBlock)。
 
-## <span id="blockInfoManager"> BlockInfoManager
+## <span id="blockInfoManager"> BlockInfoManager { #blockinfomanager }
 
-`MemoryStore` is given a [BlockInfoManager](BlockInfoManager.md) when [created](#creating-instance).
+[创建](#creating-instance) `MemoryStore` 时会传入一个 [BlockInfoManager](BlockInfoManager.md)。
 
-`MemoryStore` uses the `BlockInfoManager` when requested to [evict blocks](#evictBlocksToFreeSpace).
+请求 `MemoryStore` [驱逐数据块](#evictBlocksToFreeSpace)时，它会使用该 `BlockInfoManager`。
 
-## Accessing MemoryStore
+## 访问 MemoryStore { #accessing-memorystore }
 
-`MemoryStore` is available to other Spark services using [BlockManager.memoryStore](BlockManager.md#memoryStore).
+其他 Spark 服务可以通过 [BlockManager.memoryStore](BlockManager.md#memoryStore) 获取 `MemoryStore`。
 
 ```scala
 import org.apache.spark.SparkEnv
 SparkEnv.get.blockManager.memoryStore
 ```
 
-## <span id="getBytes"> Serialized Block Bytes
+## <span id="getBytes"> 序列化后的数据块字节 { #serialized-block-bytes }
 
 ```scala
 getBytes(
   blockId: BlockId): Option[ChunkedByteBuffer]
 ```
 
-`getBytes` returns the bytes of the [SerializedMemoryEntry](#SerializedMemoryEntry) of a block (if found in the [entries](#entries) registry).
+如果在注册表 [entries](#entries) 中找到某个数据块，`getBytes` 返回其 [SerializedMemoryEntry](#SerializedMemoryEntry) 的字节。
 
-`getBytes` is used (for blocks with a [serialized and in-memory storage level](StorageLevel.md)) when:
+对于[存储级别](StorageLevel.md)要求以序列化形式存入内存的数据块，以下情况会使用 `getBytes`：
 
-* `BlockManager` is requested for the [serialized bytes of a block (from a local block manager)](BlockManager.md#doGetLocalBytes), [getLocalValues](BlockManager.md#getLocalValues), [maybeCacheDiskBytesInMemory](BlockManager.md#maybeCacheDiskBytesInMemory)
+* 从 `BlockManager` 获取[本地 BlockManager 中某个数据块的序列化字节](BlockManager.md#doGetLocalBytes)，以及调用其 [getLocalValues](BlockManager.md#getLocalValues)、[maybeCacheDiskBytesInMemory](BlockManager.md#maybeCacheDiskBytesInMemory) 时
 
-## <span id="getValues"> Fetching Deserialized Block Values
+## <span id="getValues"> 拉取数据块中反序列化后的值 { #fetching-deserialized-block-values }
 
 ```scala
 getValues(
   blockId: BlockId): Option[Iterator[_]]
 ```
 
-`getValues` returns the values of the [DeserializedMemoryEntry](#DeserializedMemoryEntry) of the given block (if available in the [entries](#entries) registry).
+如果注册表 [entries](#entries) 中有给定的数据块，`getValues` 返回其 [DeserializedMemoryEntry](#DeserializedMemoryEntry) 的值。
 
-`getValues` is used (for blocks with a [deserialized and in-memory storage level](StorageLevel.md)) when:
+对于[存储级别](StorageLevel.md)要求以反序列化后的形式存入内存的数据块，以下情况会使用 `getValues`：
 
-* `BlockManager` is requested for the [serialized bytes of a block (from a local block manager)](BlockManager.md#doGetLocalBytes), [getLocalValues](BlockManager.md#getLocalValues), [maybeCacheDiskBytesInMemory](BlockManager.md#maybeCacheDiskBytesInMemory)
+* 从 `BlockManager` 获取[本地 BlockManager 中某个数据块的序列化字节](BlockManager.md#doGetLocalBytes)，以及调用其 [getLocalValues](BlockManager.md#getLocalValues)、[maybeCacheDiskBytesInMemory](BlockManager.md#maybeCacheDiskBytesInMemory) 时
 
-## <span id="putIteratorAsBytes"> putIteratorAsBytes
+## <span id="putIteratorAsBytes"> putIteratorAsBytes { #putiteratorasbytes }
 
 ```scala
 putIteratorAsBytes[T](
@@ -157,15 +157,15 @@ putIteratorAsBytes[T](
   memoryMode: MemoryMode): Either[PartiallySerializedBlock[T], Long]
 ```
 
-`putIteratorAsBytes` requires that the [block is not already stored](#contains).
+`putIteratorAsBytes` 要求该[数据块尚未存储](#contains)。
 
-`putIteratorAsBytes` [putIterator](#putIterator) (with the given [BlockId](BlockId.md), the values, the `MemoryMode` and a new `SerializedValuesHolder`).
+`putIteratorAsBytes` 以给定的 [BlockId](BlockId.md)、这些值、`MemoryMode` 和一个新的 `SerializedValuesHolder` 为参数，执行 [putIterator](#putIterator)。
 
-If successful, `putIteratorAsBytes` returns the estimated size of the block. Otherwise, a `PartiallySerializedBlock`.
+如果成功，`putIteratorAsBytes` 返回数据块的估计大小，否则返回一个 `PartiallySerializedBlock`。
 
 ---
 
-`putIteratorAsBytes` prints out the following WARN message to the logs when the [initial memory threshold](#unrollMemoryThreshold) is too large:
+如果[初始内存阈值](#unrollMemoryThreshold)过大，`putIteratorAsBytes` 会记录如下 WARN 日志：
 
 ```text
 Initial memory threshold of [initialMemoryThreshold] is too large to be set as chunk size.
@@ -174,11 +174,11 @@ Chunk size has been capped to "MAX_ROUNDED_ARRAY_LENGTH"
 
 ---
 
-`putIteratorAsBytes` is used when:
+以下情况会使用 `putIteratorAsBytes`：
 
-* `BlockManager` is requested to [doPutIterator](BlockManager.md#doPutIterator) (for a block with [StorageLevel](StorageLevel.md) with [useMemory](StorageLevel.md#useMemory) and [serialized](StorageLevel.md#deserialized))
+* 针对 [StorageLevel](StorageLevel.md) 中启用了 [useMemory](StorageLevel.md#useMemory) 且采用[序列化](StorageLevel.md#deserialized)存储方式的数据块，调用 `BlockManager` 的 [doPutIterator](BlockManager.md#doPutIterator) 时
 
-## <span id="putIteratorAsValues"> putIteratorAsValues
+## <span id="putIteratorAsValues"> putIteratorAsValues { #putiteratorasvalues }
 
 ```scala
 putIteratorAsValues[T](
@@ -188,16 +188,16 @@ putIteratorAsValues[T](
   classTag: ClassTag[T]): Either[PartiallyUnrolledIterator[T], Long]
 ```
 
-`putIteratorAsValues` [putIterator](#putIterator) (with the given [BlockId](BlockId.md), the values, the `MemoryMode` and a new `DeserializedValuesHolder`).
+`putIteratorAsValues` 以给定的 [BlockId](BlockId.md)、这些值、`MemoryMode` 和一个新的 `DeserializedValuesHolder` 为参数，执行 [putIterator](#putIterator)。
 
-If successful, `putIteratorAsValues` returns the estimated size of the block. Otherwise, a `PartiallyUnrolledIterator`.
+如果成功，`putIteratorAsValues` 返回数据块的估计大小，否则返回一个 `PartiallyUnrolledIterator`。
 
-`putIteratorAsValues` is used when:
+以下情况会使用 `putIteratorAsValues`：
 
-* `BlockStoreUpdater` is requested to [saveDeserializedValuesToMemoryStore](BlockStoreUpdater.md#saveDeserializedValuesToMemoryStore)
-* `BlockManager` is requested to [doPutIterator](BlockManager.md#doPutIterator) and [maybeCacheDiskValuesInMemory](BlockManager.md#maybeCacheDiskValuesInMemory)
+* 调用 `BlockStoreUpdater` 的 [saveDeserializedValuesToMemoryStore](BlockStoreUpdater.md#saveDeserializedValuesToMemoryStore) 时
+* 调用 `BlockManager` 的 [doPutIterator](BlockManager.md#doPutIterator) 和 [maybeCacheDiskValuesInMemory](BlockManager.md#maybeCacheDiskValuesInMemory) 时
 
-## <span id="putIterator"> putIterator
+## <span id="putIterator"> putIterator { #putiterator }
 
 ```scala
 putIterator[T](
@@ -208,28 +208,28 @@ putIterator[T](
   valuesHolder: ValuesHolder[T]): Either[Long, Long]
 ```
 
-`putIterator` returns the (estimated) size of the block (as `Right`) or the `unrollMemoryUsedByThisBlock` (as `Left`).
+`putIterator` 以 `Right` 的形式返回数据块的估计大小，或以 `Left` 的形式返回 `unrollMemoryUsedByThisBlock`。
 
-`putIterator` requires that the [block is not already in the MemoryStore](#contains).
+`putIterator` 要求该[数据块尚不在 MemoryStore 中](#contains)。
 
-`putIterator` [reserveUnrollMemoryForThisTask](#reserveUnrollMemoryForThisTask) (with the [spark.storage.unrollMemoryThreshold](../configuration-properties.md#spark.storage.unrollMemoryThreshold) for the initial memory threshold).
+`putIterator` 以 [spark.storage.unrollMemoryThreshold](../configuration-properties.md#spark.storage.unrollMemoryThreshold) 作为初始内存阈值，执行 [reserveUnrollMemoryForThisTask](#reserveUnrollMemoryForThisTask)。
 
-If `putIterator` did not manage to reserve the memory for unrolling (computing block in memory), it prints out the following WARN message to the logs:
+如果 `putIterator` 未能为展开（即在内存中计算数据块）预留内存，它会记录如下 WARN 日志：
 
 ```text
 Failed to reserve initial memory threshold of [initialMemoryThreshold]
 for computing block [blockId] in memory.
 ```
 
-`putIterator` requests the `ValuesHolder` to `storeValue` for every value in the given `values` iterator. `putIterator` checks memory usage regularly (whether it may have exceeded the threshold) and [reserveUnrollMemoryForThisTask](#reserveUnrollMemoryForThisTask) when needed.
+对于给定迭代器 `values` 中的每个值，`putIterator` 都调用 `ValuesHolder` 的 `storeValue`。`putIterator` 会定期检查内存用量是否可能已超过阈值，并在需要时执行 [reserveUnrollMemoryForThisTask](#reserveUnrollMemoryForThisTask)。
 
-`putIterator` requests the `ValuesHolder` for a `MemoryEntryBuilder` (`getBuilder`) that in turn is requested to `build` a `MemoryEntry`.
+`putIterator` 通过 `getBuilder` 从 `ValuesHolder` 获取一个 `MemoryEntryBuilder`，再调用它的 `build` 构建 `MemoryEntry`。
 
-`putIterator` [releaseUnrollMemoryForThisTask](#releaseUnrollMemoryForThisTask).
+`putIterator` 执行 [releaseUnrollMemoryForThisTask](#releaseUnrollMemoryForThisTask)。
 
-`putIterator` requests the [MemoryManager](#memoryManager) to [acquireStorageMemory](../memory/MemoryManager.md#acquireStorageMemory) and stores the block (in the [entries](#entries) registry).
+`putIterator` 调用 [MemoryManager](#memoryManager) 的 [acquireStorageMemory](../memory/MemoryManager.md#acquireStorageMemory)，并把数据块存入注册表 [entries](#entries)。
 
-In the end, `putIterator` prints out the following INFO message to the logs:
+最后，`putIterator` 会记录如下 INFO 日志：
 
 ```text
 Block [blockId] stored as values in memory (estimated size [size], free [free])
@@ -237,15 +237,15 @@ Block [blockId] stored as values in memory (estimated size [size], free [free])
 
 ---
 
-In case of `putIterator` not having enough memory to store the block, `putIterator` [logUnrollFailureMessage](#logUnrollFailureMessage) and returns the `unrollMemoryUsedByThisBlock`.
+如果 `putIterator` 没有足够的内存存储该数据块，它会执行 [logUnrollFailureMessage](#logUnrollFailureMessage)，并返回 `unrollMemoryUsedByThisBlock`。
 
 ---
 
-`putIterator` is used when:
+以下情况会使用 `putIterator`：
 
-* `MemoryStore` is requested to [putIteratorAsValues](#putIteratorAsValues) and [putIteratorAsBytes](#putIteratorAsBytes)
+* 调用 `MemoryStore` 的 [putIteratorAsValues](#putIteratorAsValues) 和 [putIteratorAsBytes](#putIteratorAsBytes) 时
 
-### <span id="logUnrollFailureMessage"> logUnrollFailureMessage
+### <span id="logUnrollFailureMessage"> logUnrollFailureMessage { #logunrollfailuremessage }
 
 ```scala
 logUnrollFailureMessage(
@@ -253,19 +253,19 @@ logUnrollFailureMessage(
   finalVectorSize: Long): Unit
 ```
 
-`logUnrollFailureMessage` prints out the following WARN message to the logs and [logMemoryUsage](#logMemoryUsage).
+`logUnrollFailureMessage` 会记录如下 WARN 日志，并执行 [logMemoryUsage](#logMemoryUsage)。
 
 ```text
 Not enough space to cache [blockId] in memory! (computed [size] so far)
 ```
 
-### <span id="logMemoryUsage"> logMemoryUsage
+### <span id="logMemoryUsage"> logMemoryUsage { #logmemoryusage }
 
 ```scala
 logMemoryUsage(): Unit
 ```
 
-`logMemoryUsage` prints out the following INFO message to the logs (with the [blocksMemoryUsed](#blocksMemoryUsed), [currentUnrollMemory](#currentUnrollMemory), [numTasksUnrolling](#numTasksUnrolling), [memoryUsed](#memoryUsed), and [maxMemory](#maxMemory)):
+`logMemoryUsage` 会记录如下 INFO 日志，其中包含 [blocksMemoryUsed](#blocksMemoryUsed)、[currentUnrollMemory](#currentUnrollMemory)、[numTasksUnrolling](#numTasksUnrolling)、[memoryUsed](#memoryUsed) 和 [maxMemory](#maxMemory)：
 
 ```text
 Memory use = [blocksMemoryUsed] (blocks) + [currentUnrollMemory]
@@ -273,7 +273,7 @@ Memory use = [blocksMemoryUsed] (blocks) + [currentUnrollMemory]
 Storage limit = [maxMemory].
 ```
 
-## <span id="putBytes"> Storing Block
+## <span id="putBytes"> 存储数据块 { #storing-block }
 
 ```scala
 putBytes[T: ClassTag](
@@ -283,90 +283,90 @@ putBytes[T: ClassTag](
   _bytes: () => ChunkedByteBuffer): Boolean
 ```
 
-`putBytes` returns `true` only after there was enough memory to store the block ([BlockId](BlockId.md)) in [entries](#entries) registry.
+只有在内存充足且已将数据块（[BlockId](BlockId.md)）存入注册表 [entries](#entries) 后，`putBytes` 才返回 `true`。
 
 ---
 
-`putBytes` asserts that the block is not [stored](#contains) yet.
+`putBytes` 断言该数据块尚未[存储](#contains)。
 
-`putBytes` requests the [MemoryManager](#memoryManager) for [memory](../memory/MemoryManager.md#acquireStorageMemory) (to store the block) and, when successful, adds the block to the [entries](#entries) registry (as a [SerializedMemoryEntry](#SerializedMemoryEntry) with the `_bytes` and the `MemoryMode`).
+`putBytes` 向 [MemoryManager](#memoryManager) 请求用于存储该数据块的[内存](../memory/MemoryManager.md#acquireStorageMemory)。成功后，它用 `_bytes` 和 `MemoryMode` 构建一个 [SerializedMemoryEntry](#SerializedMemoryEntry)，并把数据块添加到注册表 [entries](#entries) 中。
 
-In the end, `putBytes` prints out the following INFO message to the logs:
+最后，`putBytes` 会记录如下 INFO 日志：
 
 ```text
 Block [blockId] stored as bytes in memory (estimated size [size], free [size])
 ```
 
-`putBytes` is used when:
+以下情况会使用 `putBytes`：
 
-* `BlockStoreUpdater` is requested to [save serialized values (to MemoryStore)](BlockStoreUpdater.md#saveSerializedValuesToMemoryStore)
-* `BlockManager` is requested to [maybeCacheDiskBytesInMemory](BlockManager.md#maybeCacheDiskBytesInMemory)
+* 请求 `BlockStoreUpdater` [将序列化后的值保存到 MemoryStore](BlockStoreUpdater.md#saveSerializedValuesToMemoryStore)时
+* 调用 `BlockManager` 的 [maybeCacheDiskBytesInMemory](BlockManager.md#maybeCacheDiskBytesInMemory) 时
 
-## <span id="blocksMemoryUsed"> Memory Used for Caching Blocks
+## <span id="blocksMemoryUsed"> 用于缓存数据块的内存 { #memory-used-for-caching-blocks }
 
 ```scala
 blocksMemoryUsed: Long
 ```
 
-`blocksMemoryUsed` is the [total memory used](#memoryUsed) without (_minus_) the [memory used for unrolling](#currentUnrollMemory).
+`blocksMemoryUsed` 等于[已用内存总量](#memoryUsed)*减去*[用于展开的内存](#currentUnrollMemory)。
 
-`blocksMemoryUsed` is used for logging purposes (when `MemoryStore` is requested to [putBytes](#putBytes), [putIterator](#putIterator), [remove](#remove), [evictBlocksToFreeSpace](#evictBlocksToFreeSpace) and [logMemoryUsage](#logMemoryUsage)).
+调用 `MemoryStore` 的 [putBytes](#putBytes)、[putIterator](#putIterator)、[remove](#remove)、[evictBlocksToFreeSpace](#evictBlocksToFreeSpace) 和 [logMemoryUsage](#logMemoryUsage) 时，会使用 `blocksMemoryUsed` 记录日志。
 
-## <span id="memoryUsed"> Total Storage Memory in Use
+## <span id="memoryUsed"> 已用存储内存总量 { #total-storage-memory-in-use }
 
 ```scala
 memoryUsed: Long
 ```
 
-`memoryUsed` requests the [MemoryManager](#memoryManager) for the [total storage memory](../memory/MemoryManager.md#storageMemoryUsed).
+`memoryUsed` 从 [MemoryManager](#memoryManager) 获取[已用存储内存总量](../memory/MemoryManager.md#storageMemoryUsed)。
 
-`memoryUsed` is used when:
+以下情况会使用 `memoryUsed`：
 
-* `MemoryStore` is requested for [blocksMemoryUsed](#blocksMemoryUsed) and to [logMemoryUsage](#logMemoryUsage)
+* 从 `MemoryStore` 获取 [blocksMemoryUsed](#blocksMemoryUsed) 以及调用其 [logMemoryUsage](#logMemoryUsage) 时
 
-## <span id="maxMemory"> Maximum Storage Memory
+## <span id="maxMemory"> 最大存储内存 { #maximum-storage-memory }
 
 ```scala
 maxMemory: Long
 ```
 
-`maxMemory` is the total amount of memory available for storage (in bytes) and is the sum of the [maxOnHeapStorageMemory](../memory/MemoryManager.md#maxOnHeapStorageMemory) and [maxOffHeapStorageMemory](../memory/MemoryManager.md#maxOffHeapStorageMemory) of the [MemoryManager](#memoryManager).
+`maxMemory` 是可用于存储的内存总量（以字节为单位），等于 [MemoryManager](#memoryManager) 的 [maxOnHeapStorageMemory](../memory/MemoryManager.md#maxOnHeapStorageMemory) 与 [maxOffHeapStorageMemory](../memory/MemoryManager.md#maxOffHeapStorageMemory) 之和。
 
 !!! tip
-    Enable [INFO](#logging) logging for `MemoryStore` to print out the `maxMemory` to the logs when [created](#creating-instance):
+    为 `MemoryStore` 启用 [INFO](#logging) 日志级别，即可在[创建](#creating-instance)时把 `maxMemory` 记录到日志中：
 
     ```text
     MemoryStore started with capacity [maxMemory] MB
     ```
 
-`maxMemory` is used when:
+以下情况会使用 `maxMemory`：
 
-* `MemoryStore` is requested for the [blocksMemoryUsed](#blocksMemoryUsed) and to [logMemoryUsage](#logMemoryUsage)
+* 从 `MemoryStore` 获取 [blocksMemoryUsed](#blocksMemoryUsed) 以及调用其 [logMemoryUsage](#logMemoryUsage) 时
 
-## <span id="remove"> Dropping Block from Memory
+## <span id="remove"> 从内存中删除数据块 { #dropping-block-from-memory }
 
 ```scala
 remove(
   blockId: BlockId): Boolean
 ```
 
-`remove` returns `true` when the given block ([BlockId](BlockId.md)) was (found and) removed from the [entries](#entries) registry successfully and the [memory released](../memory/MemoryManager.md#releaseStorageMemory) (from the [MemoryManager](#memoryManager)).
+如果 `remove` 在注册表 [entries](#entries) 中找到并成功移除给定的数据块（[BlockId](BlockId.md)），且已通过 [MemoryManager](#memoryManager) [释放相应的内存](../memory/MemoryManager.md#releaseStorageMemory)，`remove` 返回 `true`。
 
 ---
 
-`remove` removes (_drops_) the block ([BlockId](BlockId.md)) from the [entries](#entries) registry.
+`remove` 从注册表 [entries](#entries) 中移除（_删除_）该数据块（[BlockId](BlockId.md)）。
 
-If found and removed, `remove` requests the [MemoryManager](#memoryManager) to [releaseStorageMemory](../memory/MemoryManager.md#releaseStorageMemory) and prints out the following DEBUG message to the logs (with the [maxMemory](#maxMemory) and [blocksMemoryUsed](#blocksMemoryUsed)):
+如果找到并移除了该数据块，`remove` 会调用 [MemoryManager](#memoryManager) 的 [releaseStorageMemory](../memory/MemoryManager.md#releaseStorageMemory)，并记录如下 DEBUG 日志，其中包含 [maxMemory](#maxMemory) 和 [blocksMemoryUsed](#blocksMemoryUsed)：
 
 ```text
 Block [blockId] of size [size] dropped from memory (free [memory])
 ```
 
-`remove` is used when:
+以下情况会使用 `remove`：
 
-* `BlockManager` is requested to [dropFromMemory](BlockManager.md#dropFromMemory) and [removeBlockInternal](BlockManager.md#removeBlockInternal)
+* 调用 `BlockManager` 的 [dropFromMemory](BlockManager.md#dropFromMemory) 和 [removeBlockInternal](BlockManager.md#removeBlockInternal) 时
 
-## <span id="releaseUnrollMemoryForThisTask"> Releasing Unroll Memory for Task
+## <span id="releaseUnrollMemoryForThisTask"> 释放任务的展开内存 { #releasing-unroll-memory-for-task }
 
 ```scala
 releaseUnrollMemoryForThisTask(
@@ -374,27 +374,27 @@ releaseUnrollMemoryForThisTask(
   memory: Long = Long.MaxValue): Unit
 ```
 
-`releaseUnrollMemoryForThisTask` finds the task attempt ID of the current task.
+`releaseUnrollMemoryForThisTask` 查找当前任务的任务尝试 ID。
 
-`releaseUnrollMemoryForThisTask` uses the [onHeapUnrollMemoryMap](#onHeapUnrollMemoryMap) or [offHeapUnrollMemoryMap](#offHeapUnrollMemoryMap) based on the given `MemoryMode`.
+`releaseUnrollMemoryForThisTask` 根据给定的 `MemoryMode`，使用 [onHeapUnrollMemoryMap](#onHeapUnrollMemoryMap) 或 [offHeapUnrollMemoryMap](#offHeapUnrollMemoryMap)。
 
-(Only when the unroll memory map contains the task attempt ID) `releaseUnrollMemoryForThisTask` descreases the memory registered in the unroll memory map by the given memory amount and requests the [MemoryManager](#memoryManager) to [releaseUnrollMemory](../memory/MemoryManager.md#releaseUnrollMemory). In the end, `releaseUnrollMemoryForThisTask` removes the task attempt ID (entry) from the unroll memory map if the memory used is `0`.
+仅当展开内存映射中包含该任务尝试 ID 时，`releaseUnrollMemoryForThisTask` 才会从展开内存映射中为该任务尝试登记的内存用量中扣除给定的内存量，并调用 [MemoryManager](#memoryManager) 的 [releaseUnrollMemory](../memory/MemoryManager.md#releaseUnrollMemory)。最后，如果该任务尝试的展开内存用量为 `0`，`releaseUnrollMemoryForThisTask` 会从展开内存映射中移除该任务尝试 ID 对应的条目。
 
-`releaseUnrollMemoryForThisTask` is used when:
+以下情况会使用 `releaseUnrollMemoryForThisTask`：
 
-* `Task` is requested to [run](../scheduler/Task.md#run) (and is about to finish)
-* `MemoryStore` is requested to [putIterator](#putIterator)
-* `PartiallyUnrolledIterator` is requested to `releaseUnrollMemory`
-* `PartiallySerializedBlock` is requested to `discard` and `finishWritingToStream`
+* 调用 `Task` 的 [run](../scheduler/Task.md#run)，且任务即将结束时
+* 调用 `MemoryStore` 的 [putIterator](#putIterator) 时
+* 调用 `PartiallyUnrolledIterator` 的 `releaseUnrollMemory` 时
+* 调用 `PartiallySerializedBlock` 的 `discard` 和 `finishWritingToStream` 时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.storage.memory.MemoryStore` logger to see what happens inside.
+为 `org.apache.spark.storage.memory.MemoryStore` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.storage.memory.MemoryStore=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。
