@@ -1,50 +1,50 @@
-# TaskSetManager
+# TaskSetManager { #tasksetmanager }
 
-`TaskSetManager` is a [Schedulable](Schedulable.md) that manages scheduling the tasks of a [TaskSet](#taskSet).
+`TaskSetManager` 是一种 [Schedulable](Schedulable.md)，负责管理 [TaskSet](#taskSet) 中任务的调度。
 
 <figure markdown>
   ![TaskSetManager](../images/TaskSetManager-TaskSchedulerImpl-TaskSet.png)
 </figure>
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`TaskSetManager` takes the following to be created:
+创建 `TaskSetManager` 需要以下参数：
 
 * <span id="sched"> [TaskSchedulerImpl](TaskSchedulerImpl.md)
 * <span id="taskSet"> [TaskSet](TaskSet.md)
-* [Number of Task Failures](#maxTaskFailures)
+* [任务失败次数](#maxTaskFailures)
 * <span id="healthTracker"> `HealthTracker`
 * <span id="clock"> `Clock`
 
-`TaskSetManager` is created when:
+以下情况会创建 `TaskSetManager`：
 
-* `TaskSchedulerImpl` is requested to [create a TaskSetManager](TaskSchedulerImpl.md#createTaskSetManager)
+* 请求 `TaskSchedulerImpl` [创建 TaskSetManager](TaskSchedulerImpl.md#createTaskSetManager)时
 
 ---
 
-While being created, `TaskSetManager` [requests the current epoch from `MapOutputTracker`](MapOutputTracker.md#getEpoch) and sets it on all tasks in the taskset.
+创建过程中，`TaskSetManager` [从 `MapOutputTracker` 获取当前 epoch](MapOutputTracker.md#getEpoch)，并把它设置到任务集中的所有任务上。
 
 !!! note
-    `TaskSetManager` uses [TaskSchedulerImpl](#sched) to [access the current `MapOutputTracker`](TaskSchedulerImpl.md#mapOutputTracker).
+    `TaskSetManager` 通过 [TaskSchedulerImpl](#sched) [访问当前的 `MapOutputTracker`](TaskSchedulerImpl.md#mapOutputTracker)。
 
-`TaskSetManager` prints out the following DEBUG to the logs:
+`TaskSetManager` 会记录如下 DEBUG 日志：
 
 ```text
 Epoch for [taskSet]: [epoch]
 ```
 
-`TaskSetManager` [adds the tasks as pending execution](#addPendingTask) (in reverse order from the highest partition to the lowest).
+`TaskSetManager` 按分区编号从大到小的顺序，[把任务添加为待执行任务](#addPendingTask)。
 
-### Number of Task Failures { #maxTaskFailures }
+### 任务失败次数 { #maxTaskFailures }
 
-`TaskSetManager` is given `maxTaskFailures` value that is how many times a [single task can fail](#handleFailedTask) before the whole [TaskSet](#taskSet) is [aborted](#abort).
+传给 `TaskSetManager` 的 `maxTaskFailures` 表示[单个任务的失败](#handleFailedTask)次数上限。达到该上限时，就会[中止](#abort)整个 [TaskSet](#taskSet)。
 
-Master URL | Number of Task Failures
+Master URL | 任务失败次数
 -----------|------
  `local` | 1
  local-with-retries | `maxFailures`
  `local-cluster` | [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures)
- Cluster Manager | [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures)
+ 集群管理器 | [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures)
 
 ## isBarrier { #isBarrier }
 
@@ -52,14 +52,14 @@ Master URL | Number of Task Failures
 isBarrier: Boolean
 ```
 
-`isBarrier` is enabled (`true`) when this `TaskSetManager` is created for a [TaskSet](#taskSet) with [barrier tasks](Task.md#isBarrier).
+如果该 `TaskSetManager` 是为包含[屏障任务](Task.md#isBarrier)的 [TaskSet](#taskSet) 创建的，`isBarrier` 就会启用（`true`）。
 
 ---
 
-`isBarrier` is used when:
+以下情况会使用 `isBarrier`：
 
-* `TaskSchedulerImpl` is requested to [resourceOfferSingleTaskSet](TaskSchedulerImpl.md#resourceOfferSingleTaskSet), [resourceOffers](TaskSchedulerImpl.md#resourceOffers)
-* `TaskSetManager` is requested to [resourceOffer](#resourceOffer), [checkSpeculatableTasks](#checkSpeculatableTasks), [getLocalityWait](#getLocalityWait)
+* 调用 `TaskSchedulerImpl` 的 [resourceOfferSingleTaskSet](TaskSchedulerImpl.md#resourceOfferSingleTaskSet) 和 [resourceOffers](TaskSchedulerImpl.md#resourceOffers) 时
+* 调用 `TaskSetManager` 的 [resourceOffer](#resourceOffer)、[checkSpeculatableTasks](#checkSpeculatableTasks) 和 [getLocalityWait](#getLocalityWait) 时
 
 ## resourceOffer { #resourceOffer }
 
@@ -72,105 +72,105 @@ resourceOffer(
   taskResourceAssignments: Map[String, ResourceInformation] = Map.empty): (Option[TaskDescription], Boolean, Int)
 ```
 
-`resourceOffer` [determines allowed locality level](#getAllowedLocalityLevel) for the given `TaskLocality` being anything but `NO_PREF`.
+如果给定的 `TaskLocality` 不是 `NO_PREF`，`resourceOffer` 会[确定允许的本地性级别](#getAllowedLocalityLevel)。
 
-`resourceOffer` [dequeueTask](#dequeueTask) for the given `execId` and `host`, and the allowed locality level. This may or may not give a [TaskDescription](TaskDescription.md).
+`resourceOffer` 针对给定的 `execId`、`host` 和允许的本地性级别执行 [dequeueTask](#dequeueTask)，结果可能得到一个 [TaskDescription](TaskDescription.md)，也可能得不到。
 
-In the end, `resourceOffer` returns the `TaskDescription`, `hasScheduleDelayReject`, and the index of the dequeued task (if any).
-
----
-
-`resourceOffer` returns a `(None, false, -1)` tuple when this `TaskSetManager` is [isZombie](#isZombie) or the offer (by the given `host` or `execId`) should be ignored (_excluded_).
+最后，`resourceOffer` 返回 `TaskDescription`、`hasScheduleDelayReject`，以及取出的任务的索引（如果有）。
 
 ---
 
-`resourceOffer` is used when:
+如果该 `TaskSetManager` 的 [isZombie](#isZombie) 为真，或者应忽略（即 _排除_）来自给定 `host` 或 `execId` 的 offer，`resourceOffer` 就返回元组 `(None, false, -1)`。
 
-* `TaskSchedulerImpl` is requested to [resourceOfferSingleTaskSet](TaskSchedulerImpl.md#resourceOfferSingleTaskSet)
+---
 
-## Locality Wait { #getLocalityWait }
+以下情况会使用 `resourceOffer`：
+
+* 调用 `TaskSchedulerImpl` 的 [resourceOfferSingleTaskSet](TaskSchedulerImpl.md#resourceOfferSingleTaskSet) 时
+
+## 本地性等待 { #getLocalityWait }
 
 ```scala
 getLocalityWait(
   level: TaskLocality.TaskLocality): Long
 ```
 
-`getLocalityWait` is `0` for [legacyLocalityWaitReset](#legacyLocalityWaitReset) and [isBarrier](#isBarrier) flags enabled.
+如果 [legacyLocalityWaitReset](#legacyLocalityWaitReset) 和 [isBarrier](#isBarrier) 标志都已启用，`getLocalityWait` 为 `0`。
 
-`getLocalityWait` determines the value of locality wait based on the given `TaskLocality.TaskLocality`.
+`getLocalityWait` 根据给定的 `TaskLocality.TaskLocality` 确定本地性等待时长。
 
-TaskLocality | Configuration Property
+TaskLocality | 配置属性
 -------------|-----------------------
  `PROCESS_LOCAL` | [spark.locality.wait.process](../configuration-properties.md#LOCALITY_WAIT_PROCESS)
  `NODE_LOCAL` | [spark.locality.wait.node](../configuration-properties.md#LOCALITY_WAIT_NODE)
  `RACK_LOCAL` | [spark.locality.wait.rack](../configuration-properties.md#LOCALITY_WAIT_RACK)
 
-Unless the value has been determined, `getLocalityWait` defaults to `0`.
+如果没有确定该值，`getLocalityWait` 默认为 `0`。
 
 !!! note
-    `NO_PREF` and `ANY` task localities have no locality wait.
+    任务的本地性级别为 `NO_PREF` 或 `ANY` 时，无需等待。
 
 ---
 
-`getLocalityWait` is used when:
+以下情况会使用 `getLocalityWait`：
 
-* `TaskSetManager` is [created](#localityWaits) and [recomputes locality preferences](#recomputeLocality)
+* [创建](#localityWaits) `TaskSetManager` 以及它[重新计算本地性偏好](#recomputeLocality)时
 
 ## spark.driver.maxResultSize { #maxResultSize }
 
-`TaskSetManager` uses [spark.driver.maxResultSize](../configuration-properties.md#spark.driver.maxResultSize) configuration property to [check available memory for more task results](#canFetchMoreResults).
+`TaskSetManager` 使用配置属性 [spark.driver.maxResultSize](../configuration-properties.md#spark.driver.maxResultSize) [检查是否有足够内存容纳更多任务结果](#canFetchMoreResults)。
 
-## Recomputing Task Locality Preferences { #recomputeLocality }
+## 重新计算任务本地性偏好 { #recomputeLocality }
 
 ```java
 recomputeLocality(): Unit
 ```
 
-If [zombie](#isZombie), `recomputeLocality` does nothing.
+如果处于[僵尸](#isZombie)状态，`recomputeLocality` 什么也不做。
 
-`recomputeLocality` recomputes [myLocalityLevels](#myLocalityLevels), [localityWaits](#localityWaits) and [currentLocalityIndex](#currentLocalityIndex) internal registries.
+`recomputeLocality` 重新计算内部字段 [myLocalityLevels](#myLocalityLevels)、[localityWaits](#localityWaits) 和 [currentLocalityIndex](#currentLocalityIndex)。
 
-`recomputeLocality` [computes locality levels (for scheduled tasks)](#computeValidLocalityLevels) and saves the result in [myLocalityLevels](#myLocalityLevels) internal registry.
+`recomputeLocality` [为已调度的任务计算本地性级别](#computeValidLocalityLevels)，并把结果保存到内部字段 [myLocalityLevels](#myLocalityLevels) 中。
 
-`recomputeLocality` computes [localityWaits](#localityWaits) by [determining the locality wait](#getLocalityWait) for every locality level in [myLocalityLevels](#myLocalityLevels).
+`recomputeLocality` 为 [myLocalityLevels](#myLocalityLevels) 中的每个本地性级别[确定本地性等待时长](#getLocalityWait)，以此计算 [localityWaits](#localityWaits)。
 
-`recomputeLocality` computes [currentLocalityIndex](#currentLocalityIndex) by [getLocalityIndex](#getLocalityIndex) with the previous locality level. If the current locality index is higher than the previous, `recomputeLocality` recalculates [currentLocalityIndex](#currentLocalityIndex).
+`recomputeLocality` 以之前的本地性级别调用 [getLocalityIndex](#getLocalityIndex)，以此计算 [currentLocalityIndex](#currentLocalityIndex)。如果当前本地性索引大于之前的值，`recomputeLocality` 会重新计算 [currentLocalityIndex](#currentLocalityIndex)。
 
 ---
 
-`recomputeLocality` is used when:
+以下情况会使用 `recomputeLocality`：
 
-* `TaskSetManager` is notified about status change in executors (i.e., [lost](#executorLost), [decommissioned](#executorDecommission), [added](#executorAdded))
+* `TaskSetManager` 收到 executor 状态变化的通知时，即 executor [丢失](#executorLost)、[下线](#executorDecommission)或[新增](#executorAdded)
 
-## Zombie
+## 僵尸状态 { #zombie }
 
-A `TaskSetManager` is a **zombie** when all tasks in a taskset have completed successfully (regardless of the number of task attempts), or if the taskset has been [aborted](#abort).
+当任务集中的所有任务都已成功完成（无论任务尝试了多少次），或者任务集已被[中止](#abort)时，`TaskSetManager` 就处于 **僵尸** 状态。
 
-While in zombie state, a `TaskSetManager` can launch no new tasks and responds with no `TaskDescription`s to [resourceOffers](#resourceOffer).
+处于僵尸状态时，`TaskSetManager` 不能启动新任务，在响应 [resourceOffers](#resourceOffer) 时也不会返回任何 `TaskDescription`。
 
-A `TaskSetManager` remains in the zombie state until all tasks have finished running, i.e. to continue to track and account for the running tasks.
+`TaskSetManager` 会一直处于僵尸状态，直到所有任务都运行结束，以便继续跟踪和统计正在运行的任务。
 
-## Computing Locality Levels (for Scheduled Tasks) { #computeValidLocalityLevels }
+## 为已调度的任务计算本地性级别 { #computeValidLocalityLevels }
 
 ```scala
 computeValidLocalityLevels(): Array[TaskLocality.TaskLocality]
 ```
 
-`computeValidLocalityLevels` computes valid locality levels for tasks that were registered in corresponding registries per locality level.
+`computeValidLocalityLevels` 为已按本地性级别注册到相应注册表中的任务计算有效的本地性级别。
 
 !!! note
-    [TaskLocality](TaskSchedulerImpl.md) is a locality preference of a task and can be the most localized `PROCESS_LOCAL`, `NODE_LOCAL` through `NO_PREF` and `RACK_LOCAL` to `ANY`.
+    [TaskLocality](TaskSchedulerImpl.md) 是任务的本地性偏好，其取值按本地性从高到低依次为 `PROCESS_LOCAL`、`NODE_LOCAL`、`NO_PREF`、`RACK_LOCAL` 和 `ANY`。
 
-For every pending task (in [pendingTasks](#pendingTasks) registry), `computeValidLocalityLevels` requests the [TaskSchedulerImpl](#sched) for acceptable `TaskLocality`ies:
+对于注册表 [pendingTasks](#pendingTasks) 中的每个待执行任务，`computeValidLocalityLevels` 向 [TaskSchedulerImpl](#sched) 查询可接受的 `TaskLocality`：
 
-* For every executor, `computeValidLocalityLevels` requests the [TaskSchedulerImpl](#sched) to [isExecutorAlive](TaskSchedulerImpl.md#isExecutorAlive) and adds `PROCESS_LOCAL`
-* For every host, `computeValidLocalityLevels` requests the [TaskSchedulerImpl](#sched) to [hasExecutorsAliveOnHost](TaskSchedulerImpl.md#hasExecutorsAliveOnHost) and adds `NODE_LOCAL`
-* For any pending tasks with no locality preference, `computeValidLocalityLevels` adds `NO_PREF`
-* For every rack, `computeValidLocalityLevels` requests the [TaskSchedulerImpl](#sched) to [hasHostAliveOnRack](TaskSchedulerImpl.md#hasHostAliveOnRack) and adds `RACK_LOCAL`
+* 对于每个 executor，`computeValidLocalityLevels` 调用 [TaskSchedulerImpl](#sched) 的 [isExecutorAlive](TaskSchedulerImpl.md#isExecutorAlive)，并添加 `PROCESS_LOCAL`
+* 对于每个主机，`computeValidLocalityLevels` 调用 [TaskSchedulerImpl](#sched) 的 [hasExecutorsAliveOnHost](TaskSchedulerImpl.md#hasExecutorsAliveOnHost)，并添加 `NODE_LOCAL`
+* 对于没有本地性偏好的待执行任务，`computeValidLocalityLevels` 添加 `NO_PREF`
+* 对于每个机架，`computeValidLocalityLevels` 调用 [TaskSchedulerImpl](#sched) 的 [hasHostAliveOnRack](TaskSchedulerImpl.md#hasHostAliveOnRack)，并添加 `RACK_LOCAL`
 
-`computeValidLocalityLevels` always registers `ANY` task locality level.
+`computeValidLocalityLevels` 总会注册 `ANY` 任务本地性级别。
 
-In the end, `computeValidLocalityLevels` prints out the following DEBUG message to the logs:
+最后，`computeValidLocalityLevels` 会记录如下 DEBUG 日志：
 
 ```text
 Valid locality levels for [taskSet]: [comma-separated levels]
@@ -178,9 +178,9 @@ Valid locality levels for [taskSet]: [comma-separated levels]
 
 ---
 
-`computeValidLocalityLevels` is used when:
+以下情况会使用 `computeValidLocalityLevels`：
 
-* `TaskSetManager` is [created](#myLocalityLevels) and to [recomputeLocality](#recomputeLocality)
+* [创建](#myLocalityLevels) `TaskSetManager` 以及调用它的 [recomputeLocality](#recomputeLocality) 时
 
 ## executorAdded { #executorAdded }
 
@@ -188,13 +188,13 @@ Valid locality levels for [taskSet]: [comma-separated levels]
 executorAdded(): Unit
 ```
 
-`executorAdded` [recomputeLocality](#recomputeLocality).
+`executorAdded` 执行 [recomputeLocality](#recomputeLocality)。
 
 ---
 
-`executorAdded` is used when:
+以下情况会使用 `executorAdded`：
 
-* `TaskSchedulerImpl` is requested to [handle resource offers](TaskSchedulerImpl.md#resourceOffers)
+* 请求 `TaskSchedulerImpl` [处理资源 offer](TaskSchedulerImpl.md#resourceOffers)时
 
 ## prepareLaunchingTask { #prepareLaunchingTask }
 
@@ -211,24 +211,24 @@ prepareLaunchingTask(
 ```
 
 ??? note "taskResourceAssignments"
-    `taskResourceAssignments` are the resources that are passed in to [resourceOffer](#resourceOffer).
+    `taskResourceAssignments` 是传给 [resourceOffer](#resourceOffer) 的资源。
 
-`prepareLaunchingTask`...FIXME
+`prepareLaunchingTask`……FIXME
 
 ---
 
-`prepareLaunchingTask` is used when:
+以下情况会使用 `prepareLaunchingTask`：
 
-* `TaskSchedulerImpl` is requested to [resourceOffers](TaskSchedulerImpl.md#resourceOffers)
-* `TaskSetManager` is requested to [resourceOffers](#resourceOffers)
+* 调用 `TaskSchedulerImpl` 的 [resourceOffers](TaskSchedulerImpl.md#resourceOffers) 时
+* 调用 `TaskSetManager` 的 [resourceOffers](#resourceOffers) 时
 
-## Serialized Task Size Threshold { #TASK_SIZE_TO_WARN_KIB }
+## 序列化任务大小阈值 { #TASK_SIZE_TO_WARN_KIB }
 
-`TaskSetManager` object defines `TASK_SIZE_TO_WARN_KIB` value as the threshold to warn a user if any stages contain a task that has a serialized size greater than `1000` kB.
+`TaskSetManager` 对象定义了 `TASK_SIZE_TO_WARN_KIB` 值作为阈值：如果任何阶段包含序列化后大小超过 `1000` kB 的任务，就向用户发出警告。
 
 ### DAGScheduler { #TASK_SIZE_TO_WARN_KIB-DAGScheduler }
 
-`DAGScheduler` can print out the following WARN message to the logs when requested to [submitMissingTasks](DAGScheduler.md#submitMissingTasks):
+调用 `DAGScheduler` 的 [submitMissingTasks](DAGScheduler.md#submitMissingTasks) 时，它可能会记录如下 WARN 日志：
 
 ```text
 Broadcasting large task binary with size [taskBinaryBytes] [siByteSuffix]
@@ -236,18 +236,18 @@ Broadcasting large task binary with size [taskBinaryBytes] [siByteSuffix]
 
 ### TaskSetManager { #TASK_SIZE_TO_WARN_KIB-TaskSetManager }
 
-`TaskSetManager` can print out the following WARN message to the logs when requested to [prepareLaunchingTask](#prepareLaunchingTask):
+调用 `TaskSetManager` 的 [prepareLaunchingTask](#prepareLaunchingTask) 时，它可能会记录如下 WARN 日志：
 
 ```text
 Stage [stageId] contains a task of very large size ([serializedTask] KiB).
 The maximum recommended task size is 1000 KiB.
 ```
 
-## Demo
+## 演示 { #demo }
 
-Enable `DEBUG` logging level for `org.apache.spark.scheduler.TaskSchedulerImpl` (or `org.apache.spark.scheduler.cluster.YarnScheduler` for YARN) and `org.apache.spark.scheduler.TaskSetManager` and execute the following two-stage job to see their low-level innerworkings.
+为 `org.apache.spark.scheduler.TaskSchedulerImpl`（YARN 下为 `org.apache.spark.scheduler.cluster.YarnScheduler`）和 `org.apache.spark.scheduler.TaskSetManager` 启用 `DEBUG` 日志级别，然后执行下面这个包含两个阶段的作业，即可查看它们底层的内部运作。
 
-A cluster manager is recommended since it gives more task localization choices (with YARN additionally supporting rack localization).
+建议使用集群管理器，因为它能提供更多任务本地性级别供选择，YARN 还支持机架本地性。
 
 ```console
 $ ./bin/spark-shell \
@@ -291,17 +291,17 @@ INFO YarnScheduler: Removed TaskSet 1.0, whose tasks have all completed, from po
 res0: Long = 3
 ```
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.scheduler.TaskSetManager` logger to see what happens inside.
+为 `org.apache.spark.scheduler.TaskSetManager` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.scheduler.TaskSetManager=ALL
 ```
 
-Refer to [Logging](../spark-logging.md)
+参见[日志](../spark-logging.md)。
 
 <!---
 ## Review Me
