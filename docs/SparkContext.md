@@ -553,44 +553,46 @@ logger.SparkContext.level = all
 SparkContext offers the following functions:
 
 * Getting current status of a Spark application
-** <<env, SparkEnv>>
-** <<getConf, SparkConf>>
-** <<master, deployment environment (as master URL)>>
-** <<appName, application name>>
-** <<applicationAttemptId, unique identifier of execution attempt>>
-** <<deployMode, deploy mode>>
-** <<defaultParallelism, default level of parallelism>> that specifies the number of spark-rdd-partitions.md[partitions] in RDDs when they are created without specifying the number explicitly by a user.
-** <<sparkUser, Spark user>>
-** <<startTime, the time (in milliseconds) when SparkContext was created>>
-** <<uiWebUrl, URL of web UI>>
-** <<version, Spark version>>
-** <<getExecutorStorageStatus, Storage status>>
+    * SparkEnv
+    * SparkConf
+    * deployment environment (as master URL)
+    * application name
+    * unique identifier of execution attempt
+    * deploy mode
+    * default level of parallelism that specifies the number of [partitions](rdd/spark-rdd-partitions.md) in RDDs when they are created without specifying the number explicitly by a user.
+    * [Spark user](SparkContext-creating-instance-internals.md#sparkUser)
+    * the time (in milliseconds) when SparkContext was created
+    * URL of web UI
+    * Spark version
+    * Storage status
 
 * Setting Configuration
-** <<master-url, master URL>>
-** [Local Properties](#localProperties)
-** <<setJobGroup, Setting Local Properties to Group Spark Jobs>>
-** <<setting-default-log-level, Default Logging Level>>
+    * [master URL](local/index.md#master-url)
+    * [Local Properties](#localProperties)
+    * [Setting Local Properties to Group Spark Jobs](#setJobGroup)
+    * [Default Logging Level](spark-logging.md#setting-default-log-level)
 
 * Creating Distributed Entities
-** <<creating-rdds, RDDs>>
-** <<creating-accumulators, Accumulators>>
-** <<broadcast, Broadcast variables>>
+    * [RDDs](rdd/index.md#creating-rdds)
+    * Accumulators
+    * [Broadcast variables](broadcast-variables/Broadcast.md#broadcast)
 
-* Accessing services, e.g. <<statusStore, AppStatusStore>>, <<taskScheduler, TaskScheduler>>, scheduler:LiveListenerBus.md[], storage:BlockManager.md[BlockManager], scheduler:SchedulerBackend.md[SchedulerBackends], shuffle:ShuffleManager.md[ShuffleManager] and the <<cleaner, optional ContextCleaner>>.
+* Accessing services, e.g. [AppStatusStore](#statusStore), [TaskScheduler](scheduler/DAGScheduler.md#taskScheduler), [LiveListenerBus](scheduler/LiveListenerBus.md), [BlockManager](storage/BlockManager.md), [SchedulerBackends](scheduler/SchedulerBackend.md), [ShuffleManager](shuffle/ShuffleManager.md) and the [optional ContextCleaner](dynamic-allocation/ExecutorAllocationManager.md#cleaner).
 
-* <<runJob, Running jobs synchronously>>
-* <<submitJob, Submitting jobs asynchronously>>
-* <<cancelJob, Cancelling a job>>
-* <<cancelStage, Cancelling a stage>>
-* <<custom-schedulers, Assigning custom Scheduler Backend, TaskScheduler and DAGScheduler>>
-* <<closure-cleaning, Closure cleaning>>
-* <<getPersistentRDDs, Accessing persistent RDDs>>
-* <<unpersist, Unpersisting RDDs, i.e. marking RDDs as non-persistent>>
-* <<addSparkListener, Registering SparkListener>>
-* <<dynamic-allocation, Programmable Dynamic Allocation>>
+* [Running jobs synchronously](#runJob)
+* [Submitting jobs asynchronously](scheduler/DAGScheduler.md#submitJob)
+* [Cancelling a job](scheduler/DAGScheduler.md#cancelJob)
+* [Cancelling a stage](scheduler/DAGScheduler.md#cancelStage)
+* Assigning custom Scheduler Backend, TaskScheduler and DAGScheduler
+* [Closure cleaning](#closure-cleaning)
+* Accessing persistent RDDs
+* Unpersisting RDDs, i.e. marking RDDs as non-persistent
+* Registering SparkListener
+* [Programmable Dynamic Allocation](stage-level-scheduling/index.md#dynamic-allocation)
 
-TIP: Read the scaladoc of  http://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.SparkContext[org.apache.spark.SparkContext].
+!!! tip
+
+    Read the scaladoc of  [org.apache.spark.SparkContext](http://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.SparkContext).
 
 ### <span id="unpersistRDD"> Removing RDD Blocks from BlockManagerMaster
 
@@ -600,117 +602,123 @@ unpersistRDD(
   blocking: Boolean = true): Unit
 ```
 
-`unpersistRDD` requests `BlockManagerMaster` to storage:BlockManagerMaster.md#removeRdd[remove the blocks for the RDD] (given `rddId`).
+`unpersistRDD` requests `BlockManagerMaster` to [remove the blocks for the RDD](storage/BlockManagerMaster.md) (given `rddId`).
 
-NOTE: `unpersistRDD` uses `SparkEnv` core:SparkEnv.md#blockManager[to access the current `BlockManager`] that is in turn used to storage:BlockManager.md#master[access the current `BlockManagerMaster`].
+!!! note
 
-`unpersistRDD` removes `rddId` from <<persistentRdds, persistentRdds>> registry.
+    `unpersistRDD` uses `SparkEnv` [to access the current `BlockManager`](SparkEnv.md#blockManager) that is in turn used to [access the current `BlockManagerMaster`](storage/BlockManager.md#master).
 
-In the end, `unpersistRDD` posts a SparkListener.md#SparkListenerUnpersistRDD[SparkListenerUnpersistRDD] (with `rddId`) to <<listenerBus, LiveListenerBus Event Bus>>.
+`unpersistRDD` removes `rddId` from persistentRdds registry.
 
-[NOTE]
-====
-`unpersistRDD` is used when:
+In the end, `unpersistRDD` posts a [SparkListenerUnpersistRDD](SparkListener.md) (with `rddId`) to LiveListenerBus Event Bus.
 
-* `ContextCleaner` does core:ContextCleaner.md#doCleanupRDD[doCleanupRDD]
-* SparkContext <<unpersist, unpersists an RDD>> (i.e. marks an RDD as non-persistent)
-====
+!!! note
 
-== [[applicationId]] Unique Identifier of Spark Application -- `applicationId` Method
+    `unpersistRDD` is used when:
 
-CAUTION: FIXME
+    * `ContextCleaner` does [doCleanupRDD](core/ContextCleaner.md#doCleanupRDD)
+    * SparkContext unpersists an RDD (i.e. marks an RDD as non-persistent)
 
-== [[postApplicationStart]] `postApplicationStart` Internal Method
+## Unique Identifier of Spark Application -- `applicationId` Method { #applicationId }
 
-[source, scala]
-----
+!!! caution
+
+    FIXME
+
+## `postApplicationStart` Internal Method { #postApplicationStart }
+
+```scala
 postApplicationStart(): Unit
-----
+```
 
 `postApplicationStart`...FIXME
 
 `postApplicationStart` is used exclusively when `SparkContext` is created.
 
-== [[postApplicationEnd]] `postApplicationEnd` Method
+## `postApplicationEnd` Method { #postApplicationEnd }
 
-CAUTION: FIXME
+!!! caution
 
-== [[clearActiveContext]] `clearActiveContext` Method
+    FIXME
 
-CAUTION: FIXME
+## `clearActiveContext` Method { #clearActiveContext }
 
-== [[getPersistentRDDs]] Accessing persistent RDDs -- `getPersistentRDDs` Method
+!!! caution
 
-[source, scala]
-----
+    FIXME
+
+## Accessing persistent RDDs -- `getPersistentRDDs` Method { #getPersistentRDDs }
+
+```scala
 getPersistentRDDs: Map[Int, RDD[_]]
-----
+```
 
-`getPersistentRDDs` returns the collection of RDDs that have marked themselves as persistent via spark-rdd-caching.md#cache[cache].
+`getPersistentRDDs` returns the collection of RDDs that have marked themselves as persistent via [cache](rdd/spark-rdd-caching.md#cache).
 
-Internally, `getPersistentRDDs` returns <<persistentRdds, persistentRdds>> internal registry.
+Internally, `getPersistentRDDs` returns persistentRdds internal registry.
 
-== [[cancelJob]] Cancelling Job -- `cancelJob` Method
+## Cancelling Job -- `cancelJob` Method { #cancelJob }
 
-[source, scala]
-----
+```scala
 cancelJob(jobId: Int)
-----
+```
 
-`cancelJob` requests `DAGScheduler` scheduler:DAGScheduler.md#cancelJob[to cancel a Spark job].
+`cancelJob` requests `DAGScheduler` [to cancel a Spark job](scheduler/DAGScheduler.md#cancelJob).
 
-== [[cancelStage]] Cancelling Stage -- `cancelStage` Methods
+## Cancelling Stage -- `cancelStage` Methods { #cancelStage }
 
-[source, scala]
-----
+```scala
 cancelStage(stageId: Int): Unit
 cancelStage(stageId: Int, reason: String): Unit
-----
+```
 
-`cancelStage` simply requests `DAGScheduler` scheduler:DAGScheduler.md#cancelJob[to cancel a Spark stage] (with an optional `reason`).
+`cancelStage` simply requests `DAGScheduler` [to cancel a Spark stage](scheduler/DAGScheduler.md#cancelJob) (with an optional `reason`).
 
-NOTE: `cancelStage` is used when `StagesTab` spark-webui-StagesTab.md#handleKillRequest[handles a kill request] (from a user in web UI).
+!!! note
+
+    `cancelStage` is used when `StagesTab` [handles a kill request](webui/StagesTab.md) (from a user in web UI).
 
 ## <span id="dynamic-allocation"> Programmable Dynamic Allocation
 
 SparkContext offers the following methods as the developer API for [Dynamic Allocation of Executors](dynamic-allocation/index.md):
 
-* <<requestExecutors, requestExecutors>>
-* <<killExecutors, killExecutors>>
-* <<requestTotalExecutors, requestTotalExecutors>>
-* (private!) <<getExecutorIds, getExecutorIds>>
+* requestExecutors
+* [killExecutors](dynamic-allocation/ExecutorAllocationClient.md#killExecutors)
+* requestTotalExecutors
+* (private!) getExecutorIds
 
-=== [[requestExecutors]] Requesting New Executors -- `requestExecutors` Method
+### Requesting New Executors -- `requestExecutors` Method { #requestExecutors }
 
-[source, scala]
-----
+```scala
 requestExecutors(numAdditionalExecutors: Int): Boolean
-----
+```
 
-`requestExecutors` requests `numAdditionalExecutors` executors from scheduler:CoarseGrainedSchedulerBackend.md[CoarseGrainedSchedulerBackend].
+`requestExecutors` requests `numAdditionalExecutors` executors from [CoarseGrainedSchedulerBackend](scheduler/CoarseGrainedSchedulerBackend.md).
 
-=== [[killExecutors]] Requesting to Kill Executors -- `killExecutors` Method
+### Requesting to Kill Executors -- `killExecutors` Method { #killExecutors }
 
-[source, scala]
-----
+```scala
 killExecutors(executorIds: Seq[String]): Boolean
-----
+```
 
-CAUTION: FIXME
+!!! caution
 
-=== [[requestTotalExecutors]] Requesting Total Executors -- `requestTotalExecutors` Method
+    FIXME
 
-[source, scala]
-----
+### Requesting Total Executors -- `requestTotalExecutors` Method { #requestTotalExecutors }
+
+```scala
 requestTotalExecutors(
   numExecutors: Int,
   localityAwareTasks: Int,
   hostToLocalTaskCount: Map[String, Int]): Boolean
-----
+```
 
-`requestTotalExecutors` is a `private[spark]` method that scheduler:CoarseGrainedSchedulerBackend.md#requestTotalExecutors[requests the exact number of executors from a coarse-grained scheduler backend].
+`requestTotalExecutors` is a `private[spark]` method that [requests the exact number of executors from a coarse-grained scheduler backend](scheduler/CoarseGrainedSchedulerBackend.md#requestTotalExecutors).
 
-NOTE: It works for scheduler:CoarseGrainedSchedulerBackend.md[coarse-grained scheduler backends] only.
+!!! note
+
+    It works for [coarse-grained scheduler backends](scheduler/CoarseGrainedSchedulerBackend.md) only.
 
 When called for other scheduler backends you should see the following WARN message in the logs:
 
@@ -731,20 +739,20 @@ When called for other scheduler backends you should see the following WARN messa
 Requesting executors is only supported in coarse-grained mode
 ```
 
-CAUTION: FIXME Why does SparkContext implement the method for coarse-grained scheduler backends? Why doesn't SparkContext throw an exception when the method is called? Nobody seems to be using it (!)
+!!! caution
 
-=== [[getOrCreate]] Getting Existing or Creating New SparkContext -- `getOrCreate` Methods
+    FIXME Why does SparkContext implement the method for coarse-grained scheduler backends? Why doesn't SparkContext throw an exception when the method is called? Nobody seems to be using it (!)
 
-[source, scala]
-----
+### Getting Existing or Creating New SparkContext -- `getOrCreate` Methods { #getOrCreate }
+
+```scala
 getOrCreate(): SparkContext
 getOrCreate(conf: SparkConf): SparkContext
-----
+```
 
 `getOrCreate` methods allow you to get the existing SparkContext or create a new one.
 
-[source, scala]
-----
+```scala
 import org.apache.spark.SparkContext
 val sc = SparkContext.getOrCreate()
 
@@ -754,14 +762,13 @@ val conf = new SparkConf()
   .setMaster("local[*]")
   .setAppName("SparkMe App")
 val sc = SparkContext.getOrCreate(conf)
-----
+```
 
-The no-param `getOrCreate` method requires that the two mandatory Spark settings - <<master, master>> and <<appName, application name>> - are specified using spark-submit/index.md[spark-submit].
+The no-param `getOrCreate` method requires that the two mandatory Spark settings - master and application name - are specified using [spark-submit](tools/spark-submit/index.md).
 
-=== [[constructors]] Constructors
+### Constructors { #constructors }
 
-[source, scala]
-----
+```scala
 SparkContext()
 SparkContext(conf: SparkConf)
 SparkContext(master: String, appName: String, conf: SparkConf)
@@ -771,12 +778,11 @@ SparkContext(
   sparkHome: String = null,
   jars: Seq[String] = Nil,
   environment: Map[String, String] = Map())
-----
+```
 
 You can create a SparkContext instance using the four constructors.
 
-[source, scala]
-----
+```scala
 import org.apache.spark.SparkConf
 val conf = new SparkConf()
   .setMaster("local[*]")
@@ -784,7 +790,7 @@ val conf = new SparkConf()
 
 import org.apache.spark.SparkContext
 val sc = new SparkContext(conf)
-----
+```
 
 When a Spark context starts up you should see the following INFO in the logs (amongst the other messages that come from the Spark services):
 
@@ -792,47 +798,49 @@ When a Spark context starts up you should see the following INFO in the logs (am
 Running Spark version 2.0.0-SNAPSHOT
 ```
 
-NOTE: Only one SparkContext may be running in a single JVM (check out https://issues.apache.org/jira/browse/SPARK-2243[SPARK-2243 Support multiple SparkContexts in the same JVM]). Sharing access to a SparkContext in the JVM is the solution to share data within Spark (without relying on other means of data sharing using external data stores).
+!!! note
 
-== [[appName]] Application Name -- `appName` Method
+    Only one SparkContext may be running in a single JVM (check out [SPARK-2243 Support multiple SparkContexts in the same JVM](https://issues.apache.org/jira/browse/SPARK-2243)). Sharing access to a SparkContext in the JVM is the solution to share data within Spark (without relying on other means of data sharing using external data stores).
 
-[source, scala]
-----
+## Application Name -- `appName` Method { #appName }
+
+```scala
 appName: String
-----
+```
 
-`appName` gives the value of the mandatory SparkConf.md#spark.app.name[spark.app.name] setting.
+`appName` gives the value of the mandatory [spark.app.name](SparkConf.md) setting.
 
-NOTE: `appName` is used when spark-standalone.md#SparkDeploySchedulerBackend[`SparkDeploySchedulerBackend` starts], spark-webui-SparkUI.md#createLiveUI[`SparkUI` creates a web UI], when `postApplicationStart` is executed, and for Mesos and checkpointing in Spark Streaming.
+!!! note
 
-== [[applicationAttemptId]] Unique Identifier of Execution Attempt -- `applicationAttemptId` Method
+    `appName` is used when `SparkDeploySchedulerBackend` starts, [`SparkUI` creates a web UI](webui/SparkUI.md#createLiveUI), when `postApplicationStart` is executed, and for Mesos and checkpointing in Spark Streaming.
 
-[source, scala]
-----
+## Unique Identifier of Execution Attempt -- `applicationAttemptId` Method { #applicationAttemptId }
+
+```scala
 applicationAttemptId: Option[String]
-----
+```
 
 `applicationAttemptId` gives the  unique identifier of the execution attempt of a Spark application.
 
-[NOTE]
-====
-`applicationAttemptId` is used when:
+!!! note
 
-* scheduler:ShuffleMapTask.md#creating-instance[ShuffleMapTask] and scheduler:ResultTask.md#creating-instance[ResultTask] are created
+    `applicationAttemptId` is used when:
 
-* SparkContext <<postApplicationStart, announces that a Spark application has started>>
-====
+    * [ShuffleMapTask](scheduler/ShuffleMapTask.md#creating-instance) and [ResultTask](scheduler/ResultTask.md#creating-instance) are created
 
-== [[getExecutorStorageStatus]] Storage Status (of All BlockManagers) -- `getExecutorStorageStatus` Method
+    * SparkContext [announces that a Spark application has started](SparkContext-creating-instance-internals.md#postApplicationStart)
 
-[source, scala]
-----
+## Storage Status (of All BlockManagers) -- `getExecutorStorageStatus` Method { #getExecutorStorageStatus }
+
+```scala
 getExecutorStorageStatus: Array[StorageStatus]
-----
+```
 
-`getExecutorStorageStatus` storage:BlockManagerMaster.md#getStorageStatus[requests `BlockManagerMaster` for storage status] (of all storage:BlockManager.md[BlockManagers]).
+`getExecutorStorageStatus` [requests `BlockManagerMaster` for storage status](storage/BlockManagerMaster.md) (of all [BlockManagers](storage/BlockManager.md)).
 
-NOTE: `getExecutorStorageStatus` is a developer API.
+!!! note
+
+    `getExecutorStorageStatus` is a developer API.
 
 `getExecutorStorageStatus` is used when:
 
@@ -840,116 +848,128 @@ NOTE: `getExecutorStorageStatus` is a developer API.
 
 * `SparkStatusTracker` is requested for [known executors](SparkStatusTracker.md#getExecutorInfos)
 
-== [[getPoolForName]] Schedulable (Pool) by Name -- `getPoolForName` Method
+## Schedulable (Pool) by Name -- `getPoolForName` Method { #getPoolForName }
 
-[source, scala]
-----
+```scala
 getPoolForName(pool: String): Option[Schedulable]
-----
+```
 
-`getPoolForName` returns a spark-scheduler-Schedulable.md[Schedulable] by the `pool` name, if one exists.
+`getPoolForName` returns a [Schedulable](scheduler/Schedulable.md) by the `pool` name, if one exists.
 
-NOTE: `getPoolForName` is part of the Developer's API and may change in the future.
+!!! note
 
-Internally, it requests the scheduler:TaskScheduler.md#rootPool[TaskScheduler for the root pool] and spark-scheduler-Pool.md#schedulableNameToSchedulable[looks up the `Schedulable` by the `pool` name].
+    `getPoolForName` is part of the Developer's API and may change in the future.
 
-It is exclusively used to spark-webui-PoolPage.md[show pool details in web UI (for a stage)].
+Internally, it requests the [TaskScheduler for the root pool](scheduler/TaskScheduler.md#rootPool) and [looks up the `Schedulable` by the `pool` name](scheduler/Pool.md#schedulableNameToSchedulable).
 
-== [[getAllPools]] All Schedulable Pools -- `getAllPools` Method
+It is exclusively used to [show pool details in web UI (for a stage)](webui/PoolPage.md).
 
-[source, scala]
-----
+## All Schedulable Pools -- `getAllPools` Method { #getAllPools }
+
+```scala
 getAllPools: Seq[Schedulable]
-----
+```
 
-`getAllPools` collects the spark-scheduler-Pool.md[Pools] in scheduler:TaskScheduler.md#contract[TaskScheduler.rootPool].
+`getAllPools` collects the [Pools](scheduler/Pool.md) in [TaskScheduler.rootPool](scheduler/TaskScheduler.md#contract).
 
-NOTE: `TaskScheduler.rootPool` is part of the scheduler:TaskScheduler.md#contract[TaskScheduler Contract].
+!!! note
 
-NOTE: `getAllPools` is part of the Developer's API.
+    `TaskScheduler.rootPool` is part of the [TaskScheduler Contract](scheduler/TaskScheduler.md#contract).
 
-CAUTION: FIXME Where is the method used?
+!!! note
 
-NOTE: `getAllPools` is used to calculate pool names for spark-webui-AllStagesPage.md#pool-names[Stages tab in web UI] with FAIR scheduling mode used.
+    `getAllPools` is part of the Developer's API.
 
-== [[defaultParallelism]] Default Level of Parallelism
+!!! caution
 
-[source, scala]
-----
+    FIXME Where is the method used?
+
+!!! note
+
+    `getAllPools` is used to calculate pool names for [Stages tab in web UI](webui/AllStagesPage.md) with FAIR scheduling mode used.
+
+## Default Level of Parallelism { #defaultParallelism }
+
+```scala
 defaultParallelism: Int
-----
+```
 
-`defaultParallelism` requests <<taskScheduler, TaskScheduler>> for the scheduler:TaskScheduler.md#defaultParallelism[default level of parallelism].
+`defaultParallelism` requests [TaskScheduler](scheduler/DAGScheduler.md#taskScheduler) for the [default level of parallelism](scheduler/TaskScheduler.md#defaultParallelism).
 
-NOTE: *Default level of parallelism* specifies the number of spark-rdd-partitions.md[partitions] in RDDs when created without specifying them explicitly by a user.
+!!! note
 
-[NOTE]
-====
-`defaultParallelism` is used in <<parallelize, SparkContext.parallelize>>, `SparkContext.range` and <<makeRDD, SparkContext.makeRDD>> (as well as Spark Streaming's `DStream.countByValue` and `DStream.countByValueAndWindow` et al.).
+    *Default level of parallelism* specifies the number of [partitions](rdd/spark-rdd-partitions.md) in RDDs when created without specifying them explicitly by a user.
 
-`defaultParallelism` is also used to instantiate rdd:HashPartitioner.md[HashPartitioner] and for the minimum number of partitions in rdd:HadoopRDD.md[HadoopRDDs].
-====
+!!! note
 
-== [[taskScheduler]] Current Spark Scheduler (aka TaskScheduler) -- `taskScheduler` Property
+    `defaultParallelism` is used in [SparkContext.parallelize](rdd/index.md#parallelize), `SparkContext.range` and [SparkContext.makeRDD](rdd/index.md#makeRDD) (as well as Spark Streaming's `DStream.countByValue` and `DStream.countByValueAndWindow` et al.).
 
-[source, scala]
-----
+    `defaultParallelism` is also used to instantiate [HashPartitioner](rdd/HashPartitioner.md) and for the minimum number of partitions in [HadoopRDDs](rdd/HadoopRDD.md).
+
+## Current Spark Scheduler (aka TaskScheduler) -- `taskScheduler` Property { #taskScheduler }
+
+```scala
 taskScheduler: TaskScheduler
 taskScheduler_=(ts: TaskScheduler): Unit
-----
+```
 
-`taskScheduler` manages (i.e. reads or writes) <<_taskScheduler, _taskScheduler>> internal property.
+`taskScheduler` manages (i.e. reads or writes) _taskScheduler internal property.
 
-== [[version]] Getting Spark Version -- `version` Property
+## Getting Spark Version -- `version` Property { #version }
 
-[source, scala]
-----
+```scala
 version: String
-----
+```
 
 `version` returns the Spark version this SparkContext uses.
 
-== [[makeRDD]] `makeRDD` Method
+## `makeRDD` Method { #makeRDD }
 
-CAUTION: FIXME
+!!! caution
 
-== [[submitJob]] Submitting Jobs Asynchronously -- `submitJob` Method
+    FIXME
 
-[source, scala]
-----
+## Submitting Jobs Asynchronously -- `submitJob` Method { #submitJob }
+
+```scala
 submitJob[T, U, R](
   rdd: RDD[T],
   processPartition: Iterator[T] => U,
   partitions: Seq[Int],
   resultHandler: (Int, U) => Unit,
   resultFunc: => R): SimpleFutureAction[R]
-----
+```
 
-`submitJob` submits a job in an asynchronous, non-blocking way to scheduler:DAGScheduler.md#submitJob[DAGScheduler].
+`submitJob` submits a job in an asynchronous, non-blocking way to [DAGScheduler](scheduler/DAGScheduler.md#submitJob).
 
-It cleans the `processPartition` input function argument and returns an instance of spark-rdd-actions.md#FutureAction[SimpleFutureAction] that holds the [JobWaiter](scheduler/JobWaiter.md) instance.
+It cleans the `processPartition` input function argument and returns an instance of [SimpleFutureAction](rdd/spark-rdd-actions.md) that holds the [JobWaiter](scheduler/JobWaiter.md) instance.
 
-CAUTION: FIXME What are `resultFunc`?
+!!! caution
+
+    FIXME What are `resultFunc`?
 
 It is used in:
 
-* spark-rdd-actions.md#AsyncRDDActions[AsyncRDDActions] methods
-* spark-streaming/spark-streaming.md[Spark Streaming] for spark-streaming/spark-streaming-receivertracker.md#ReceiverTrackerEndpoint-startReceiver[ReceiverTrackerEndpoint.startReceiver]
+* [AsyncRDDActions](rdd/spark-rdd-actions.md#AsyncRDDActions) methods
+* Spark Streaming for ReceiverTrackerEndpoint.startReceiver
 
-== [[spark-configuration]] Spark Configuration
+## Spark Configuration { #spark-configuration }
 
-CAUTION: FIXME
+!!! caution
 
-== [[sparkcontext-and-rdd]] SparkContext and RDDs
+    FIXME
 
-You use a Spark context to create RDDs (see <<creating-rdds, Creating RDD>>).
+## SparkContext and RDDs { #sparkcontext-and-rdd }
+
+You use a Spark context to create RDDs (see [Creating RDD](rdd/index.md#creating-rdds)).
 
 When an RDD is created, it belongs to and is completely owned by the Spark context it originated from. RDDs can't by design be shared between SparkContexts.
 
-.A Spark context creates a living space for RDDs.
-image::diagrams/sparkcontext-rdds.png)
+**A Spark context creates a living space for RDDs.**
 
-== [[creating-rdds]][[parallelize]] Creating RDD -- `parallelize` Method
+![](images/diagrams/sparkcontext-rdds.png)
+
+## <span id="parallelize"></span>Creating RDD -- `parallelize` Method { #creating-rdds }
 
 SparkContext allows you to create many different RDDs from input sources like:
 
@@ -957,52 +977,55 @@ SparkContext allows you to create many different RDDs from input sources like:
 * local or remote filesystems, i.e. `sc.textFile("README.md")`
 * Any Hadoop `InputSource` using `sc.newAPIHadoopFile`
 
-Read rdd:index.md#creating-rdds[Creating RDDs] in rdd:index.md[RDD - Resilient Distributed Dataset].
+Read [Creating RDDs](rdd/index.md#creating-rdds) in [RDD - Resilient Distributed Dataset](rdd/index.md).
 
-== [[unpersist]] Unpersisting RDD (Marking RDD as Non-Persistent) -- `unpersist` Method
+## Unpersisting RDD (Marking RDD as Non-Persistent) -- `unpersist` Method { #unpersist }
 
-CAUTION: FIXME
+!!! caution
 
-`unpersist` removes an RDD from the master's storage:BlockManager.md[Block Manager] (calls `removeRdd(rddId: Int, blocking: Boolean)`) and the internal <<persistentRdds, persistentRdds>> mapping.
+    FIXME
 
-It finally posts SparkListener.md#SparkListenerUnpersistRDD[SparkListenerUnpersistRDD] message to `listenerBus`.
+`unpersist` removes an RDD from the master's [Block Manager](storage/BlockManager.md) (calls `removeRdd(rddId: Int, blocking: Boolean)`) and the internal persistentRdds mapping.
 
-== [[setCheckpointDir]] Setting Checkpoint Directory -- `setCheckpointDir` Method
+It finally posts [SparkListenerUnpersistRDD](SparkListener.md) message to `listenerBus`.
 
-[source, scala]
-----
+## Setting Checkpoint Directory -- `setCheckpointDir` Method { #setCheckpointDir }
+
+```scala
 setCheckpointDir(directory: String)
-----
+```
 
 `setCheckpointDir` method is used to set up the checkpoint directory...FIXME
 
-CAUTION: FIXME
+!!! caution
 
-== [[register]] Registering Accumulator -- `register` Methods
+    FIXME
 
-[source, scala]
-----
+## Registering Accumulator -- `register` Methods { #register }
+
+```scala
 register(acc: AccumulatorV2[_, _]): Unit
 register(acc: AccumulatorV2[_, _], name: String): Unit
-----
+```
 
 `register` registers the `acc` [accumulator](accumulators/index.md). You can optionally give an accumulator a `name`.
 
-TIP: You can create built-in accumulators for longs, doubles, and collection types using <<creating-accumulators, specialized methods>>.
+!!! tip
+
+    You can create built-in accumulators for longs, doubles, and collection types using specialized methods.
 
 Internally, `register` [registers `acc` accumulator](accumulators/index.md#register) (with the current SparkContext).
 
-== [[creating-accumulators]][[longAccumulator]][[doubleAccumulator]][[collectionAccumulator]] Creating Built-In Accumulators
+## <span id="longAccumulator"></span><span id="doubleAccumulator"></span><span id="collectionAccumulator"></span>Creating Built-In Accumulators { #creating-accumulators }
 
-[source, scala]
-----
+```scala
 longAccumulator: LongAccumulator
 longAccumulator(name: String): LongAccumulator
 doubleAccumulator: DoubleAccumulator
 doubleAccumulator(name: String): DoubleAccumulator
 collectionAccumulator[T]: CollectionAccumulator[T]
 collectionAccumulator[T](name: String): CollectionAccumulator[T]
-----
+```
 
 You can use `longAccumulator`, `doubleAccumulator` or `collectionAccumulator` to create and register [accumulators](accumulators/index.md) for simple and collection values.
 
@@ -1028,22 +1051,21 @@ scala> counter.value
 res3: Long = 45
 ```
 
-The `name` input parameter allows you to give a name to an accumulator and have it displayed in spark-webui-StagePage.md#accumulators[Spark UI] (under Stages tab for a given stage).
+The `name` input parameter allows you to give a name to an accumulator and have it displayed in [Spark UI](webui/StagePage.md#accumulators) (under Stages tab for a given stage).
 
 ![Accumulators in the Spark UI](images/webui/spark-webui-accumulators.png)
 
 !!! tip
     You can register custom accumulators using [register](#register) methods.
 
-== [[broadcast]] Creating Broadcast Variable -- broadcast Method
+## Creating Broadcast Variable -- broadcast Method { #broadcast }
 
-[source, scala]
-----
+```scala
 broadcast[T](
   value: T): Broadcast[T]
-----
+```
 
-broadcast method creates a Broadcast.md[]. It is a shared memory with `value` (as broadcast blocks) on the driver and later on all Spark executors.
+broadcast method creates a [Broadcast](broadcast-variables/Broadcast.md). It is a shared memory with `value` (as broadcast blocks) on the driver and later on all Spark executors.
 
 ```text
 val sc: SparkContext = ???
@@ -1057,7 +1079,9 @@ Spark transfers the value to Spark executors _once_, and tasks can share it with
 
 Internally, broadcast requests `BroadcastManager` for a [new broadcast variable](broadcast-variables/BroadcastManager.md#newBroadcast).
 
-NOTE: The current `BroadcastManager` is available using core:SparkEnv.md#broadcastManager[`SparkEnv.broadcastManager`] attribute and is always [BroadcastManager](broadcast-variables/BroadcastManager.md) (with few internal configuration changes to reflect where it runs, i.e. inside the driver or executors).
+!!! note
+
+    The current `BroadcastManager` is available using [`SparkEnv.broadcastManager`](SparkEnv.md#broadcastManager) attribute and is always [BroadcastManager](broadcast-variables/BroadcastManager.md) (with few internal configuration changes to reflect where it runs, i.e. inside the driver or executors).
 
 You should see the following INFO message in the logs:
 
@@ -1065,26 +1089,25 @@ You should see the following INFO message in the logs:
 Created broadcast [id] from [callSite]
 ```
 
-If `ContextCleaner` is defined, the core:ContextCleaner.md#[new broadcast variable is registered for cleanup].
+If `ContextCleaner` is defined, the [new broadcast variable is registered for cleanup](core/ContextCleaner.md).
 
-[NOTE]
-====
-Spark does not support broadcasting RDDs.
+!!! note
 
-```
-scala> sc.broadcast(sc.range(0, 10))
-java.lang.IllegalArgumentException: requirement failed: Can not directly broadcast RDDs; instead, call collect() and broadcast the result.
-  at scala.Predef$.require(Predef.scala:224)
-  at org.apache.spark.SparkContext.broadcast(SparkContext.scala:1392)
-  ... 48 elided
-```
-====
+    Spark does not support broadcasting RDDs.
+
+    ```
+    scala> sc.broadcast(sc.range(0, 10))
+    java.lang.IllegalArgumentException: requirement failed: Can not directly broadcast RDDs; instead, call collect() and broadcast the result.
+      at scala.Predef$.require(Predef.scala:224)
+      at org.apache.spark.SparkContext.broadcast(SparkContext.scala:1392)
+      ... 48 elided
+    ```
 
 Once created, the broadcast variable (and other blocks) are displayed per executor and the driver in web UI.
 
 ![Broadcast Variables In web UI's Executors Tab](images/spark-broadcast-webui-executors-rdd-blocks.png)
 
-== [[jars]] Distribute JARs to workers
+## Distribute JARs to workers { #jars }
 
 The jar you specify with `SparkContext.addJar` will be copied to all the worker nodes.
 
@@ -1095,21 +1118,23 @@ scala> sc.addJar("build.sbt")
 15/11/11 21:54:54 Added JAR build.sbt at http://192.168.1.4:49427/jars/build.sbt with timestamp 1447275294457
 ```
 
-CAUTION: FIXME Why is HttpFileServer used for addJar?
+!!! caution
 
-=== SparkContext as Application-Wide Counter
+    FIXME Why is HttpFileServer used for addJar?
+
+### SparkContext as Application-Wide Counter
 
 SparkContext keeps track of:
 
-[[nextShuffleId]]
-* shuffle ids using `nextShuffleId` internal counter for scheduler:ShuffleMapStage.md[registering shuffle dependencies] to shuffle:ShuffleManager.md[Shuffle Service].
+<span id="nextShuffleId"></span>
 
-== [[stop]][[stopping]] Stopping SparkContext -- `stop` Method
+* shuffle ids using `nextShuffleId` internal counter for [registering shuffle dependencies](scheduler/ShuffleMapStage.md) to [Shuffle Service](shuffle/ShuffleManager.md).
 
-[source, scala]
-----
+## <span id="stopping"></span>Stopping SparkContext -- `stop` Method { #stop }
+
+```scala
 stop(): Unit
-----
+```
 
 `stop` stops the SparkContext.
 
@@ -1122,20 +1147,20 @@ SparkContext already stopped.
 `stop` then does the following:
 
 1. Removes `_shutdownHookRef` from `ShutdownHookManager`
-2. <<postApplicationEnd, Posts a `SparkListenerApplicationEnd`>> (to <<listenerBus, LiveListenerBus Event Bus>>)
-3. spark-webui-SparkUI.md#stop[Stops web UI]
+2. Posts a `SparkListenerApplicationEnd` (to LiveListenerBus Event Bus)
+3. [Stops web UI](webui/SparkUI.md#stop)
 4. [Requests `MetricSystem` to report metrics](metrics/MetricsSystem.md#report) (from all registered sinks)
-5. core:ContextCleaner.md#stop[Stops `ContextCleaner`]
+5. [Stops `ContextCleaner`](core/ContextCleaner.md#stop)
 6. [Requests `ExecutorAllocationManager` to stop](dynamic-allocation/ExecutorAllocationManager.md#stop)
-7. If `LiveListenerBus` was started, scheduler:LiveListenerBus.md#stop[requests `LiveListenerBus` to stop]
-8. Requests spark-history-server:EventLoggingListener.md#stop[`EventLoggingListener` to stop]
-9. Requests scheduler:DAGScheduler.md#stop[`DAGScheduler` to stop]
-10. Requests rpc:index.md#stop[RpcEnv to stop `HeartbeatReceiver` endpoint]
+7. If `LiveListenerBus` was started, [requests `LiveListenerBus` to stop](scheduler/LiveListenerBus.md#stop)
+8. Requests [`EventLoggingListener` to stop](history-server/EventLoggingListener.md#stop)
+9. Requests [`DAGScheduler` to stop](scheduler/DAGScheduler.md#stop)
+10. Requests [RpcEnv to stop `HeartbeatReceiver` endpoint](rpc/index.md)
 11. Requests [`ConsoleProgressBar` to stop](ConsoleProgressBar.md#stop)
 12. Clears the reference to `TaskScheduler`, i.e. `_taskScheduler` is `null`
-13. Requests core:SparkEnv.md#stop[`SparkEnv` to stop] and clears `SparkEnv`
-14. Clears yarn/spark-yarn-client.md#SPARK_YARN_MODE[`SPARK_YARN_MODE` flag]
-15. <<clearActiveContext, Clears an active SparkContext>>
+13. Requests [`SparkEnv` to stop](SparkEnv.md) and clears `SparkEnv`
+14. Clears `SPARK_YARN_MODE` flag
+15. Clears an active SparkContext
 
 Ultimately, you should see the following INFO message in the logs:
 
@@ -1155,47 +1180,47 @@ addSparkListener(
 !!! note
     Custom listeners can also be registered declaratively using [spark.extraListeners](configuration-properties.md#spark.extraListeners) configuration property.
 
-== [[custom-schedulers]] Custom SchedulerBackend, TaskScheduler and DAGScheduler
+## Custom SchedulerBackend, TaskScheduler and DAGScheduler { #custom-schedulers }
 
 By default, SparkContext uses (`private[spark]` class) `org.apache.spark.scheduler.DAGScheduler`, but you can develop your own custom DAGScheduler implementation, and use (`private[spark]`) `SparkContext.dagScheduler_=(ds: DAGScheduler)` method to assign yours.
 
 It is also applicable to `SchedulerBackend` and `TaskScheduler` using `schedulerBackend_=(sb: SchedulerBackend)` and `taskScheduler_=(ts: TaskScheduler)` methods, respectively.
 
-CAUTION: FIXME Make it an advanced exercise.
+!!! caution
 
-== [[events]] Events
+    FIXME Make it an advanced exercise.
 
-When a Spark context starts, it triggers SparkListener.md#SparkListenerEnvironmentUpdate[SparkListenerEnvironmentUpdate] and SparkListener.md#SparkListenerApplicationStart[SparkListenerApplicationStart] messages.
+## Events { #events }
 
-Refer to the section <<creating-instance, SparkContext's initialization>>.
+When a Spark context starts, it triggers [SparkListenerEnvironmentUpdate](SparkListener.md) and [SparkListenerApplicationStart](SparkListener.md) messages.
 
-== [[setLogLevel]][[setting-default-log-level]] Setting Default Logging Level -- `setLogLevel` Method
+Refer to the section [SparkContext's initialization](#creating-instance).
 
-[source, scala]
-----
+## <span id="setting-default-log-level"></span>Setting Default Logging Level -- `setLogLevel` Method { #setLogLevel }
+
+```scala
 setLogLevel(logLevel: String)
-----
+```
 
-`setLogLevel` allows you to set the root logging level in a Spark application, e.g. spark-shell.md[Spark shell].
+`setLogLevel` allows you to set the root logging level in a Spark application, e.g. [Spark shell](tools/spark-shell.md).
 
-Internally, `setLogLevel` calls ++http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/Level.html#toLevel(java.lang.String)++[org.apache.log4j.Level.toLevel(logLevel)] that it then uses to set using ++http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/LogManager.html#getRootLogger()++[org.apache.log4j.LogManager.getRootLogger().setLevel(level)].
+Internally, `setLogLevel` calls [org.apache.log4j.Level.toLevel(logLevel)](http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/Level.html#toLevel(java.lang.String)) that it then uses to set using [org.apache.log4j.LogManager.getRootLogger().setLevel(level)](http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/LogManager.html#getRootLogger()).
 
-[TIP]
-====
-You can directly set the logging level using ++http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/LogManager.html#getLogger()++[org.apache.log4j.LogManager.getLogger()].
+!!! tip
 
-[source, scala]
-----
-LogManager.getLogger("org").setLevel(Level.OFF)
-----
+    You can directly set the logging level using [org.apache.log4j.LogManager.getLogger()](http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/LogManager.html#getLogger()).
 
-====
+    ```scala
+    LogManager.getLogger("org").setLevel(Level.OFF)
+    ```
 
-== [[hadoopConfiguration]] Hadoop Configuration
+## Hadoop Configuration { #hadoopConfiguration }
 
-While a <<creating-instance, SparkContext is being created>>, so is a Hadoop configuration (as an instance of https://hadoop.apache.org/docs/current/api/org/apache/hadoop/conf/Configuration.html[org.apache.hadoop.conf.Configuration] that is available as `_hadoopConfiguration`).
+While a [SparkContext is being created](#creating-instance), so is a Hadoop configuration (as an instance of [org.apache.hadoop.conf.Configuration](https://hadoop.apache.org/docs/current/api/org/apache/hadoop/conf/Configuration.html) that is available as `_hadoopConfiguration`).
 
-NOTE: spark-SparkHadoopUtil.md#newConfiguration[SparkHadoopUtil.get.newConfiguration] is used.
+!!! note
+
+    SparkHadoopUtil.get.newConfiguration is used.
 
 If a SparkConf is provided it is used to build the configuration as described. Otherwise, the default `Configuration` object is returned.
 
@@ -1208,76 +1233,79 @@ Every `spark.hadoop.` setting becomes a setting of the configuration with the pr
 
 The value of `spark.buffer.size` (default: `65536`) is used as the value of `io.file.buffer.size`.
 
-== [[listenerBus]] `listenerBus` -- `LiveListenerBus` Event Bus
+## `listenerBus` -- `LiveListenerBus` Event Bus { #listenerBus }
 
-`listenerBus` is a scheduler:LiveListenerBus.md[] object that acts as a mechanism to announce events to other services on the spark-driver.md[driver].
+`listenerBus` is a [LiveListenerBus](scheduler/LiveListenerBus.md) object that acts as a mechanism to announce events to other services on the [driver](driver.md).
 
 `LiveListenerBus` is created and started when `SparkContext` is created and, since it is a single-JVM event bus, is exclusively used on the driver.
 
-== [[startTime]] Time when SparkContext was Created -- `startTime` Property
+## Time when SparkContext was Created -- `startTime` Property { #startTime }
 
-[source, scala]
-----
+```scala
 startTime: Long
-----
+```
 
-`startTime` is the time in milliseconds when <<creating-instance, SparkContext was created>>.
+`startTime` is the time in milliseconds when [SparkContext was created](#creating-instance).
 
-[source, scala]
-----
+```scala
 scala> sc.startTime
 res0: Long = 1464425605653
-----
+```
 
-== [[cancelJobGroup]] Cancelling Job Group -- `cancelJobGroup` Method
+## Cancelling Job Group -- `cancelJobGroup` Method { #cancelJobGroup }
 
-[source, scala]
-----
+```scala
 cancelJobGroup(groupId: String)
-----
+```
 
-`cancelJobGroup` requests `DAGScheduler` scheduler:DAGScheduler.md#cancelJobGroup[to cancel a group of active Spark jobs].
+`cancelJobGroup` requests `DAGScheduler` [to cancel a group of active Spark jobs](scheduler/DAGScheduler.md#cancelJobGroup).
 
-NOTE: `cancelJobGroup` is used exclusively when `SparkExecuteStatementOperation` does `cancel`.
+!!! note
 
-== [[cancelAllJobs]] Cancelling All Running and Scheduled Jobs -- `cancelAllJobs` Method
+    `cancelJobGroup` is used exclusively when `SparkExecuteStatementOperation` does `cancel`.
 
-CAUTION: FIXME
+## Cancelling All Running and Scheduled Jobs -- `cancelAllJobs` Method { #cancelAllJobs }
 
-NOTE: `cancelAllJobs` is used when spark-shell.md[spark-shell] is terminated (e.g. using Ctrl+C, so it can in turn terminate all active Spark jobs) or `SparkSQLCLIDriver` is terminated.
+!!! caution
 
-== [[cleaner]] ContextCleaner
+    FIXME
 
-[source, scala]
-----
+!!! note
+
+    `cancelAllJobs` is used when [spark-shell](tools/spark-shell.md) is terminated (e.g. using Ctrl+C, so it can in turn terminate all active Spark jobs) or `SparkSQLCLIDriver` is terminated.
+
+## ContextCleaner { #cleaner }
+
+```scala
 cleaner: Option[ContextCleaner]
-----
+```
 
-SparkContext may have a core:ContextCleaner.md[ContextCleaner] defined.
+SparkContext may have a [ContextCleaner](core/ContextCleaner.md) defined.
 
-`ContextCleaner` is created when `SparkContext` is created with configuration-properties.md#spark.cleaner.referenceTracking[spark.cleaner.referenceTracking] configuration property enabled.
+`ContextCleaner` is created when `SparkContext` is created with [spark.cleaner.referenceTracking](configuration-properties.md#spark.cleaner.referenceTracking) configuration property enabled.
 
-== [[persistRDD]] Registering RDD in persistentRdds Internal Registry -- `persistRDD` Internal Method
+## Registering RDD in persistentRdds Internal Registry -- `persistRDD` Internal Method { #persistRDD }
 
-[source, scala]
-----
+```scala
 persistRDD(rdd: RDD[_]): Unit
-----
+```
 
-`persistRDD` registers `rdd` in <<persistentRdds, persistentRdds>> internal registry.
+`persistRDD` registers `rdd` in persistentRdds internal registry.
 
-NOTE: `persistRDD` is used exclusively when `RDD` is rdd:index.md#persist-internal[persisted or locally checkpointed].
+!!! note
 
-== [[getRDDStorageInfo]] Getting Storage Status of Cached RDDs (as RDDInfos) -- `getRDDStorageInfo` Methods
+    `persistRDD` is used exclusively when `RDD` is [persisted or locally checkpointed](rdd/index.md).
 
-[source, scala]
-----
+## Getting Storage Status of Cached RDDs (as RDDInfos) -- `getRDDStorageInfo` Methods { #getRDDStorageInfo }
+
+```scala
 getRDDStorageInfo: Array[RDDInfo] // <1>
 getRDDStorageInfo(filter: RDD[_] => Boolean): Array[RDDInfo]  // <2>
-----
-<1> Part of Spark's Developer API that uses <2> filtering no RDDs
+```
 
-`getRDDStorageInfo` takes all the RDDs (from <<persistentRdds, persistentRdds>> registry) that match `filter` and creates a collection of storage:RDDInfo.md[RDDInfo] instances.
+1. Part of Spark's Developer API that uses <2> filtering no RDDs
+
+`getRDDStorageInfo` takes all the RDDs (from persistentRdds registry) that match `filter` and creates a collection of [RDDInfo](storage/RDDInfo.md) instances.
 
 `getRDDStorageInfo`...FIXME
 
@@ -1287,73 +1315,97 @@ In the end, `getRDDStorageInfo` gives only the RDD that are cached (i.e. the sum
 
 * `RDD` is requested for [RDD lineage graph](rdd/lineage.md#toDebugString)
 
-== [[statusStore]] Accessing AppStatusStore
+## Accessing AppStatusStore { #statusStore }
 
-[source, scala]
-----
+```scala
 statusStore: AppStatusStore
-----
+```
 
-statusStore gives the current core:AppStatusStore.md[].
+statusStore gives the current [AppStatusStore](status/AppStatusStore.md).
 
 statusStore is used when:
 
-* SparkContext is requested to <<getRDDStorageInfo, getRDDStorageInfo>>
+* SparkContext is requested to [getRDDStorageInfo](#getRDDStorageInfo)
 
 * `ConsoleProgressBar` is requested to [refresh](ConsoleProgressBar.md#refresh)
 
 * SharedState (Spark SQL) is requested for a SQLAppStatusStore
 
-== [[uiWebUrl]] Requesting URL of web UI -- `uiWebUrl` Method
+## Requesting URL of web UI -- `uiWebUrl` Method { #uiWebUrl }
 
-[source, scala]
-----
+```scala
 uiWebUrl: Option[String]
-----
+```
 
 `uiWebUrl` requests the `SparkUI` for [webUrl](webui/WebUI.md#webUrl).
 
-== [[environment-variables]] Environment Variables
+## Environment Variables { #environment-variables }
 
-.Environment Variables
-[cols="1,1,2",options="header",width="100%"]
-|===
-| Environment Variable
-| Default Value
-| Description
+**Environment Variables**
 
-| [[SPARK_EXECUTOR_MEMORY]] `SPARK_EXECUTOR_MEMORY`
-| `1024`
-| Amount of memory to allocate for a Spark executor in  MB.
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">Environment Variable</th>
+<th markdown="span">Default Value</th>
+<th markdown="span">Description</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-See executor:Executor.md#memory[Executor Memory].
+<span id="SPARK_EXECUTOR_MEMORY"></span> `SPARK_EXECUTOR_MEMORY`
 
-| [[SPARK_USER]] `SPARK_USER`
-|
-| The user who is running SparkContext. Available later as <<sparkUser, sparkUser>>.
-|===
+</td>
+<td markdown="block">
 
-== [[addJar-internals]] `addJar` Method
+`1024`
 
-[source, scala]
-----
+</td>
+<td markdown="block">
+
+Amount of memory to allocate for a Spark executor in  MB.
+
+See [Executor Memory](executor/Executor.md).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="SPARK_USER"></span> `SPARK_USER`
+
+</td>
+<td markdown="block">
+
+</td>
+<td markdown="block">
+
+The user who is running SparkContext. Available later as [sparkUser](SparkContext-creating-instance-internals.md#sparkUser).
+
+</td>
+</tr>
+</table>
+
+## `addJar` Method { #addJar-internals }
+
+```scala
 addJar(path: String): Unit
-----
+```
 
 `addJar`...FIXME
 
-NOTE: `addJar` is used when...FIXME
+!!! note
 
-== [[runApproximateJob]] Running Approximate Job
+    `addJar` is used when...FIXME
 
-[source, scala]
-----
+## Running Approximate Job { #runApproximateJob }
+
+```scala
 runApproximateJob[T, U, R](
   rdd: RDD[T],
   func: (TaskContext, Iterator[T]) => U,
   evaluator: ApproximateEvaluator[U, R],
   timeout: Long): PartialResult[R]
-----
+```
 
 runApproximateJob...FIXME
 
@@ -1363,53 +1415,50 @@ runApproximateJob is used when:
 
 * RDD is requested to countApprox and countByValueApprox
 
-== [[killTaskAttempt]] Killing Task
+## Killing Task { #killTaskAttempt }
 
-[source, scala]
-----
+```scala
 killTaskAttempt(
   taskId: Long,
   interruptThread: Boolean = true,
   reason: String = "killed via SparkContext.killTaskAttempt"): Boolean
-----
+```
 
-killTaskAttempt requests the <<dagScheduler, DAGScheduler>> to scheduler:DAGScheduler.md#killTaskAttempt[kill a task].
+killTaskAttempt requests the [DAGScheduler](#dagScheduler) to [kill a task](scheduler/DAGScheduler.md#killTaskAttempt).
 
-== [[checkpointFile]] checkpointFile Internal Method
+## checkpointFile Internal Method { #checkpointFile }
 
-[source, scala]
-----
+```scala
 checkpointFile[T: ClassTag](
   path: String): RDD[T]
-----
+```
 
 checkpointFile...FIXME
 
-== [[logging]] Logging
+## Logging { #logging }
 
 Enable `ALL` logging level for `org.apache.spark.SparkContext` logger to see what happens inside.
 
 Add the following line to `conf/log4j.properties`:
 
-[source,plaintext]
-----
+```text
 log4j.logger.org.apache.spark.SparkContext=ALL
-----
+```
 
-Refer to spark-logging.md[Logging].
+Refer to [Logging](spark-logging.md).
 
-== [[internal-properties]] Internal Properties
+## Internal Properties { #internal-properties }
 
-=== [[persistentRdds]] persistentRdds Lookup Table
+### persistentRdds Lookup Table { #persistentRdds }
 
 Lookup table of persistent/cached RDDs per their ids.
 
 Used when SparkContext is requested to:
 
-* <<persistRDD, persistRDD>>
-* <<getRDDStorageInfo, getRDDStorageInfo>>
-* <<getPersistentRDDs, getPersistentRDDs>>
-* <<unpersistRDD, unpersistRDD>>
+* persistRDD
+* [getRDDStorageInfo](#getRDDStorageInfo)
+* getPersistentRDDs
+* unpersistRDD
 
 ## <span id="createSparkEnv"> Creating SparkEnv for Driver
 

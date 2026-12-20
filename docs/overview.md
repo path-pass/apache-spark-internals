@@ -27,13 +27,15 @@ Spark 既可以在本地运行，也可以在集群中、本地机房或云端�
 
 Apache Spark 的 [Structured Streaming](https://jaceklaskowski.gitbooks.io/spark-structured-streaming/) 和 [SQL](https://jaceklaskowski.gitbooks.io/mastering-spark-sql/) 编程模型，加上 MLlib 和 GraphX，让开发者和数据科学家更容易构建利用机器学习和图分析的应用程序。
 
-从高层来看，任何 Spark 应用程序都会从某些输入创建 *RDD*，对这些 RDD 执行 rdd:index.md[（惰性）转换]，把它们变成其他形式（形状），最后执行 rdd:index.md[行动] 来收集或存储数据。没多少东西，对吧？
+从高层来看，任何 Spark 应用程序都会从某些输入创建 *RDD*，对这些 RDD 执行[（惰性）转换](rdd/index.md)，把它们变成其他形式（形状），最后执行[行动](rdd/index.md)来收集或存储数据。没多少东西，对吧？
 
 你可以从程序员、数据工程师和管理员的角度来看待 Spark。说实话，这三类人都要在 Spark 上花相当多的时间，才能最终用上所有可用的特性。程序员使用特定语言的 API（在 RDD 层面使用转换和行动），数据工程师使用更高层的抽象，如 DataFrame、Pipeline API 或（连接到 Spark 的）外部工具，而这一切之所以能够运行，最终都是因为管理员搭建好了用于部署 Spark 应用程序的 Spark 集群。
 
 Spark 的目标是成为一个通用计算平台，在单一的统一引擎之上承载各种专门的应用框架。
 
-NOTE: 当你听到 "Apache Spark" 时，它可能指两样东西——Spark 引擎，即 *Spark Core*；或者 Apache Spark 开源项目，这是一个“总称”，涵盖 Spark Core 以及位于其上的配套 Spark 应用框架，即 Spark SQL、spark-streaming/spark-streaming.md[Spark Streaming]、spark-mllib/spark-mllib.md[Spark MLlib] 和 spark-graphx.md[Spark GraphX]，还有 Spark 中主要的数据抽象 rdd:index.md[RDD——弹性分布式数据集]。
+!!! note
+
+    当你听到 "Apache Spark" 时，它可能指两样东西——Spark 引擎，即 *Spark Core*；或者 Apache Spark 开源项目，这是一个“总称”，涵盖 Spark Core 以及位于其上的配套 Spark 应用框架，即 Spark SQL、Spark Streaming、Spark MLlib 和 Spark GraphX，还有 Spark 中主要的数据抽象 [RDD——弹性分布式数据集](rdd/index.md)。
 
 ## 为什么选择 Spark { #why-spark }
 
@@ -57,7 +59,7 @@ Spark 提供了 [spark-shell](tools/spark-shell.md)，让你可以非常轻松�
 
 Spark 用一套丰富而简洁的 API 统一了批处理、交互式和流式工作负载。
 
-Spark 通过 spark-streaming/spark-streaming.md[Spark Streaming] 应用框架支持 *近实时流式工作负载*。
+Spark 通过 Spark Streaming 应用框架支持 *近实时流式工作负载*。
 
 ETL 工作负载和分析工作负载各不相同，但 Spark 尝试为各种工作负载提供一个统一的平台。
 
@@ -67,9 +69,9 @@ ETL 工作负载和分析工作负载各不相同，但 Spark 尝试为各种工
 
 推荐观看 Cloudera 首席战略官兼联合创始人 Mike Olson 的视频 [What is Apache Spark?](https://youtu.be/SxAxAhn-BDU)，他对 Apache Spark、Spark 在开源社区中的流行，以及 Spark 如何准备取代 MapReduce 成为 Hadoop 中的通用处理引擎，做了非常出色的概述。
 
-=== 汲取分布式批处理的精华
+### 汲取分布式批处理的精华
 
-当你想到 *分布式批量数据处理* 时，varia/spark-hadoop.md[Hadoop] 自然会作为一个可行的方案浮现在脑海中。
+当你想到 *分布式批量数据处理* 时，Hadoop 自然会作为一个可行的方案浮现在脑海中。
 
 Spark 从 Hadoop MapReduce 中汲取了许多思想。它们可以很好地协同工作——Spark on YARN 和 HDFS——同时 Spark 提升了分布式计算引擎的性能和简洁性。
 
@@ -77,7 +79,7 @@ Spark 从 Hadoop MapReduce 中汲取了许多思想。它们可以很好地协�
 
 这 *并不* 令人意外：没有 Hadoop MapReduce（它的进步与不足），Spark 根本就不会诞生。
 
-=== RDD——分布式并行 Scala 集合
+### RDD——分布式并行 Scala 集合
 
 作为 Scala 开发者，你可能会发现 Spark 的 RDD API 与 [Scala 集合 API](http://www.scala-lang.org/docu/files/collections-api/collections.html) 非常相似（甚至完全一样）。
 
@@ -85,45 +87,45 @@ Spark 从 Hadoop MapReduce 中汲取了许多思想。它们可以很好地协�
 
 所以，当你在 Scala 中需要分布式集合 API 时，带 RDD API 的 Spark 应该是一个有力的候选。
 
-=== [[rich-standard-library]] 丰富的标准库
+### 丰富的标准库 { #rich-standard-library }
 
 在 Spark 中，你不仅能使用 `map` 和 `reduce`（就像 Hadoop MapReduce 作业那样），还能使用大量其他高层算子，让 Spark 查询和应用程序开发更轻松。
 
 它扩展了可用的计算风格，不再局限于 Hadoop MapReduce 中唯一的 map-and-reduce。
 
-=== 人人可用的统一开发与部署环境
+### 人人可用的统一开发与部署环境
 
-无论你使用哪种 Spark 工具——支持多种编程语言的 Spark API（Scala、Java、Python、R），还是 spark-shell.md[Spark shell]，抑或基于 rdd:index.md[RDD] 概念的众多 Spark 应用框架，即 Spark SQL、spark-streaming/spark-streaming.md[Spark Streaming]、spark-mllib/spark-mllib.md[Spark MLlib] 和 spark-graphx.md[Spark GraphX]——你都使用同一套开发和部署环境来处理大数据集并得到结果，无论这个结果是预测（spark-mllib/spark-mllib.md[Spark MLlib]）、结构化数据查询（Spark SQL），还是单纯的大规模分布式批量计算（Spark Core）或流式计算（Spark Streaming）。
+无论你使用哪种 Spark 工具——支持多种编程语言的 Spark API（Scala、Java、Python、R），还是 [Spark shell](tools/spark-shell.md)，抑或基于 [RDD](rdd/index.md) 概念的众多 Spark 应用框架，即 Spark SQL、Spark Streaming、Spark MLlib 和 Spark GraphX——你都使用同一套开发和部署环境来处理大数据集并得到结果，无论这个结果是预测（Spark MLlib）、结构化数据查询（Spark SQL），还是单纯的大规模分布式批量计算（Spark Core）或流式计算（Spark Streaming）。
 
 Spark 的另一个高效之处在于，团队可以利用成员们已有的不同技能。数据分析师、数据科学家、Python 程序员，或 Java、Scala、R 程序员，都可以通过量身定制的 API 使用同一个 Spark 平台。这让精通不同编程语言的人可以带着各自的专长一起参与 Spark 项目。
 
-=== 交互式探索 / 探索性分析
+### 交互式探索 / 探索性分析
 
 这也叫做 _即席查询（ad hoc queries）_。
 
-使用 spark-shell.md[Spark shell]，你可以执行计算来处理大量数据（_大数据_）。整个过程是交互式的，在最终投入生产之前探索数据非常有用。
+使用 [Spark shell](tools/spark-shell.md)，你可以执行计算来处理大量数据（_大数据_）。整个过程是交互式的，在最终投入生产之前探索数据非常有用。
 
-此外，使用 Spark shell，你可以像访问本地机器一样访问任何 spark-cluster.md[Spark 集群]。只需（通过 `--master`）把 Spark shell 指向一个总内存 10TB 的 20 节点集群，就能使用所有组件（及其抽象），如 Spark SQL、Spark MLlib、spark-streaming/spark-streaming.md[Spark Streaming] 和 Spark GraphX。
+此外，使用 Spark shell，你可以像访问本地机器一样访问任何 Spark 集群。只需（通过 `--master`）把 Spark shell 指向一个总内存 10TB 的 20 节点集群，就能使用所有组件（及其抽象），如 Spark SQL、Spark MLlib、Spark Streaming 和 Spark GraphX。
 
 根据你的需求和技能，你可能会发现 SQL 比编程 API 更合适，或者对图数据结构中的数据（Spark GraphX）应用机器学习算法（Spark MLlib）。
 
-=== 单一环境
+### 单一环境
 
 无论你擅长哪种编程语言，Scala、Java、Python、R 还是 SQL，都可以使用同一个集群运行时环境来做原型开发、即席查询，以及部署利用 Spark 平台所提供的众多数据接入点的应用程序。
 
-你可以低层到直接使用 RDD API，也可以利用 Spark SQL（Dataset）、Spark MLlib（ML Pipeline）、Spark GraphX（图）或 spark-streaming/spark-streaming.md[Spark Streaming]（DStream）的高层 API。
+你可以低层到直接使用 RDD API，也可以利用 Spark SQL（Dataset）、Spark MLlib（ML Pipeline）、Spark GraphX（图）或 Spark Streaming（DStream）的高层 API。
 
 或者在一个应用程序中把它们全部用上。
 
 针对不同类型工作负载的单一编程模型和执行引擎，简化了开发和部署架构。
 
-=== 支持丰富数据源的数据集成工具包
+### 支持丰富数据源的数据集成工具包
 
 Spark 可以读取多种类型的数据源——关系型、NoSQL、文件系统等——并支持多种数据格式——Parquet、Avro、CSV、JSON。
 
 无论输入还是输出数据源，都让程序员和数据工程师能够把 Spark 作为平台，以交互方式（使用 Spark shell）或在应用程序中，读取或保存大量数据进行处理。
 
-=== 当年没有的工具，如今触手可及
+### 当年没有的工具，如今触手可及
 
 尽管人们常常建议 [为工作选择合适的工具](http://c2.com/cgi/wiki?PickTheRightToolForTheJob)，但这并不总是可行。时间、个人偏好、你所使用的操作系统，都是决定当下什么才是合适选择的因素（而用锤子也可以是一个合理的选择）。
 
@@ -133,66 +135,64 @@ Spark 在单一的统一开发与运行时环境中融合了许多概念。
 * R 中的 DataFrame 可以在 Scala、Java、Python、R API 中使用。
 * 机器学习算法中的单节点计算被迁移成了 Spark MLlib 中的分布式版本。
 
-这个单一平台为 Python、Scala、Java 和 R 程序员，以及数据工程师（SparkR）和科学家（通过 Spark SQL 的 spark-sql-thrift-server.md[Thrift JDBC/ODBC Server] 使用专有的企业数据仓库）提供了大量机会。
+这个单一平台为 Python、Scala、Java 和 R 程序员，以及数据工程师（SparkR）和科学家（通过 Spark SQL 的 Thrift JDBC/ODBC Server 使用专有的企业数据仓库）提供了大量机会。
 
 也要记住这句谚语：[如果你手里只有锤子，看什么都像钉子](https://en.wiktionary.org/wiki/if_all_you_have_is_a_hammer,_everything_looks_like_a_nail)。
 
-=== 底层优化
+### 底层优化
 
-Apache Spark 使用 scheduler:DAGScheduler.md[由计算阶段组成的有向无环图（DAG）]（又称 *执行 DAG*）。它会把所有处理推迟到行动真正需要的时候。Spark 的 *惰性求值* 为实施底层优化提供了大量机会（用户因此可以知道得更少、做得更多）。
+Apache Spark 使用[由计算阶段组成的有向无环图（DAG）](scheduler/DAGScheduler.md)（又称 *执行 DAG*）。它会把所有处理推迟到行动真正需要的时候。Spark 的 *惰性求值* 为实施底层优化提供了大量机会（用户因此可以知道得更少、做得更多）。
 
 记住这句谚语：[少即是多](https://en.wiktionary.org/wiki/less_is_more)。
 
-=== 擅长低延迟的迭代工作负载
+### 擅长低延迟的迭代工作负载
 
 Spark 支持多样化的工作负载，但成功地瞄准了低延迟的迭代型工作负载。这类工作负载常见于机器学习和图算法。
 
 许多机器学习算法（例如逻辑回归）需要大量迭代，结果模型才能达到最优。图算法在需要遍历所有节点和边时也是如此。当中间的部分结果保存在内存或非常快的固态硬盘中时，这类计算的性能可以得到提升。
 
-Spark 可以 spark-rdd-caching.md[把中间数据缓存在内存中，以加快模型构建和训练]。数据一旦（作为初始步骤）加载到内存，多次复用也不会带来性能下降。
+Spark 可以[把中间数据缓存在内存中，以加快模型构建和训练](rdd/spark-rdd-caching.md)。数据一旦（作为初始步骤）加载到内存，多次复用也不会带来性能下降。
 
 此外，图算法可以在内存中保存部分结果，每次迭代遍历图的一条连接。
 
 当你需要处理大量数据，尤其是大数据时，更少的磁盘访问和网络传输会带来巨大的差别。
 
-=== 让 ETL 更简单
+### 让 ETL 更简单
 
 Spark 凭借所支持的多种编程语言——Scala、Java、Python（R 的可能性较小）——让 *抽取、转换和加载（ETL）* 焕然一新。你可以全部使用，也可以为某个问题挑选最合适的那一种。
 
 尤其是 Spark 中的 Scala，能让样板代码大大减少（与其他语言和方法相比，比如用 Java 写 MapReduce）。
 
-<a id="unified-api"></a>
-
-=== [[unified-api]] 统一、简洁的高层 API
+### 统一、简洁的高层 API { #unified-api }
 
 Spark 为批量分析（RDD API）、SQL 查询（Dataset API）、实时分析（DStream API）、机器学习（ML Pipeline API）和图处理（Graph API）提供了 *统一、简洁的高层 API*。
 
 开发者不再需要学习许多不同的处理引擎和平台，可以把时间花在针对各个用例掌握框架 API 上（它们都位于单一的计算引擎 Spark 之上）。
 
-=== 使用统一 API 进行不同类型的数据处理
+### 使用统一 API 进行不同类型的数据处理
 
 Spark 通过统一的 API 和数据结构，提供 *批处理*、*交互式* 和 *流处理* 三种数据处理方式。
 
-=== 磁盘使用少甚至不用，性能更好
+### 磁盘使用少甚至不用，性能更好
 
-在不久之前，当最流行的分布式计算框架还是 varia/spark-hadoop.md[Hadoop MapReduce] 时，你只有先把数据写到 varia/spark-hadoop.md[Hadoop 分布式文件系统（HDFS）] 这样的外部存储，才能在计算之间（哪怕是部分计算！）复用数据。即使是非常基本的多阶段计算，也可能花费大量时间。它就是受困于 IO（也许还有网络）开销。
+在不久之前，当最流行的分布式计算框架还是 Hadoop MapReduce 时，你只有先把数据写到 Hadoop 分布式文件系统（HDFS）这样的外部存储，才能在计算之间（哪怕是部分计算！）复用数据。即使是非常基本的多阶段计算，也可能花费大量时间。它就是受困于 IO（也许还有网络）开销。
 
 构建 Spark 的众多动机之一，就是要有一个擅长数据复用的框架。
 
-Spark 的做法是尽可能多地把数据保存在内存中，并一直保留到作业完成。一个作业包含多少个阶段并不重要，重要的是可用内存，以及你使用 Spark API 的有效程度（从而 rdd:index.md[不发生 shuffle]）。
+Spark 的做法是尽可能多地把数据保存在内存中，并一直保留到作业完成。一个作业包含多少个阶段并不重要，重要的是可用内存，以及你使用 Spark API 的有效程度（从而[不发生 shuffle](rdd/index.md)）。
 
 网络和磁盘 IO 越少，性能越好，而 Spark 会竭力寻找把两者都降到最低的方法。
 
-=== 内置容错
+### 内置容错
 
 在 Spark 中，故障不被视为特殊情况，而是作为并行和分布式系统的必然结果。Spark 默认就会处理故障并从中恢复，而无需特别复杂的处理逻辑。
 
-=== 小巧的代码库吸引贡献者
+### 小巧的代码库吸引贡献者
 
 Spark 的设计相当简单，与它所提供的功能相比，由此产生的代码量并不大。
 
 Spark 相对小巧的代码库吸引着项目贡献者——以更稳定的节奏扩展平台、修复 bug 的程序员。
 
-== [[i-want-more]] 延伸阅读或观看
+## 延伸阅读或观看 { #i-want-more }
 
 * （视频）[Keynote: Spark 2.0 - Matei Zaharia, Apache Spark Creator and CTO of Databricks](https://youtu.be/L029ZNBG7bk)

@@ -170,7 +170,7 @@ Task [taskId]'s epoch is [epoch]
 
 ### <span id="run-setTaskFinishedAndClearInterruptStatus"> 标记任务完成 { #marking-task-finished }
 
-`run` 执行 [setTaskFinishedAndClearInterruptStatus](#setTaskFinishedAndClearInterruptStatus)。
+`run` 执行 [setTaskFinishedAndClearInterruptStatus](#run-setTaskFinishedAndClearInterruptStatus)。
 
 ### <span id="run-statusUpdate-FINISHED"> 通知 ExecutorBackend 任务已完成 { #notifying-executorbackend-that-task-finished }
 
@@ -199,13 +199,17 @@ Task [taskId]'s epoch is [epoch]
 
 #### <span id="run-FetchFailedException"> FetchFailedException { #fetchfailedexception }
 
-运行任务时如果报告了 shuffle:FetchFailedException.md[FetchFailedException]，run 会执行 <<setTaskFinishedAndClearInterruptStatus, setTaskFinishedAndClearInterruptStatus>>。
+运行任务时如果报告了 [FetchFailedException](../shuffle/FetchFailedException.md)，run 会执行 [setTaskFinishedAndClearInterruptStatus](#run-setTaskFinishedAndClearInterruptStatus)。
 
-run shuffle:FetchFailedException.md#toTaskFailedReason[从 `FetchFailedException` 获取 `TaskFailedReason`]，将其序列化，然后 ExecutorBackend.md#statusUpdate[通知 `ExecutorBackend` 任务已失败]（传入 <<taskId, taskId>>、`TaskState.FAILED` 和序列化后的原因）。
+run [从 `FetchFailedException` 获取 `TaskFailedReason`](../shuffle/FetchFailedException.md)，将其序列化，然后[通知 `ExecutorBackend` 任务已失败](ExecutorBackend.md#statusUpdate)（传入 [taskId](#taskId)、`TaskState.FAILED` 和序列化后的原因）。
 
-NOTE: `ExecutorBackend` 是在<<creating-instance, 创建 TaskRunner>>时指定的。
+!!! note
 
-NOTE: run 使用闭包 serializer:Serializer.md[Serializer] 序列化失败原因。该 `Serializer` 是在 run 运行任务之前创建的。
+    `ExecutorBackend` 是在[创建 TaskRunner](#creating-instance)时指定的。
+
+!!! note
+
+    run 使用闭包 [Serializer](../serializer/Serializer.md) 序列化失败原因。该 `Serializer` 是在 run 运行任务之前创建的。
 
 #### <span id="run-TaskKilledException"> TaskKilledException { #taskkilledexception }
 
@@ -215,7 +219,7 @@ NOTE: run 使用闭包 serializer:Serializer.md[Serializer] 序列化失败原�
 Executor killed [taskName] (TID [taskId]), reason: [reason]
 ```
 
-随后 run 执行 <<setTaskFinishedAndClearInterruptStatus, setTaskFinishedAndClearInterruptStatus>>，并 ExecutorBackend.md#statusUpdate[通知 `ExecutorBackend` 任务已被杀死]（传入 <<taskId, taskId>>、`TaskState.KILLED` 和序列化后的 `TaskKilled` 对象）。
+随后 run 执行 [setTaskFinishedAndClearInterruptStatus](#run-setTaskFinishedAndClearInterruptStatus)，并[通知 `ExecutorBackend` 任务已被杀死](ExecutorBackend.md#statusUpdate)（传入 [taskId](#taskId)、`TaskState.KILLED` 和序列化后的 `TaskKilled` 对象）。
 
 #### <span id="run-InterruptedException"> InterruptedException（任务已被杀死） { #span-idrun-interruptedexception-interruptedexception-with-task-killed }
 
@@ -225,15 +229,19 @@ Executor killed [taskName] (TID [taskId]), reason: [reason]
 Executor interrupted and killed [taskName] (TID [taskId]), reason: [killReason]
 ```
 
-随后 run 执行 <<setTaskFinishedAndClearInterruptStatus, setTaskFinishedAndClearInterruptStatus>>，并 ExecutorBackend.md#statusUpdate[通知 `ExecutorBackend` 任务已被杀死]（传入 <<taskId, taskId>>、`TaskState.KILLED` 和序列化后的 `TaskKilled` 对象）。
+随后 run 执行 [setTaskFinishedAndClearInterruptStatus](#run-setTaskFinishedAndClearInterruptStatus)，并[通知 `ExecutorBackend` 任务已被杀死](ExecutorBackend.md#statusUpdate)（传入 [taskId](#taskId)、`TaskState.KILLED` 和序列化后的 `TaskKilled` 对象）。
 
-NOTE: 这里的 `InterruptedException` 与 <<run-TaskKilledException, TaskKilledException>> 的区别只在于日志中的 INFO 消息。
+!!! note
+
+    这里的 `InterruptedException` 与 [TaskKilledException](#run-TaskKilledException) 的区别只在于日志中的 INFO 消息。
 
 #### <span id="run-CommitDeniedException"> CommitDeniedException { #commitdeniedexception }
 
-运行任务时如果报告了 `CommitDeniedException`，run 会执行 <<setTaskFinishedAndClearInterruptStatus, setTaskFinishedAndClearInterruptStatus>>，并 ExecutorBackend.md#statusUpdate[通知 `ExecutorBackend` 任务已失败]（传入 <<taskId, taskId>>、`TaskState.FAILED` 和序列化后的 `TaskKilled` 对象）。
+运行任务时如果报告了 `CommitDeniedException`，run 会执行 [setTaskFinishedAndClearInterruptStatus](#run-setTaskFinishedAndClearInterruptStatus)，并[通知 `ExecutorBackend` 任务已失败](ExecutorBackend.md#statusUpdate)（传入 [taskId](#taskId)、`TaskState.FAILED` 和序列化后的 `TaskKilled` 对象）。
 
-NOTE: 这里的 `CommitDeniedException` 与 <<run-FetchFailedException, FetchFailedException>> 的区别只在于发送给 `ExecutorBackend` 的原因。
+!!! note
+
+    这里的 `CommitDeniedException` 与 [FetchFailedException](#run-FetchFailedException) 的区别只在于发送给 `ExecutorBackend` 的原因。
 
 #### <span id="run-Throwable"> Throwable { #throwable }
 
@@ -243,26 +251,32 @@ run 捕获到 `Throwable` 时，日志中会出现以下 ERROR 消息（后面�
 Exception in [taskName] (TID [taskId])
 ```
 
-随后 run 会记录以下任务指标（仅当 <<task, Task>> 可用时）：
+随后 run 会记录以下任务指标（仅当 [Task](#task) 可用时）：
 
-* TaskMetrics.md#setExecutorRunTime[executorRunTime]
-* TaskMetrics.md#setJvmGCTime[jvmGCTime]
+* [executorRunTime](TaskMetrics.md)
+* [jvmGCTime](TaskMetrics.md)
 
-随后 run scheduler:Task.md#collectAccumulatorUpdates[收集内部和外部累加器的最新值]（收集时启用 `taskFailed` 标志，表明此次收集针对的是失败的任务）。
+随后 run [收集内部和外部累加器的最新值](../scheduler/Task.md#collectAccumulatorUpdates)（收集时启用 `taskFailed` 标志，表明此次收集针对的是失败的任务）。
 
-否则，当 <<task, Task>> 不可用时，累加器集合为空。
+否则，当 [Task](#task) 不可用时，累加器集合为空。
 
-run 将任务的累加器转换为 `AccumulableInfo` 集合，用这些累加器创建一个 `ExceptionFailure`，然后 serializer:Serializer.md#serialize[将它们序列化]。
+run 将任务的累加器转换为 `AccumulableInfo` 集合，用这些累加器创建一个 `ExceptionFailure`，然后[将它们序列化](../serializer/Serializer.md)。
 
-NOTE: run 使用闭包 serializer:Serializer.md[Serializer] 序列化 `ExceptionFailure`。
+!!! note
 
-CAUTION: FIXME 为什么 run 要创建 `new ExceptionFailure(t, accUpdates).withAccums(accums)`，让累加器在同一个对象中出现两次？
+    run 使用闭包 [Serializer](../serializer/Serializer.md) 序列化 `ExceptionFailure`。
 
-run 执行 <<setTaskFinishedAndClearInterruptStatus, setTaskFinishedAndClearInterruptStatus>>，并 ExecutorBackend.md#statusUpdate[通知 `ExecutorBackend` 任务已失败]（传入 <<taskId, taskId>>、`TaskState.FAILED` 和序列化后的 `ExceptionFailure`）。
+!!! caution
+
+    FIXME 为什么 run 要创建 `new ExceptionFailure(t, accUpdates).withAccums(accums)`，让累加器在同一个对象中出现两次？
+
+run 执行 [setTaskFinishedAndClearInterruptStatus](#run-setTaskFinishedAndClearInterruptStatus)，并[通知 `ExecutorBackend` 任务已失败](ExecutorBackend.md#statusUpdate)（传入 [taskId](#taskId)、`TaskState.FAILED` 和序列化后的 `ExceptionFailure`）。
 
 如果这是一个致命错误，run 还可能触发 `SparkUncaughtExceptionHandler.uncaughtException(t)`。
 
-NOTE: 这里处理一般 `Throwable` 的情况与其他 `FAILED` 情况（即 <<run-FetchFailedException, FetchFailedException>> 和 <<run-CommitDeniedException, CommitDeniedException>>）的区别只在于：前者发送给 `ExecutorBackend` 的是序列化后的 `ExceptionFailure`，后者发送的是原因。
+!!! note
+
+    这里处理一般 `Throwable` 的情况与其他 `FAILED` 情况（即 [FetchFailedException](#run-FetchFailedException) 和 [CommitDeniedException](#run-CommitDeniedException)）的区别只在于：前者发送给 `ExecutorBackend` 的是序列化后的 `ExceptionFailure`，后者发送的是原因。
 
 #### <span id="collectAccumulatorsAndResetStatusOnFailure"> collectAccumulatorsAndResetStatusOnFailure { #collectaccumulatorsandresetstatusonfailure }
 
@@ -281,9 +295,11 @@ kill(
   reason: String): Unit
 ```
 
-`kill` 将 TaskRunner 标记为 <<killed, 已杀死>>。如果任务可用且尚未 <<finished, 完成>>，则 scheduler:Task.md#kill[杀死该任务]。
+`kill` 将 TaskRunner 标记为已杀死。如果任务可用且尚未[完成](#finished)，则[杀死该任务](../scheduler/Task.md#kill)。
 
-NOTE: 杀死任务时，`kill` 会把输入的 `interruptThread` 传给任务本身。
+!!! note
+
+    杀死任务时，`kill` 会把输入的 `interruptThread` 传给任务本身。
 
 执行时，日志中会出现以下 INFO 消息：
 
@@ -291,7 +307,9 @@ NOTE: 杀死任务时，`kill` 会把输入的 `interruptThread` 传给任务本
 Executor is trying to kill [taskName] (TID [taskId]), reason: [reason]
 ```
 
-NOTE: <<run, run>> 会定期检查 <<killed, killed>> 标志，以停止执行任务。任务被杀死后，最终会停止运行。
+!!! note
+
+    [run](#run) 会定期检查 killed 标志，以停止执行任务。任务被杀死后，最终会停止运行。
 
 ## 日志 { #logging }
 
@@ -309,41 +327,41 @@ log4j.logger.org.apache.spark.executor.Executor=ALL
 
 ### <span id="finished"><span id="isFinished"> finished 标志 { #finished-flag }
 
-finished 标志表示 <<taskDescription, 任务>>是否已完成。已完成时为 `true`，否则为 `false`
+finished 标志表示[任务](#taskDescription)是否已完成。已完成时为 `true`，否则为 `false`
 
 默认：`false`
 
-调用 TaskRunner 的 <<setTaskFinishedAndClearInterruptStatus, setTaskFinishedAndClearInterruptStatus>> 后设为 `true`
+调用 TaskRunner 的 [setTaskFinishedAndClearInterruptStatus](#run-setTaskFinishedAndClearInterruptStatus) 后设为 `true`
 
-请求 TaskRunner <<kill, 杀死任务>>时使用
+请求 TaskRunner [杀死任务](#kill)时使用
 
 ### <span id="reasonIfKilled"> reasonIfKilled { #reasonifkilled }
 
-<<kill, 杀死任务>>（并避免 <<run, 执行任务>>）的原因
+[杀死任务](#kill)（并避免[执行任务](#run)）的原因
 
 默认：`(empty)`（`None`）
 
 ### <span id="startGCTime"> startGCTime 时间戳 { #startgctime-timestamp }
 
-这个时间戳实际上是 Executor.md#computeTotalGcTime[该 Executor JVM 进程已累计耗费在垃圾回收上的时间]。它在 <<run, 运行任务>>时用作 GC 计时的起点，随后用于在以下情况下计算 *JVM GC 时间指标*：
+这个时间戳实际上是[该 Executor JVM 进程已累计耗费在垃圾回收上的时间](Executor.md)。它在[运行任务](#run)时用作 GC 计时的起点，随后用于在以下情况下计算 *JVM GC 时间指标*：
 
-* 调用 TaskRunner 的 <<collectAccumulatorsAndResetStatusOnFailure, collectAccumulatorsAndResetStatusOnFailure>> 和 <<run, run>> 时
+* 调用 TaskRunner 的 [collectAccumulatorsAndResetStatusOnFailure](#collectAccumulatorsAndResetStatusOnFailure) 和 [run](#run) 时
 
-* 调用 `Executor` 的 Executor.md#reportHeartBeat[reportHeartBeat] 时
+* 调用 `Executor` 的 [reportHeartBeat](Executor.md#reportHeartBeat) 时
 
 ### <span id="task"> Task { #task }
 
-已完成反序列化、等待执行的 scheduler:Task.md[任务]
+已完成反序列化、等待执行的[任务](../scheduler/Task.md)
 
 以下情况会使用：
 
-* 请求 TaskRunner <<kill, 杀死任务>>或 <<run, 运行任务>>，或者调用其 <<collectAccumulatorsAndResetStatusOnFailure, collectAccumulatorsAndResetStatusOnFailure>> 或 <<hasFetchFailure, hasFetchFailure>> 时
+* 请求 TaskRunner [杀死任务](#kill)或[运行任务](#run)，或者调用其 [collectAccumulatorsAndResetStatusOnFailure](#collectAccumulatorsAndResetStatusOnFailure) 或 hasFetchFailure 时
 
-* 调用 `Executor` 的 Executor.md#reportHeartBeat[reportHeartBeat] 时
+* 调用 `Executor` 的 [reportHeartBeat](Executor.md#reportHeartBeat) 时
 
 ### <span id="taskName"> 任务名称 { #task-name }
 
-[TaskDescription](#taskDescription) 中的[任务名称](../scheduler/TaskDescription.md#name)，仅用于在 TaskRunner <<run, 运行>>或<<kill, 杀死>>任务时<<logging, 记录日志>>
+[TaskDescription](#taskDescription) 中的[任务名称](../scheduler/TaskDescription.md#name)，仅用于在 TaskRunner [运行](#run)或[杀死](#kill)任务时[记录日志](#logging)
 
 ### <span id="threadId"><span id="getThreadId"> 线程 ID { #thread-id }
 
@@ -351,4 +369,4 @@ finished 标志表示 <<taskDescription, 任务>>是否已完成。已完成时�
 
 默认：`-1`
 
-请求 TaskRunner <<run, 运行任务>>时立即设置，仅在从 `TaskReaper` 获取当前线程的信息（即 *线程转储*）时使用
+请求 TaskRunner [运行任务](#run)时立即设置，仅在从 `TaskReaper` 获取当前线程的信息（即 *线程转储*）时使用

@@ -1,13 +1,13 @@
-== 练习：用 Scala 开发自定义 SparkListener 来监控 DAGScheduler
+# 练习：用 Scala 开发自定义 SparkListener 来监控 DAGScheduler
 
-本示例展示如何开发自定义 Spark 监听器。应当先阅读 SparkListener.md[]，了解本示例的动机。
+本示例展示如何开发自定义 Spark 监听器。应当先阅读 [SparkListener](../SparkListener.md)，了解本示例的动机。
 
-=== 要求
+## 要求
 
 1. [IntelliJ IDEA](https://www.jetbrains.com/idea/)（如果你喜欢冒险，也可以只用 [sbt](http://www.scala-sbt.org/)）。
 2. 能访问互联网，以下载 Apache Spark 的依赖。
 
-=== 用 IntelliJ IDEA 搭建 Scala 项目
+## 用 IntelliJ IDEA 搭建 Scala 项目
 
 创建一个新项目 `custom-spark-listener`。
 
@@ -19,8 +19,7 @@ libraryDependencies += "org.apache.spark" %% "spark-core" % "2.0.1"
 
 `build.sbt` 应如下所示：
 
-[source, scala]
-----
+```scala
 name := "custom-spark-listener"
 organization := "pl.jaceklaskowski.spark"
 version := "1.0"
@@ -28,16 +27,15 @@ version := "1.0"
 scalaVersion := "2.11.8"
 
 libraryDependencies += "org.apache.spark" %% "spark-core" % "2.0.1"
-----
+```
 
-=== 自定义监听器：pl.jaceklaskowski.spark.CustomSparkListener
+## 自定义监听器：pl.jaceklaskowski.spark.CustomSparkListener
 
 为自定义的 `SparkListener` 创建一个 Scala 类 `CustomSparkListener`。它应位于目录 `src/main/scala` 下（如果该目录不存在就创建一个）。
 
 这个类的目的是拦截有关作业启动和任务完成的调度器事件。
 
-[source,scala]
-----
+```scala
 package pl.jaceklaskowski.spark
 
 import org.apache.spark.scheduler.{SparkListenerStageCompleted, SparkListener, SparkListenerJobStart}
@@ -51,9 +49,9 @@ class CustomSparkListener extends SparkListener {
     println(s"Stage ${stageCompleted.stageInfo.stageId} completed with ${stageCompleted.stageInfo.numTasks} tasks.")
   }
 }
-----
+```
 
-=== 创建可部署的包
+## 创建可部署的包
 
 打包自定义 Spark 监听器。在项目 `custom-spark-listener` 的主目录中执行命令 `sbt package`。
 
@@ -76,9 +74,9 @@ $ sbt package
 
 目录 `target/scala-2.11` 下会出现包含自定义调度器监听器的 jar 文件，例如 `target/scala-2.11/custom-spark-listener_2.11-1.0.jar`。
 
-=== 在 Spark shell 中启用自定义监听器
+## 在 Spark shell 中启用自定义监听器
 
-启动 ../spark-shell.md[spark-shell]，并为额外的自定义监听器和包含该类的 jar 添加相应配置。
+启动 [spark-shell](../tools/spark-shell.md)，并为额外的自定义监听器和包含该类的 jar 添加相应配置。
 
 ```
 $ spark-shell \
@@ -87,7 +85,7 @@ $ spark-shell \
   --driver-class-path target/scala-2.11/custom-spark-listener_2.11-1.0.jar
 ```
 
-像下面这样创建一个 ../spark-sql-Dataset.md#implicits[Dataset]，并执行 `show` 之类的行动操作来启动作业：
+像下面这样创建一个 Dataset，并执行 `show` 之类的行动操作来启动作业：
 
 ```
 scala> spark.read.text("README.md").count
@@ -99,10 +97,12 @@ res0: Long = 7
 
 带有 `[CustomSparkListener]` 的行来自你的自定义 Spark 监听器。恭喜！练习结束。
 
-=== 附加题：在 Spark 应用程序中启用自定义监听器
+## 附加题：在 Spark 应用程序中启用自定义监听器
 
-TIP: 阅读 SparkContext.md#addSparkListener[注册 SparkListener]。
+!!! tip
 
-=== 问题
+    阅读[注册 SparkListener](../SparkContext.md)。
+
+## 问题
 
 1. 在命令行中启用与在 Spark 应用程序内部启用相比，各有什么优缺点？

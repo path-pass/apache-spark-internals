@@ -6,7 +6,7 @@
 
 本地属性的用途之一是创建逻辑作业组。无论作业由哪个线程提交，都可以将不同线程启动的作业归入同一个逻辑作业组。
 
-一种常见用法是在某个线程中设置本地属性，使此后在该线程中提交的所有作业归入同一组。例如，设置 spark-scheduler-FairSchedulableBuilder.md[spark.scheduler.pool] 后，FAIR 作业调度器会将这些作业分配到同一个调度池中。
+一种常见用法是在某个线程中设置本地属性，使此后在该线程中提交的所有作业归入同一组。例如，设置 [spark.scheduler.pool](scheduler/FairSchedulableBuilder.md) 后，FAIR 作业调度器会将这些作业分配到同一个调度池中。
 
 ```scala
 val data = sc.parallelize(0 to 9)

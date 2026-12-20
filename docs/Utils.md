@@ -166,13 +166,17 @@ isLocalUri(
 getCurrentUserName(): String
 ```
 
-`getCurrentUserName` 获取启动 SparkContext.md[SparkContext] 实例的用户名。
+`getCurrentUserName` 获取启动 [SparkContext](SparkContext.md) 实例的用户名。
 
-NOTE: 之后可以通过 SparkContext.md#sparkUser[SparkContext.sparkUser] 获取它。
+!!! note
 
-在内部，它读取环境变量 SparkContext.md#SPARK_USER[SPARK_USER]；如果未设置，则退回到 Hadoop Security API 的 `UserGroupInformation.getCurrentUser().getShortUserName()`。
+    之后可以通过 [SparkContext.sparkUser](SparkContext.md) 获取它。
 
-NOTE: 这是 Spark 依赖 Hadoop API 运行的又一处。
+在内部，它读取环境变量 [SPARK_USER](SparkContext.md)；如果未设置，则退回到 Hadoop Security API 的 `UserGroupInformation.getCurrentUser().getShortUserName()`。
+
+!!! note
+
+    这是 Spark 依赖 Hadoop API 运行的又一处。
 
 ## <span id="localHostName"> localHostName { #localhostname }
 
@@ -184,7 +188,9 @@ localHostName(): String
 
 它先检查环境变量 `SPARK_LOCAL_HOSTNAME` 的值。如果未定义，则用 `SPARK_LOCAL_IP` 查找主机名（通过 `InetAddress.getByName`）。如果这个也未定义，则调用 `InetAddress.getLocalHost` 获取主机名。
 
-NOTE: SparkContext.md#creating-instance[创建 `SparkContext`] 时会执行 `Utils.localHostName`，它也用于计算 spark-driver.md#spark_driver_host[Spark 属性 spark.driver.host] 的默认值。
+!!! note
+
+    [创建 `SparkContext`](SparkContext.md#creating-instance) 时会执行 `Utils.localHostName`，它也用于计算 [Spark 属性 spark.driver.host](driver.md) 的默认值。
 
 ## <span id="getUserJars"> getUserJars { #getuserjars }
 
@@ -282,9 +288,9 @@ fetchFile(
 
 以下情况会使用 `fetchFile`：
 
-* 调用 `SparkContext` 的 SparkContext.md#addFile[addFile] 时
+* 调用 `SparkContext` 的 [addFile](SparkContext.md#addFile) 时
 
-* 调用 `Executor` 的 executor:Executor.md#updateDependencies[updateDependencies] 时
+* 调用 `Executor` 的 [updateDependencies](executor/Executor.md#updateDependencies) 时
 
 * 调用 Spark Standalone 的 `DriverRunner` 的 `downloadUserJar` 时
 

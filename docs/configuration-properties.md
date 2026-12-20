@@ -832,36 +832,74 @@ FIXME
 <!---
 ## Review Me
 
-== [[properties]] Properties
+## Properties { #properties }
 
-[cols="1m,1",options="header",width="100%"]
-|===
-| Name
-| Description
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">Name</th>
+<th markdown="span">Description</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| spark.blockManager.port
-a| [[spark.blockManager.port]][[BLOCK_MANAGER_PORT]] Port to use for block managers to listen on when a more specific setting is not provided (i.e. <<spark.driver.blockManager.port, spark.driver.blockManager.port>> for the driver).
+spark.blockManager.port
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.blockManager.port"></span><span id="BLOCK_MANAGER_PORT"></span> Port to use for block managers to listen on when a more specific setting is not provided (i.e. spark.driver.blockManager.port for the driver).
 
 Default: `0`
 
 In Spark on Kubernetes the default port is `7079`
 
-| spark.default.parallelism
-a| [[spark.default.parallelism]] Number of partitions to use for rdd:HashPartitioner.md[HashPartitioner]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-`spark.default.parallelism` corresponds to scheduler:SchedulerBackend.md#defaultParallelism[default parallelism] of a scheduler backend and is as follows:
+spark.default.parallelism
+a
 
-* The number of threads for local/spark-LocalSchedulerBackend.md[LocalSchedulerBackend].
-* the number of CPU cores in spark-mesos.md#defaultParallelism[Spark on Mesos] and defaults to `8`.
-* Maximum of `totalCoreCount` and `2` in scheduler:CoarseGrainedSchedulerBackend.md#defaultParallelism[CoarseGrainedSchedulerBackend].
+</td>
+<td markdown="block">
 
-| spark.driver.blockManager.port
-a| [[spark.driver.blockManager.port]][[DRIVER_BLOCK_MANAGER_PORT]] Port the storage:BlockManager.md[block manager] on the driver listens on
+<span id="spark.default.parallelism"></span> Number of partitions to use for [HashPartitioner](rdd/HashPartitioner.md)
 
-Default: <<spark.blockManager.port, spark.blockManager.port>>
+`spark.default.parallelism` corresponds to [default parallelism](scheduler/SchedulerBackend.md#defaultParallelism) of a scheduler backend and is as follows:
 
-| spark.executor.extraClassPath
-a| [[spark.executor.extraClassPath]][[EXECUTOR_CLASS_PATH]] *User-defined class path for executors*, i.e. URLs representing user-defined class path entries that are added to an executor's class path. URLs are separated by system-dependent path separator, i.e. `:` on Unix-like systems and `;` on Microsoft Windows.
+* The number of threads for [LocalSchedulerBackend](local/LocalSchedulerBackend.md).
+* the number of CPU cores in Spark on Mesos and defaults to `8`.
+* Maximum of `totalCoreCount` and `2` in [CoarseGrainedSchedulerBackend](scheduler/CoarseGrainedSchedulerBackend.md#defaultParallelism).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.driver.blockManager.port
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.driver.blockManager.port"></span><span id="DRIVER_BLOCK_MANAGER_PORT"></span> Port the [block manager](storage/BlockManager.md) on the driver listens on
+
+Default: spark.blockManager.port
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.executor.extraClassPath
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.executor.extraClassPath"></span><span id="EXECUTOR_CLASS_PATH"></span> *User-defined class path for executors*, i.e. URLs representing user-defined class path entries that are added to an executor's class path. URLs are separated by system-dependent path separator, i.e. `:` on Unix-like systems and `;` on Microsoft Windows.
 
 Default: `(empty)`
 
@@ -869,67 +907,207 @@ Used when:
 
 * `StandaloneSchedulerBackend` (Spark Standalone) is requested to `start` (and creates a command for [CoarseGrainedExecutorBackend](executor/CoarseGrainedExecutorBackend.md))
 
-* Spark local's `LocalSchedulerBackend` is requested for the spark-local:spark-LocalSchedulerBackend.md#getUserClasspath[user-defined class path for executors]
+* Spark local's `LocalSchedulerBackend` is requested for the [user-defined class path for executors](local/LocalSchedulerBackend.md)
 
-* Spark on Mesos' `MesosCoarseGrainedSchedulerBackend` is requested to spark-on-mesos:spark-mesos-MesosCoarseGrainedSchedulerBackend.md#createCommand[create a command for CoarseGrainedExecutorBackend]
+* Spark on Mesos' `MesosCoarseGrainedSchedulerBackend` is requested to create a command for CoarseGrainedExecutorBackend
 
 * Spark on Mesos' `MesosFineGrainedSchedulerBackend` is requested to create a command for `MesosExecutorBackend`
 
 * Spark on Kubernetes' `BasicExecutorFeatureStep` is requested to `configurePod`
 
-* Spark on YARN's `ExecutorRunnable` is requested to spark-on-yarn:spark-yarn-ExecutorRunnable.md#prepareEnvironment[prepareEnvironment] (for `CoarseGrainedExecutorBackend`)
+* Spark on YARN's `ExecutorRunnable` is requested to prepareEnvironment (for `CoarseGrainedExecutorBackend`)
 
-| spark.executor.extraJavaOptions
-a| [[spark.executor.extraJavaOptions]] Extra Java options of an executor:Executor.md[]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-Used when Spark on YARN's `ExecutorRunnable` is requested to spark-on-yarn:spark-yarn-ExecutorRunnable.md#prepareCommand[prepare the command to launch CoarseGrainedExecutorBackend in a YARN container]
+spark.executor.extraJavaOptions
+a
 
-| spark.executor.extraLibraryPath
-a| [[spark.executor.extraLibraryPath]] Extra library paths separated by system-dependent path separator, i.e. `:` on Unix/MacOS systems and `;` on Microsoft Windows
+</td>
+<td markdown="block">
 
-Used when Spark on YARN's `ExecutorRunnable` is requested to spark-on-yarn:spark-yarn-ExecutorRunnable.md#prepareCommand[prepare the command to launch CoarseGrainedExecutorBackend in a YARN container]
+<span id="spark.executor.extraJavaOptions"></span> Extra Java options of an [Executor](executor/Executor.md)
 
-| spark.executor.uri
-a| [[spark.executor.uri]] Equivalent to `SPARK_EXECUTOR_URI`
+Used when Spark on YARN's `ExecutorRunnable` is requested to prepare the command to launch CoarseGrainedExecutorBackend in a YARN container
 
-| spark.executor.logs.rolling.time.interval
-a| [[spark.executor.logs.rolling.time.interval]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| spark.executor.logs.rolling.strategy
-a| [[spark.executor.logs.rolling.strategy]]
+spark.executor.extraLibraryPath
+a
 
-| spark.executor.logs.rolling.maxRetainedFiles
-a| [[spark.executor.logs.rolling.maxRetainedFiles]]
+</td>
+<td markdown="block">
 
-| spark.executor.logs.rolling.maxSize
-a| [[spark.executor.logs.rolling.maxSize]]
+<span id="spark.executor.extraLibraryPath"></span> Extra library paths separated by system-dependent path separator, i.e. `:` on Unix/MacOS systems and `;` on Microsoft Windows
 
-| spark.executor.port
-a| [[spark.executor.port]]
+Used when Spark on YARN's `ExecutorRunnable` is requested to prepare the command to launch CoarseGrainedExecutorBackend in a YARN container
 
-| spark.launcher.port
-a| [[spark.launcher.port]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| spark.launcher.secret
-a| [[spark.launcher.secret]]
+spark.executor.uri
+a
 
-| spark.logging.exceptionPrintInterval
-a| [[spark.logging.exceptionPrintInterval]] How frequently to reprint duplicate exceptions in full (in millis).
+</td>
+<td markdown="block">
+
+<span id="spark.executor.uri"></span> Equivalent to `SPARK_EXECUTOR_URI`
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.executor.logs.rolling.time.interval
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.executor.logs.rolling.time.interval"></span>
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.executor.logs.rolling.strategy
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.executor.logs.rolling.strategy"></span>
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.executor.logs.rolling.maxRetainedFiles
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.executor.logs.rolling.maxRetainedFiles"></span>
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.executor.logs.rolling.maxSize
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.executor.logs.rolling.maxSize"></span>
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.executor.port
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.executor.port"></span>
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.launcher.port
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.launcher.port"></span>
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.launcher.secret
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.launcher.secret"></span>
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.logging.exceptionPrintInterval
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.logging.exceptionPrintInterval"></span> How frequently to reprint duplicate exceptions in full (in millis).
 
 Default: `10000`
 
-| spark.scheduler.allocation.file
-a| [[spark.scheduler.allocation.file]] Path to the configuration file of <<spark-scheduler-FairSchedulableBuilder.md#, FairSchedulableBuilder>>
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.scheduler.allocation.file
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.scheduler.allocation.file"></span> Path to the configuration file of [FairSchedulableBuilder](scheduler/FairSchedulableBuilder.md)
 
 Default: `fairscheduler.xml` (on a Spark application's class path)
 
-| spark.scheduler.executorTaskBlacklistTime
-a| [[spark.scheduler.executorTaskBlacklistTime]] How long to wait before a task can be re-launched on the executor where it once failed. It is to prevent repeated task failures due to executor failures.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.scheduler.executorTaskBlacklistTime
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.scheduler.executorTaskBlacklistTime"></span> How long to wait before a task can be re-launched on the executor where it once failed. It is to prevent repeated task failures due to executor failures.
 
 Default: `0L`
 
-| spark.scheduler.mode
-a| [[spark.scheduler.mode]][[SCHEDULER_MODE_PROPERTY]] *Scheduling Mode* of the scheduler:TaskSchedulerImpl.md[TaskSchedulerImpl], i.e. case-insensitive name of the spark-scheduler-SchedulingMode.md[scheduling mode] that `TaskSchedulerImpl` uses to choose between the <<spark-scheduler-SchedulableBuilder.md#implementations, available SchedulableBuilders>> for task scheduling (of tasks of jobs submitted for execution to the same `SparkContext`)
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.scheduler.mode
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.scheduler.mode"></span><span id="SCHEDULER_MODE_PROPERTY"></span> *Scheduling Mode* of the [TaskSchedulerImpl](scheduler/TaskSchedulerImpl.md), i.e. case-insensitive name of the [scheduling mode](scheduler/SchedulingMode.md) that `TaskSchedulerImpl` uses to choose between the [available SchedulableBuilders](scheduler/SchedulableBuilder.md#implementations) for task scheduling (of tasks of jobs submitted for execution to the same `SparkContext`)
 
 Default: `FIFO`
 
@@ -942,56 +1120,88 @@ Supported values:
 
 Scheduling mode is particularly useful in multi-tenant environments in which a single `SparkContext` could be shared across different users (to make a cluster resource utilization more efficient).
 
-| spark.starvation.timeout
-a| [[spark.starvation.timeout]] Threshold above which Spark warns a user that an initial TaskSet may be starved
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.starvation.timeout
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.starvation.timeout"></span> Threshold above which Spark warns a user that an initial TaskSet may be starved
 
 Default: `15s`
 
-| spark.storage.exceptionOnPinLeak
-a| [[spark.storage.exceptionOnPinLeak]]
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| spark.unsafe.exceptionOnMemoryLeak
-a| [[spark.unsafe.exceptionOnMemoryLeak]]
+spark.storage.exceptionOnPinLeak
+a
 
-|===
+</td>
+<td markdown="block">
 
-== [[spark.shuffle.spill.batchSize]] spark.shuffle.spill.batchSize
+<span id="spark.storage.exceptionOnPinLeak"></span>
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+spark.unsafe.exceptionOnMemoryLeak
+a
+
+</td>
+<td markdown="block">
+
+<span id="spark.unsafe.exceptionOnMemoryLeak"></span>
+
+</td>
+</tr>
+</table>
+
+## spark.shuffle.spill.batchSize { #spark.shuffle.spill.batchSize }
 
 Size of object batches when reading or writing from serializers.
 
 Default: `10000`
 
-Used by shuffle:ExternalAppendOnlyMap.md[ExternalAppendOnlyMap] and shuffle:ExternalSorter.md[ExternalSorter]
+Used by [ExternalAppendOnlyMap](shuffle/ExternalAppendOnlyMap.md) and [ExternalSorter](shuffle/ExternalSorter.md)
 
-== [[spark.shuffle.mapOutput.dispatcher.numThreads]] spark.shuffle.mapOutput.dispatcher.numThreads
+## spark.shuffle.mapOutput.dispatcher.numThreads { #spark.shuffle.mapOutput.dispatcher.numThreads }
 
 Default: `8`
 
-== [[spark.shuffle.mapOutput.minSizeForBroadcast]] spark.shuffle.mapOutput.minSizeForBroadcast
+## spark.shuffle.mapOutput.minSizeForBroadcast { #spark.shuffle.mapOutput.minSizeForBroadcast }
 
-Size of serialized shuffle map output statuses when scheduler:MapOutputTrackerMaster.md#MessageLoop[MapOutputTrackerMaster] uses to determine whether to use a broadcast variable to send them to executors
+Size of serialized shuffle map output statuses when [MapOutputTrackerMaster](scheduler/MapOutputTrackerMaster.md#MessageLoop) uses to determine whether to use a broadcast variable to send them to executors
 
 Default: `512k`
 
 Must be below [spark.rpc.message.maxSize](#spark.rpc.message.maxSize) (to prevent sending an RPC message that is too large)
 
-== [[spark.shuffle.reduceLocality.enabled]] spark.shuffle.reduceLocality.enabled
+## spark.shuffle.reduceLocality.enabled { #spark.shuffle.reduceLocality.enabled }
 
 Enables locality preferences for reduce tasks
 
 Default: `true`
 
-When enabled (`true`), MapOutputTrackerMaster will scheduler:MapOutputTrackerMaster.md#getPreferredLocationsForShuffle[compute the preferred hosts] on which to run a given map output partition in a given shuffle, i.e. the nodes that the most outputs for that partition are on.
+When enabled (`true`), MapOutputTrackerMaster will [compute the preferred hosts](scheduler/MapOutputTrackerMaster.md#getPreferredLocationsForShuffle) on which to run a given map output partition in a given shuffle, i.e. the nodes that the most outputs for that partition are on.
 
-== [[spark.shuffle.sort.initialBufferSize]] spark.shuffle.sort.initialBufferSize
+## spark.shuffle.sort.initialBufferSize { #spark.shuffle.sort.initialBufferSize }
 
 Initial buffer size for sorting
 
-Default: shuffle:UnsafeShuffleWriter.md#DEFAULT_INITIAL_SORT_BUFFER_SIZE[4096]
+Default: [4096](shuffle/UnsafeShuffleWriter.md#DEFAULT_INITIAL_SORT_BUFFER_SIZE)
 
-Used exclusively when `UnsafeShuffleWriter` is requested to shuffle:UnsafeShuffleWriter.md#open[open] (and creates a shuffle:ShuffleExternalSorter.md[ShuffleExternalSorter])
+Used exclusively when `UnsafeShuffleWriter` is requested to [open](shuffle/UnsafeShuffleWriter.md#open) (and creates a [ShuffleExternalSorter](shuffle/ShuffleExternalSorter.md))
 
-== [[spark.shuffle.unsafe.file.output.buffer]] spark.shuffle.unsafe.file.output.buffer
+## spark.shuffle.unsafe.file.output.buffer { #spark.shuffle.unsafe.file.output.buffer }
 
 The file system for this buffer size after each partition is written in unsafe shuffle writer. In KiB unless otherwise specified.
 
@@ -999,82 +1209,81 @@ Default: `32k`
 
 Must be greater than `0` and less than or equal to `2097151` (`(Integer.MAX_VALUE - 15) / 1024`)
 
-== [[spark.scheduler.maxRegisteredResourcesWaitingTime]] spark.scheduler.maxRegisteredResourcesWaitingTime
+## spark.scheduler.maxRegisteredResourcesWaitingTime { #spark.scheduler.maxRegisteredResourcesWaitingTime }
 
 Time to wait for sufficient resources available
 
 Default: `30s`
 
-== [[spark.shuffle.unsafe.fastMergeEnabled]] spark.shuffle.unsafe.fastMergeEnabled
+## spark.shuffle.unsafe.fastMergeEnabled { #spark.shuffle.unsafe.fastMergeEnabled }
 
-Enables fast merge strategy for UnsafeShuffleWriter to shuffle:UnsafeShuffleWriter.md#mergeSpills[merge spill files].
+Enables fast merge strategy for UnsafeShuffleWriter to [merge spill files](shuffle/UnsafeShuffleWriter.md#mergeSpills).
 
 Default: `true`
 
-== [[spark.shuffle.spill.compress]] spark.shuffle.spill.compress
+## spark.shuffle.spill.compress { #spark.shuffle.spill.compress }
 
 Controls whether to compress shuffle output temporarily spilled to disk.
 
 Default: `true`
 
-== [[spark.block.failures.beforeLocationRefresh]] spark.block.failures.beforeLocationRefresh
+## spark.block.failures.beforeLocationRefresh { #spark.block.failures.beforeLocationRefresh }
 
 Default: `5`
 
-== [[spark.closure.serializer]] spark.closure.serializer
+## spark.closure.serializer { #spark.closure.serializer }
 
-serializer:Serializer.md[Serializer]
+[Serializer](serializer/Serializer.md)
 
 Default: `org.apache.spark.serializer.JavaSerializer`
 
-== [[spark.buffer.size]] spark.buffer.size
+## spark.buffer.size { #spark.buffer.size }
 
 Default: `65536`
 
-== [[spark.cleaner.referenceTracking.cleanCheckpoints]] spark.cleaner.referenceTracking.cleanCheckpoints
+## spark.cleaner.referenceTracking.cleanCheckpoints { #spark.cleaner.referenceTracking.cleanCheckpoints }
 
 Enables cleaning checkpoint files when a checkpointed reference is out of scope
 
 Default: `false`
 
-
-== [[spark.cleaner.periodicGC.interval]] spark.cleaner.periodicGC.interval
+## spark.cleaner.periodicGC.interval { #spark.cleaner.periodicGC.interval }
 
 Controls how often to trigger a garbage collection
 
 Default: `30min`
 
-== [[spark.cleaner.referenceTracking.blocking]] spark.cleaner.referenceTracking.blocking
+## spark.cleaner.referenceTracking.blocking { #spark.cleaner.referenceTracking.blocking }
 
-Controls whether the cleaning thread should block on cleanup tasks (other than shuffle, which is controlled by <<spark.cleaner.referenceTracking.blocking.shuffle, spark.cleaner.referenceTracking.blocking.shuffle>>)
+Controls whether the cleaning thread should block on cleanup tasks (other than shuffle, which is controlled by spark.cleaner.referenceTracking.blocking.shuffle)
 
 Default: `true`
 
-== [[spark.cleaner.referenceTracking.blocking.shuffle]] spark.cleaner.referenceTracking.blocking.shuffle
+## spark.cleaner.referenceTracking.blocking.shuffle { #spark.cleaner.referenceTracking.blocking.shuffle }
 
 Controls whether the cleaning thread should block on shuffle cleanup tasks.
 
 Default: `false`
 
-== [[spark.app.name]] spark.app.name
+## spark.app.name { #spark.app.name }
 
 Application Name
 
 Default: (undefined)
 
-== [[spark.rpc.numRetries]] spark.rpc.numRetries
+## spark.rpc.numRetries { #spark.rpc.numRetries }
 
 Number of attempts to send a message to and receive a response from a remote endpoint.
 
 Default: `3`
 
-== [[spark.rpc.retry.wait]] spark.rpc.retry.wait
+## spark.rpc.retry.wait { #spark.rpc.retry.wait }
 
 Time to wait between retries.
 
 Default: `3s`
 
-== [[spark.rpc.askTimeout]] spark.rpc.askTimeout
+## spark.rpc.askTimeout { #spark.rpc.askTimeout }
 
 Timeout for RPC ask calls
 

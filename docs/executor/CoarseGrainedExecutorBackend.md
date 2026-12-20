@@ -75,10 +75,11 @@
 `statusUpdate`……FIXME
 
 <!---
-`statusUpdate` creates a [StatusUpdate](../scheduler/DriverEndpoint.md#StatusUpdate) (with the input `taskId`, `state`, and `data` together with the <<executorId, executor id>>) and sends it to the <<driver, driver>> (if connected already).
+`statusUpdate` creates a [StatusUpdate](../scheduler/DriverEndpoint.md#StatusUpdate) (with the input `taskId`, `state`, and `data` together with the [executor id](#executorId)) and sends it to the [driver](#driver) (if connected already).
 
-.CoarseGrainedExecutorBackend Sending Task Status Updates to Driver's CoarseGrainedScheduler Endpoint
-image::CoarseGrainedExecutorBackend-statusUpdate.png[align="center"]
+**CoarseGrainedExecutorBackend Sending Task Status Updates to Driver's CoarseGrainedScheduler Endpoint**
+
+![](../images/executor/CoarseGrainedExecutorBackend-statusUpdate.png)
 -->
 
 ## 启动 { #onStart }
@@ -155,38 +156,27 @@ logger.CoarseGrainedExecutorBackend.level = all
 <!---
 ## Review Me
 
-[[messages]]
-.CoarseGrainedExecutorBackend's RPC Messages
-[width="100%",cols="1,2",options="header"]
-|===
-| Message
-| Description
+<span id="messages"></span>
 
-| <<KillTask, KillTask>>
-|
+**CoarseGrainedExecutorBackend's RPC Messages**
 
-| <<LaunchTask, LaunchTask>>
-| Forwards launch task requests from the driver to the single managed coarse-grained <<executor, executor>>.
+| Message | Description |
+|---|---|
+| [KillTask](#KillTask) |  |
+| [LaunchTask](#LaunchTask) | Forwards launch task requests from the driver to the single managed coarse-grained [executor](#executor). |
+| RegisterExecutorFailed |  |
+| [StopExecutor](#StopExecutor) |  |
+| [Shutdown](#Shutdown) |  |
 
-| <<RegisterExecutorFailed, RegisterExecutorFailed>>
-|
+## Forwarding Launch Task Request to Executor (from Driver) -- `LaunchTask` Message Handler { #LaunchTask }
 
-| <<StopExecutor, StopExecutor>>
-|
-
-| <<Shutdown, Shutdown>>
-|
-
-|===
-
-== [[LaunchTask]] Forwarding Launch Task Request to Executor (from Driver) -- `LaunchTask` Message Handler
-
-[source, scala]
-----
+```scala
 LaunchTask(data: SerializableBuffer) extends CoarseGrainedClusterMessage
-----
+```
 
-NOTE: CoarseGrainedExecutorBackend acts as a proxy between the driver and the managed single <<executor, executor>> and merely re-packages `LaunchTask` payload (as serialized `data`) to pass it along for execution.
+!!! note
+
+    CoarseGrainedExecutorBackend acts as a proxy between the driver and the managed single [executor](#executor) and merely re-packages `LaunchTask` payload (as serialized `data`) to pass it along for execution.
 
 `LaunchTask` first [decodes `TaskDescription` from `data`](../scheduler/TaskDescription.md#decode). You should see the following INFO message in the logs:
 
@@ -194,68 +184,164 @@ NOTE: CoarseGrainedExecutorBackend acts as a proxy between the driver and the ma
 INFO CoarseGrainedExecutorBackend: Got assigned task [id]
 ```
 
-`LaunchTask` then executor:Executor.md#launchTask[launches the task on the executor] (passing itself as the owning executor:ExecutorBackend.md[] and decoded [TaskDescription](../scheduler/TaskDescription.md)).
+`LaunchTask` then [launches the task on the executor](Executor.md#launchTask) (passing itself as the owning [ExecutorBackend](ExecutorBackend.md) and decoded [TaskDescription](../scheduler/TaskDescription.md)).
 
-If <<executor, executor>> is not available, `LaunchTask` <<exitExecutor, terminates CoarseGrainedExecutorBackend>> with the error code `1` and `ExecutorLossReason` with the following message:
+If [executor](#executor) is not available, `LaunchTask` terminates CoarseGrainedExecutorBackend with the error code `1` and `ExecutorLossReason` with the following message:
 
 ```text
 Received LaunchTask command but executor was null
 ```
 
-NOTE: `LaunchTask` is sent when `CoarseGrainedSchedulerBackend` is requested to [launch tasks](../scheduler/DriverEndpoint.md#launchTasks) (one `LaunchTask` per task).
+!!! note
 
-== [[driverURL]] Driver's URL
+    `LaunchTask` is sent when `CoarseGrainedSchedulerBackend` is requested to [launch tasks](../scheduler/DriverEndpoint.md#launchTasks) (one `LaunchTask` per task).
+
+## Driver's URL { #driverURL }
 
 The driver's URL is of the format `spark://[RpcEndpoint name]@[hostname]:[port]`, e.g. `spark://CoarseGrainedScheduler@192.168.1.6:64859`.
 
-== [[main]] Launching CoarseGrainedExecutorBackend Standalone Application (in Resource Container)
+## Launching CoarseGrainedExecutorBackend Standalone Application (in Resource Container) { #main }
 
-CoarseGrainedExecutorBackend is a standalone application (i.e. comes with main entry method) that parses <<command-line-arguments, command-line arguments>> and <<run, runs CoarseGrainedExecutorBackend's Executor RPC endpoint>> to communicate with the driver.
+CoarseGrainedExecutorBackend is a standalone application (i.e. comes with main entry method) that parses command-line arguments and runs CoarseGrainedExecutorBackend's Executor RPC endpoint to communicate with the driver.
 
-[[command-line-arguments]]
-.CoarseGrainedExecutorBackend Command-Line Arguments
-[cols="1,^1,2",options="header",width="100%"]
-|===
-| Argument
-| Required?
-| Description
+<span id="command-line-arguments"></span>
 
-| [[driver-url]] `--driver-url`
-| yes
-| Driver's URL. See <<driverURL, driver's URL>>
+**CoarseGrainedExecutorBackend Command-Line Arguments**
 
-| [[executor-id]] `--executor-id`
-| yes
-| Executor id
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">Argument</th>
+<th markdown="span">Required?</th>
+<th markdown="span">Description</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-| [[hostname]] `--hostname`
-| yes
-| Host name
+<span id="driver-url"></span> `--driver-url`
 
-| [[cores]] `--cores`
-| yes
-| Number of cores (that must be greater than `0`).
+</td>
+<td markdown="block">
 
-| [[app-id]] `--app-id`
-| yes
-| Application id
+yes
 
-| [[worker-url]] `--worker-url`
-| no
-| Worker's URL, e.g. `spark://Worker@192.168.1.6:64557`
+</td>
+<td markdown="block">
 
-NOTE: `--worker-url` is only used in spark-standalone-StandaloneSchedulerBackend.md[Spark Standalone] to enforce fate-sharing with the worker.
+Driver's URL. See driver's URL
 
-| [[user-class-path]] `--user-class-path`
-| no
-| User-defined class path entry which can be an URL or path to a resource (often a jar file) to be added to CLASSPATH; can be specified multiple times.
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
 
-|===
+<span id="executor-id"></span> `--executor-id`
+
+</td>
+<td markdown="block">
+
+yes
+
+</td>
+<td markdown="block">
+
+Executor id
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="hostname"></span> `--hostname`
+
+</td>
+<td markdown="block">
+
+yes
+
+</td>
+<td markdown="block">
+
+Host name
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="cores"></span> `--cores`
+
+</td>
+<td markdown="block">
+
+yes
+
+</td>
+<td markdown="block">
+
+Number of cores (that must be greater than `0`).
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="app-id"></span> `--app-id`
+
+</td>
+<td markdown="block">
+
+yes
+
+</td>
+<td markdown="block">
+
+Application id
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="worker-url"></span> `--worker-url`
+
+</td>
+<td markdown="block">
+
+no
+
+</td>
+<td markdown="block">
+
+Worker's URL, e.g. `spark://Worker@192.168.1.6:64557`
+
+!!! note
+
+    `--worker-url` is only used in Spark Standalone to enforce fate-sharing with the worker.
+
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="user-class-path"></span> `--user-class-path`
+
+</td>
+<td markdown="block">
+
+no
+
+</td>
+<td markdown="block">
+
+User-defined class path entry which can be an URL or path to a resource (often a jar file) to be added to CLASSPATH; can be specified multiple times.
+
+</td>
+</tr>
+</table>
 
 When executed with unrecognized command-line arguments or required arguments are missing, main shows the usage help and exits (with exit status `1`).
 
-[source]
-----
+```
 $ ./bin/spark-class org.apache.spark.executor.CoarseGrainedExecutorBackend
 
 Usage: CoarseGrainedExecutorBackend [options]
@@ -268,20 +354,19 @@ Usage: CoarseGrainedExecutorBackend [options]
    --app-id <appid>
    --worker-url <workerUrl>
    --user-class-path <url>
-----
+```
 
 main is used when:
 
-* (Spark Standalone) StandaloneSchedulerBackend is requested to spark-standalone:StandaloneSchedulerBackend.md#start[start]
+* (Spark Standalone) StandaloneSchedulerBackend is requested to start
 
-* (Spark on YARN) ExecutorRunnable is requested to spark-on-yarn:spark-yarn-ExecutorRunnable.md#run[start] (in a YARN resource container).
+* (Spark on YARN) ExecutorRunnable is requested to start (in a YARN resource container).
 
-* (Spark on Mesos) MesosCoarseGrainedSchedulerBackend is requested to spark-on-mesos:spark-mesos-MesosCoarseGrainedSchedulerBackend.md#createCommand[launch Spark executors]
+* (Spark on Mesos) MesosCoarseGrainedSchedulerBackend is requested to launch Spark executors
 
-== [[run]] Starting CoarseGrainedExecutorBackend
+## Starting CoarseGrainedExecutorBackend { #run }
 
-[source, scala]
-----
+```scala
 run(
   driverUrl: String,
   executorId: String,
@@ -290,69 +375,81 @@ run(
   appId: String,
   workerUrl: Option[String],
   userClassPath: scala.Seq[URL]): Unit
-----
+```
 
 When executed, `run` executes `Utils.initDaemon(log)`.
 
-CAUTION: FIXME What does `initDaemon` do?
+!!! caution
 
-NOTE: `run` spark-SparkHadoopUtil.md#runAsSparkUser[runs itself with a Hadoop `UserGroupInformation`] (as a thread local variable distributed to child threads for authenticating HDFS and YARN calls).
+    FIXME What does `initDaemon` do?
 
-NOTE: `run` expects a clear `hostname` with no `:` included (for a port perhaps).
+!!! note
 
-[[run-driverPropsFetcher]]
-`run` uses executor:Executor.md#spark_executor_port[spark.executor.port] Spark property (or `0` if not set) for the port to rpc:index.md#create[create a `RpcEnv`] called *driverPropsFetcher* (together with the input `hostname` and `clientMode` enabled).
+    `run` runs itself with a Hadoop `UserGroupInformation` (as a thread local variable distributed to child threads for authenticating HDFS and YARN calls).
 
-`run` rpc:index.md#setupEndpointRefByURI[resolves `RpcEndpointRef` for the input `driverUrl`] and requests `SparkAppConfig` (by posting a blocking `RetrieveSparkAppConfig`).
+!!! note
 
-IMPORTANT: This is the first moment when CoarseGrainedExecutorBackend initiates communication with the driver available at `driverUrl` through `RpcEnv`.
+    `run` expects a clear `hostname` with no `:` included (for a port perhaps).
 
-`run` uses `SparkAppConfig` to get the driver's `sparkProperties` and adds SparkConf.md#spark.app.id[spark.app.id] Spark property with the value of the input `appId`.
+<span id="run-driverPropsFetcher"></span>
+`run` uses [spark.executor.port](Executor.md) Spark property (or `0` if not set) for the port to [create a `RpcEnv`](../rpc/index.md) called *driverPropsFetcher* (together with the input `hostname` and `clientMode` enabled).
 
-`run` rpc:index.md#shutdown[shuts `driverPropsFetcher` RPC Endpoint down].
+`run` [resolves `RpcEndpointRef` for the input `driverUrl`](../rpc/index.md) and requests `SparkAppConfig` (by posting a blocking `RetrieveSparkAppConfig`).
 
-`run` creates a SparkConf.md[SparkConf] using the Spark properties fetched from the driver, i.e. with the SparkConf.md#isExecutorStartupConf[executor-related Spark settings] if they SparkConf.md#setIfMissing[were missing] and the SparkConf.md#set[rest unconditionally].
+!!! important
 
-If yarn/spark-yarn-settings.md#spark.yarn.credentials.file[spark.yarn.credentials.file] Spark property is defined in `SparkConf`, you should see the following INFO message in the logs:
+    This is the first moment when CoarseGrainedExecutorBackend initiates communication with the driver available at `driverUrl` through `RpcEnv`.
+
+`run` uses `SparkAppConfig` to get the driver's `sparkProperties` and adds [spark.app.id](../SparkConf.md) Spark property with the value of the input `appId`.
+
+`run` [shuts `driverPropsFetcher` RPC Endpoint down](../rpc/index.md).
+
+`run` creates a [SparkConf](../SparkConf.md) using the Spark properties fetched from the driver, i.e. with the [executor-related Spark settings](../SparkConf.md) if they [were missing](../SparkConf.md) and the [rest unconditionally](../SparkConf.md).
+
+If spark.yarn.credentials.file Spark property is defined in `SparkConf`, you should see the following INFO message in the logs:
 
 ```
 INFO Will periodically update credentials from: [spark.yarn.credentials.file]
 ```
 
-`run` spark-SparkHadoopUtil.md#startCredentialUpdater[requests the current `SparkHadoopUtil` to start start the credential updater].
+`run` requests the current `SparkHadoopUtil` to start start the credential updater.
 
-NOTE: `run` uses spark-SparkHadoopUtil.md#get[SparkHadoopUtil.get] to access the current `SparkHadoopUtil`.
+!!! note
 
-`run` core:SparkEnv.md#createExecutorEnv[creates `SparkEnv` for executors] (with the input `executorId`, `hostname` and `cores`, and `isLocal` disabled).
+    `run` uses SparkHadoopUtil.get to access the current `SparkHadoopUtil`.
 
-IMPORTANT: This is the moment when `SparkEnv` gets created with all the executor services.
+`run` [creates `SparkEnv` for executors](../SparkEnv.md#createExecutorEnv) (with the input `executorId`, `hostname` and `cores`, and `isLocal` disabled).
 
-`run` rpc:index.md#setupEndpoint[sets up an RPC endpoint] with the name *Executor* and <<creating-instance, CoarseGrainedExecutorBackend>> as the endpoint.
+!!! important
+
+    This is the moment when `SparkEnv` gets created with all the executor services.
+
+`run` [sets up an RPC endpoint](../rpc/index.md) with the name *Executor* and [CoarseGrainedExecutorBackend](#creating-instance) as the endpoint.
 
 (only in Spark Standalone) If the optional input `workerUrl` was defined, `run` sets up an RPC endpoint with the name *WorkerWatcher* and `WorkerWatcher` RPC endpoint.
 
-[NOTE]
-====
-The optional input `workerUrl` is defined only when <<worker-url, `--worker-url` command-line argument>> was used to <<main, launch CoarseGrainedExecutorBackend standalone application>>.
+!!! note
 
-`--worker-url` is only used in spark-standalone-StandaloneSchedulerBackend.md[Spark Standalone].
-====
+    The optional input `workerUrl` is defined only when `--worker-url` command-line argument was used to launch CoarseGrainedExecutorBackend standalone application.
 
-``run``'s main thread is blocked until rpc:index.md#awaitTermination[`RpcEnv` terminates] and only the RPC endpoints process RPC messages.
+    `--worker-url` is only used in Spark Standalone.
 
-Once `RpcEnv` has terminated, `run` spark-SparkHadoopUtil.md#stopCredentialUpdater[stops the credential updater].
+``run``'s main thread is blocked until [`RpcEnv` terminates](../rpc/index.md) and only the RPC endpoints process RPC messages.
 
-CAUTION: FIXME Think of the place for `Utils.initDaemon`, `Utils.getProcessName` et al.
+Once `RpcEnv` has terminated, `run` stops the credential updater.
 
-run is used when CoarseGrainedExecutorBackend standalone application is <<main, launched>>.
+!!! caution
 
-== [[RegisteredExecutor]] Creating Single Managed Executor -- `RegisteredExecutor` Message Handler
+    FIXME Think of the place for `Utils.initDaemon`, `Utils.getProcessName` et al.
 
-[source, scala]
-----
+run is used when CoarseGrainedExecutorBackend standalone application is launched.
+
+## Creating Single Managed Executor -- `RegisteredExecutor` Message Handler { #RegisteredExecutor }
+
+```scala
 RegisteredExecutor
 extends CoarseGrainedClusterMessage with RegisterExecutorResponse
-----
+```
 
 When `RegisteredExecutor` is received, you should see the following INFO in the logs:
 
@@ -360,24 +457,27 @@ When `RegisteredExecutor` is received, you should see the following INFO in the 
 INFO CoarseGrainedExecutorBackend: Successfully registered with driver
 ```
 
-CoarseGrainedExecutorBackend executor:Executor.md#creating-instance[creates a `Executor`] (with `isLocal` disabled) that becomes the single managed <<executor, Executor>>.
+CoarseGrainedExecutorBackend [creates a `Executor`](Executor.md#creating-instance) (with `isLocal` disabled) that becomes the single managed [Executor](#executor).
 
-NOTE: CoarseGrainedExecutorBackend uses `executorId`, `hostname`, `env`, `userClassPath` to create the `Executor` that are specified when CoarseGrainedExecutorBackend <<creating-instance, is created>>.
+!!! note
 
-If creating the `Executor` fails with a non-fatal exception, `RegisteredExecutor` <<exitExecutor, terminates CoarseGrainedExecutorBackend>> with the reason:
+    CoarseGrainedExecutorBackend uses `executorId`, `hostname`, `env`, `userClassPath` to create the `Executor` that are specified when CoarseGrainedExecutorBackend [is created](#creating-instance).
+
+If creating the `Executor` fails with a non-fatal exception, `RegisteredExecutor` terminates CoarseGrainedExecutorBackend with the reason:
 
 ```text
 Unable to create executor due to [message]
 ```
 
-NOTE: `RegisteredExecutor` is sent when `CoarseGrainedSchedulerBackend` RPC Endpoint [receives a `RegisterExecutor`](../scheduler/DriverEndpoint.md#RegisterExecutor) (that is sent right before `CoarseGrainedExecutorBackend` RPC Endpoint <<onStart, starts accepting messages>> which happens when `CoarseGrainedExecutorBackend` <<run, is started>>).
+!!! note
 
-== [[RegisterExecutorFailed]] RegisterExecutorFailed
+    `RegisteredExecutor` is sent when `CoarseGrainedSchedulerBackend` RPC Endpoint [receives a `RegisterExecutor`](../scheduler/DriverEndpoint.md#RegisterExecutor) (that is sent right before `CoarseGrainedExecutorBackend` RPC Endpoint [starts accepting messages](#onStart) which happens when `CoarseGrainedExecutorBackend` is started).
 
-[source, scala]
-----
+## RegisterExecutorFailed { #RegisterExecutorFailed }
+
+```scala
 RegisterExecutorFailed(message)
-----
+```
 
 When a `RegisterExecutorFailed` message arrives, the following ERROR is printed out to the logs:
 
@@ -387,7 +487,7 @@ ERROR CoarseGrainedExecutorBackend: Slave registration failed: [message]
 
 CoarseGrainedExecutorBackend then exits with the exit code `1`.
 
-== [[KillTask]] Killing Tasks -- `KillTask` Message Handler
+## Killing Tasks -- `KillTask` Message Handler { #KillTask }
 
 `KillTask(taskId, _, interruptThread)` message kills a task (calls `Executor.killTask`).
 
@@ -397,46 +497,45 @@ If an executor has not been initialized yet (FIXME: why?), the following ERROR m
 ERROR Received KillTask command but executor was null
 ```
 
-== [[StopExecutor]] StopExecutor Handler
+## StopExecutor Handler { #StopExecutor }
 
-[source, scala]
-----
+```scala
 case object StopExecutor
 extends CoarseGrainedClusterMessage
-----
+```
 
-When `StopExecutor` is received, the handler turns <<stopping, stopping>> internal flag on. You should see the following INFO message in the logs:
+When `StopExecutor` is received, the handler turns stopping internal flag on. You should see the following INFO message in the logs:
 
 ```
 INFO CoarseGrainedExecutorBackend: Driver commanded a shutdown
 ```
 
-In the end, the handler sends a <<Shutdown, Shutdown>> message to itself.
+In the end, the handler sends a [Shutdown](#Shutdown) message to itself.
 
 `StopExecutor` message is sent when `CoarseGrainedSchedulerBackend` RPC Endpoint (aka `DriverEndpoint`) processes [StopExecutors](../scheduler/DriverEndpoint.md#StopExecutors) or [RemoveExecutor](../scheduler/DriverEndpoint.md#RemoveExecutor) messages.
 
-== [[Shutdown]] Shutdown Handler
+## Shutdown Handler { #Shutdown }
 
-[source, scala]
-----
+```scala
 case object Shutdown
 extends CoarseGrainedClusterMessage
-----
+```
 
-`Shutdown` turns <<stopping, stopping>> internal flag on and starts the `CoarseGrainedExecutorBackend-stop-executor` thread that executor:Executor.md#stop[stops the owned `Executor`] (using <<executor, executor>> reference).
+`Shutdown` turns stopping internal flag on and starts the `CoarseGrainedExecutorBackend-stop-executor` thread that [stops the owned `Executor`](Executor.md) (using [executor](#executor) reference).
 
-NOTE: `Shutdown` message is sent exclusively when <<StopExecutor, CoarseGrainedExecutorBackend receives `StopExecutor`>>.
+!!! note
 
-== [[exitExecutor]] Terminating CoarseGrainedExecutorBackend (and Notifying Driver with RemoveExecutor) -- `exitExecutor` Method
+    `Shutdown` message is sent exclusively when [CoarseGrainedExecutorBackend receives `StopExecutor`](../local/LocalEndpoint.md#StopExecutor).
 
-[source, scala]
-----
+## Terminating CoarseGrainedExecutorBackend (and Notifying Driver with RemoveExecutor) -- `exitExecutor` Method { #exitExecutor }
+
+```scala
 exitExecutor(
   code: Int,
   reason: String,
   throwable: Throwable = null,
   notifyDriver: Boolean = true): Unit
-----
+```
 
 When `exitExecutor` is executed, you should see the following ERROR message in the logs (followed by `throwable` if available):
 
@@ -444,7 +543,7 @@ When `exitExecutor` is executed, you should see the following ERROR message in t
 Executor self-exiting due to : [reason]
 ```
 
-If `notifyDriver` is enabled (it is by default) `exitExecutor` informs the <<driver, driver>> that the executor should be removed (by sending a [blocking `RemoveExecutor` message](../scheduler/DriverEndpoint.md#RemoveExecutor) with <<executorId, executor id>> and a `ExecutorLossReason` with the input `reason`).
+If `notifyDriver` is enabled (it is by default) `exitExecutor` informs the [driver](#driver) that the executor should be removed (by sending a [blocking `RemoveExecutor` message](../scheduler/DriverEndpoint.md#RemoveExecutor) with [executor id](#executorId) and a `ExecutorLossReason` with the input `reason`).
 
 You may see the following WARN message in the logs when the notification fails.
 
@@ -454,60 +553,73 @@ Unable to notify the driver due to [message]
 
 In the end, `exitExecutor` terminates the CoarseGrainedExecutorBackend JVM process with the status `code`.
 
-NOTE: `exitExecutor` uses Java's https://docs.oracle.com/javase/8/docs/api/java/lang/System.html#exit-int-[System.exit] and initiates JVM's shutdown sequence (and executing all registered shutdown hooks).
+!!! note
 
-[NOTE]
-====
-`exitExecutor` is used when:
+    `exitExecutor` uses Java's [System.exit](https://docs.oracle.com/javase/8/docs/api/java/lang/System.html#exit-int-) and initiates JVM's shutdown sequence (and executing all registered shutdown hooks).
 
-* CoarseGrainedExecutorBackend fails to <<onStart, associate with the driver>>, <<RegisteredExecutor, create a managed executor>> or <<RegisterExecutorFailed, register with the driver>>
+!!! note
 
-* no <<executor, executor>> has been created before <<LaunchTask, launch>> or <<KillTask, kill>> task requests
+    `exitExecutor` is used when:
 
-* <<onDisconnected, driver has disconnected>>.
-====
+    * CoarseGrainedExecutorBackend fails to [associate with the driver](#onStart), [create a managed executor](#RegisteredExecutor) or register with the driver
 
-== [[onDisconnected]] `onDisconnected` Callback
+    * no [executor](#executor) has been created before launch or kill task requests
 
-CAUTION: FIXME
+    * driver has disconnected.
 
-== [[start]] `start` Method
+## `onDisconnected` Callback { #onDisconnected }
 
-CAUTION: FIXME
+!!! caution
 
-== [[stop]] `stop` Method
+    FIXME
 
-CAUTION: FIXME
+## `start` Method { #start }
 
-== [[requestTotalExecutors]] `requestTotalExecutors`
+!!! caution
 
-CAUTION: FIXME
+    FIXME
 
-== [[extractLogUrls]] Extracting Log URLs -- `extractLogUrls` Method
+## `stop` Method { #stop }
 
-CAUTION: FIXME
+!!! caution
 
-== [[internal-properties]] Internal Properties
+    FIXME
 
-=== [[ser]] SerializerInstance
+## `requestTotalExecutors` { #requestTotalExecutors }
 
-serializer:SerializerInstance.md[SerializerInstance]
+!!! caution
 
-Initialized when <<creating-instance, CoarseGrainedExecutorBackend is created>>.
+    FIXME
 
-NOTE: CoarseGrainedExecutorBackend uses the input `env` to core:SparkEnv.md#closureSerializer[access `closureSerializer`].
+## Extracting Log URLs -- `extractLogUrls` Method { #extractLogUrls }
 
-=== [[stopping]] stopping Flag
+!!! caution
 
-Enabled when CoarseGrainedExecutorBackend gets notified to <<StopExecutor, stop itself>> or <<Shutdown, shut down the managed executor>>.
+    FIXME
+
+## Internal Properties { #internal-properties }
+
+### SerializerInstance { #ser }
+
+[SerializerInstance](../serializer/SerializerInstance.md)
+
+Initialized when [CoarseGrainedExecutorBackend is created](#creating-instance).
+
+!!! note
+
+    CoarseGrainedExecutorBackend uses the input `env` to [access `closureSerializer`](../SparkEnv.md#closureSerializer).
+
+### stopping Flag { #stopping }
+
+Enabled when CoarseGrainedExecutorBackend gets notified to [stop itself](../local/LocalEndpoint.md#StopExecutor) or shut down the managed executor.
 
 Default: `false`
 
-Used when CoarseGrainedExecutorBackend RPC Endpoint gets notified that <<onDisconnected, a remote RPC endpoint disconnected>>.
+Used when CoarseGrainedExecutorBackend RPC Endpoint gets notified that a remote RPC endpoint disconnected.
 
-=== [[executor]] Executor
+### Executor { #executor }
 
-Single managed coarse-grained executor:Executor.md#coarse-grained-executor[Executor] managed exclusively by the CoarseGrainedExecutorBackend to forward <<LaunchTask, launch>> and <<KillTask, kill>> task requests to from the driver.
+Single managed coarse-grained [Executor](Executor.md) managed exclusively by the CoarseGrainedExecutorBackend to forward launch and kill task requests to from the driver.
 
-Initialized after CoarseGrainedExecutorBackend <<RegisteredExecutor, has registered with `CoarseGrainedSchedulerBackend`>> and stopped when CoarseGrainedExecutorBackend gets requested to <<Shutdown, shut down>>.
+Initialized after CoarseGrainedExecutorBackend [has registered with `CoarseGrainedSchedulerBackend`](#RegisteredExecutor) and stopped when CoarseGrainedExecutorBackend gets requested to shut down.
 -->

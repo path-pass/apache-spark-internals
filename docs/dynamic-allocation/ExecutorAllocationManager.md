@@ -161,7 +161,7 @@ updateAndSyncNumExecutorsTarget(
 stop(): Unit
 ```
 
-`stop` 关闭 <<spark-dynamic-executor-allocation, spark-dynamic-executor-allocation 分配线程池>>。
+`stop` 关闭 [spark-dynamic-executor-allocation 分配线程池](#spark-dynamic-executor-allocation)。
 
 !!! note
     `stop` 会等待 10 秒，让终止过程完成。

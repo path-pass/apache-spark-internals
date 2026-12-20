@@ -39,9 +39,11 @@
 getDynamicAllocationInitialExecutors(conf: SparkConf): Int
 ```
 
-`getDynamicAllocationInitialExecutors` 首先确保 <<spark.dynamicAllocation.initialExecutors, spark.dynamicAllocation.initialExecutors>> 大于或等于 <<spark.dynamicAllocation.minExecutors, spark.dynamicAllocation.minExecutors>>。
+`getDynamicAllocationInitialExecutors` 首先确保 [spark.dynamicAllocation.initialExecutors](configuration-properties.md#spark.dynamicAllocation.initialExecutors) 大于或等于 [spark.dynamicAllocation.minExecutors](configuration-properties.md#spark.dynamicAllocation.minExecutors)。
 
-NOTE: 如果没有设置 <<spark.dynamicAllocation.initialExecutors, spark.dynamicAllocation.initialExecutors>>，它会回退为 <<spark.dynamicAllocation.minExecutors, spark.dynamicAllocation.minExecutors>>。那为什么还要在日志里打印 WARN 消息？
+!!! note
+
+    如果没有设置 [spark.dynamicAllocation.initialExecutors](configuration-properties.md#spark.dynamicAllocation.initialExecutors)，它会回退为 [spark.dynamicAllocation.minExecutors](configuration-properties.md#spark.dynamicAllocation.minExecutors)。那为什么还要在日志里打印 WARN 消息？
 
 如果不满足，日志中会出现如下 WARN 消息：
 
@@ -49,9 +51,11 @@ NOTE: 如果没有设置 <<spark.dynamicAllocation.initialExecutors, spark.dynam
 spark.dynamicAllocation.initialExecutors less than spark.dynamicAllocation.minExecutors is invalid, ignoring its setting, please update your configs.
 ```
 
-`getDynamicAllocationInitialExecutors` 会确保 executor:Executor.md#spark.executor.instances[spark.executor.instances] 大于 <<spark.dynamicAllocation.minExecutors, spark.dynamicAllocation.minExecutors>>。
+`getDynamicAllocationInitialExecutors` 会确保 [spark.executor.instances](../configuration-properties.md#spark.executor.instances) 大于 [spark.dynamicAllocation.minExecutors](configuration-properties.md#spark.dynamicAllocation.minExecutors)。
 
-NOTE: 如果没有显式定义，executor:Executor.md#spark.executor.instances[spark.executor.instances] 和 <<spark.dynamicAllocation.minExecutors, spark.dynamicAllocation.minExecutors>> 都会回退为 `0`。
+!!! note
+
+    如果没有显式定义，[spark.executor.instances](../configuration-properties.md#spark.executor.instances) 和 [spark.dynamicAllocation.minExecutors](configuration-properties.md#spark.dynamicAllocation.minExecutors) 都会回退为 `0`。
 
 如果不满足，日志中会出现如下 WARN 消息：
 
@@ -63,7 +67,7 @@ spark.executor.instances less than spark.dynamicAllocation.minExecutors is inval
 
 * [spark.dynamicAllocation.minExecutors](configuration-properties.md#spark.dynamicAllocation.minExecutors)
 * [spark.dynamicAllocation.initialExecutors](configuration-properties.md#spark.dynamicAllocation.initialExecutors)
-* [spark.executor.instances](../executor/Executor.md#spark.executor.instances)
+* [spark.executor.instances](../configuration-properties.md#spark.executor.instances)
 * `0`
 
 日志中会出现如下 INFO 消息：

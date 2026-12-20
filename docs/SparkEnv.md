@@ -102,11 +102,11 @@ createDriverEnv(
 
 ![driver 的 Spark 环境](images/sparkenv-driver.png)
 
-`createDriverEnv` 接收一个 [SparkConf](SparkConf.md) 实例、是否以本地模式运行、scheduler:LiveListenerBus.md[]、本地模式下用于执行的核数（否则为 `0`），以及一个 [OutputCommitCoordinator](OutputCommitCoordinator.md)（默认：无）。
+`createDriverEnv` 接收一个 [SparkConf](SparkConf.md) 实例、是否以本地模式运行、[LiveListenerBus](scheduler/LiveListenerBus.md)、本地模式下用于执行的核数（否则为 `0`），以及一个 [OutputCommitCoordinator](OutputCommitCoordinator.md)（默认：无）。
 
-`createDriverEnv` 会确保 spark-driver.md#spark_driver_host[spark.driver.host] 和 spark-driver.md#spark_driver_port[spark.driver.port] 这两项设置已定义。
+`createDriverEnv` 会确保 [spark.driver.host](driver.md) 和 [spark.driver.port](driver.md) 这两项设置已定义。
 
-然后它把调用直接转交给 <<create, create 辅助方法>>（传入 executor id `driver`、启用 `isDriver`，以及各输入参数）。
+然后它把调用直接转交给 [create 辅助方法](#create)（传入 executor id `driver`、启用 `isDriver`，以及各输入参数）。
 
 [创建](SparkContext.md#createSparkEnv) `SparkContext` 时会调用 `createDriverEnv`。
 
@@ -134,9 +134,11 @@ createExecutorEnv(
 
 ![executor 的 Spark 环境](images/sparkenv-executor.png)
 
-`createExecutorEnv` 只是 <<create, 创建基础 SparkEnv>>（传入所有输入参数），并 <<set, 将其设为当前 SparkEnv>>。
+`createExecutorEnv` 只是[创建基础 SparkEnv](#create)（传入所有输入参数），并将其设为当前 SparkEnv。
 
-NOTE: 核数 `numCores` 通过 `CoarseGrainedExecutorBackend` 的 `--cores` 命令行选项配置，具体取决于集群管理器。
+!!! note
+
+    核数 `numCores` 通过 `CoarseGrainedExecutorBackend` 的 `--cores` 命令行选项配置，具体取决于集群管理器。
 
 `CoarseGrainedExecutorBackend` 工具执行 `run` 时会调用 `createExecutorEnv`。
 
