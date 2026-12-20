@@ -1,19 +1,19 @@
-# ShuffleWriteProcessor
+# ShuffleWriteProcessor { #shufflewriteprocessor }
 
-`ShuffleWriteProcessor` controls write behavior in [ShuffleMapTask](../scheduler/ShuffleMapTask.md)s while [writing partition records out to the shuffle system](#write).
+`ShuffleWriteProcessor` 控制 [ShuffleMapTask](../scheduler/ShuffleMapTask.md) 如何[把分区记录写入 shuffle 系统](#write)。
 
-`ShuffleWriteProcessor` is used to create a [ShuffleDependency](../rdd/ShuffleDependency.md#shuffleWriterProcessor).
+`ShuffleWriteProcessor` 用于创建 [ShuffleDependency](../rdd/ShuffleDependency.md#shuffleWriterProcessor)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ShuffleWriteProcessor` takes no arguments to be created.
+创建 `ShuffleWriteProcessor` 不需要参数。
 
-`ShuffleWriteProcessor` is created when:
+以下情况会创建 `ShuffleWriteProcessor`：
 
-* `ShuffleDependency` is [created](../rdd/ShuffleDependency.md#shuffleWriterProcessor)
-* `ShuffleExchangeExec` ([Spark SQL]({{ book.spark_sql }}/physical-operators/ShuffleExchangeExec/)) physical operator is requested to `createShuffleWriteProcessor`
+* [创建](../rdd/ShuffleDependency.md#shuffleWriterProcessor) `ShuffleDependency` 时
+* 调用物理算子 `ShuffleExchangeExec`（[Spark SQL]({{ book.spark_sql }}/physical-operators/ShuffleExchangeExec/)）的 `createShuffleWriteProcessor` 时
 
-## <span id="write"> Writing Partition Records to Shuffle System
+## <span id="write"> 把分区记录写入 Shuffle 系统 { #writing-partition-records-to-shuffle-system }
 
 ```scala
 write(
@@ -24,23 +24,23 @@ write(
   partition: Partition): MapStatus
 ```
 
-`write` requests the [ShuffleManager](ShuffleManager.md) for the [ShuffleWriter](ShuffleManager.md#getWriter) for the [ShuffleHandle](#shuffleHandle) (of the given [ShuffleDependency](../rdd/ShuffleDependency.md)).
+`write` 从 [ShuffleManager](ShuffleManager.md) 获取与给定 [ShuffleDependency](../rdd/ShuffleDependency.md) 的 [ShuffleHandle](#shuffleHandle) 对应的 [ShuffleWriter](ShuffleManager.md#getWriter)。
 
-`write` requests the `ShuffleWriter` to [write out records](ShuffleWriter.md#write) (of the given [Partition](../rdd/Partition.md) and [RDD](../rdd/RDD.md)).
+`write` 请求 `ShuffleWriter` [写出](ShuffleWriter.md#write)给定 [RDD](../rdd/RDD.md) 中指定 [Partition](../rdd/Partition.md) 的记录。
 
-In the end, `write` requests the `ShuffleWriter` to [stop](ShuffleWriter.md#stop) (with the `success` flag enabled).
+最后，`write` 调用 `ShuffleWriter` 的 [stop](ShuffleWriter.md#stop)，并将 `success` 标志设为 `true`。
 
-In case of any `Exception`s, `write` requests the `ShuffleWriter` to [stop](ShuffleWriter.md#stop) (with the `success` flag disabled).
+如果出现任何 `Exception`，`write` 会调用 `ShuffleWriter` 的 [stop](ShuffleWriter.md#stop)，并将 `success` 标志设为 `false`。
 
-`write` is used when `ShuffleMapTask` is requested to [run](../scheduler/ShuffleMapTask.md#runTask).
+调用 `ShuffleMapTask` 的 [run](../scheduler/ShuffleMapTask.md#runTask) 时会使用 `write`。
 
-### <span id="createMetricsReporter"> Creating MetricsReporter
+### <span id="createMetricsReporter"> 创建 MetricsReporter { #creating-metricsreporter }
 
 ```scala
 createMetricsReporter(
   context: TaskContext): ShuffleWriteMetricsReporter
 ```
 
-`createMetricsReporter` creates a [ShuffleWriteMetricsReporter](ShuffleWriteMetricsReporter.md) from the given [TaskContext](../scheduler/TaskContext.md).
+`createMetricsReporter` 根据给定的 [TaskContext](../scheduler/TaskContext.md) 创建一个 [ShuffleWriteMetricsReporter](ShuffleWriteMetricsReporter.md)。
 
-`createMetricsReporter` requests the given [TaskContext](../scheduler/TaskContext.md) for [TaskMetrics](../executor/TaskMetrics.md#taskMetrics) and then for the [ShuffleWriteMetrics](../executor/TaskMetrics.md#shuffleWriteMetrics).
+`createMetricsReporter` 先从给定的 [TaskContext](../scheduler/TaskContext.md) 获取 [TaskMetrics](../executor/TaskMetrics.md#taskMetrics)，再从中获取 [ShuffleWriteMetrics](../executor/TaskMetrics.md#shuffleWriteMetrics)。

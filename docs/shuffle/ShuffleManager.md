@@ -1,14 +1,14 @@
-# ShuffleManager
+# ShuffleManager { #shufflemanager }
 
-`ShuffleManager` is an [abstraction](#contract) of [shuffle managers](#implementations) that manage shuffle data.
+`ShuffleManager` 是对 [shuffle 管理器](#implementations)的[抽象](#contract)，这些管理器负责管理 shuffle 数据。
 
-`ShuffleManager` is specified using [spark.shuffle.manager](../configuration-properties.md#spark.shuffle.manager) configuration property.
+`ShuffleManager` 通过配置属性 [spark.shuffle.manager](../configuration-properties.md#spark.shuffle.manager) 指定。
 
-`ShuffleManager` is used to create a [BlockManager](../storage/BlockManager.md#shuffleManager).
+`ShuffleManager` 用于创建 [BlockManager](../storage/BlockManager.md#shuffleManager)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="getReader"> Getting ShuffleReader for ShuffleHandle
+### <span id="getReader"> 获取 ShuffleHandle 的 ShuffleReader { #getting-shufflereader-for-shufflehandle }
 
 ```scala
 getReader[K, C](
@@ -19,15 +19,15 @@ getReader[K, C](
   metrics: ShuffleReadMetricsReporter): ShuffleReader[K, C]
 ```
 
-[ShuffleReader](ShuffleReader.md) to read shuffle data (for the given [ShuffleHandle](ShuffleHandle.md))
+[ShuffleReader](ShuffleReader.md)，用于读取与给定 [ShuffleHandle](ShuffleHandle.md) 对应的 shuffle 数据
 
-Used when the following `RDD`s are requested to [compute a partition](../rdd/RDD.md#compute):
+请求以下 `RDD` [计算分区](../rdd/RDD.md#compute)时使用：
 
-* `CoGroupedRDD` is requested to [compute a partition](../rdd/CoGroupedRDD.md#compute)
-* `ShuffledRDD` is requested to [compute a partition](../rdd/ShuffledRDD.md#compute)
-* `ShuffledRowRDD` ([Spark SQL]({{ book.spark_sql }}/ShuffledRowRDD)) is requested to `compute` a partition
+* 请求 `CoGroupedRDD` [计算分区](../rdd/CoGroupedRDD.md#compute)时
+* 请求 `ShuffledRDD` [计算分区](../rdd/ShuffledRDD.md#compute)时
+* 调用 `ShuffledRowRDD`（[Spark SQL]({{ book.spark_sql }}/ShuffledRowRDD)）的 `compute` 计算分区时
 
-### <span id="getReaderForRange"> getReaderForRange
+### <span id="getReaderForRange"> getReaderForRange { #getreaderforrange }
 
 ```scala
 getReaderForRange[K, C](
@@ -40,11 +40,11 @@ getReaderForRange[K, C](
   metrics: ShuffleReadMetricsReporter): ShuffleReader[K, C]
 ```
 
-[ShuffleReader](ShuffleReader.md) for a range of reduce partitions to read from map output in the [ShuffleHandle](ShuffleHandle.md)
+[ShuffleReader](ShuffleReader.md)，用于从 [ShuffleHandle](ShuffleHandle.md) 对应的 map 输出中读取指定范围内的 reduce 分区数据
 
-Used when `ShuffledRowRDD` (Spark SQL) is requested to compute a partition
+请求 `ShuffledRowRDD`（Spark SQL）计算分区时使用
 
-### <span id="getWriter"> Getting ShuffleWriter for ShuffleHandle
+### <span id="getWriter"> 获取 ShuffleHandle 的 ShuffleWriter { #getting-shufflewriter-for-shufflehandle }
 
 ```scala
 getWriter[K, V](
@@ -54,11 +54,11 @@ getWriter[K, V](
   metrics: ShuffleWriteMetricsReporter): ShuffleWriter[K, V]
 ```
 
-[ShuffleWriter](ShuffleWriter.md) to write shuffle data in the [ShuffleHandle](ShuffleHandle.md)
+[ShuffleWriter](ShuffleWriter.md)，用于写入 [ShuffleHandle](ShuffleHandle.md) 的 shuffle 数据
 
-Used when `ShuffleWriteProcessor` is requested to [write a partition](ShuffleWriteProcessor.md#write)
+请求 `ShuffleWriteProcessor` [写入分区](ShuffleWriteProcessor.md#write)时使用
 
-### <span id="registerShuffle"> Registering Shuffle of ShuffleDependency (and Getting ShuffleHandle)
+### <span id="registerShuffle"> 注册 ShuffleDependency 的 Shuffle（并获取 ShuffleHandle） { #registering-shuffle-of-shuffledependency-and-getting-shufflehandle }
 
 ```scala
 registerShuffle[K, V, C](
@@ -66,51 +66,51 @@ registerShuffle[K, V, C](
   dependency: ShuffleDependency[K, V, C]): ShuffleHandle
 ```
 
-Registers a shuffle (by the given `shuffleId` and [ShuffleDependency](../rdd/ShuffleDependency.md)) and gives a [ShuffleHandle](ShuffleHandle.md)
+按给定的 `shuffleId` 和 [ShuffleDependency](../rdd/ShuffleDependency.md) 注册一个 shuffle，并返回一个 [ShuffleHandle](ShuffleHandle.md)
 
-Used when `ShuffleDependency` is [created](../rdd/ShuffleDependency.md#shuffleHandle) (and registers with the shuffle system)
+[创建](../rdd/ShuffleDependency.md#shuffleHandle) `ShuffleDependency`（并向 shuffle 系统注册）时使用
 
-### <span id="shuffleBlockResolver"> ShuffleBlockResolver
+### <span id="shuffleBlockResolver"> ShuffleBlockResolver { #shuffleblockresolver }
 
 ```scala
 shuffleBlockResolver: ShuffleBlockResolver
 ```
 
-[ShuffleBlockResolver](ShuffleBlockResolver.md) of the shuffle system
+shuffle 系统的 [ShuffleBlockResolver](ShuffleBlockResolver.md)
 
-Used when:
+以下情况会使用：
 
-* `SortShuffleManager` is requested for a [ShuffleWriter for a ShuffleHandle](SortShuffleManager.md#getWriter), to [unregister a shuffle](SortShuffleManager.md#unregisterShuffle) and [stop](SortShuffleManager.md#stop)
-* `BlockManager` is requested to [getLocalBlockData](../storage/BlockManager.md#getLocalBlockData) and [getHostLocalShuffleData](../storage/BlockManager.md#getHostLocalShuffleData)
+* 从 `SortShuffleManager` 获取 [ShuffleHandle 对应的 ShuffleWriter](SortShuffleManager.md#getWriter)、请求其[注销 shuffle](SortShuffleManager.md#unregisterShuffle) 或调用其 [stop](SortShuffleManager.md#stop) 时
+* 调用 `BlockManager` 的 [getLocalBlockData](../storage/BlockManager.md#getLocalBlockData) 和 [getHostLocalShuffleData](../storage/BlockManager.md#getHostLocalShuffleData) 时
 
-### <span id="stop"> Stopping ShuffleManager
+### <span id="stop"> 停止 ShuffleManager { #stopping-shufflemanager }
 
 ```scala
 stop(): Unit
 ```
 
-Stops the shuffle system
+停止 shuffle 系统
 
-Used when `SparkEnv` is requested to [stop](../SparkEnv.md#stop)
+调用 `SparkEnv` 的 [stop](../SparkEnv.md#stop) 时使用
 
-### <span id="unregisterShuffle"> Unregistering Shuffle
+### <span id="unregisterShuffle"> 注销 Shuffle { #unregistering-shuffle }
 
 ```scala
 unregisterShuffle(
   shuffleId: Int): Boolean
 ```
 
-Unregisters a given shuffle
+注销给定的 shuffle
 
-Used when `BlockManagerSlaveEndpoint` is requested to [handle a RemoveShuffle message](../storage/BlockManagerSlaveEndpoint.md#RemoveShuffle)
+请求 `BlockManagerSlaveEndpoint` [处理 RemoveShuffle 消息](../storage/BlockManagerSlaveEndpoint.md#RemoveShuffle)时使用
 
-## Implementations
+## 实现 { #implementations }
 
 * [SortShuffleManager](SortShuffleManager.md)
 
-## <span id="SparkEnv"> Accessing ShuffleManager using SparkEnv
+## <span id="SparkEnv"> 通过 SparkEnv 访问 ShuffleManager { #accessing-shufflemanager-using-sparkenv }
 
-`ShuffleManager` is available on the driver and executors using [SparkEnv.shuffleManager](../SparkEnv.md#shuffleManager).
+在 driver 和 executor 上都可以通过 [SparkEnv.shuffleManager](../SparkEnv.md#shuffleManager) 访问 `ShuffleManager`。
 
 ```scala
 val shuffleManager = SparkEnv.get.shuffleManager

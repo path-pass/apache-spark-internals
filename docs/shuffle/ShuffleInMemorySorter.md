@@ -1,84 +1,84 @@
 # ShuffleInMemorySorter
 
-`ShuffleInMemorySorter` is used by [ShuffleExternalSorter](ShuffleExternalSorter.md#inMemSorter) to <<getSortedIterator, sort pointers of key-value records and partition IDs>> using <<useRadixSort, radix or tim>> sort algorithms.
+[ShuffleExternalSorter](ShuffleExternalSorter.md#inMemSorter) 借助 `ShuffleInMemorySorter`，使用<<useRadixSort, 基数排序或 Tim 排序>><<getSortedIterator, 对键值记录的指针和分区 ID 进行排序>>。
 
-![ShuffleInMemorySorter and ShuffleExternalSorter](../images/shuffle/ShuffleInMemorySorter.png)
+![ShuffleInMemorySorter 与 ShuffleExternalSorter](../images/shuffle/ShuffleInMemorySorter.png)
 
-== [[creating-instance]] Creating Instance
+== [[creating-instance]] 创建实例
 
-ShuffleInMemorySorter takes the following to be created:
+创建 ShuffleInMemorySorter 需要以下参数：
 
 * [[consumer]] memory:MemoryConsumer.md[MemoryConsumer]
-* [[initialSize]] Initial size
-* [[useRadixSort]] useRadixSort flag (to indicate whether to use <<getSortedIterator, radix or tim sorting algorithms>>)
+* [[initialSize]] 初始大小
+* [[useRadixSort]] useRadixSort 标志（表示使用<<getSortedIterator, 基数排序还是 Tim 排序算法>>）
 
-ShuffleInMemorySorter requests the given <<consumer, MemoryConsumer>> to memory:MemoryConsumer.md#allocateArray[allocate an array] of the given <<initialSize, initial size>> for the <<array, Unsafe LongArray of Record Pointers and Partition IDs>>.
+ShuffleInMemorySorter 请求给定的 <<consumer, MemoryConsumer>> 按<<initialSize, 初始大小>> memory:MemoryConsumer.md#allocateArray[分配一个数组]，作为<<array, 存放记录指针和分区 ID 的 Unsafe LongArray>>。
 
-ShuffleInMemorySorter is created for a shuffle:ShuffleExternalSorter.md#inMemSorter[ShuffleExternalSorter].
+创建 ShuffleInMemorySorter 是为了供 shuffle:ShuffleExternalSorter.md#inMemSorter[ShuffleExternalSorter] 使用。
 
-== [[getSortedIterator]] Iterator of Records Sorted
+== [[getSortedIterator]] 已排序记录的迭代器
 
 [source, java]
 ----
 ShuffleSorterIterator getSortedIterator()
 ----
 
-getSortedIterator...FIXME
+getSortedIterator……FIXME
 
-getSortedIterator is used when ShuffleExternalSorter is requested to shuffle:ShuffleExternalSorter.md#writeSortedFile[writeSortedFile].
+调用 ShuffleExternalSorter 的 shuffle:ShuffleExternalSorter.md#writeSortedFile[writeSortedFile] 时会使用 getSortedIterator。
 
-== [[reset]] Resetting
+== [[reset]] 重置
 
 [source, java]
 ----
 void reset()
 ----
 
-reset...FIXME
+reset……FIXME
 
-reset is used when...FIXME
+reset 用于……FIXME
 
-== [[numRecords]] numRecords Method
+== [[numRecords]] numRecords 方法
 
 [source, java]
 ----
 int numRecords()
 ----
 
-numRecords...FIXME
+numRecords……FIXME
 
-numRecords is used when...FIXME
+numRecords 用于……FIXME
 
-== [[getUsableCapacity]] Calculating Usable Capacity
+== [[getUsableCapacity]] 计算可用容量
 
 [source, java]
 ----
 int getUsableCapacity()
 ----
 
-getUsableCapacity calculates the capacity that is a half or two-third of the memory used for the <<array, LongArray>>.
+getUsableCapacity 计算可用容量，即 <<array, LongArray>> 所用内存的一半或三分之二。
 
-getUsableCapacity is used when...FIXME
+getUsableCapacity 用于……FIXME
 
-== [[logging]] Logging
+== [[logging]] 日志
 
-Enable `ALL` logging level for `org.apache.spark.shuffle.sort.ShuffleExternalSorter` logger to see what happens inside.
+为 `org.apache.spark.shuffle.sort.ShuffleExternalSorter` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 [source,plaintext]
 ----
 log4j.logger.org.apache.spark.shuffle.sort.ShuffleExternalSorter=ALL
 ----
 
-Refer to spark-logging.md[Logging].
+参见 spark-logging.md[日志]。
 
-== [[internal-properties]] Internal Properties
+== [[internal-properties]] 内部属性
 
-=== [[array]] Unsafe LongArray of Record Pointers and Partition IDs
+=== [[array]] 存放记录指针和分区 ID 的 Unsafe LongArray
 
-ShuffleInMemorySorter uses a LongArray.
+ShuffleInMemorySorter 使用一个 LongArray。
 
-=== [[usableCapacity]] Usable Capacity
+=== [[usableCapacity]] 可用容量
 
-ShuffleInMemorySorter...FIXME
+ShuffleInMemorySorter……FIXME

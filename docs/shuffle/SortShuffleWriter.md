@@ -1,60 +1,60 @@
-# SortShuffleWriter &mdash; Fallback ShuffleWriter
+# SortShuffleWriter &mdash; 兜底 ShuffleWriter { #sortshufflewriter-fallback-shufflewriter }
 
-`SortShuffleWriter` is a "fallback" [ShuffleWriter](ShuffleWriter.md) (when `SortShuffleManager` is requested for a [ShuffleWriter](SortShuffleManager.md#getWriter) and the more specialized [BypassMergeSortShuffleWriter](BypassMergeSortShuffleWriter.md) and [UnsafeShuffleWriter](UnsafeShuffleWriter.md) could not be used).
+`SortShuffleWriter` 是一种“兜底”的 [ShuffleWriter](ShuffleWriter.md)：从 `SortShuffleManager` 获取 [ShuffleWriter](SortShuffleManager.md#getWriter) 时，如果无法使用更专用的 [BypassMergeSortShuffleWriter](BypassMergeSortShuffleWriter.md) 和 [UnsafeShuffleWriter](UnsafeShuffleWriter.md)，就会使用它。
 
-`SortShuffleWriter[K, V, C]` is a parameterized type with `K` keys, `V` values, and `C` combiner values.
+`SortShuffleWriter[K, V, C]` 是一个参数化类型，其中 `K` 表示键的类型，`V` 表示值的类型，`C` 表示合并值的类型。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`SortShuffleWriter` takes the following to be created:
+创建 `SortShuffleWriter` 需要以下参数：
 
-* <span id="shuffleBlockResolver"> [IndexShuffleBlockResolver](IndexShuffleBlockResolver.md) (unused)
+* <span id="shuffleBlockResolver"> [IndexShuffleBlockResolver](IndexShuffleBlockResolver.md)（未使用）
 * <span id="handle"> [BaseShuffleHandle](BaseShuffleHandle.md)
 * <span id="mapId"> Map ID
 * <span id="context"> [TaskContext](../scheduler/TaskContext.md)
 * <span id="shuffleExecutorComponents"> [ShuffleExecutorComponents](ShuffleExecutorComponents.md)
 
-`SortShuffleWriter` is created when:
+以下情况会创建 `SortShuffleWriter`：
 
-* `SortShuffleManager` is requested for a [ShuffleWriter](SortShuffleManager.md#getWriter) (for a given [ShuffleHandle](ShuffleHandle.md))
+* 从 `SortShuffleManager` 获取与给定 [ShuffleHandle](ShuffleHandle.md) 对应的 [ShuffleWriter](SortShuffleManager.md#getWriter) 时
 
-## <span id="mapStatus"> MapStatus
+## <span id="mapStatus"> MapStatus { #mapstatus }
 
-`SortShuffleWriter` uses `mapStatus` internal registry for a [MapStatus](../scheduler/MapStatus.md) after [writing records](#write).
+[写入记录](#write)后，`SortShuffleWriter` 使用内部字段 `mapStatus` 保存 [MapStatus](../scheduler/MapStatus.md)。
 
-[Writing records](#write) itself does not return a value and `SortShuffleWriter` uses the registry when requested to [stop](#stop) (which allows returning a `MapStatus`).
+[写入记录](#write)本身没有返回值，调用 `SortShuffleWriter` 的 [stop](#stop) 时，会使用该字段返回 `MapStatus`。
 
-## <span id="write"> Writing Records (Into Shuffle Partitioned File In Disk Store)
+## <span id="write"> 将记录写入磁盘存储中的 Shuffle 分区文件 { #writing-records-into-shuffle-partitioned-file-in-disk-store }
 
 ```scala
 write(
   records: Iterator[Product2[K, V]]): Unit
 ```
 
-`write` is part of the [ShuffleWriter](ShuffleWriter.md#write) abstraction.
+`write` 是 [ShuffleWriter](ShuffleWriter.md#write) 抽象的一部分。
 
-`write` creates an [ExternalSorter](ExternalSorter.md) based on the [ShuffleDependency](BaseShuffleHandle.md#dependency) (of the [BaseShuffleHandle](#handle)), namely the [Map-Size Partial Aggregation](../rdd/ShuffleDependency.md#mapSideCombine) flag. The `ExternalSorter` uses the aggregator and key ordering when the flag is enabled.
+`write` 根据 [BaseShuffleHandle](#handle) 所关联的 [ShuffleDependency](BaseShuffleHandle.md#dependency) 中的 [map 端部分聚合](../rdd/ShuffleDependency.md#mapSideCombine)标志创建一个 [ExternalSorter](ExternalSorter.md)。启用该标志时，`ExternalSorter` 会使用聚合器和键的排序规则。
 
-`write` requests the `ExternalSorter` to [insert all the given records](ExternalSorter.md#insertAll).
+`write` 请求 `ExternalSorter` [插入所有给定的记录](ExternalSorter.md#insertAll)。
 
-`write`...FIXME
+`write`……FIXME
 
-## <span id="stop"> Stopping SortShuffleWriter (and Calculating MapStatus)
+## <span id="stop"> 停止 SortShuffleWriter（并计算 MapStatus） { #stopping-sortshufflewriter-and-calculating-mapstatus }
 
 ```scala
 stop(
   success: Boolean): Option[MapStatus]
 ```
 
-`stop` is part of the [ShuffleWriter](ShuffleWriter.md#stop) abstraction.
+`stop` 是 [ShuffleWriter](ShuffleWriter.md#stop) 抽象的一部分。
 
-`stop` turns the [stopping](#stopping) flag on and returns the internal [mapStatus](#mapStatus) if the input `success` is enabled.
+如果输入参数 `success` 为 `true`，`stop` 会打开 [stopping](#stopping) 标志，并返回内部的 [mapStatus](#mapStatus)。
 
-Otherwise, when [stopping](#stopping) flag is already enabled or the input `success` is disabled, `stop` returns no `MapStatus` (i.e. `None`).
+否则，如果 [stopping](#stopping) 标志已经开启，或者输入参数 `success` 为 `false`，`stop` 不返回 `MapStatus`（即返回 `None`）。
 
-In the end, `stop` requests the `ExternalSorter` to [stop](ExternalSorter.md#stop) and increments the shuffle write time task metrics.
+最后，`stop` 调用 `ExternalSorter` 的 [stop](ExternalSorter.md#stop)，并在任务指标中累加 shuffle 写入时间。
 
-## <span id="shouldBypassMergeSort"> Requirements of BypassMergeSortShuffleHandle (as ShuffleHandle)
+## <span id="shouldBypassMergeSort"> BypassMergeSortShuffleHandle（作为 ShuffleHandle）的使用条件 { #requirements-of-bypassmergesortshufflehandle-as-shufflehandle }
 
 ```scala
 shouldBypassMergeSort(
@@ -62,30 +62,30 @@ shouldBypassMergeSort(
   dep: ShuffleDependency[_, _, _]): Boolean
 ```
 
-`shouldBypassMergeSort` returns `true` when all of the following hold:
+以下条件全部满足时，`shouldBypassMergeSort` 返回 `true`：
 
-1. No map-side aggregation (the [mapSideCombine](../rdd/ShuffleDependency.md#mapSideCombine) flag of the given [ShuffleDependency](../rdd/ShuffleDependency.md) is off)
+1. 没有 map 端聚合（给定 [ShuffleDependency](../rdd/ShuffleDependency.md) 的 [mapSideCombine](../rdd/ShuffleDependency.md#mapSideCombine) 标志已关闭)
 
-1. [Number of partitions](../rdd/Partitioner.md#numPartitions) (of the [Partitioner](../rdd/ShuffleDependency.md#partitioner) of the given [ShuffleDependency](../rdd/ShuffleDependency.md)) is not greater than [spark.shuffle.sort.bypassMergeThreshold](../configuration-properties.md#spark.shuffle.sort.bypassMergeThreshold) configuration property
+1. 给定 [ShuffleDependency](../rdd/ShuffleDependency.md) 所用 [Partitioner](../rdd/ShuffleDependency.md#partitioner) 的[分区数](../rdd/Partitioner.md#numPartitions)不超过配置属性 [spark.shuffle.sort.bypassMergeThreshold](../configuration-properties.md#spark.shuffle.sort.bypassMergeThreshold) 的值
 
-Otherwise, `shouldBypassMergeSort` does not hold (`false`).
+否则，`shouldBypassMergeSort` 返回 `false`。
 
-`shouldBypassMergeSort` is used when:
+以下情况会使用 `shouldBypassMergeSort`：
 
-* `SortShuffleManager` is requested to [register a shuffle (and creates a ShuffleHandle)](SortShuffleManager.md#registerShuffle)
+* 请求 `SortShuffleManager` [注册 shuffle（并创建 ShuffleHandle）](SortShuffleManager.md#registerShuffle)时
 
-## <span id="stopping"> stopping Flag
+## <span id="stopping"> stopping 标志 { #stopping-flag }
 
-`SortShuffleWriter` uses `stopping` internal flag to indicate whether or not this `SortShuffleWriter` has been [stopped](#stop).
+`SortShuffleWriter` 使用内部标志 `stopping` 表示这个 `SortShuffleWriter` 是否已经[停止](#stop)。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.shuffle.sort.SortShuffleWriter` logger to see what happens inside.
+为 `org.apache.spark.shuffle.sort.SortShuffleWriter` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.shuffle.sort.SortShuffleWriter=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

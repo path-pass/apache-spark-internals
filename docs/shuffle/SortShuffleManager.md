@@ -1,30 +1,30 @@
-# SortShuffleManager
+# SortShuffleManager { #sortshufflemanager }
 
-`SortShuffleManager` is the default and only [ShuffleManager](ShuffleManager.md) in Apache Spark (with the short name `sort` or `tungsten-sort`).
+`SortShuffleManager` 是 Apache Spark 中默认且唯一的 [ShuffleManager](ShuffleManager.md)（简称 `sort` 或 `tungsten-sort`）。
 
-![SortShuffleManager and SparkEnv (Driver and Executors)](../images/shuffle/SortShuffleManager.png)
+![SortShuffleManager 与 SparkEnv（driver 和 executor）](../images/shuffle/SortShuffleManager.png)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`SortShuffleManager` takes the following to be created:
+创建 `SortShuffleManager` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 
-`SortShuffleManager` is created when `SparkEnv` is [created](../SparkEnv.md#ShuffleManager) (on the driver and executors at the very beginning of a Spark application's lifecycle).
+在 Spark 应用程序生命周期之初，driver 和 executor 上[创建](../SparkEnv.md#ShuffleManager) `SparkEnv` 时都会创建 `SortShuffleManager`。
 
-## <span id="taskIdMapsForShuffle"> taskIdMapsForShuffle Registry
+## <span id="taskIdMapsForShuffle"> taskIdMapsForShuffle 注册表 { #taskidmapsforshuffle-registry }
 
 ```scala
 taskIdMapsForShuffle: ConcurrentHashMap[Int, OpenHashSet[Long]]
 ```
 
-`SortShuffleManager` uses `taskIdMapsForShuffle` internal registry to track task (attempt) IDs by shuffle.
+`SortShuffleManager` 使用内部注册表 `taskIdMapsForShuffle` 按 shuffle 跟踪任务（尝试）ID。
 
-A new shuffle and task IDs are added when `SortShuffleManager` is requested for a [ShuffleWriter](#getWriter) (for a partition and a `ShuffleHandle`).
+从 `SortShuffleManager` 获取某个分区和 `ShuffleHandle` 对应的 [ShuffleWriter](#getWriter) 时，会添加新的 shuffle 及其任务 ID。
 
-A shuffle ID (and associated task IDs) are removed when `SortShuffleManager` is requested to [unregister a shuffle](#unregisterShuffle).
+请求 `SortShuffleManager` [注销 shuffle](#unregisterShuffle) 时，会移除该 shuffle ID 及其关联的任务 ID。
 
-## <span id="getWriter"> Getting ShuffleWriter for Partition and ShuffleHandle
+## <span id="getWriter"> 获取分区和 ShuffleHandle 的 ShuffleWriter { #getting-shufflewriter-for-partition-and-shufflehandle }
 
 ```scala
 getWriter[K, V](
@@ -33,12 +33,12 @@ getWriter[K, V](
   context: TaskContext): ShuffleWriter[K, V]
 ```
 
-`getWriter` registers the given [ShuffleHandle](ShuffleHandle.md) (by the [shuffleId](ShuffleHandle.md#shuffleId) and [numMaps](BaseShuffleHandle.md#numMaps)) in the [taskIdMapsForShuffle](#taskIdMapsForShuffle) internal registry unless already done.
+如果尚未注册，`getWriter` 会按 [shuffleId](ShuffleHandle.md#shuffleId) 和 [numMaps](BaseShuffleHandle.md#numMaps) 把给定的 [ShuffleHandle](ShuffleHandle.md) 注册到内部注册表 [taskIdMapsForShuffle](#taskIdMapsForShuffle) 中。
 
 !!! note
-    `getWriter` expects that the input `ShuffleHandle` is a [BaseShuffleHandle](BaseShuffleHandle.md). Moreover, `getWriter` expects that in two (out of three cases) it is a more specialized [IndexShuffleBlockResolver](IndexShuffleBlockResolver.md).
+    `getWriter` 要求输入的 `ShuffleHandle` 是 [BaseShuffleHandle](BaseShuffleHandle.md)。此外，在三种情况中的两种里，`getWriter` 要求它是更专用的 [IndexShuffleBlockResolver](IndexShuffleBlockResolver.md)。
 
-`getWriter` then creates a new `ShuffleWriter` based on the type of the given `ShuffleHandle`.
+然后，`getWriter` 根据给定 `ShuffleHandle` 的类型创建新的 `ShuffleWriter`。
 
 ShuffleHandle | ShuffleWriter
 --------------|--------------
@@ -46,32 +46,32 @@ ShuffleHandle | ShuffleWriter
 [BypassMergeSortShuffleHandle](BypassMergeSortShuffleHandle.md) | [BypassMergeSortShuffleWriter](BypassMergeSortShuffleWriter.md)
 [BaseShuffleHandle](BaseShuffleHandle.md) | [SortShuffleWriter](SortShuffleWriter.md)
 
-`getWriter` is part of the [ShuffleManager](ShuffleManager.md#getWriter) abstraction.
+`getWriter` 是 [ShuffleManager](ShuffleManager.md#getWriter) 抽象的一部分。
 
-## <span id="shuffleExecutorComponents"> ShuffleExecutorComponents
+## <span id="shuffleExecutorComponents"> ShuffleExecutorComponents { #shuffleexecutorcomponents }
 
 ```scala
 shuffleExecutorComponents: ShuffleExecutorComponents
 ```
 
-`SortShuffleManager` defines the `shuffleExecutorComponents` internal registry for a [ShuffleExecutorComponents](ShuffleExecutorComponents.md).
+`SortShuffleManager` 定义了内部字段 `shuffleExecutorComponents`，用于保存一个 [ShuffleExecutorComponents](ShuffleExecutorComponents.md)。
 
-`shuffleExecutorComponents` is used when:
+以下情况会使用 `shuffleExecutorComponents`：
 
-* `SortShuffleManager` is requested for the [ShuffleWriter](#getWriter)
+* 从 `SortShuffleManager` 获取 [ShuffleWriter](#getWriter) 时
 
-### <span id="loadShuffleExecutorComponents"> loadShuffleExecutorComponents
+### <span id="loadShuffleExecutorComponents"> loadShuffleExecutorComponents { #loadshuffleexecutorcomponents }
 
 ```scala
 loadShuffleExecutorComponents(
   conf: SparkConf): ShuffleExecutorComponents
 ```
 
-`loadShuffleExecutorComponents` [loads the ShuffleDataIO](ShuffleDataIOUtils.md#loadShuffleDataIO) that is then requested for the [ShuffleExecutorComponents](ShuffleDataIO.md#executor).
+`loadShuffleExecutorComponents` [加载 ShuffleDataIO](ShuffleDataIOUtils.md#loadShuffleDataIO)，再从中获取 [ShuffleExecutorComponents](ShuffleDataIO.md#executor)。
 
-`loadShuffleExecutorComponents` requests the `ShuffleExecutorComponents` to [initialize](ShuffleExecutorComponents.md#initializeExecutor) before returning it.
+`loadShuffleExecutorComponents` 会先让 `ShuffleExecutorComponents` 完成[初始化](ShuffleExecutorComponents.md#initializeExecutor)，再将其返回。
 
-## <span id="registerShuffle"> Creating ShuffleHandle for ShuffleDependency
+## <span id="registerShuffle"> 为 ShuffleDependency 创建 ShuffleHandle { #creating-shufflehandle-for-shuffledependency }
 
 ```scala
 registerShuffle[K, V, C](
@@ -79,38 +79,38 @@ registerShuffle[K, V, C](
   dependency: ShuffleDependency[K, V, C]): ShuffleHandle
 ```
 
-`registerShuffle` is part of the [ShuffleManager](ShuffleManager.md#registerShuffle) abstraction.
+`registerShuffle` 是 [ShuffleManager](ShuffleManager.md#registerShuffle) 抽象的一部分。
 
-`registerShuffle` creates a new [ShuffleHandle](ShuffleHandle.md) (for the given [ShuffleDependency](../rdd/ShuffleDependency.md)) that is one of the following:
+`registerShuffle` 为给定的 [ShuffleDependency](../rdd/ShuffleDependency.md) 创建一个新的 [ShuffleHandle](ShuffleHandle.md)，其具体类型如下：
 
-1. [BypassMergeSortShuffleHandle](BypassMergeSortShuffleHandle.md) (with `ShuffleDependency[K, V, V]`) when [shouldBypassMergeSort](SortShuffleWriter.md#shouldBypassMergeSort) condition holds
+1. 当 [shouldBypassMergeSort](SortShuffleWriter.md#shouldBypassMergeSort) 条件成立时，创建 [BypassMergeSortShuffleHandle](BypassMergeSortShuffleHandle.md)（使用 `ShuffleDependency[K, V, V]`）
 
-2. [SerializedShuffleHandle](SerializedShuffleHandle.md) (with `ShuffleDependency[K, V, V]`) when [canUseSerializedShuffle](#canUseSerializedShuffle) condition holds
+2. 当 [canUseSerializedShuffle](#canUseSerializedShuffle) 条件成立时，创建 [SerializedShuffleHandle](SerializedShuffleHandle.md)（使用 `ShuffleDependency[K, V, V]`）
 
 3. [BaseShuffleHandle](BaseShuffleHandle.md)
 
-### <span id="canUseSerializedShuffle"> SerializedShuffleHandle Requirements
+### <span id="canUseSerializedShuffle"> SerializedShuffleHandle 的使用条件 { #serializedshufflehandle-requirements }
 
 ```scala
 canUseSerializedShuffle(
   dependency: ShuffleDependency[_, _, _]): Boolean
 ```
 
-`canUseSerializedShuffle` is `true` when all of the following hold for the given [ShuffleDependency](../rdd/ShuffleDependency.md):
+当给定的 [ShuffleDependency](../rdd/ShuffleDependency.md) 满足以下全部条件时，`canUseSerializedShuffle` 为 `true`：
 
-1. [Serializer](../rdd/ShuffleDependency.md#serializer) (of the given `ShuffleDependency`) [supports relocation of serialized objects](../serializer/Serializer.md#supportsRelocationOfSerializedObjects)
+1. 给定 `ShuffleDependency` 的 [Serializer](../rdd/ShuffleDependency.md#serializer) [支持序列化对象重定位](../serializer/Serializer.md#supportsRelocationOfSerializedObjects)
 
-1. [mapSideCombine](../rdd/ShuffleDependency.md#mapSideCombine) flag (of the given `ShuffleDependency`) is `false`
+1. 给定 `ShuffleDependency` 的 [mapSideCombine](../rdd/ShuffleDependency.md#mapSideCombine) 标志为 `false`
 
-1. [Number of partitions](../rdd/Partitioner.md#numPartitions) (of the [Partitioner](../rdd/ShuffleDependency.md#partitioner) of the given `ShuffleDependency`) is not greater than the [supported maximum number](#MAX_SHUFFLE_OUTPUT_PARTITIONS_FOR_SERIALIZED_MODE)
+1. 给定 `ShuffleDependency` 所用 [Partitioner](../rdd/ShuffleDependency.md#partitioner) 的[分区数](../rdd/Partitioner.md#numPartitions)不超过[支持的最大值](#MAX_SHUFFLE_OUTPUT_PARTITIONS_FOR_SERIALIZED_MODE)
 
-With all of the above positive, `canUseSerializedShuffle` prints out the following DEBUG message to the logs:
+以上条件全部满足时，`canUseSerializedShuffle` 会记录如下 DEBUG 日志：
 
 ```text
 Can use serialized shuffle for shuffle [shuffleId]
 ```
 
-Otherwise, `canUseSerializedShuffle` is `false` and prints out one of the following DEBUG messages based on the failed requirement:
+否则，`canUseSerializedShuffle` 为 `false`，并根据未满足的条件记录以下 DEBUG 日志之一：
 
 ```text
 Can't use serialized shuffle for shuffle [id] because the serializer, [name], does not support object relocation
@@ -124,46 +124,46 @@ Can't use serialized shuffle for shuffle [id] because we need to do map-side agg
 Can't use serialized shuffle for shuffle [id] because it has more than [number] partitions
 ```
 
-`canUseSerializedShuffle` is used when:
+以下情况会使用 `canUseSerializedShuffle`：
 
-* `SortShuffleManager` is requested to [register a shuffle (and creates a ShuffleHandle)](#registerShuffle)
+* 请求 `SortShuffleManager` [注册 shuffle（并创建 ShuffleHandle）](#registerShuffle)时
 
-## <span id="MAX_SHUFFLE_OUTPUT_PARTITIONS_FOR_SERIALIZED_MODE"> Maximum Number of Partition Identifiers for Serialized Mode
+## <span id="MAX_SHUFFLE_OUTPUT_PARTITIONS_FOR_SERIALIZED_MODE"> 序列化模式下分区标识符的最大数量 { #maximum-number-of-partition-identifiers-for-serialized-mode }
 
-`SortShuffleManager` defines `MAX_SHUFFLE_OUTPUT_PARTITIONS_FOR_SERIALIZED_MODE` internal constant to be `(1 << 24)` (`16777216`) for the maximum number of shuffle output partitions.
+`SortShuffleManager` 定义了内部常量 `MAX_SHUFFLE_OUTPUT_PARTITIONS_FOR_SERIALIZED_MODE`，值为 `(1 << 24)`（`16777216`），表示 shuffle 输出分区的最大数量。
 
-`MAX_SHUFFLE_OUTPUT_PARTITIONS_FOR_SERIALIZED_MODE` is used when:
+以下情况会使用 `MAX_SHUFFLE_OUTPUT_PARTITIONS_FOR_SERIALIZED_MODE`：
 
-* `UnsafeShuffleWriter` is [created](UnsafeShuffleWriter.md)
-* `SortShuffleManager` utility is used to [check out SerializedShuffleHandle requirements](#canUseSerializedShuffle)
-* `ShuffleExchangeExec` ([Spark SQL]({{ book.spark_sql }}/physical-operators/ShuffleExchangeExec)) utility is used to `needToCopyObjectsBeforeShuffle`
+* [创建](UnsafeShuffleWriter.md) `UnsafeShuffleWriter` 时
+* 使用 `SortShuffleManager` 工具[检查 SerializedShuffleHandle 的使用条件](#canUseSerializedShuffle)时
+* 使用 `ShuffleExchangeExec`（[Spark SQL]({{ book.spark_sql }}/physical-operators/ShuffleExchangeExec)）工具执行 `needToCopyObjectsBeforeShuffle` 时
 
-## <span id="shuffleBlockResolver"> Creating ShuffleBlockResolver
+## <span id="shuffleBlockResolver"> 创建 ShuffleBlockResolver { #creating-shuffleblockresolver }
 
 ```scala
 shuffleBlockResolver: IndexShuffleBlockResolver
 ```
 
-`shuffleBlockResolver` is part of the [ShuffleManager](ShuffleManager.md#shuffleBlockResolver) abstraction.
+`shuffleBlockResolver` 是 [ShuffleManager](ShuffleManager.md#shuffleBlockResolver) 抽象的一部分。
 
-`shuffleBlockResolver` is a [IndexShuffleBlockResolver](IndexShuffleBlockResolver.md) (and is created immediately alongside this [SortShuffleManager](#creating-instance)).
+`shuffleBlockResolver` 是一个 [IndexShuffleBlockResolver](IndexShuffleBlockResolver.md)，与这个 [SortShuffleManager](#creating-instance) 同时创建。
 
-## <span id="unregisterShuffle"> Unregistering Shuffle
+## <span id="unregisterShuffle"> 注销 Shuffle { #unregistering-shuffle }
 
 ```scala
 unregisterShuffle(
   shuffleId: Int): Boolean
 ```
 
-`unregisterShuffle` is part of the [ShuffleManager](ShuffleManager.md#unregisterShuffle) abstraction.
+`unregisterShuffle` 是 [ShuffleManager](ShuffleManager.md#unregisterShuffle) 抽象的一部分。
 
-`unregisterShuffle` removes the given `shuffleId` from the [taskIdMapsForShuffle](#taskIdMapsForShuffle) internal registry.
+`unregisterShuffle` 从内部注册表 [taskIdMapsForShuffle](#taskIdMapsForShuffle) 中移除给定的 `shuffleId`。
 
-If the `shuffleId` was found and removed successfully, `unregisterShuffle` requests the [IndexShuffleBlockResolver](#shuffleBlockResolver) to [remove the shuffle index and data files](IndexShuffleBlockResolver.md#removeDataByMap) for every `mapTaskId` (mappers producing the output for the shuffle).
+如果找到并成功移除了该 `shuffleId`，`unregisterShuffle` 会针对每个 `mapTaskId`（为该 shuffle 产生输出的 mapper）请求 [IndexShuffleBlockResolver](#shuffleBlockResolver) [删除 shuffle 索引文件和数据文件](IndexShuffleBlockResolver.md#removeDataByMap)。
 
-`unregisterShuffle` is always `true`.
+`unregisterShuffle` 总是返回 `true`。
 
-## <span id="getReader"> Getting ShuffleReader for ShuffleHandle
+## <span id="getReader"> 获取 ShuffleHandle 的 ShuffleReader { #getting-shufflereader-for-shufflehandle }
 
 ```scala
 getReader[K, C](
@@ -176,30 +176,30 @@ getReader[K, C](
   metrics: ShuffleReadMetricsReporter): ShuffleReader[K, C]
 ```
 
-`getReader` is part of the [ShuffleManager](ShuffleManager.md#getReader) abstraction.
+`getReader` 是 [ShuffleManager](ShuffleManager.md#getReader) 抽象的一部分。
 
-`getReader` requests the [MapOutputTracker](../scheduler/MapOutputTracker.md) (via [SparkEnv](../SparkEnv.md#mapOutputTracker)) for the [getMapSizesByExecutorId](../scheduler/MapOutputTracker.md#getMapSizesByExecutorId) for the `shuffleId` (of the given [ShuffleHandle](ShuffleHandle.md)).
+`getReader` 通过 [SparkEnv](../SparkEnv.md#mapOutputTracker) 获取 [MapOutputTracker](../scheduler/MapOutputTracker.md)，再以给定 [ShuffleHandle](ShuffleHandle.md) 的 `shuffleId` 为参数调用其 [getMapSizesByExecutorId](../scheduler/MapOutputTracker.md#getMapSizesByExecutorId)。
 
-In the end, `getReader` creates a new [BlockStoreShuffleReader](BlockStoreShuffleReader.md).
+最后，`getReader` 创建一个新的 [BlockStoreShuffleReader](BlockStoreShuffleReader.md)。
 
-## <span id="stop"> Stopping ShuffleManager
+## <span id="stop"> 停止 ShuffleManager { #stopping-shufflemanager }
 
 ```scala
 stop(): Unit
 ```
 
-`stop` is part of the [ShuffleManager](ShuffleManager.md#stop) abstraction.
+`stop` 是 [ShuffleManager](ShuffleManager.md#stop) 抽象的一部分。
 
-`stop` requests the [IndexShuffleBlockResolver](#shuffleBlockResolver) to [stop](IndexShuffleBlockResolver.md#stop).
+`stop` 调用 [IndexShuffleBlockResolver](#shuffleBlockResolver) 的 [stop](IndexShuffleBlockResolver.md#stop)。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.shuffle.sort.SortShuffleManager` logger to see what happens inside.
+为 `org.apache.spark.shuffle.sort.SortShuffleManager` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.shuffle.sort.SortShuffleManager=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

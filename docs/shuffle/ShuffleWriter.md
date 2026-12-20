@@ -1,38 +1,38 @@
-# ShuffleWriter
+# ShuffleWriter { #shufflewriter }
 
-`ShuffleWriter[K, V]` (of `K` keys and `V` values) is an [abstraction](#contract) of [shuffle writers](#implementations) that can [write out key-value records](#write) (of a RDD partition) to a shuffle system.
+`ShuffleWriter[K, V]`（键类型为 `K`，值类型为 `V`）是对 [shuffle 写入器](#implementations)的[抽象](#contract)，这些写入器可以[把某个 RDD 分区的键值记录写入](#write) shuffle 系统。
 
-`ShuffleWriter` is used when [ShuffleMapTask](../scheduler/ShuffleMapTask.md) is requested to [run](../scheduler/ShuffleMapTask.md#runTask) (and uses a `ShuffleWriteProcessor` to [write partition records to a shuffle system](ShuffleWriteProcessor.md#write)).
+调用 [ShuffleMapTask](../scheduler/ShuffleMapTask.md) 的 [run](../scheduler/ShuffleMapTask.md#runTask) 时会使用 `ShuffleWriter`，此时 `ShuffleMapTask` 借助 `ShuffleWriteProcessor` [把分区记录写入 shuffle 系统](ShuffleWriteProcessor.md#write)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="write"> Writing Out Partition Records to Shuffle System
+### <span id="write"> 把分区记录写入 Shuffle 系统 { #writing-out-partition-records-to-shuffle-system }
 
 ```scala
 write(
   records: Iterator[Product2[K, V]]): Unit
 ```
 
-Writes key-value records (of a partition) out to a shuffle system
+把某个分区的键值记录写入 shuffle 系统
 
-Used when:
+以下情况会使用：
 
-* `ShuffleWriteProcessor` is requested to [write](ShuffleWriteProcessor.md#write)
+* 调用 `ShuffleWriteProcessor` 的 [write](ShuffleWriteProcessor.md#write) 时
 
-### <span id="stop"> Stopping ShuffleWriter
+### <span id="stop"> 停止 ShuffleWriter { #stopping-shufflewriter }
 
 ```scala
 stop(
   success: Boolean): Option[MapStatus]
 ```
 
-Stops (_closes_) the `ShuffleWriter` and returns a [MapStatus](../scheduler/MapStatus.md) if the writing completed successfully. The `success` flag is the status of the task execution.
+停止（_关闭_）`ShuffleWriter`，如果写入成功完成，则返回一个 [MapStatus](../scheduler/MapStatus.md)。`success` 标志表示任务执行的状态。
 
-Used when:
+以下情况会使用：
 
-* `ShuffleWriteProcessor` is requested to [write](ShuffleWriteProcessor.md#write)
+* 调用 `ShuffleWriteProcessor` 的 [write](ShuffleWriteProcessor.md#write) 时
 
-## Implementations
+## 实现 { #implementations }
 
 * [BypassMergeSortShuffleWriter](BypassMergeSortShuffleWriter.md)
 * [SortShuffleWriter](SortShuffleWriter.md)
