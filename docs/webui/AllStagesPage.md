@@ -1,42 +1,42 @@
-# AllStagesPage
+# AllStagesPage { #allstagespage }
 
-`AllStagesPage` is a [WebUIPage](WebUIPage.md) of [StagesTab](StagesTab.md).
+`AllStagesPage` 是 [StagesTab](StagesTab.md) 的一个 [WebUIPage](WebUIPage.md)。
 
-![Stages Tab in web UI for FAIR scheduling mode (with pools only)](../images/webui/spark-webui-stages-alljobs.png)
+![FAIR 调度模式下 Web UI 中的 Stages 标签页（只有调度池）](../images/webui/spark-webui-stages-alljobs.png)
 
-![Stages Tab in web UI for FAIR scheduling mode (with pools and stages)](../images/webui/spark-webui-stages.png)
+![FAIR 调度模式下 Web UI 中的 Stages 标签页（有调度池和阶段）](../images/webui/spark-webui-stages.png)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`AllStagesPage` takes the following to be created:
+创建 `AllStagesPage` 需要以下参数：
 
-* <span id="parent"> Parent [StagesTab](StagesTab.md)
+* <span id="parent"> 父 [StagesTab](StagesTab.md)
 
-## <span id="render"> Rendering Page
+## <span id="render"> 渲染页面 { #rendering-page }
 
 ```scala
 render(
   request: HttpServletRequest): Seq[Node]
 ```
 
-`render` is part of the [WebUIPage](WebUIPage.md#render) abstraction.
+`render` 是 [WebUIPage](WebUIPage.md#render) 抽象的一部分。
 
-`render` renders a `Stages for All Jobs` page with the [stages](../status/AppStatusStore.md#stageList) and [application summary](../status/AppStatusStore.md#appSummary) (from the [AppStatusStore](../status/AppStatusStore.md) of the [parent StagesTab](#parent)).
+`render` 从[父 StagesTab](#parent) 的 [AppStatusStore](../status/AppStatusStore.md) 获取[阶段](../status/AppStatusStore.md#stageList)和[应用程序摘要](../status/AppStatusStore.md#appSummary)，用这些数据渲染 `Stages for All Jobs` 页面。
 
-## <span id="headers"> Stage Headers
+## <span id="headers"> 阶段表头 { #stage-headers }
 
-`AllStagesPage` uses the following headers and tooltips for the Stages table.
+`AllStagesPage` 为 Stages 表格使用以下表头和提示文字。
 
-Header   | Tooltip
+表头   | 提示文字
 ---------|----------
  Stage Id |
  Pool Name |
  Description |
  Submitted |
- Duration | Elapsed time since the stage was submitted until execution completion of all its tasks.
+ Duration | 从阶段提交到其所有任务执行完成所经过的时间。
  Tasks: Succeeded/Total |
- Input | Bytes read from Hadoop or from Spark storage.
- Output | Bytes written to Hadoop.
- Shuffle Read | Total shuffle bytes and records read (includes both data read locally and data read from remote executors).
- Shuffle Write | Bytes and records written to disk in order to be read by a shuffle in a future stage.
- Failure Reason | Bytes and records written to disk in order to be read by a shuffle in a future stage.
+ Input | 从 Hadoop 或 Spark 存储读取的字节数。
+ Output | 写入 Hadoop 的字节数。
+ Shuffle Read | 读取的 shuffle 字节总数和记录总数（包括本地读取的数据和从远程 executor 读取的数据）。
+ Shuffle Write | 写入磁盘的字节数和记录数，供后续阶段中的 shuffle 读取。
+ Failure Reason | 写入磁盘的字节数和记录数，供后续阶段中的 shuffle 读取。
