@@ -1,10 +1,10 @@
-# MapOutputTrackerWorker
+# MapOutputTrackerWorker { #mapoutputtrackerworker }
 
-`MapOutputTrackerWorker` is the [MapOutputTracker](MapOutputTracker.md) for executors.
+`MapOutputTrackerWorker` 是 executor 上的 [MapOutputTracker](MapOutputTracker.md)。
 
-`MapOutputTrackerWorker` uses Java's thread-safe [java.util.concurrent.ConcurrentHashMap]({{ java.api }}/java/util/concurrent/ConcurrentHashMap.html) for [mapStatuses](MapOutputTracker.md#mapStatuses) internal cache and any lookup cache miss triggers a fetch from the driver's [MapOutputTrackerMaster](MapOutputTrackerMaster.md).
+`MapOutputTrackerWorker` 使用 Java 提供的线程安全的 [java.util.concurrent.ConcurrentHashMap]({{ java.api }}/java/util/concurrent/ConcurrentHashMap.html) 作为内部缓存 [mapStatuses](MapOutputTracker.md#mapStatuses)。每当缓存查找未命中时，就会从 driver 上的 [MapOutputTrackerMaster](MapOutputTrackerMaster.md) 拉取 map 输出。
 
-== [[getStatuses]] Finding Shuffle Map Outputs
+== [[getStatuses]] 查找 Shuffle Map 输出
 
 [source, scala]
 ----
@@ -12,63 +12,63 @@ getStatuses(
   shuffleId: Int): Array[MapStatus]
 ----
 
-`getStatuses` finds MapStatus.md[MapStatuses] for the input `shuffleId` in the <<mapStatuses, mapStatuses>> internal cache and, when not available, fetches them from a remote MapOutputTrackerMaster.md[MapOutputTrackerMaster] (using RPC).
+`getStatuses` 在内部缓存 <<mapStatuses, mapStatuses>> 中查找输入 `shuffleId` 对应的 MapStatus.md[MapStatus]；如果找不到，就通过 RPC 从远程的 MapOutputTrackerMaster.md[MapOutputTrackerMaster] 拉取相应的 MapStatus。
 
-Internally, `getStatuses` first queries the <<mapStatuses, `mapStatuses` internal cache>> and returns the map outputs if found.
+在内部，`getStatuses` 首先查询<<mapStatuses, 内部缓存 `mapStatuses`>>，如果找到就返回 map 输出。
 
-If not found (in the `mapStatuses` internal cache), you should see the following INFO message in the logs:
+如果在内部缓存 `mapStatuses` 中没有找到，日志中会出现以下 INFO 消息：
 
 ```
 Don't have map outputs for shuffle [id], fetching them
 ```
 
-If some other process fetches the map outputs for the `shuffleId` (as recorded in `fetching` internal registry), `getStatuses` waits until it is done.
+如果内部注册表 `fetching` 显示有其他进程正在拉取该 `shuffleId` 的 map 输出，`getStatuses` 会等待其完成。
 
-When no other process fetches the map outputs, `getStatuses` registers the input `shuffleId` in `fetching` internal registry (of shuffle map outputs being fetched).
+如果没有其他进程在拉取这些 map 输出，`getStatuses` 会把传入的 `shuffleId` 注册到内部注册表 `fetching` 中。该注册表记录正在拉取的 shuffle map 输出。
 
-You should see the following INFO message in the logs:
+日志中会出现以下 INFO 消息：
 
 ```
 Doing the fetch; tracker endpoint = [trackerEndpoint]
 ```
 
-`getStatuses` sends a `GetMapOutputStatuses` RPC remote message for the input `shuffleId` to the trackerEndpoint expecting a `Array[Byte]`.
+`getStatuses` 针对输入的 `shuffleId` 向 trackerEndpoint 发送一条 `GetMapOutputStatuses` 远程 RPC 消息，期望收到 `Array[Byte]` 类型的响应。
 
-NOTE: `getStatuses` requests shuffle map outputs remotely within a timeout and with retries. Refer to rpc:RpcEndpointRef.md[RpcEndpointRef].
+NOTE: `getStatuses` 远程请求 shuffle map 输出时会设置超时时间，并在需要时重试。参见 rpc:RpcEndpointRef.md[RpcEndpointRef]。
 
-`getStatuses` <<deserializeMapStatuses, deserializes the map output statuses>> and records the result in the <<mapStatuses, `mapStatuses` internal cache>>.
+`getStatuses` <<deserializeMapStatuses, 反序列化 map 输出状态>>，并把结果记录到<<mapStatuses, 内部缓存 `mapStatuses`>>中。
 
-You should see the following INFO message in the logs:
+日志中会出现以下 INFO 消息：
 
 ```
 Got the output locations
 ```
 
-`getStatuses` removes the input `shuffleId` from `fetching` internal registry.
+`getStatuses` 从内部注册表 `fetching` 中移除输入的 `shuffleId`。
 
-You should see the following DEBUG message in the logs:
+日志中会出现以下 DEBUG 消息：
 
 ```
 Fetching map output statuses for shuffle [id] took [time] ms
 ```
 
-If `getStatuses` could not find the map output locations for the input `shuffleId` (locally and remotely), you should see the following ERROR message in the logs and throws a `MetadataFetchFailedException`.
+如果 `getStatuses` 在本地和远程都找不到传入的 `shuffleId` 对应的 map 输出位置，就会记录如下 ERROR 日志，并抛出 `MetadataFetchFailedException`。
 
 ```
 Missing all output locations for shuffle [id]
 ```
 
-NOTE: `getStatuses` is used when MapOutputTracker <<getMapSizesByExecutorId, getMapSizesByExecutorId>> and <<getStatistics, computes statistics for `ShuffleDependency`>>.
+NOTE: 调用 MapOutputTracker 的 <<getMapSizesByExecutorId, getMapSizesByExecutorId>>，或由 MapOutputTracker <<getStatistics, 计算 `ShuffleDependency` 的统计信息>>时，会使用 `getStatuses`。
 
-== [[logging]] Logging
+== [[logging]] 日志
 
-Enable `ALL` logging level for `org.apache.spark.MapOutputTrackerWorker` logger to see what happens inside.
+为 `org.apache.spark.MapOutputTrackerWorker` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 [source]
 ----
 log4j.logger.org.apache.spark.MapOutputTrackerWorker=ALL
 ----
 
-Refer to spark-logging.md[Logging].
+参见 spark-logging.md[日志]。

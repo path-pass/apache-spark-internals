@@ -1,38 +1,38 @@
-# ShuffleStatus
+# ShuffleStatus { #shufflestatus }
 
-`ShuffleStatus` is a registry of [MapStatuses per Partition](#mapStatuses) of a [ShuffleMapStage](ShuffleMapStage.md).
+`ShuffleStatus` 是一个注册表，保存 [ShuffleMapStage](ShuffleMapStage.md) [每个分区的 MapStatus](#mapStatuses)。
 
-`ShuffleStatus` is used by [MapOutputTrackerMaster](MapOutputTrackerMaster.md#shuffleStatuses).
+[MapOutputTrackerMaster](MapOutputTrackerMaster.md#shuffleStatuses) 会使用 `ShuffleStatus`。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ShuffleStatus` takes the following to be created:
+创建 `ShuffleStatus` 需要以下参数：
 
-* <span id="numPartitions"> Number of Partitions (of the [RDD](../rdd/ShuffleDependency.md#rdd) of the [ShuffleDependency](ShuffleMapStage.md#shuffleDep) of a [ShuffleMapStage](ShuffleMapStage.md))
+* <span id="numPartitions"> 分区数（指 [ShuffleMapStage](ShuffleMapStage.md) 的 [ShuffleDependency](ShuffleMapStage.md#shuffleDep) 所关联的 [RDD](../rdd/ShuffleDependency.md#rdd) 的分区数）
 
-`ShuffleStatus` is created when:
+以下情况会创建 `ShuffleStatus`：
 
-* `MapOutputTrackerMaster` is requested to [register a shuffle](MapOutputTrackerMaster.md#registerShuffle) (when `DAGScheduler` is requested to [create a ShuffleMapStage](DAGScheduler.md#createShuffleMapStage))
+* `DAGScheduler` [创建 ShuffleMapStage](DAGScheduler.md#createShuffleMapStage) 的过程中，请求 `MapOutputTrackerMaster` [注册 shuffle](MapOutputTrackerMaster.md#registerShuffle) 时
 
-## <span id="mapStatuses"> MapStatuses per Partition
+## <span id="mapStatuses"> 每个分区的 MapStatus { #mapstatuses-per-partition }
 
-`ShuffleStatus` creates a `mapStatuses` internal registry of [MapStatus](MapStatus.md)es per partition (using the [numPartitions](#numPartitions)) when [created](#creating-instance).
+[创建](#creating-instance) `ShuffleStatus` 时，会根据 [numPartitions](#numPartitions) 创建内部注册表 `mapStatuses`，按分区保存 [MapStatus](MapStatus.md)。
 
-A missing partition is when there is no `MapStatus` for a partition (`null` at the index of the partition ID) and can be requested using [findMissingPartitions](#findMissingPartitions).
+缺失分区是指没有 `MapStatus` 的分区（以分区 ID 为下标的数组元素为 `null`），可以通过 [findMissingPartitions](#findMissingPartitions) 查询。
 
-`mapStatuses` is all `null` (for every partition) initially (and so all partitions are missing / uncomputed).
+初始时，`mapStatuses` 中所有分区对应的元素均为 `null`，因此所有分区都处于缺失（尚未计算）状态。
 
-A new `MapStatus` is added in [addMapOutput](#addMapOutput) and [updateMapOutput](#updateMapOutput).
+在 [addMapOutput](#addMapOutput) 和 [updateMapOutput](#updateMapOutput) 中会添加新的 `MapStatus`。
 
-A `MapStatus` is removed (`null`ed) in [removeMapOutput](#removeMapOutput) and [removeOutputsByFilter](#removeOutputsByFilter).
+在 [removeMapOutput](#removeMapOutput) 和 [removeOutputsByFilter](#removeOutputsByFilter) 中会移除 `MapStatus`（设为 `null`）。
 
-The number of available `MapStatus`es is tracked by [_numAvailableMapOutputs](#_numAvailableMapOutputs) internal counter.
+可用 `MapStatus` 的数量由内部计数器 [_numAvailableMapOutputs](#_numAvailableMapOutputs) 跟踪。
 
-Used when:
+以下情况会使用：
 
-* [serializedMapStatus](#serializedMapStatus) and [withMapStatuses](#withMapStatuses)
+* [serializedMapStatus](#serializedMapStatus) 和 [withMapStatuses](#withMapStatuses)
 
-## <span id="addMapOutput"> Registering Shuffle Map Output
+## <span id="addMapOutput"> 注册 Shuffle Map 输出 { #registering-shuffle-map-output }
 
 ```scala
 addMapOutput(
@@ -40,15 +40,15 @@ addMapOutput(
   status: MapStatus): Unit
 ```
 
-`addMapOutput` adds the [MapStatus](MapStatus.md) to the [mapStatuses](#mapStatuses) internal registry.
+`addMapOutput` 把 [MapStatus](MapStatus.md) 添加到内部注册表 [mapStatuses](#mapStatuses) 中。
 
-In case the [mapStatuses](#mapStatuses) internal registry had no `MapStatus` for the `mapIndex` already available, `addMapOutput` increments the [_numAvailableMapOutputs](#_numAvailableMapOutputs) internal counter and [invalidateSerializedMapOutputStatusCache](#invalidateSerializedMapOutputStatusCache).
+如果内部注册表 [mapStatuses](#mapStatuses) 中还没有 `mapIndex` 对应的 `MapStatus`，`addMapOutput` 会递增内部计数器 [_numAvailableMapOutputs](#_numAvailableMapOutputs)，并执行 [invalidateSerializedMapOutputStatusCache](#invalidateSerializedMapOutputStatusCache)。
 
-`addMapOutput` is used when:
+以下情况会使用 `addMapOutput`：
 
-* `MapOutputTrackerMaster` is requested to [registerMapOutput](MapOutputTrackerMaster.md#registerMapOutput)
+* 调用 `MapOutputTrackerMaster` 的 [registerMapOutput](MapOutputTrackerMaster.md#registerMapOutput) 时
 
-## <span id="removeMapOutput"> Deregistering Shuffle Map Output
+## <span id="removeMapOutput"> 注销 Shuffle Map 输出 { #deregistering-shuffle-map-output }
 
 ```scala
 removeMapOutput(
@@ -56,25 +56,25 @@ removeMapOutput(
   bmAddress: BlockManagerId): Unit
 ```
 
-`removeMapOutput`...FIXME
+`removeMapOutput`……FIXME
 
-`removeMapOutput` is used when:
+以下情况会使用 `removeMapOutput`：
 
-* `MapOutputTrackerMaster` is requested to [unregisterMapOutput](MapOutputTrackerMaster.md#unregisterMapOutput)
+* 调用 `MapOutputTrackerMaster` 的 [unregisterMapOutput](MapOutputTrackerMaster.md#unregisterMapOutput) 时
 
-## <span id="findMissingPartitions"> Missing Partitions
+## <span id="findMissingPartitions"> 缺失分区 { #missing-partitions }
 
 ```scala
 findMissingPartitions(): Seq[Int]
 ```
 
-`findMissingPartitions`...FIXME
+`findMissingPartitions`……FIXME
 
-`findMissingPartitions` is used when:
+以下情况会使用 `findMissingPartitions`：
 
-* `MapOutputTrackerMaster` is requested to [findMissingPartitions](MapOutputTrackerMaster.md#findMissingPartitions)
+* 调用 `MapOutputTrackerMaster` 的 [findMissingPartitions](MapOutputTrackerMaster.md#findMissingPartitions) 时
 
-## <span id="serializedMapStatus"> Serializing Shuffle Map Output Statuses
+## <span id="serializedMapStatus"> 序列化 Shuffle Map 输出状态 { #serializing-shuffle-map-output-statuses }
 
 ```scala
 serializedMapStatus(
@@ -84,20 +84,20 @@ serializedMapStatus(
   conf: SparkConf): Array[Byte]
 ```
 
-`serializedMapStatus`...FIXME
+`serializedMapStatus`……FIXME
 
-`serializedMapStatus` is used when:
+以下情况会使用 `serializedMapStatus`：
 
-* `MessageLoop` (of the [MapOutputTrackerMaster](MapOutputTrackerMaster.md)) is requested to send map output locations for shuffle
+* 请求 [MapOutputTrackerMaster](MapOutputTrackerMaster.md) 的 `MessageLoop` 发送 shuffle 的 map 输出位置时
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.ShuffleStatus` logger to see what happens inside.
+为 `org.apache.spark.ShuffleStatus` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.ShuffleStatus=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

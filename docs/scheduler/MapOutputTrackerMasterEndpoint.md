@@ -1,66 +1,66 @@
-# MapOutputTrackerMasterEndpoint
+# MapOutputTrackerMasterEndpoint { #mapoutputtrackermasterendpoint }
 
-`MapOutputTrackerMasterEndpoint` is an [RpcEndpoint](../rpc/RpcEndpoint.md) for [MapOutputTrackerMaster](MapOutputTrackerMaster.md).
+`MapOutputTrackerMasterEndpoint` 是 [MapOutputTrackerMaster](MapOutputTrackerMaster.md) 的 [RpcEndpoint](../rpc/RpcEndpoint.md)。
 
-`MapOutputTrackerMasterEndpoint` is registered under the name of **MapOutputTracker** (on the [driver](../SparkEnv.md#create)).
+`MapOutputTrackerMasterEndpoint` 在 [driver](../SparkEnv.md#create) 上以 **MapOutputTracker** 为名注册。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`MapOutputTrackerMasterEndpoint` takes the following to be created:
+创建 `MapOutputTrackerMasterEndpoint` 需要以下参数：
 
 * <span id="rpcEnv"> [RpcEnv](../rpc/RpcEnv.md)
 * <span id="tracker"> [MapOutputTrackerMaster](MapOutputTrackerMaster.md)
 * <span id="conf"> [SparkConf](../SparkConf.md)
 
-`MapOutputTrackerMasterEndpoint` is created when:
+以下情况会创建 `MapOutputTrackerMasterEndpoint`：
 
-* `SparkEnv` is [created](../SparkEnv.md#create) (for the driver and executors)
+* 为 driver 和 executor [创建](../SparkEnv.md#create) `SparkEnv` 时
 
-While being created, `MapOutputTrackerMasterEndpoint` prints out the following DEBUG message to the logs:
+创建过程中，`MapOutputTrackerMasterEndpoint` 会记录如下 DEBUG 日志：
 
 ```text
 init
 ```
 
-## <span id="receiveAndReply"><span id="messages"> Messages
+## <span id="receiveAndReply"><span id="messages"> 消息 { #messages }
 
-### <span id="GetMapOutputStatuses"> GetMapOutputStatuses
+### <span id="GetMapOutputStatuses"> GetMapOutputStatuses { #getmapoutputstatuses }
 
 ```scala
 GetMapOutputStatuses(
   shuffleId: Int)
 ```
 
-Posted when `MapOutputTrackerWorker` is requested for [shuffle map outputs for a given shuffle ID](MapOutputTrackerWorker.md#getStatuses)
+从 `MapOutputTrackerWorker` 获取[给定 shuffle ID 的 shuffle map 输出](MapOutputTrackerWorker.md#getStatuses)时发布
 
-When received, `MapOutputTrackerMasterEndpoint` prints out the following INFO message to the logs:
+收到该消息时，`MapOutputTrackerMasterEndpoint` 会记录如下 INFO 日志：
 
 ```text
 Asked to send map output locations for shuffle [shuffleId] to [hostPort]
 ```
 
-In the end, `MapOutputTrackerMasterEndpoint` requests the [MapOutputTrackerMaster](#tracker) to [post](MapOutputTrackerMaster.md#post) a `GetMapOutputMessage` (with the input `shuffleId`). Whatever is returned from `MapOutputTrackerMaster` becomes the response.
+最后，`MapOutputTrackerMasterEndpoint` 调用 [MapOutputTrackerMaster](#tracker) 的 [post](MapOutputTrackerMaster.md#post)，发布一条包含传入的 `shuffleId` 的 `GetMapOutputMessage`。`MapOutputTrackerMaster` 返回的任何结果都作为响应。
 
-### <span id="StopMapOutputTracker"> StopMapOutputTracker
+### <span id="StopMapOutputTracker"> StopMapOutputTracker { #stopmapoutputtracker }
 
-Posted when `MapOutputTrackerMaster` is requested to [stop](MapOutputTrackerMaster.md#stop).
+调用 `MapOutputTrackerMaster` 的 [stop](MapOutputTrackerMaster.md#stop) 时发布。
 
-When received, `MapOutputTrackerMasterEndpoint` prints out the following INFO message to the logs:
+收到该消息时，`MapOutputTrackerMasterEndpoint` 会记录如下 INFO 日志：
 
 ```text
 MapOutputTrackerMasterEndpoint stopped!
 ```
 
-`MapOutputTrackerMasterEndpoint` confirms the request (by replying `true`) and [stops](../rpc/RpcEndpoint.md#stop).
+`MapOutputTrackerMasterEndpoint` 回复 `true` 以确认该请求，然后[停止](../rpc/RpcEndpoint.md#stop)。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.MapOutputTrackerMasterEndpoint` logger to see what happens inside.
+为 `org.apache.spark.MapOutputTrackerMasterEndpoint` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.MapOutputTrackerMasterEndpoint=ALL
 ```
 
-Refer to [Logging](../spark-logging.md).
+参见[日志](../spark-logging.md)。

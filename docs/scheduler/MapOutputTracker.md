@@ -1,10 +1,10 @@
-# MapOutputTracker
+# MapOutputTracker { #mapoutputtracker }
 
-`MapOutputTracker` is an [base abstraction](#contract) of [shuffle map output location registries](#implementations).
+`MapOutputTracker` 是 [shuffle map 输出位置注册表](#implementations)的[基础抽象](#contract)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="getMapSizesByExecutorId"> getMapSizesByExecutorId
+### <span id="getMapSizesByExecutorId"> getMapSizesByExecutorId { #getmapsizesbyexecutorid }
 
 ```scala
 getMapSizesByExecutorId(
@@ -13,11 +13,11 @@ getMapSizesByExecutorId(
   endPartition: Int): Iterator[(BlockManagerId, Seq[(BlockId, Long, Int)])]
 ```
 
-Used when:
+以下情况会使用：
 
-* `SortShuffleManager` is requested for a [ShuffleReader](../shuffle/SortShuffleManager.md#getReader)
+* 从 `SortShuffleManager` 获取 [ShuffleReader](../shuffle/SortShuffleManager.md#getReader) 时
 
-### <span id="getMapSizesByRange"> getMapSizesByRange
+### <span id="getMapSizesByRange"> getMapSizesByRange { #getmapsizesbyrange }
 
 ```scala
 getMapSizesByRange(
@@ -28,82 +28,82 @@ getMapSizesByRange(
   endPartition: Int): Iterator[(BlockManagerId, Seq[(BlockId, Long, Int)])]
 ```
 
-Used when:
+以下情况会使用：
 
-* `SortShuffleManager` is requested for a [ShuffleReader](../shuffle/SortShuffleManager.md#getReaderForRange)
+* 从 `SortShuffleManager` 获取 [ShuffleReader](../shuffle/SortShuffleManager.md#getReaderForRange) 时
 
-### <span id="unregisterShuffle"> unregisterShuffle
+### <span id="unregisterShuffle"> unregisterShuffle { #unregistershuffle }
 
 ```scala
 unregisterShuffle(
   shuffleId: Int): Unit
 ```
 
-Deletes map output status information for the specified shuffle stage
+删除指定 shuffle 阶段的 map 输出状态信息
 
-Used when:
+以下情况会使用：
 
-* `ContextCleaner` is requested to [doCleanupShuffle](../core/ContextCleaner.md#doCleanupShuffle)
-* `BlockManagerSlaveEndpoint` is requested to [handle a RemoveShuffle message](../storage/BlockManagerSlaveEndpoint.md#RemoveShuffle)
+* 调用 `ContextCleaner` 的 [doCleanupShuffle](../core/ContextCleaner.md#doCleanupShuffle) 时
+* 请求 `BlockManagerSlaveEndpoint` [处理 RemoveShuffle 消息](../storage/BlockManagerSlaveEndpoint.md#RemoveShuffle)时
 
-## Implementations
+## 实现 { #implementations }
 
 * [MapOutputTrackerMaster](MapOutputTrackerMaster.md)
 * [MapOutputTrackerWorker](MapOutputTrackerWorker.md)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`MapOutputTracker` takes the following to be created:
+创建 `MapOutputTracker` 需要以下参数：
 
 * <span id="conf"> [SparkConf](../SparkConf.md)
 
-??? note "Abstract Class"
-    `MapOutputTracker` is an abstract class and cannot be created directly. It is created indirectly for the [concrete MapOutputTrackers](#implementations).
+??? note "抽象类"
+    `MapOutputTracker` 是一个抽象类，不能直接创建。创建[具体的 MapOutputTracker 实现](#implementations)时，会间接创建它。
 
-## Accessing MapOutputTracker
+## 访问 MapOutputTracker { #accessing-mapoutputtracker }
 
-`MapOutputTracker` is available using [SparkEnv](../SparkEnv.md#mapOutputTracker) (on the driver and executors).
+在 driver 和 executor 上，都可以通过 [SparkEnv](../SparkEnv.md#mapOutputTracker) 访问 `MapOutputTracker`。
 
 ```scala
 SparkEnv.get.mapOutputTracker
 ```
 
-## <span id="trackerEndpoint"><span id="ENDPOINT_NAME"> MapOutputTracker RPC Endpoint
+## <span id="trackerEndpoint"><span id="ENDPOINT_NAME"> MapOutputTracker RPC 端点 { #mapoutputtracker-rpc-endpoint }
 
-`trackerEndpoint` is a [RpcEndpointRef](../rpc/RpcEndpointRef.md) of the **MapOutputTracker** RPC endpoint.
+`trackerEndpoint` 是 **MapOutputTracker** RPC 端点的 [RpcEndpointRef](../rpc/RpcEndpointRef.md)。
 
-`trackerEndpoint` is initialized (registered or looked up) when `SparkEnv` is [created](../SparkEnv.md#create) for the driver and executors.
+为 driver 和 executor [创建](../SparkEnv.md#create) `SparkEnv` 时，会初始化（注册或查找）`trackerEndpoint`。
 
-`trackerEndpoint` is used to [communicate (synchronously)](#askTracker).
+`trackerEndpoint` 用于[同步通信](#askTracker)。
 
-`trackerEndpoint` is cleared (`null`) when `MapOutputTrackerMaster` is requested to [stop](MapOutputTrackerMaster.md#stop).
+调用 `MapOutputTrackerMaster` 的 [stop](MapOutputTrackerMaster.md#stop) 时，`trackerEndpoint` 会被清空（设为 `null`）。
 
-## <span id="unregisterShuffle"> Deregistering Map Output Status Information of Shuffle Stage
+## <span id="unregisterShuffle"> 注销 shuffle 阶段的 map 输出状态信息 { #deregistering-map-output-status-information-of-shuffle-stage }
 
 ```scala
 unregisterShuffle(
   shuffleId: Int): Unit
 ```
 
-Deregisters map output status information for the given shuffle stage
+注销给定 shuffle 阶段的 map 输出状态信息
 
-Used when:
+以下情况会使用：
 
-* `ContextCleaner` is requested for [shuffle cleanup](../core/ContextCleaner.md#doCleanupShuffle)
+* 请求 `ContextCleaner` [清理 shuffle](../core/ContextCleaner.md#doCleanupShuffle)时
 
-* `BlockManagerSlaveEndpoint` is requested to [remove a shuffle](../storage/BlockManagerSlaveEndpoint.md#RemoveShuffle)
+* 请求 `BlockManagerSlaveEndpoint` [移除 shuffle](../storage/BlockManagerSlaveEndpoint.md#RemoveShuffle)时
 
-## <span id="stop"> Stopping MapOutputTracker
+## <span id="stop"> 停止 MapOutputTracker { #stopping-mapoutputtracker }
 
 ```scala
 stop(): Unit
 ```
 
-`stop` does nothing at all.
+`stop` 什么也不做。
 
-`stop` is used when `SparkEnv` is requested to [stop](../SparkEnv.md#stop) (and stops all the services, incl. `MapOutputTracker`).
+调用 `SparkEnv` 的 [stop](../SparkEnv.md#stop)（停止包括 `MapOutputTracker` 在内的所有服务）时会使用 `stop`。
 
-## <span id="convertMapStatuses"> Converting MapStatuses To BlockManagerIds with ShuffleBlockIds and Their Sizes
+## <span id="convertMapStatuses"> 将 MapStatus 转换为 BlockManagerId 及其关联的 ShuffleBlockId 和数据块大小 { #converting-mapstatuses-to-blockmanagerids-with-shuffleblockids-and-their-sizes }
 
 ```scala
 convertMapStatuses(
@@ -113,59 +113,59 @@ convertMapStatuses(
   statuses: Array[MapStatus]): Seq[(BlockManagerId, Seq[(BlockId, Long)])]
 ```
 
-`convertMapStatuses` iterates over the input `statuses` array (of [MapStatus](MapStatus.md) entries indexed by map id) and creates a collection of [BlockManagerId](../storage/BlockManagerId.md)s (for each `MapStatus` entry) with a [ShuffleBlockId](../storage/BlockId.md#ShuffleBlockId) (with the input `shuffleId`, a `mapId`, and `partition` ranging from the input `startPartition` and `endPartition`) and [estimated size for the reduce block](MapStatus.md#getSizeForBlock) for every status and partitions.
+`convertMapStatuses` 遍历输入的 `statuses` 数组（按 map ID 索引的 [MapStatus](MapStatus.md) 条目），创建一个 [BlockManagerId](../storage/BlockManagerId.md) 集合，其中每个 `MapStatus` 条目对应一个 BlockManagerId。对于每个状态和分区的组合，都会记录相应的 [ShuffleBlockId](../storage/BlockId.md#ShuffleBlockId)（由输入的 `shuffleId`、`mapId` 和取值范围从 `startPartition` 到 `endPartition` 的 `partition` 组成）以及 [reduce 数据块的估计大小](MapStatus.md#getSizeForBlock)。
 
-For any empty `MapStatus`, `convertMapStatuses` prints out the following ERROR message to the logs:
+对于任何空的 `MapStatus`，`convertMapStatuses` 会记录如下 ERROR 日志：
 
 ```text
 Missing an output location for shuffle [id]
 ```
 
-And `convertMapStatuses` throws a `MetadataFetchFailedException` (with `shuffleId`, `startPartition`, and the above error message).
+然后 `convertMapStatuses` 抛出 `MetadataFetchFailedException`（带有 `shuffleId`、`startPartition` 和上述错误消息）。
 
-`convertMapStatuses` is used when:
+以下情况会使用 `convertMapStatuses`：
 
-* `MapOutputTrackerMaster` is requested for the sizes of shuffle map outputs by [executor](MapOutputTrackerMaster.md#getMapSizesByExecutorId) and [range](#getMapSizesByRange)
-* `MapOutputTrackerWorker` is requested to sizes of shuffle map outputs by [executor](MapOutputTrackerWorker.md#getMapSizesByExecutorId) and [range](MapOutputTrackerWorker.md#getMapSizesByRange)
+* 按 [executor](MapOutputTrackerMaster.md#getMapSizesByExecutorId) 或[范围](#getMapSizesByRange)从 `MapOutputTrackerMaster` 获取 shuffle map 输出的大小时
+* 按 [executor](MapOutputTrackerWorker.md#getMapSizesByExecutorId) 或[范围](MapOutputTrackerWorker.md#getMapSizesByRange)从 `MapOutputTrackerWorker` 获取 shuffle map 输出的大小时
 
-## <span id="askTracker"> Sending Blocking Messages To trackerEndpoint RpcEndpointRef
+## <span id="askTracker"> 向 trackerEndpoint RpcEndpointRef 发送阻塞消息 { #sending-blocking-messages-to-trackerendpoint-rpcendpointref }
 
 ```scala
 askTracker[T](message: Any): T
 ```
 
-`askTracker` [sends](../rpc/RpcEndpointRef.md#askWithRetry) the input `message` to [trackerEndpoint RpcEndpointRef](#trackerEndpoint) and waits for a result.
+`askTracker` 把输入的 `message` [发送](../rpc/RpcEndpointRef.md#askWithRetry)给 [trackerEndpoint RpcEndpointRef](#trackerEndpoint)，并等待结果。
 
-When an exception happens, `askTracker` prints out the following ERROR message to the logs and throws a `SparkException`.
+发生异常时，`askTracker` 会记录如下 ERROR 日志，并抛出 `SparkException`。
 
 ```text
 Error communicating with MapOutputTracker
 ```
 
-`askTracker` is used when `MapOutputTracker` is requested to [fetches map outputs for `ShuffleDependency` remotely](#getStatuses) and [sends a one-way message](#sendTracker).
+请求 `MapOutputTracker` [远程拉取 `ShuffleDependency` 的 map 输出](#getStatuses)以及[发送单向消息](#sendTracker)时，会使用 `askTracker`。
 
-## <span id="epoch"><span id="epochLock"> Epoch
+## <span id="epoch"><span id="epochLock"> Epoch { #epoch }
 
-Starts from `0` when `MapOutputTracker` is [created](#creating-instance).
+[创建](#creating-instance) `MapOutputTracker` 时从 `0` 开始。
 
-Can be [updated](#updateEpoch) (on `MapOutputTrackerWorkers`) or [incremented](MapOutputTrackerMaster.md#incrementEpoch) (on the driver's `MapOutputTrackerMaster`).
+可以在 `MapOutputTrackerWorkers` 上[更新](#updateEpoch)，也可以在 driver 的 `MapOutputTrackerMaster` 上[递增](MapOutputTrackerMaster.md#incrementEpoch)。
 
-## <span id="sendTracker"> sendTracker
+## <span id="sendTracker"> sendTracker { #sendtracker }
 
 ```scala
 sendTracker(
   message: Any): Unit
 ```
 
-`sendTracker`...FIXME
+`sendTracker`……FIXME
 
-`sendTracker` is used when:
+以下情况会使用 `sendTracker`：
 
-* `MapOutputTrackerMaster` is requested to [stop](MapOutputTrackerMaster.md#stop)
+* 调用 `MapOutputTrackerMaster` 的 [stop](MapOutputTrackerMaster.md#stop) 时
 
-## Utilities
+## 工具方法 { #utilities }
 
-### <span id="serializeMapStatuses"> serializeMapStatuses
+### <span id="serializeMapStatuses"> serializeMapStatuses { #serializemapstatuses }
 
 ```scala
 serializeMapStatuses(
@@ -176,33 +176,33 @@ serializeMapStatuses(
   conf: SparkConf): (Array[Byte], Broadcast[Array[Byte]])
 ```
 
-`serializeMapStatuses` serializes the given array of map output locations into an efficient byte format (to send to reduce tasks). `serializeMapStatuses` compresses the serialized bytes using GZIP. They are supposed to be pretty compressible because many map outputs will be on the same hostname.
+`serializeMapStatuses` 把给定的 map 输出位置数组序列化为高效的字节格式（用于发送给 reduce 任务）。`serializeMapStatuses` 使用 GZIP 压缩序列化后的字节。由于许多 map 输出所在的主机具有相同的主机名，这些字节的压缩率应该相当高。
 
-Internally, `serializeMapStatuses` creates a Java [ByteArrayOutputStream]({{ java.api }}/java/io/ByteArrayOutputStream.html).
+在内部，`serializeMapStatuses` 创建一个 Java [ByteArrayOutputStream]({{ java.api }}/java/io/ByteArrayOutputStream.html)。
 
-`serializeMapStatuses` writes out 0 (direct) first.
+`serializeMapStatuses` 先写出 0（直接传输）。
 
-`serializeMapStatuses` creates a Java [GZIPOutputStream]({{ java.api }}/java/util/zip/GZIPOutputStream.html) (with the `ByteArrayOutputStream` created) and writes out the given statuses array.
+`serializeMapStatuses` 使用之前创建的 `ByteArrayOutputStream` 创建一个 Java [GZIPOutputStream]({{ java.api }}/java/util/zip/GZIPOutputStream.html)，并写出给定的状态数组。
 
-`serializeMapStatuses` decides whether to return the output array (of the output stream) or use a broadcast variable based on the size of the byte array.
+`serializeMapStatuses` 根据字节数组的大小，决定是返回输出流生成的字节数组，还是使用广播变量。
 
-If the size of the result byte array is the given `minBroadcastSize` threshold or bigger, `serializeMapStatuses` requests the input `BroadcastManager` to [create a broadcast variable](../broadcast-variables/BroadcastManager.md#newBroadcast).
+如果结果字节数组的大小达到或超过给定的阈值 `minBroadcastSize`，`serializeMapStatuses` 会请求输入的 `BroadcastManager` [创建一个广播变量](../broadcast-variables/BroadcastManager.md#newBroadcast)。
 
-`serializeMapStatuses` resets the `ByteArrayOutputStream` and starts over.
+`serializeMapStatuses` 重置 `ByteArrayOutputStream`，重新开始。
 
-`serializeMapStatuses` writes out 1 (broadcast) first.
+`serializeMapStatuses` 先写出 1（广播）。
 
-`serializeMapStatuses` creates a new Java `GZIPOutputStream` (with the `ByteArrayOutputStream` created) and writes out the broadcast variable.
+`serializeMapStatuses` 使用之前创建的 `ByteArrayOutputStream` 创建一个新的 Java `GZIPOutputStream`，并写出该广播变量。
 
-`serializeMapStatuses` prints out the following INFO message to the logs:
+`serializeMapStatuses` 会记录如下 INFO 日志：
 
 ```scala
 Broadcast mapstatuses size = [length], actual size = [length]
 ```
 
-`serializeMapStatuses` is used when `ShuffleStatus` is requested to [serialize shuffle map output statuses](ShuffleStatus.md#serializedMapStatus).
+请求 `ShuffleStatus` [序列化 shuffle map 输出状态](ShuffleStatus.md#serializedMapStatus)时会使用 `serializeMapStatuses`。
 
-### <span id="deserializeMapStatuses"> deserializeMapStatuses
+### <span id="deserializeMapStatuses"> deserializeMapStatuses { #deserializemapstatuses }
 
 ```scala
 deserializeMapStatuses(
@@ -210,8 +210,8 @@ deserializeMapStatuses(
   conf: SparkConf): Array[MapStatus]
 ```
 
-`deserializeMapStatuses`...FIXME
+`deserializeMapStatuses`……FIXME
 
-`deserializeMapStatuses` is used when:
+以下情况会使用 `deserializeMapStatuses`：
 
-* `MapOutputTrackerWorker` is requested to [getStatuses](MapOutputTrackerWorker.md#getStatuses)
+* 调用 `MapOutputTrackerWorker` 的 [getStatuses](MapOutputTrackerWorker.md#getStatuses) 时
