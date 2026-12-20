@@ -4,56 +4,56 @@ code {
 }
 </style>
 
-# DAGScheduler
+# DAGScheduler { #dagscheduler }
 
 !!! note
-    The introduction that follows was highly influenced by the scaladoc of [org.apache.spark.scheduler.DAGScheduler](https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/scheduler/DAGScheduler.scala). As `DAGScheduler` is a `private class` it does not appear in the official API documentation. You are strongly encouraged to read [the sources](https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/scheduler/DAGScheduler.scala) and only then read this and the related pages afterwards.
+    下面的介绍在很大程度上参考了 [org.apache.spark.scheduler.DAGScheduler](https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/scheduler/DAGScheduler.scala) 的 scaladoc。由于 `DAGScheduler` 是一个 `private class`，它不会出现在官方 API 文档中。强烈建议你先阅读[源代码](https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/scheduler/DAGScheduler.scala)，然后再阅读本页及相关页面。
 
-## Introduction
+## 简介 { #introduction }
 
-`DAGScheduler` is the scheduling layer of Apache Spark that implements **stage-oriented scheduling** using [Jobs](ActiveJob.md) and [Stages](Stage.md).
+`DAGScheduler` 是 Apache Spark 的调度层，使用[作业](ActiveJob.md)和[阶段](Stage.md)实现 **面向阶段的调度**。
 
-`DAGScheduler` transforms a **logical execution plan** ([RDD lineage](../rdd/lineage.md) of dependencies built using [RDD transformations](../rdd/spark-rdd-transformations.md)) to a **physical execution plan** (using [stages](Stage.md)).
+`DAGScheduler` 把 **逻辑执行计划** 转换为 **物理执行计划**。逻辑执行计划是通过 [RDD 转换操作](../rdd/spark-rdd-transformations.md)构建的、由依赖组成的 [RDD 血缘关系](../rdd/lineage.md)；物理执行计划则由[阶段](Stage.md)组成。
 
-![DAGScheduler Transforming RDD Lineage Into Stage DAG](../images/scheduler/dagscheduler-rdd-lineage-stage-dag.png)
+![DAGScheduler 把 RDD 血缘关系转换为阶段 DAG](../images/scheduler/dagscheduler-rdd-lineage-stage-dag.png)
 
-After an [action](../rdd/spark-rdd-actions.md) has been called on an `RDD`, [SparkContext](../SparkContext.md) hands over a logical plan to `DAGScheduler` that it in turn translates to a set of stages that are submitted as [TaskSets](TaskSet.md) for execution.
+在 `RDD` 上调用[行动操作](../rdd/spark-rdd-actions.md)后，[SparkContext](../SparkContext.md) 把逻辑计划交给 `DAGScheduler`，后者再把它转换为一组阶段，并以 [TaskSet](TaskSet.md) 的形式提交执行。
 
-![Executing action leads to new ResultStage and ActiveJob in DAGScheduler](../images/scheduler/dagscheduler-rdd-partitions-job-resultstage.png)
+![执行行动操作会在 DAGScheduler 中生成新的 ResultStage 和 ActiveJob](../images/scheduler/dagscheduler-rdd-partitions-job-resultstage.png)
 
-`DAGScheduler` works solely on the driver and is created as part of [SparkContext's initialization](../SparkContext.md) (right after [TaskScheduler](TaskScheduler.md) and [SchedulerBackend](SchedulerBackend.md) are ready).
+`DAGScheduler` 只在 driver 上工作，并在 [SparkContext 初始化](../SparkContext.md)过程中创建，即在 [TaskScheduler](TaskScheduler.md) 和 [SchedulerBackend](SchedulerBackend.md) 就绪后立即创建。
 
-![DAGScheduler as created by SparkContext with other services](../images/scheduler/dagscheduler-new-instance.png)
+![SparkContext 创建的 DAGScheduler 及其他服务](../images/scheduler/dagscheduler-new-instance.png)
 
-`DAGScheduler` does three things in Spark:
+`DAGScheduler` 在 Spark 中做三件事：
 
-* Computes an **execution DAG** (DAG of stages) for a job
-* Determines the [preferred locations](#preferred-locations) to run each task on
-* Handles failures due to **shuffle output files** being lost
+* 为作业计算 **执行 DAG**，即由阶段组成的 DAG
+* 确定运行每个任务的[首选位置](#preferred-locations)
+* 处理因 **shuffle 输出文件** 丢失而导致的失败
 
-`DAGScheduler` computes [a directed acyclic graph (DAG)](https://en.wikipedia.org/wiki/Directed_acyclic_graph) of stages for each job, keeps track of which RDDs and stage outputs are materialized, and finds a minimal schedule to run jobs. It then submits stages to [TaskScheduler](TaskScheduler.md).
+`DAGScheduler` 为每个作业计算由阶段组成的[有向无环图（DAG）](https://en.wikipedia.org/wiki/Directed_acyclic_graph)，跟踪哪些 RDD 和阶段输出已经物化，并找出运行作业的最小调度方案，然后把阶段提交给 [TaskScheduler](TaskScheduler.md)。
 
 ![DAGScheduler.submitJob](../images/scheduler/dagscheduler-submitjob.png)
 
-In addition to coming up with the execution DAG, `DAGScheduler` also determines the preferred locations to run each task on, based on the current cache status, and passes the information to [TaskScheduler](TaskScheduler.md).
+除了生成执行 DAG，`DAGScheduler` 还会根据当前的缓存状态确定运行每个任务的首选位置，并把这些信息传给 [TaskScheduler](TaskScheduler.md)。
 
-`DAGScheduler` tracks which [RDDs are cached (or persisted)](../rdd/spark-rdd-caching.md) to avoid "recomputing" them (re-doing the map side of a shuffle). `DAGScheduler` remembers what [ShuffleMapStage](ShuffleMapStage.md)s have already produced output files (that are stored in [BlockManager](../storage/BlockManager.md)s).
+`DAGScheduler` 跟踪哪些 [RDD 已被缓存或持久化](../rdd/spark-rdd-caching.md)，以免“重新计算”它们，即重新执行 shuffle 的 map 端计算。`DAGScheduler` 记住哪些 [ShuffleMapStage](ShuffleMapStage.md) 已经生成了输出文件，这些文件保存在 [BlockManager](../storage/BlockManager.md) 中。
 
-`DAGScheduler` is only interested in cache location coordinates (i.e. host and executor id, per partition of a RDD).
+`DAGScheduler` 只关心缓存位置的坐标，即 RDD 每个分区所在的主机和 executor ID。
 
-Furthermore, `DAGScheduler` handles failures due to shuffle output files being lost, in which case old stages may need to be resubmitted. Failures within a stage that are not caused by shuffle file loss are handled by the `TaskScheduler` itself, which will retry each task a small number of times before cancelling the whole stage.
+此外，`DAGScheduler` 还会处理因 shuffle 输出文件丢失而导致的失败，这时可能需要重新提交旧的阶段。阶段内不是由 shuffle 文件丢失引起的失败，由 `TaskScheduler` 自己处理：它会先对每个任务重试几次，仍不成功才取消整个阶段。
 
-`DAGScheduler` uses an **event queue architecture** in which a thread can post `DAGSchedulerEvent` events, e.g. a new job or stage being submitted, that `DAGScheduler` reads and executes sequentially. See the section [Event Bus](#event-loop).
+`DAGScheduler` 采用 **事件队列架构**：线程可以发布 `DAGSchedulerEvent` 事件，例如提交了新的作业或阶段，`DAGScheduler` 按顺序读取并执行这些事件。参见[事件总线](#event-loop)一节。
 
-`DAGScheduler` runs stages in topological order.
+`DAGScheduler` 按拓扑顺序运行阶段。
 
-`DAGScheduler` uses [SparkContext](../SparkContext.md), [TaskScheduler](TaskScheduler.md), [LiveListenerBus](LiveListenerBus.md), [MapOutputTracker](MapOutputTracker.md) and [BlockManager](../storage/BlockManager.md) for its services. However, at the very minimum, `DAGScheduler` takes a `SparkContext` only (and requests `SparkContext` for the other services).
+`DAGScheduler` 使用 [SparkContext](../SparkContext.md)、[TaskScheduler](TaskScheduler.md)、[LiveListenerBus](LiveListenerBus.md)、[MapOutputTracker](MapOutputTracker.md) 和 [BlockManager](../storage/BlockManager.md) 提供的服务。不过，`DAGScheduler` 最少只需要一个 `SparkContext`，其他服务都可以从 `SparkContext` 获取。
 
-When `DAGScheduler` schedules a job as a result of [executing an action on a RDD](../rdd/index.md#actions) or [calling SparkContext.runJob directly](../SparkContext.md#runJob), it spawns parallel tasks to compute (partial) results per partition.
+当 `DAGScheduler` 因为[在 RDD 上执行行动操作](../rdd/index.md#actions)或[直接调用 SparkContext.runJob](../SparkContext.md#runJob) 而调度作业时，它会生成并行任务，为每个分区计算部分结果。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`DAGScheduler` takes the following to be created:
+创建 `DAGScheduler` 需要以下参数：
 
 * <span id="sc"> [SparkContext](../SparkContext.md)
 * <span id="taskScheduler"> [TaskScheduler](TaskScheduler.md)
@@ -63,11 +63,11 @@ When `DAGScheduler` schedules a job as a result of [executing an action on a RDD
 * <span id="env"> [SparkEnv](../SparkEnv.md)
 * <span id="clock"> `Clock`
 
-`DAGScheduler` is created when [SparkContext](../SparkContext.md) is created.
+创建 [SparkContext](../SparkContext.md) 时会创建 `DAGScheduler`。
 
-While being created, `DAGScheduler` requests the [TaskScheduler](#taskScheduler) to [associate itself with](TaskScheduler.md#setDAGScheduler) and requests [DAGScheduler Event Bus](#eventProcessLoop) to start accepting events.
+创建过程中，`DAGScheduler` 会请求 [TaskScheduler](#taskScheduler) [与 DAGScheduler 建立关联](TaskScheduler.md#setDAGScheduler)，并请求 [DAGScheduler 事件总线](#eventProcessLoop)开始接收事件。
 
-## Submitting MapStage for Execution (Posting MapStageSubmitted) { #submitMapStage }
+## 提交 MapStage 以供执行（发布 MapStageSubmitted） { #submitMapStage }
 
 ```scala
 submitMapStage[K, V, C](
@@ -77,45 +77,45 @@ submitMapStage[K, V, C](
   properties: Properties): JobWaiter[MapOutputStatistics]
 ```
 
-`submitMapStage` requests the given [ShuffleDependency](../rdd/ShuffleDependency.md) for the [RDD](../rdd/ShuffleDependency.md#rdd).
+`submitMapStage` 从给定的 [ShuffleDependency](../rdd/ShuffleDependency.md) 获取 [RDD](../rdd/ShuffleDependency.md#rdd)。
 
-`submitMapStage` gets the [job ID](#nextJobId) and increments it (for future submissions).
+`submitMapStage` 获取当前[作业 ID](#nextJobId)，然后把计数器加一，供后续提交使用。
 
-`submitMapStage` creates a [JobWaiter](JobWaiter.md) to wait for a [MapOutputStatistics](MapOutputStatistics.md). The `JobWaiter` waits for 1 task and, when completed successfully, executes the given `callback` function with the computed `MapOutputStatistics`.
+`submitMapStage` 创建一个 [JobWaiter](JobWaiter.md)，用来等待 [MapOutputStatistics](MapOutputStatistics.md)。该 `JobWaiter` 等待 1 个任务，任务成功完成后，以计算出的 `MapOutputStatistics` 为参数调用给定的 `callback` 函数。
 
-In the end, `submitMapStage` posts a [MapStageSubmitted](DAGSchedulerEvent.md#MapStageSubmitted) and returns the `JobWaiter`.
+最后，`submitMapStage` 发布一个 [MapStageSubmitted](DAGSchedulerEvent.md#MapStageSubmitted)，并返回该 `JobWaiter`。
 
 ---
 
-Used when:
+以下情况会使用：
 
-* `SparkContext` is requested to [submit a MapStage for execution](../SparkContext.md#submitMapStage)
+* 请求 `SparkContext` [提交 MapStage 以供执行](../SparkContext.md#submitMapStage)时
 
 ## <span id="DAGSchedulerSource"> DAGSchedulerSource { #metricsSource }
 
-`DAGScheduler` uses [DAGSchedulerSource](DAGSchedulerSource.md) for performance metrics.
+`DAGScheduler` 使用 [DAGSchedulerSource](DAGSchedulerSource.md) 提供性能指标。
 
-## <span id="event-loop"> DAGScheduler Event Bus { #eventProcessLoop }
+## <span id="event-loop"> DAGScheduler 事件总线 { #eventProcessLoop }
 
-`DAGScheduler` uses an [event bus](DAGSchedulerEventProcessLoop.md) to process scheduling events on a separate thread (one by one and asynchronously).
+`DAGScheduler` 使用[事件总线](DAGSchedulerEventProcessLoop.md)在单独的线程上逐个异步处理调度事件。
 
-`DAGScheduler` requests the event bus to start right when [created](#creating-instance) and stops it when requested to [stop](#stop).
+`DAGScheduler` 在[创建](#creating-instance)时立即请求事件总线启动，并在调用其 [stop](#stop) 时停止事件总线。
 
-`DAGScheduler` defines [event-posting methods](#event-posting-methods) for posting [DAGSchedulerEvent](DAGSchedulerEvent.md) events to the event bus.
+`DAGScheduler` 定义了一组[事件发布方法](#event-posting-methods)，用于向事件总线发布 [DAGSchedulerEvent](DAGSchedulerEvent.md) 事件。
 
 ## TaskScheduler { #taskScheduler }
 
-`DAGScheduler` is given a [TaskScheduler](TaskScheduler.md) when [created](#creating-instance).
+[创建](#creating-instance) `DAGScheduler` 时需要传入一个 [TaskScheduler](TaskScheduler.md)。
 
-`TaskScheduler` is used for the following:
+`TaskScheduler` 用于以下操作：
 
-* [Submitting missing tasks of a stage](#submitMissingTasks)
-* [Handling task completion (CompletionEvent)](#handleTaskCompletion)
-* [Killing a task](#killTaskAttempt)
-* [Failing a job and all other independent single-job stages](#failJobAndIndependentStages)
-* [Stopping itself](#stop)
+* [提交阶段中缺失的任务](#submitMissingTasks)
+* [处理任务完成（CompletionEvent）](#handleTaskCompletion)
+* [杀死任务](#killTaskAttempt)
+* [让作业及所有仅供该作业使用的阶段失败](#failJobAndIndependentStages)
+* [停止自身](#stop)
 
-## Running Job { #runJob }
+## 运行作业 { #runJob }
 
 ```scala
 runJob[T, U](
@@ -127,15 +127,15 @@ runJob[T, U](
   properties: Properties): Unit
 ```
 
-`runJob` [submits a job](#submitJob) and waits until a result is available.
+`runJob` [提交作业](#submitJob)，并一直等待到结果可用。
 
-`runJob` prints out the following INFO message to the logs when the job has finished successfully:
+作业成功完成时，`runJob` 会记录如下 INFO 日志：
 
 ```text
 Job [jobId] finished: [callSite], took [time] s
 ```
 
-`runJob` prints out the following INFO message to the logs when the job has failed:
+作业失败时，`runJob` 会记录如下 INFO 日志：
 
 ```text
 Job [jobId] failed: [callSite], took [time] s
@@ -143,11 +143,11 @@ Job [jobId] failed: [callSite], took [time] s
 
 ---
 
-`runJob` is used when:
+以下情况会使用 `runJob`：
 
-* `SparkContext` is requested to [run a job](../SparkContext.md#runJob)
+* 请求 `SparkContext` [运行作业](../SparkContext.md#runJob)时
 
-## Submitting Job { #submitJob }
+## 提交作业 { #submitJob }
 
 ```scala
 submitJob[T, U](
@@ -159,56 +159,56 @@ submitJob[T, U](
   properties: Properties): JobWaiter[U]
 ```
 
-`submitJob` increments the [nextJobId](#nextJobId) internal counter.
+`submitJob` 递增内部计数器 [nextJobId](#nextJobId)。
 
-`submitJob` creates a [JobWaiter](JobWaiter.md) for the (number of) partitions and the given `resultHandler` function.
+`submitJob` 根据分区数和给定的 `resultHandler` 函数创建一个 [JobWaiter](JobWaiter.md)。
 
-`submitJob` requests the [DAGSchedulerEventProcessLoop](#eventProcessLoop) to post a [JobSubmitted](DAGSchedulerEvent.md#JobSubmitted).
+`submitJob` 请求 [DAGSchedulerEventProcessLoop](#eventProcessLoop) 发布一个 [JobSubmitted](DAGSchedulerEvent.md#JobSubmitted)。
 
-In the end, `submitJob` returns the `JobWaiter`.
+最后，`submitJob` 返回该 `JobWaiter`。
 
-For empty partitions (no partitions to compute), `submitJob` requests the [LiveListenerBus](#listenerBus) to post a [SparkListenerJobStart](../SparkListenerEvent.md#SparkListenerJobStart) and [SparkListenerJobEnd](../SparkListenerEvent.md#SparkListenerJobEnd) (with `JobSucceeded` result marker) events and returns a [JobWaiter](JobWaiter.md) with no tasks to wait for.
+如果分区列表为空，即没有要计算的分区，`submitJob` 会请求 [LiveListenerBus](#listenerBus) 发布 [SparkListenerJobStart](../SparkListenerEvent.md#SparkListenerJobStart) 和 [SparkListenerJobEnd](../SparkListenerEvent.md#SparkListenerJobEnd) 事件，后者带有 `JobSucceeded` 结果标记，然后返回一个无需等待任何任务的 [JobWaiter](JobWaiter.md)。
 
-`submitJob` throws an `IllegalArgumentException` when the partitions indices are not among the [partitions](../rdd/RDD.md#partitions) of the given `RDD`:
+如果分区下标不在给定 `RDD` 的[分区](../rdd/RDD.md#partitions)范围内，`submitJob` 会抛出 `IllegalArgumentException`：
 
 ```text
 Attempting to access a non-existent partition: [p]. Total number of partitions: [maxPartitions]
 ```
 
-`submitJob` is used when:
+以下情况会使用 `submitJob`：
 
-* `SparkContext` is requested to [submit a job](../SparkContext.md#submitJob)
-* `DAGScheduler` is requested to [run a job](#runJob)
+* 请求 `SparkContext` [提交作业](../SparkContext.md#submitJob)时
+* 请求 `DAGScheduler` [运行作业](#runJob)时
 
-## <span id="clearCacheLocs"> Partition Placement Preferences { #cacheLocs }
+## <span id="clearCacheLocs"> 分区放置偏好 { #cacheLocs }
 
-`DAGScheduler` keeps track of block locations per RDD and partition.
+`DAGScheduler` 按 RDD 和分区跟踪数据块的位置。
 
-`DAGScheduler` uses [TaskLocation](TaskLocation.md) that includes a host name and an executor id on that host (as `ExecutorCacheTaskLocation`).
+`DAGScheduler` 使用 [TaskLocation](TaskLocation.md)，其中包含主机名以及该主机上的 executor ID，具体类型为 `ExecutorCacheTaskLocation`。
 
-The keys are RDDs (their ids) and the values are arrays indexed by partition numbers.
+键是 RDD 的 ID，值是按分区号索引的数组。
 
-Each entry is a set of block locations where a RDD partition is cached, i.e. the [BlockManager](../storage/BlockManager.md)s of the blocks.
+数组中的每个元素是对应 RDD 分区的缓存数据块位置集合，即这些数据块所在的 [BlockManager](../storage/BlockManager.md)。
 
-Initialized empty when `DAGScheduler` is [created](#creating-instance).
+[创建](#creating-instance) `DAGScheduler` 时初始化为空。
 
-Used when `DAGScheduler` is requested for the [locations of the cache blocks of a RDD](#getCacheLocs).
+从 `DAGScheduler` 获取 [RDD 缓存数据块的位置](#getCacheLocs)时使用。
 
 ## ActiveJobs { #activeJobs }
 
-`DAGScheduler` tracks [ActiveJob](ActiveJob.md)s:
+`DAGScheduler` 跟踪 [ActiveJob](ActiveJob.md)：
 
-* Adds a new `ActiveJob` when requested to handle [JobSubmitted](#handleJobSubmitted) or [MapStageSubmitted](#handleMapStageSubmitted) events
+* 请求它处理 [JobSubmitted](#handleJobSubmitted) 或 [MapStageSubmitted](#handleMapStageSubmitted) 事件时，添加新的 `ActiveJob`
 
-* Removes an `ActiveJob` when requested to [clean up after an ActiveJob and independent stages](#cleanupStateForJobAndIndependentStages).
+* 请求它[在 ActiveJob 及独立阶段结束后进行清理](#cleanupStateForJobAndIndependentStages)时，移除该 `ActiveJob`。
 
-* Removes all `ActiveJobs` when requested to [doCancelAllJobs](#doCancelAllJobs).
+* 调用其 [doCancelAllJobs](#doCancelAllJobs) 时，移除所有 `ActiveJobs`。
 
-`DAGScheduler` uses `ActiveJobs` registry when requested to handle [JobGroupCancelled](#handleJobGroupCancelled) or [TaskCompletion](#handleTaskCompletion) events, to [cleanUpAfterSchedulerStop](#cleanUpAfterSchedulerStop) and to [abort a stage](#abortStage).
+请求 `DAGScheduler` 处理 [JobGroupCancelled](#handleJobGroupCancelled) 或 [TaskCompletion](#handleTaskCompletion) 事件、执行 [cleanUpAfterSchedulerStop](#cleanUpAfterSchedulerStop) 以及[中止阶段](#abortStage)时，会使用 `ActiveJobs` 注册表。
 
-The number of ActiveJobs is available using [job.activeJobs](DAGSchedulerSource.md#job.activeJobs) performance metric.
+ActiveJob 的数量可以通过性能指标 [job.activeJobs](DAGSchedulerSource.md#job.activeJobs) 获取。
 
-## Creating ResultStage for RDD { #createResultStage }
+## 为 RDD 创建 ResultStage { #createResultStage }
 
 ```scala
 createResultStage(
@@ -219,37 +219,37 @@ createResultStage(
   callSite: CallSite): ResultStage
 ```
 
-`createResultStage` creates a new [ResultStage](ResultStage.md) for the [ShuffleDependencies and ResourceProfiles](#getShuffleDependenciesAndResourceProfiles) of the given [RDD](../rdd/RDD.md).
+`createResultStage` 根据给定 [RDD](../rdd/RDD.md) 的 [ShuffleDependency 和 ResourceProfile](#getShuffleDependenciesAndResourceProfiles) 创建一个新的 [ResultStage](ResultStage.md)。
 
 ---
 
-`createResultStage` [finds the ShuffleDependencies and ResourceProfiles](#getShuffleDependenciesAndResourceProfiles) for the given [RDD](../rdd/RDD.md).
+`createResultStage` [查找](#getShuffleDependenciesAndResourceProfiles)给定 [RDD](../rdd/RDD.md) 的 ShuffleDependency 和 ResourceProfile。
 
-`createResultStage` [merges the ResourceProfiles for the Stage](#mergeResourceProfilesForStage) (if enabled or reports an exception).
+`createResultStage` [合并该阶段的 ResourceProfile](#mergeResourceProfilesForStage)，前提是已启用合并，否则报告异常。
 
-`createResultStage` does the following checks (that may report violations and break the execution):
+`createResultStage` 执行以下检查，如果发现不符合要求的情况，可能会报告错误并中断执行：
 
 * [checkBarrierStageWithDynamicAllocation](#checkBarrierStageWithDynamicAllocation)
 * [checkBarrierStageWithNumSlots](#checkBarrierStageWithNumSlots)
 * [checkBarrierStageWithRDDChainPattern](#checkBarrierStageWithRDDChainPattern)
 
-`createResultStage` [getOrCreateParentStages](#getOrCreateParentStages) (with the `ShuffleDependency`ies and the given `jobId`).
+`createResultStage` 调用 [getOrCreateParentStages](#getOrCreateParentStages)，传入这些 `ShuffleDependency` 和给定的 `jobId`。
 
-`createResultStage` uses the [nextStageId](#nextStageId) counter for a stage ID.
+`createResultStage` 使用计数器 [nextStageId](#nextStageId) 生成阶段 ID。
 
-`createResultStage` creates a new [ResultStage](ResultStage.md) (with the unique id of a [ResourceProfile](../stage-level-scheduling/ResourceProfile.md) among others).
+`createResultStage` 创建一个新的 [ResultStage](ResultStage.md)，传入的参数包括 [ResourceProfile](../stage-level-scheduling/ResourceProfile.md) 的唯一 ID 等。
 
-`createResultStage` registers the `ResultStage` with the stage ID in [stageIdToStage](#stageIdToStage).
+`createResultStage` 以阶段 ID 把该 `ResultStage` 注册到 [stageIdToStage](#stageIdToStage) 中。
 
-`createResultStage` [updateJobIdStageIdMaps](#updateJobIdStageIdMaps) and returns the `ResultStage`.
+`createResultStage` 执行 [updateJobIdStageIdMaps](#updateJobIdStageIdMaps)，并返回该 `ResultStage`。
 
 ---
 
-`createResultStage` is used when:
+以下情况会使用 `createResultStage`：
 
-* `DAGScheduler` is requested to [handle a JobSubmitted event](#handleJobSubmitted)
+* 请求 `DAGScheduler` [处理 JobSubmitted 事件](#handleJobSubmitted)时
 
-## Creating ShuffleMapStage for ShuffleDependency { #createShuffleMapStage }
+## 为 ShuffleDependency 创建 ShuffleMapStage { #createShuffleMapStage }
 
 ```scala
 createShuffleMapStage(
@@ -257,96 +257,96 @@ createShuffleMapStage(
   jobId: Int): ShuffleMapStage
 ```
 
-`createShuffleMapStage` creates a [ShuffleMapStage](ShuffleMapStage.md) for the given [ShuffleDependency](../rdd/ShuffleDependency.md) as follows:
+`createShuffleMapStage` 按以下方式为给定的 [ShuffleDependency](../rdd/ShuffleDependency.md) 创建 [ShuffleMapStage](ShuffleMapStage.md)：
 
-* Stage ID is generated based on [nextStageId](#nextStageId) internal counter
+* 阶段 ID 基于内部计数器 [nextStageId](#nextStageId) 生成
 
-* RDD is taken from the given [ShuffleDependency](../rdd/ShuffleDependency.md#rdd)
+* RDD 取自给定的 [ShuffleDependency](../rdd/ShuffleDependency.md#rdd)
 
-* Number of tasks is the number of [partitions](../rdd/RDD.md#partitions) of the RDD
+* 任务数等于该 RDD 的[分区](../rdd/RDD.md#partitions)数
 
-* [Parent RDDs](#getOrCreateParentStages)
+* [父 RDD](#getOrCreateParentStages)
 
 * [MapOutputTrackerMaster](#mapOutputTracker)
 
-`createShuffleMapStage` registers the `ShuffleMapStage` in the [stageIdToStage](#stageIdToStage) and [shuffleIdToMapStage](#shuffleIdToMapStage) internal registries.
+`createShuffleMapStage` 把该 `ShuffleMapStage` 注册到内部注册表 [stageIdToStage](#stageIdToStage) 和 [shuffleIdToMapStage](#shuffleIdToMapStage) 中。
 
-`createShuffleMapStage` [updateJobIdStageIdMaps](#updateJobIdStageIdMaps).
+`createShuffleMapStage` 执行 [updateJobIdStageIdMaps](#updateJobIdStageIdMaps)。
 
-`createShuffleMapStage` requests the [MapOutputTrackerMaster](#mapOutputTracker) to [check whether it contains the shuffle ID or not](MapOutputTrackerMaster.md#containsShuffle).
+`createShuffleMapStage` 请求 [MapOutputTrackerMaster](#mapOutputTracker) [检查其中是否包含该 shuffle ID](MapOutputTrackerMaster.md#containsShuffle)。
 
-If not, `createShuffleMapStage` prints out the following INFO message to the logs and requests the [MapOutputTrackerMaster](#mapOutputTracker) to [register the shuffle](MapOutputTrackerMaster.md#registerShuffle).
+如果不包含，`createShuffleMapStage` 会记录如下 INFO 日志，并请求 [MapOutputTrackerMaster](#mapOutputTracker) [注册该 shuffle](MapOutputTrackerMaster.md#registerShuffle)。
 
 ```text
 Registering RDD [id] ([creationSite]) as input to shuffle [shuffleId]
 ```
 
-![DAGScheduler Asks `MapOutputTrackerMaster` Whether Shuffle Map Output Is Already Tracked](../images/scheduler/DAGScheduler-MapOutputTrackerMaster-containsShuffle.png)
+![DAGScheduler 询问 `MapOutputTrackerMaster` 是否已跟踪 shuffle map 输出](../images/scheduler/DAGScheduler-MapOutputTrackerMaster-containsShuffle.png)
 
-`createShuffleMapStage` is used when:
+以下情况会使用 `createShuffleMapStage`：
 
-* `DAGScheduler` is requested to [find or create a ShuffleMapStage for a given ShuffleDependency](#getOrCreateShuffleMapStage)
+* 请求 `DAGScheduler` [为给定的 ShuffleDependency 查找或创建 ShuffleMapStage](#getOrCreateShuffleMapStage) 时
 
-## Cleaning Up After Job and Independent Stages { #cleanupStateForJobAndIndependentStages }
+## 作业及独立阶段结束后的清理 { #cleanupStateForJobAndIndependentStages }
 
 ```scala
 cleanupStateForJobAndIndependentStages(
   job: ActiveJob): Unit
 ```
 
-`cleanupStateForJobAndIndependentStages` cleans up the state for `job` and any stages that are _not_ part of any other job.
+`cleanupStateForJobAndIndependentStages` 清理 `job` 以及所有 *不* 属于其他作业的阶段的状态。
 
-`cleanupStateForJobAndIndependentStages` looks the `job` up in the internal [jobIdToStageIds](#jobIdToStageIds) registry.
+`cleanupStateForJobAndIndependentStages` 在内部注册表 [jobIdToStageIds](#jobIdToStageIds) 中查找 `job`。
 
-If no stages are found, the following ERROR is printed out to the logs:
+如果找不到任何阶段，会记录如下 ERROR 日志：
 
 ```text
 No stages registered for job [jobId]
 ```
 
-Oterwise, `cleanupStateForJobAndIndependentStages` uses [stageIdToStage](#stageIdToStage) registry to find the stages (the real objects not ids!).
+否则，`cleanupStateForJobAndIndependentStages` 使用注册表 [stageIdToStage](#stageIdToStage) 查找这些阶段，得到的是真正的阶段对象，而不是 ID！
 
-For each stage, `cleanupStateForJobAndIndependentStages` reads the jobs the stage belongs to.
+对每个阶段，`cleanupStateForJobAndIndependentStages` 读取该阶段所属的作业。
 
-If the `job` does not belong to the jobs of the stage, the following ERROR is printed out to the logs:
+如果 `job` 不在该阶段所属的作业中，会记录如下 ERROR 日志：
 
 ```text
 Job [jobId] not registered for stage [stageId] even though that stage was registered for the job
 ```
 
-If the `job` was the only job for the stage, the stage (and the stage id) gets cleaned up from the registries, i.e. [runningStages](#runningStages), [shuffleIdToMapStage](#shuffleIdToMapStage), [waitingStages](#waitingStages), [failedStages](#failedStages) and [stageIdToStage](#stageIdToStage).
+如果该阶段只属于 `job`，就从 [runningStages](#runningStages)、[shuffleIdToMapStage](#shuffleIdToMapStage)、[waitingStages](#waitingStages)、[failedStages](#failedStages) 和 [stageIdToStage](#stageIdToStage) 这些注册表中清理该阶段及其 ID。
 
-While removing from [runningStages](#runningStages), you should see the following DEBUG message in the logs:
+从 [runningStages](#runningStages) 中移除时，日志中会出现以下 DEBUG 消息：
 
 ```text
 Removing running stage [stageId]
 ```
 
-While removing from [waitingStages](#waitingStages), you should see the following DEBUG message in the logs:
+从 [waitingStages](#waitingStages) 中移除时，日志中会出现以下 DEBUG 消息：
 
 ```text
 Removing stage [stageId] from waiting set.
 ```
 
-While removing from [failedStages](#failedStages), you should see the following DEBUG message in the logs:
+从 [failedStages](#failedStages) 中移除时，日志中会出现以下 DEBUG 消息：
 
 ```text
 Removing stage [stageId] from failed set.
 ```
 
-After all cleaning (using [stageIdToStage](#stageIdToStage) as the source registry), if the stage belonged to the one and only `job`, you should see the following DEBUG message in the logs:
+以 [stageIdToStage](#stageIdToStage) 作为源注册表完成所有清理后，如果该阶段只属于这一个 `job`，日志中会出现以下 DEBUG 消息：
 
 ```text
 After removal of stage [stageId], remaining stages = [stageIdToStage.size]
 ```
 
-The `job` is removed from [jobIdToStageIds](#jobIdToStageIds), [jobIdToActiveJob](#jobIdToActiveJob), [activeJobs](#activeJobs) registries.
+随后，从 [jobIdToStageIds](#jobIdToStageIds)、[jobIdToActiveJob](#jobIdToActiveJob) 和 [activeJobs](#activeJobs) 注册表中移除 `job`。
 
-The final stage of the `job` is removed, i.e. [ResultStage](ResultStage.md#removeActiveJob) or [ShuffleMapStage](ShuffleMapStage.md#removeActiveJob).
+同时移除 `job` 的最终阶段，即 [ResultStage](ResultStage.md#removeActiveJob) 或 [ShuffleMapStage](ShuffleMapStage.md#removeActiveJob)。
 
-`cleanupStateForJobAndIndependentStages` is used in [handleTaskCompletion when a `ResultTask` has completed successfully](DAGSchedulerEventProcessLoop.md#handleTaskCompletion-Success-ResultTask), [failJobAndIndependentStages](#failJobAndIndependentStages) and [markMapStageJobAsFinished](#markMapStageJobAsFinished).
+[`ResultTask` 成功完成时的 handleTaskCompletion](DAGSchedulerEventProcessLoop.md#handleTaskCompletion-Success-ResultTask)、[failJobAndIndependentStages](#failJobAndIndependentStages) 和 [markMapStageJobAsFinished](#markMapStageJobAsFinished) 中会使用 `cleanupStateForJobAndIndependentStages`。
 
-## Marking ShuffleMapStage Job Finished { #markMapStageJobAsFinished }
+## 把 ShuffleMapStage 作业标记为已完成 { #markMapStageJobAsFinished }
 
 ```scala
 markMapStageJobAsFinished(
@@ -354,23 +354,23 @@ markMapStageJobAsFinished(
   stats: MapOutputStatistics): Unit
 ```
 
-`markMapStageJobAsFinished` marks the given [ActiveJob](ActiveJob.md) finished and posts a [SparkListenerJobEnd](../SparkListenerEvent.md#SparkListenerJobEnd).
+`markMapStageJobAsFinished` 把给定的 [ActiveJob](ActiveJob.md) 标记为已完成，并发布一个 [SparkListenerJobEnd](../SparkListenerEvent.md#SparkListenerJobEnd)。
 
 ---
 
-`markMapStageJobAsFinished` requests the given [ActiveJob](ActiveJob.md) to turn on (`true`) the 0th bit in the [finished partitions](ActiveJob.md#finished) registry and [increase the number of tasks finished](ActiveJob.md#numFinished).
+`markMapStageJobAsFinished` 请求给定的 [ActiveJob](ActiveJob.md) 把[已完成分区](ActiveJob.md#finished)注册表中的第 0 位设为 `true`，并[增加已完成任务的数量](ActiveJob.md#numFinished)。
 
-`markMapStageJobAsFinished` requests the given `ActiveJob` for the [JobListener](ActiveJob.md#listener) that is requested to [taskSucceeded](JobListener.md#taskSucceeded) (with the 0th index and the given [MapOutputStatistics](MapOutputStatistics.md)).
+`markMapStageJobAsFinished` 从给定的 `ActiveJob` 获取 [JobListener](ActiveJob.md#listener)，并调用其 [taskSucceeded](JobListener.md#taskSucceeded)，传入下标 0 和给定的 [MapOutputStatistics](MapOutputStatistics.md)。
 
-`markMapStageJobAsFinished` [cleanupStateForJobAndIndependentStages](#cleanupStateForJobAndIndependentStages).
+`markMapStageJobAsFinished` 执行 [cleanupStateForJobAndIndependentStages](#cleanupStateForJobAndIndependentStages)。
 
-In the end, `markMapStageJobAsFinished` requests the [LiveListenerBus](#listenerBus) to [post](LiveListenerBus.md#post) a [SparkListenerJobEnd](../SparkListenerEvent.md#SparkListenerJobEnd).
+最后，`markMapStageJobAsFinished` 请求 [LiveListenerBus](#listenerBus) [发布](LiveListenerBus.md#post)一个 [SparkListenerJobEnd](../SparkListenerEvent.md#SparkListenerJobEnd)。
 
-`markMapStageJobAsFinished` is used when:
+以下情况会使用 `markMapStageJobAsFinished`：
 
-* `DAGScheduler` is requested to [handleMapStageSubmitted](#handleMapStageSubmitted) and [markMapStageJobsAsFinished](#markMapStageJobsAsFinished)
+* 调用 `DAGScheduler` 的 [handleMapStageSubmitted](#handleMapStageSubmitted) 或 [markMapStageJobsAsFinished](#markMapStageJobsAsFinished) 时
 
-## Finding Or Creating Missing Direct Parent ShuffleMapStages (For ShuffleDependencies) of RDD { #getOrCreateParentStages }
+## 查找或创建 RDD 缺失的直接父 ShuffleMapStage（针对 ShuffleDependency） { #getOrCreateParentStages }
 
 ```scala
 getOrCreateParentStages(
@@ -378,11 +378,11 @@ getOrCreateParentStages(
   firstJobId: Int): List[Stage]
 ```
 
-`getOrCreateParentStages` [finds all direct parent ShuffleDependencies](#getShuffleDependencies) of the input `rdd` and then [finds ShuffleMapStages](#getOrCreateShuffleMapStage) for each [ShuffleDependency](../rdd/ShuffleDependency.md).
+`getOrCreateParentStages` [查找输入 `rdd` 的所有直接父 ShuffleDependency](#getShuffleDependencies)，然后为每个 [ShuffleDependency](../rdd/ShuffleDependency.md) [查找 ShuffleMapStage](#getOrCreateShuffleMapStage)。
 
-`getOrCreateParentStages` is used when `DAGScheduler` is requested to create a [ShuffleMapStage](#createShuffleMapStage) or a [ResultStage](#createResultStage).
+请求 `DAGScheduler` 创建 [ShuffleMapStage](#createShuffleMapStage) 或 [ResultStage](#createResultStage) 时，会使用 `getOrCreateParentStages`。
 
-## Marking Stage Finished { #markStageAsFinished }
+## 把阶段标记为已完成 { #markStageAsFinished }
 
 ```scala
 markStageAsFinished(
@@ -391,11 +391,11 @@ markStageAsFinished(
   willRetry: Boolean = false): Unit
 ```
 
-`markStageAsFinished`...FIXME
+`markStageAsFinished`……FIXME
 
-`markStageAsFinished` is used when...FIXME
+以下情况会使用 `markStageAsFinished`：……FIXME
 
-## Looking Up ShuffleMapStage for ShuffleDependency { #getOrCreateShuffleMapStage }
+## 查找 ShuffleDependency 对应的 ShuffleMapStage { #getOrCreateShuffleMapStage }
 
 ```scala
 getOrCreateShuffleMapStage(
@@ -403,44 +403,44 @@ getOrCreateShuffleMapStage(
   firstJobId: Int): ShuffleMapStage
 ```
 
-`getOrCreateShuffleMapStage` finds a [ShuffleMapStage](ShuffleMapStage.md) by the [shuffleId](../rdd/ShuffleDependency.md#shuffleId) of the given [ShuffleDependency](../rdd/ShuffleDependency.md) in the [shuffleIdToMapStage](#shuffleIdToMapStage) internal registry and returns it if available.
+`getOrCreateShuffleMapStage` 按给定 [ShuffleDependency](../rdd/ShuffleDependency.md) 的 [shuffleId](../rdd/ShuffleDependency.md#shuffleId) 在内部注册表 [shuffleIdToMapStage](#shuffleIdToMapStage) 中查找 [ShuffleMapStage](ShuffleMapStage.md)，找到就返回。
 
-If not found, `getOrCreateShuffleMapStage` [finds all the missing ancestor shuffle dependencies](#getMissingAncestorShuffleDependencies) and [creates the missing ShuffleMapStage stages](#createShuffleMapStage) (including one for the input `ShuffleDependency`).
+如果找不到，`getOrCreateShuffleMapStage` 会[查找所有缺失的祖先 shuffle 依赖](#getMissingAncestorShuffleDependencies)，并[创建缺失的 ShuffleMapStage](#createShuffleMapStage)，包括输入 `ShuffleDependency` 对应的那一个。
 
-`getOrCreateShuffleMapStage` is used when:
+以下情况会使用 `getOrCreateShuffleMapStage`：
 
-* `DAGScheduler` is requested to [find or create missing direct parent ShuffleMapStages of an RDD](#getOrCreateParentStages), [find missing parent ShuffleMapStages for a stage](#getMissingParentStages), [handle a MapStageSubmitted event](#handleMapStageSubmitted), and [check out stage dependency on a stage](#stageDependsOn)
+* 请求 `DAGScheduler` [查找或创建 RDD 缺失的直接父 ShuffleMapStage](#getOrCreateParentStages)、[查找阶段缺失的父 ShuffleMapStage](#getMissingParentStages)、[处理 MapStageSubmitted 事件](#handleMapStageSubmitted)以及[检查阶段对另一个阶段的依赖](#stageDependsOn)时
 
-### Missing ShuffleDependencies of RDD { #getMissingAncestorShuffleDependencies }
+### RDD 缺失的 ShuffleDependency { #getMissingAncestorShuffleDependencies }
 
 ```scala
 getMissingAncestorShuffleDependencies(
    rdd: RDD[_]): Stack[ShuffleDependency[_, _, _]]
 ```
 
-`getMissingAncestorShuffleDependencies` finds all the missing [ShuffleDependencies](../rdd/ShuffleDependency.md) for the given [RDD](../rdd/index.md) (traversing its [RDD lineage](../rdd/lineage.md)).
+`getMissingAncestorShuffleDependencies` 遍历给定 [RDD](../rdd/index.md) 的 [RDD 血缘关系](../rdd/lineage.md)，找出所有缺失的 [ShuffleDependency](../rdd/ShuffleDependency.md)。
 
 !!! note
-    A [ShuffleDependency](../rdd/ShuffleDependency.md) (of an `RDD`) is considered missing when not registered in the [shuffleIdToMapStage](#shuffleIdToMapStage) internal registry.
+    `RDD` 的某个 [ShuffleDependency](../rdd/ShuffleDependency.md) 如果没有注册到内部注册表 [shuffleIdToMapStage](#shuffleIdToMapStage) 中，就被视为缺失。
 
-Internally, `getMissingAncestorShuffleDependencies` [finds direct parent shuffle dependencies](#getShuffleDependencies) of the input `RDD` and collects the ones that are not registered in the [shuffleIdToMapStage](#shuffleIdToMapStage) internal registry. It repeats the process for the `RDD`s of the parent shuffle dependencies.
+在内部，`getMissingAncestorShuffleDependencies` [查找输入 `RDD` 的直接父 shuffle 依赖](#getShuffleDependencies)，收集其中尚未在内部注册表 [shuffleIdToMapStage](#shuffleIdToMapStage) 中注册的 shuffle 依赖，并对这些父 shuffle 依赖的 `RDD` 重复这一过程。
 
-## Finding Direct Parent Shuffle Dependencies of RDD { #getShuffleDependencies }
+## 查找 RDD 的直接父 shuffle 依赖 { #getShuffleDependencies }
 
 ```scala
 getShuffleDependencies(
    rdd: RDD[_]): HashSet[ShuffleDependency[_, _, _]]
 ```
 
-`getShuffleDependencies` finds direct parent [shuffle dependencies](../rdd/ShuffleDependency.md) for the given [RDD](../rdd/index.md).
+`getShuffleDependencies` 查找给定 [RDD](../rdd/index.md) 的直接父 [shuffle 依赖](../rdd/ShuffleDependency.md)。
 
-![getShuffleDependencies Finds Direct Parent ShuffleDependencies (shuffle1 and shuffle2)](../images/scheduler/spark-DAGScheduler-getShuffleDependencies.png)
+![getShuffleDependencies 查找直接父 ShuffleDependency（shuffle1 和 shuffle2）](../images/scheduler/spark-DAGScheduler-getShuffleDependencies.png)
 
-Internally, `getShuffleDependencies` takes the direct rdd/index.md#dependencies[shuffle dependencies of the input RDD] and direct shuffle dependencies of all the parent non-``ShuffleDependencies`` in the [RDD lineage](../rdd/lineage.md).
+在内部，`getShuffleDependencies` 取输入 RDD 的直接 rdd/index.md#dependencies[shuffle 依赖]，以及沿 [RDD 血缘关系](../rdd/lineage.md)中所有非 ``ShuffleDependencies`` 的父依赖向上查找到的直接 shuffle 依赖。
 
-`getShuffleDependencies` is used when `DAGScheduler` is requested to [find or create missing direct parent ShuffleMapStages](#getOrCreateParentStages) (for ShuffleDependencies of a RDD) and [find all missing shuffle dependencies for a given RDD](#getMissingAncestorShuffleDependencies).
+请求 `DAGScheduler` 针对 RDD 的 ShuffleDependency [查找或创建缺失的直接父 ShuffleMapStage](#getOrCreateParentStages)，以及[查找给定 RDD 所有缺失的 shuffle 依赖](#getMissingAncestorShuffleDependencies)时，会使用 `getShuffleDependencies`。
 
-## Failing Job and Independent Single-Job Stages { #failJobAndIndependentStages }
+## 让作业及其独占的阶段失败 { #failJobAndIndependentStages }
 
 ```scala
 failJobAndIndependentStages(
@@ -449,31 +449,31 @@ failJobAndIndependentStages(
   exception: Option[Throwable] = None): Unit
 ```
 
-`failJobAndIndependentStages` fails the input `job` and all the stages that are only used by the job.
+`failJobAndIndependentStages` 让输入的 `job` 以及仅供该作业使用的所有阶段失败。
 
-Internally, `failJobAndIndependentStages` uses [`jobIdToStageIds` internal registry](#jobIdToStageIds) to look up the stages registered for the job.
+在内部，`failJobAndIndependentStages` 使用[内部注册表 `jobIdToStageIds`](#jobIdToStageIds) 查找为该作业注册的阶段。
 
-If no stages could be found, you should see the following ERROR message in the logs:
+如果找不到任何阶段，日志中会出现以下 ERROR 消息：
 
 ```
 No stages registered for job [id]
 ```
 
-Otherwise, for every stage, `failJobAndIndependentStages` finds the job ids the stage belongs to.
+否则，对每个阶段，`failJobAndIndependentStages` 查找该阶段所属作业的 ID。
 
-If no stages could be found or the job is not referenced by the stages, you should see the following ERROR message in the logs:
+如果找不到任何阶段，或者这些阶段没有引用该作业，日志中会出现以下 ERROR 消息：
 
 ```
 Job [id] not registered for stage [id] even though that stage was registered for the job
 ```
 
-Only when there is exactly one job registered for the stage and the stage is in RUNNING state (in `runningStages` internal registry), TaskScheduler.md#contract[`TaskScheduler` is requested to cancel the stage's tasks] and [marks the stage finished](#markStageAsFinished).
+只有当该阶段仅关联一个已注册的作业，并且处于 RUNNING 状态，即在内部注册表 `runningStages` 中时，才会 TaskScheduler.md#contract[请求 `TaskScheduler` 取消该阶段的任务]，并[把该阶段标记为已完成](#markStageAsFinished)。
 
-NOTE: `failJobAndIndependentStages` uses [jobIdToStageIds](#jobIdToStageIds), [stageIdToStage](#stageIdToStage), and [runningStages](#runningStages) internal registries.
+NOTE: `failJobAndIndependentStages` 使用内部注册表 [jobIdToStageIds](#jobIdToStageIds)、[stageIdToStage](#stageIdToStage) 和 [runningStages](#runningStages)。
 
-`failJobAndIndependentStages` is used when...FIXME
+以下情况会使用 `failJobAndIndependentStages`：……FIXME
 
-## Aborting Stage { #abortStage }
+## 中止阶段 { #abortStage }
 
 ```scala
 abortStage(
@@ -482,25 +482,25 @@ abortStage(
   exception: Option[Throwable]): Unit
 ```
 
-`abortStage` is an internal method that finds all the active jobs that depend on the `failedStage` stage and fails them.
+`abortStage` 是一个内部方法，找出依赖 `failedStage` 阶段的所有活跃作业，并让它们失败。
 
-Internally, `abortStage` looks the `failedStage` stage up in the internal [stageIdToStage](#stageIdToStage) registry and exits if there the stage was not registered earlier.
+`abortStage` 在内部注册表 [stageIdToStage](#stageIdToStage) 中查找 `failedStage` 阶段，如果该阶段之前没有注册过就退出。
 
-If it was, `abortStage` finds all the active jobs (in the internal [activeJobs](#activeJobs) registry) with the [final stage depending on the `failedStage` stage](#stageDependsOn).
+如果注册过，`abortStage` 会在内部注册表 [activeJobs](#activeJobs) 中找出所有[最终阶段依赖 `failedStage` 阶段](#stageDependsOn)的活跃作业。
 
-At this time, the `completionTime` property (of the failed stage's [StageInfo](StageInfo.md)) is assigned to the current time (millis).
+此时，`abortStage` 把失败阶段的 [StageInfo](StageInfo.md) 中的 `completionTime` 属性设为当前时间，单位为毫秒。
 
-All the active jobs that depend on the failed stage (as calculated above) and the stages that do not belong to other jobs (aka _independent stages_) are [failed](#failJobAndIndependentStages) (with the failure reason being "Job aborted due to stage failure: [reason]" and the input `exception`).
+随后，`abortStage` 把上述依赖该失败阶段的所有活跃作业，以及不属于其他作业的阶段，即 *独立阶段*，[标记为失败](#failJobAndIndependentStages)，失败原因为 "Job aborted due to stage failure: [reason]"，并附带输入的 `exception`。
 
-If there are no jobs depending on the failed stage, you should see the following INFO message in the logs:
+如果没有作业依赖该失败阶段，日志中会出现以下 INFO 消息：
 
 ```text
 Ignoring failure of [failedStage] because all jobs depending on it are done
 ```
 
-`abortStage` is used when `DAGScheduler` is requested to [handle a TaskSetFailed event](#handleTaskSetFailed), [submit a stage](#submitStage), [submit missing tasks of a stage](#submitMissingTasks), [handle a TaskCompletion event](#handleTaskCompletion).
+请求 `DAGScheduler` [处理 TaskSetFailed 事件](#handleTaskSetFailed)、[提交阶段](#submitStage)、[提交阶段中缺失的任务](#submitMissingTasks)以及[处理 TaskCompletion 事件](#handleTaskCompletion)时，会使用 `abortStage`。
 
-## Checking Out Stage Dependency on Given Stage { #stageDependsOn }
+## 检查阶段是否依赖给定阶段 { #stageDependsOn }
 
 ```scala
 stageDependsOn(
@@ -508,15 +508,15 @@ stageDependsOn(
   target: Stage): Boolean
 ```
 
-`stageDependsOn` compares two stages and returns whether the `stage` depends on `target` stage (i.e. `true`) or not (i.e. `false`).
+`stageDependsOn` 比较两个阶段：如果 `stage` 依赖 `target` 阶段就返回 `true`，否则返回 `false`。
 
-NOTE: A stage `A` depends on stage `B` if `B` is among the ancestors of `A`.
+NOTE: 如果 `B` 是 `A` 的祖先之一，则阶段 `A` 依赖阶段 `B`。
 
-Internally, `stageDependsOn` walks through the graph of RDDs of the input `stage`. For every RDD in the RDD's dependencies (using `RDD.dependencies`) `stageDependsOn` adds the RDD of a [NarrowDependency](../rdd/NarrowDependency.md) to a stack of RDDs to visit while for a [ShuffleDependency](../rdd/ShuffleDependency.md) it [finds `ShuffleMapStage` stages for a `ShuffleDependency`](#getOrCreateShuffleMapStage) for the dependency and the ``stage``'s first job id that it later adds to a stack of RDDs to visit if the map stage is ready, i.e. all the partitions have shuffle outputs.
+在内部，`stageDependsOn` 遍历输入 `stage` 的 RDD 图。对于通过 `RDD.dependencies` 获取的每个依赖，`stageDependsOn` 按依赖类型分别处理。如果是 [NarrowDependency](../rdd/NarrowDependency.md)，就把该依赖对应的 RDD 压入待访问的 RDD 栈。如果是 [ShuffleDependency](../rdd/ShuffleDependency.md)，就根据该依赖和 ``stage`` 的第一个作业 ID [查找 `ShuffleDependency` 对应的 `ShuffleMapStage`](#getOrCreateShuffleMapStage)；如果该 map 阶段已就绪，即所有分区都有 shuffle 输出，就把该阶段对应的 RDD 压入待访问的 RDD 栈。
 
-After all the RDDs of the input `stage` are visited, `stageDependsOn` checks if the ``target``'s RDD is among the RDDs of the `stage`, i.e. whether the `stage` depends on `target` stage.
+访问完输入 `stage` 的所有 RDD 后，`stageDependsOn` 检查 ``target`` 的 RDD 是否在 `stage` 的 RDD 之中，即 `stage` 是否依赖 `target` 阶段。
 
-`stageDependsOn` is used when `DAGScheduler` is requested to [abort a stage](#abortStage).
+请求 `DAGScheduler` [中止阶段](#abortStage)时会使用 `stageDependsOn`。
 
 ## Submitting Waiting Child Stages for Execution { #submitWaitingChildStages }
 
@@ -599,7 +599,7 @@ If however there are missing parent stages for the `stage`, `submitStage` [submi
 
 * Handle [JobSubmitted](#handleJobSubmitted), [MapStageSubmitted](#handleMapStageSubmitted) and [TaskCompletion](#handleTaskCompletion) events
 
-## Stage Attempts
+## Stage Attempts { #stage-attempts }
 
 A single stage can be re-executed in multiple *attempts* due to fault recovery. The number of attempts is configured (FIXME).
 
@@ -611,7 +611,7 @@ A stage object tracks multiple [StageInfo](StageInfo.md) objects to pass to Spar
 
 The latest `StageInfo` for the most recent attempt for a stage is accessible through `latestInfo`.
 
-## Preferred Locations
+## Preferred Locations { #preferred-locations }
 
 DAGScheduler computes where to run each task in a stage based on the rdd/index.md#getPreferredLocations[preferred locations of its underlying RDDs], or [the location of cached or shuffle data](#getCacheLocs).
 
@@ -621,7 +621,7 @@ See [SPARK-9850 Adaptive execution in Spark](https://issues.apache.org/jira/brow
 
 [DAGScheduler.submitMapStage](https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/scheduler/DAGScheduler.scala#L661) method is used for adaptive query planning, to run map stages and look at statistics about their outputs before submitting downstream stages.
 
-## ScheduledExecutorService daemon services
+## ScheduledExecutorService daemon services { #scheduledexecutorservice-daemon-services }
 
 DAGScheduler uses the following ScheduledThreadPoolExecutors (with the policy of removing cancelled tasks from a work queue at time of cancellation):
 
@@ -939,7 +939,7 @@ executorHeartbeatReceived(
 
 `executorHeartbeatReceived` is used when `TaskSchedulerImpl` is requested to [handle an executor heartbeat](TaskSchedulerImpl.md#executorHeartbeatReceived).
 
-## Event Handlers
+## Event Handlers { #event-handlers }
 
 ### AllJobsCancelled Event Handler { #doCancelAllJobs }
 
@@ -1499,7 +1499,7 @@ handleWorkerRemoved(
 
 `handleWorkerRemoved` is used when `DAGSchedulerEventProcessLoop` is requested to handle a [WorkerRemoved](DAGSchedulerEvent.md#WorkerRemoved) event.
 
-## Internal Properties
+## Internal Properties { #internal-properties }
 
 ### failedEpoch { #failedEpoch }
 
@@ -1555,7 +1555,7 @@ Used when DAGScheduler [creates a shuffle map stage](#createShuffleMapStage), [c
 
 Stages with parents to be computed
 
-## Event Posting Methods
+## Event Posting Methods { #event-posting-methods }
 
 ### Posting AllJobsCancelled { #cancelAllJobs }
 
@@ -1695,7 +1695,7 @@ If the number of partitions (based on the [RDD](../rdd/RDD.md#getNumPartitions))
 
 * `DAGScheduler` is requested to create a [ShuffleMapStage](#createShuffleMapStage) or a [ResultStage](#createResultStage) stage
 
-## Utilities
+## Utilities { #utilities }
 
 !!! danger
     The section includes (_hides_) utility methods that do not really contribute to the understanding of how `DAGScheduler` works internally.
@@ -1723,7 +1723,7 @@ getShuffleDependenciesAndResourceProfiles(
 
 * `DAGScheduler` is requested to create a [ShuffleMapStage](#createShuffleMapStage) and a [ResultStage](#createResultStage), and for the [missing ShuffleDependencies of a RDD](#getMissingAncestorShuffleDependencies)
 
-## Logging
+## Logging { #logging }
 
 Enable `ALL` logging level for `org.apache.spark.scheduler.DAGScheduler` logger to see what happens inside.
 

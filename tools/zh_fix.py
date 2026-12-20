@@ -44,6 +44,7 @@ def fix_prose(text: str) -> str:
             s = re.sub(rf"(?<=[{CJK}])!(?!\[)", "\uff01", s)
             s = re.sub(rf"(?<=[{CJK}\uff09]):(?!//)", "\uff1a", s)
             s = re.sub(rf";(?=[{CJK}])", "\uff1b", s)
+            s = re.sub(rf":(?=[{CJK}\u2026])", "\uff1a", s)  # `x`:中文 / RDD:如果 / `x`:……
             s = re.sub(r"(?<=[\uff09\u3001-\u303f]),", "\uff0c", s)
             s = re.sub(r"(?<=[\uff09\u3001-\u303f]):", "\uff1a", s)
         pos += len(parts[i][1])
@@ -208,6 +209,8 @@ def selfcheck():
     assert process("我是 [J](u),\n一名") == "我是 [J](u)\uff0c\n一名"
     assert process("## (为 reduce 任务)读取 { #read }\n") == "## \uff08为 reduce 任务\uff09读取 { #read }\n"
     assert process("== [[insertAll]] (从迭代器)插入\n") == "== [[insertAll]] \uff08从迭代器\uff09插入\n"
+    assert process("会使用 `x`:……FIXME") == "会使用 `x`\uff1a\u2026\u2026FIXME"
+    assert process("每个 RDD:如果是 a:b 和 http://x") == "每个 RDD\uff1a如果是 a:b 和 http://x"
     print("selfcheck ok")
 
 
