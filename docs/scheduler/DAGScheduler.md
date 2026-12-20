@@ -939,19 +939,19 @@ executorHeartbeatReceived(
 
 请求 `TaskSchedulerImpl` [处理 executor 心跳](TaskSchedulerImpl.md#executorHeartbeatReceived)时会使用 `executorHeartbeatReceived`。
 
-## Event Handlers { #event-handlers }
+## 事件处理器 { #event-handlers }
 
-### AllJobsCancelled Event Handler { #doCancelAllJobs }
+### AllJobsCancelled 事件处理器 { #doCancelAllJobs }
 
 ```scala
 doCancelAllJobs(): Unit
 ```
 
-`doCancelAllJobs`...FIXME
+`doCancelAllJobs`……FIXME
 
-`doCancelAllJobs` is used when `DAGSchedulerEventProcessLoop` is requested to handle an [AllJobsCancelled](DAGSchedulerEventProcessLoop.md#AllJobsCancelled) event and [onError](DAGSchedulerEventProcessLoop.md#onError).
+请求 `DAGSchedulerEventProcessLoop` 处理 [AllJobsCancelled](DAGSchedulerEventProcessLoop.md#AllJobsCancelled) 事件以及调用其 [onError](DAGSchedulerEventProcessLoop.md#onError) 时，会使用 `doCancelAllJobs`。
 
-### BeginEvent Event Handler { #handleBeginEvent }
+### BeginEvent 事件处理器 { #handleBeginEvent }
 
 ```scala
 handleBeginEvent(
@@ -959,112 +959,112 @@ handleBeginEvent(
   taskInfo: TaskInfo): Unit
 ```
 
-`handleBeginEvent`...FIXME
+`handleBeginEvent`……FIXME
 
-`handleBeginEvent` is used when `DAGSchedulerEventProcessLoop` is requested to handle a [BeginEvent](DAGSchedulerEvent.md#BeginEvent) event.
+请求 `DAGSchedulerEventProcessLoop` 处理 [BeginEvent](DAGSchedulerEvent.md#BeginEvent) 事件时会使用 `handleBeginEvent`。
 
-### Handling Task Completion Event { #handleTaskCompletion }
+### 处理任务完成事件 { #handleTaskCompletion }
 
 ```scala
 handleTaskCompletion(
   event: CompletionEvent): Unit
 ```
 
-![DAGScheduler and CompletionEvent](../images/scheduler/dagscheduler-tasksetmanager.png)
+![DAGScheduler 与 CompletionEvent](../images/scheduler/dagscheduler-tasksetmanager.png)
 
-`handleTaskCompletion` handles a [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent).
+`handleTaskCompletion` 处理 [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent)。
 
-`handleTaskCompletion` notifies the [OutputCommitCoordinator](../OutputCommitCoordinator.md) that a [task completed](../OutputCommitCoordinator.md#taskCompleted).
+`handleTaskCompletion` 通知 [OutputCommitCoordinator](../OutputCommitCoordinator.md) [任务已完成](../OutputCommitCoordinator.md#taskCompleted)。
 
-`handleTaskCompletion` finds the stage in the [stageIdToStage](#stageIdToStage) registry. If not found, `handleTaskCompletion` [postTaskEnd](#postTaskEnd) and quits.
+`handleTaskCompletion` 在注册表 [stageIdToStage](#stageIdToStage) 中查找阶段。如果找不到，`handleTaskCompletion` 执行 [postTaskEnd](#postTaskEnd) 后退出。
 
-`handleTaskCompletion` [updateAccumulators](#updateAccumulators).
+`handleTaskCompletion` 执行 [updateAccumulators](#updateAccumulators)。
 
-`handleTaskCompletion` [announces task completion application-wide](#postTaskEnd).
+`handleTaskCompletion` [在整个应用程序范围内通告任务完成](#postTaskEnd)。
 
-`handleTaskCompletion` branches off per `TaskEndReason` (as `event.reason`).
+`handleTaskCompletion` 根据 `event.reason` 所表示的 `TaskEndReason` 分别处理。
 
-TaskEndReason | Description
+TaskEndReason | 说明
 --------------|----------
- [Success](#handleTaskCompletion-Success) | Acts according to the type of the task that completed, i.e. [ShuffleMapTask](#handleTaskCompletion-Success-ShuffleMapTask) and [ResultTask](#handleTaskCompletion-Success-ResultTask)
+ [Success](#handleTaskCompletion-Success) | 根据已完成任务的类型处理，即 [ShuffleMapTask](#handleTaskCompletion-Success-ShuffleMapTask) 或 [ResultTask](#handleTaskCompletion-Success-ResultTask)
  [Resubmitted](#handleTaskCompletion-Resubmitted) |
- _others_ |
+ *其他* |
 
-#### Handling Successful Task Completion { #handleTaskCompletion-Success }
+#### 处理任务成功完成事件 { #handleTaskCompletion-Success }
 
-When a task has finished successfully (i.e. `Success` end reason), `handleTaskCompletion` marks the partition as no longer pending (i.e. the partition the task worked on is removed from `pendingPartitions` of the stage).
+任务成功完成，即结束原因为 `Success` 时，`handleTaskCompletion` 将对应分区移出待处理状态，也就是把该任务处理的分区从阶段的 `pendingPartitions` 中移除。
 
-NOTE: A `Stage` tracks its own pending partitions using scheduler:Stage.md#pendingPartitions[`pendingPartitions` property].
+NOTE: `Stage` 通过 scheduler:Stage.md#pendingPartitions[`pendingPartitions` 属性] 跟踪自己的待处理分区。
 
-`handleTaskCompletion` branches off given the type of the task that completed, i.e. [ShuffleMapTask](#handleTaskCompletion-Success-ShuffleMapTask) and [ResultTask](#handleTaskCompletion-Success-ResultTask).
+`handleTaskCompletion` 根据已完成任务的类型，即 [ShuffleMapTask](#handleTaskCompletion-Success-ShuffleMapTask) 或 [ResultTask](#handleTaskCompletion-Success-ResultTask)，分别处理。
 
-##### Handling Successful ResultTask Completion { #handleTaskCompletion-Success-ResultTask }
+##### 处理 ResultTask 成功完成事件 { #handleTaskCompletion-Success-ResultTask }
 
-For scheduler:ResultTask.md[ResultTask], the stage is assumed a scheduler:ResultStage.md[ResultStage].
+对于 scheduler:ResultTask.md[ResultTask]，假定其所属阶段为 scheduler:ResultStage.md[ResultStage]。
 
-`handleTaskCompletion` finds the `ActiveJob` associated with the `ResultStage`.
+`handleTaskCompletion` 查找与该 `ResultStage` 关联的 `ActiveJob`。
 
-NOTE: scheduler:ResultStage.md[ResultStage] tracks the optional `ActiveJob` as scheduler:ResultStage.md#activeJob[`activeJob` property]. There could only be one active job for a `ResultStage`.
+NOTE: scheduler:ResultStage.md[ResultStage] 用 scheduler:ResultStage.md#activeJob[`activeJob` 属性] 跟踪可选的 `ActiveJob`。一个 `ResultStage` 最多只能有一个活跃作业。
 
-If there is _no_ job for the `ResultStage`, you should see the following INFO message in the logs:
+如果该 `ResultStage` *没有* 作业，日志中会出现以下 INFO 消息：
 
 ```text
 Ignoring result from [task] because its job has finished
 ```
 
-Otherwise, when the `ResultStage` has a `ActiveJob`, `handleTaskCompletion` checks the status of the partition output for the partition the `ResultTask` ran for.
+如果该 `ResultStage` 有关联的 `ActiveJob`，`handleTaskCompletion` 检查该 `ResultTask` 所处理分区的输出状态。
 
-NOTE: `ActiveJob` tracks task completions in `finished` property with flags for every partition in a stage. When the flag for a partition is enabled (i.e. `true`), it is assumed that the partition has been computed (and no results from any `ResultTask` are expected and hence simply ignored).
+NOTE: `ActiveJob` 在 `finished` 属性中为阶段的每个分区保存一个标志，以此跟踪任务完成情况。某个分区的标志为 `true` 时，就认为该分区已经计算完成，不再等待任何 `ResultTask` 返回该分区的结果，之后收到的此类结果都会直接忽略。
 
-CAUTION: FIXME Describe why could a partition has more `ResultTask` running.
+CAUTION: FIXME 说明为什么一个分区可能有多个 `ResultTask` 在运行。
 
-`handleTaskCompletion` ignores the `CompletionEvent` when the partition has already been marked as completed for the stage and simply exits.
+如果该分区在阶段中已被标记为完成，`handleTaskCompletion` 会忽略该 `CompletionEvent`，直接退出。
 
-`handleTaskCompletion` scheduler:DAGScheduler.md#updateAccumulators[updates accumulators].
+`handleTaskCompletion` scheduler:DAGScheduler.md#updateAccumulators[更新累加器]。
 
-The partition for the `ActiveJob` (of the `ResultStage`) is marked as computed and the number of partitions calculated increased.
+`handleTaskCompletion` 在该 `ResultStage` 关联的 `ActiveJob` 中将此分区标记为已计算，并递增已计算分区数。
 
-NOTE: `ActiveJob` tracks what partitions have already been computed and their number.
+NOTE: `ActiveJob` 跟踪哪些分区已经计算完成，以及它们的数量。
 
-If the `ActiveJob` has finished (when the number of partitions computed is exactly the number of partitions in a stage) `handleTaskCompletion` does the following (in order):
+如果 `ActiveJob` 已完成，即已计算的分区数正好等于阶段的分区数，`handleTaskCompletion` 依次执行以下操作：
 
-1. scheduler:DAGScheduler.md#markStageAsFinished[Marks `ResultStage` computed].
-2. scheduler:DAGScheduler.md#cleanupStateForJobAndIndependentStages[Cleans up after `ActiveJob` and independent stages].
-3. Announces the job completion application-wide (by posting a SparkListener.md#SparkListenerJobEnd[SparkListenerJobEnd] to scheduler:LiveListenerBus.md[]).
+1. scheduler:DAGScheduler.md#markStageAsFinished[把 `ResultStage` 标记为已计算]。
+2. scheduler:DAGScheduler.md#cleanupStateForJobAndIndependentStages[在 `ActiveJob` 及独立阶段结束后进行清理]。
+3. 向 scheduler:LiveListenerBus.md[] 发布 SparkListener.md#SparkListenerJobEnd[SparkListenerJobEnd]，在整个应用程序范围内通告作业完成。
 
-In the end, `handleTaskCompletion` [notifies `JobListener` of the `ActiveJob` that the task succeeded](JobListener.md#taskSucceeded).
+最后，`handleTaskCompletion` [通知 `ActiveJob` 的 `JobListener`，告知该任务已成功完成](JobListener.md#taskSucceeded)。
 
-NOTE: A task succeeded notification holds the output index and the result.
+NOTE: 任务成功通知中包含输出下标和结果。
 
-When the notification throws an exception (because it runs user code), `handleTaskCompletion` [notifies `JobListener` about the failure](JobListener.md#jobFailed) (wrapping it inside a `SparkDriverExecutionException` exception).
+由于发送通知时会执行用户代码，因此可能抛出异常。这时 `handleTaskCompletion` 会把异常包装成 `SparkDriverExecutionException`，并[把失败通知给 `JobListener`](JobListener.md#jobFailed)。
 
-##### Handling Successful ShuffleMapTask Completion { #handleTaskCompletion-Success-ShuffleMapTask }
+##### 处理 ShuffleMapTask 成功完成事件 { #handleTaskCompletion-Success-ShuffleMapTask }
 
-For scheduler:ShuffleMapTask.md[ShuffleMapTask], the stage is assumed a  scheduler:ShuffleMapStage.md[ShuffleMapStage].
+对于 scheduler:ShuffleMapTask.md[ShuffleMapTask]，假定其所属阶段为 scheduler:ShuffleMapStage.md[ShuffleMapStage]。
 
-`handleTaskCompletion` scheduler:DAGScheduler.md#updateAccumulators[updates accumulators].
+`handleTaskCompletion` scheduler:DAGScheduler.md#updateAccumulators[更新累加器]。
 
-The task's result is assumed scheduler:MapStatus.md[MapStatus] that knows the executor where the task has finished.
+假定任务结果为 scheduler:MapStatus.md[MapStatus]，其中记录了任务在哪个 executor 上完成。
 
-You should see the following DEBUG message in the logs:
+日志中会出现以下 DEBUG 消息：
 
 ```text
 ShuffleMapTask finished on [execId]
 ```
 
-If the executor is registered in scheduler:DAGScheduler.md#failedEpoch[`failedEpoch` internal registry] and the epoch of the completed task is not greater than that of the executor (as in `failedEpoch` registry), you should see the following INFO message in the logs:
+如果该 executor 已注册在 scheduler:DAGScheduler.md#failedEpoch[内部注册表 `failedEpoch`] 中，并且已完成任务的 epoch 不大于 `failedEpoch` 中记录的该 executor 的 epoch，日志中会出现以下 INFO 消息：
 
 ```text
 Ignoring possibly bogus [task] completion from executor [executorId]
 ```
 
-Otherwise, `handleTaskCompletion` scheduler:ShuffleMapStage.md#addOutputLoc[registers the `MapStatus` result for the partition with the stage] (of the completed task).
+否则，`handleTaskCompletion` 会 scheduler:ShuffleMapStage.md#addOutputLoc[在已完成任务所属的阶段中为该分区注册 `MapStatus` 结果]。
 
-`handleTaskCompletion` does more processing only if the `ShuffleMapStage` is registered as still running (in scheduler:DAGScheduler.md#runningStages[`runningStages` internal registry]) and the scheduler:Stage.md#pendingPartitions[`ShuffleMapStage` stage has no pending partitions to compute].
+只有当该 `ShuffleMapStage` 仍登记为运行中，即在 scheduler:DAGScheduler.md#runningStages[内部注册表 `runningStages`] 中，并且 scheduler:Stage.md#pendingPartitions[该 `ShuffleMapStage` 没有待计算的分区] 时，`handleTaskCompletion` 才会做进一步处理。
 
-The `ShuffleMapStage` is [marked as finished](#markStageAsFinished).
+该 `ShuffleMapStage` 会被[标记为已完成](#markStageAsFinished)。
 
-You should see the following INFO messages in the logs:
+日志中会出现以下 INFO 消息：
 
 ```text
 looking for newly runnable stages
@@ -1073,37 +1073,37 @@ waiting: [waitingStages]
 failed: [failedStages]
 ```
 
-`handleTaskCompletion` scheduler:MapOutputTrackerMaster.md#registerMapOutputs[registers the shuffle map outputs of the `ShuffleDependency` with `MapOutputTrackerMaster`] (with the epoch incremented) and scheduler:DAGScheduler.md#clearCacheLocs[clears internal cache of the stage's RDD block locations].
+`handleTaskCompletion` scheduler:MapOutputTrackerMaster.md#registerMapOutputs[向 `MapOutputTrackerMaster` 注册 `ShuffleDependency` 的 shuffle map 输出]，同时递增 epoch，并 scheduler:DAGScheduler.md#clearCacheLocs[清空该阶段 RDD 数据块位置的内部缓存]。
 
-NOTE: scheduler:MapOutputTrackerMaster.md[MapOutputTrackerMaster] is given when scheduler:DAGScheduler.md#creating-instance[DAGScheduler is created].
+NOTE: scheduler:MapOutputTrackerMaster.md[MapOutputTrackerMaster] 在 scheduler:DAGScheduler.md#creating-instance[创建 DAGScheduler] 时传入。
 
-If the scheduler:ShuffleMapStage.md#isAvailable[`ShuffleMapStage` stage is ready], all scheduler:ShuffleMapStage.md#mapStageJobs[active jobs of the stage] (aka _map-stage jobs_) are scheduler:DAGScheduler.md#markMapStageJobAsFinished[marked as finished] (with scheduler:MapOutputTrackerMaster.md#getStatistics[`MapOutputStatistics` from `MapOutputTrackerMaster` for the `ShuffleDependency`]).
+如果 scheduler:ShuffleMapStage.md#isAvailable[该 `ShuffleMapStage` 已就绪]，该阶段的所有 scheduler:ShuffleMapStage.md#mapStageJobs[活跃作业]，即 *map 阶段作业*，都会被 scheduler:DAGScheduler.md#markMapStageJobAsFinished[标记为已完成]，同时传入 scheduler:MapOutputTrackerMaster.md#getStatistics[从 `MapOutputTrackerMaster` 获取的、与该 `ShuffleDependency` 对应的 `MapOutputStatistics`]。
 
-NOTE: A `ShuffleMapStage` stage is ready (aka _available_) when all partitions have shuffle outputs, i.e. when their tasks have completed.
+NOTE: 当所有分区都有 shuffle 输出，即这些分区的任务都已完成时，`ShuffleMapStage` 就绪，也称为 *可用*。
 
-Eventually, `handleTaskCompletion` scheduler:DAGScheduler.md#submitWaitingChildStages[submits waiting child stages (of the ready `ShuffleMapStage`)].
+最终，`handleTaskCompletion` scheduler:DAGScheduler.md#submitWaitingChildStages[提交该已就绪的 `ShuffleMapStage` 下处于等待状态的子阶段]。
 
-If however the `ShuffleMapStage` is _not_ ready, you should see the following INFO message in the logs:
+如果该 `ShuffleMapStage` *尚未* 就绪，日志中会出现以下 INFO 消息：
 
 ```text
 Resubmitting [shuffleStage] ([shuffleStage.name]) because some of its tasks had failed: [missingPartitions]
 ```
 
-In the end, `handleTaskCompletion` scheduler:DAGScheduler.md#submitStage[submits the `ShuffleMapStage` for execution].
+最后，`handleTaskCompletion` scheduler:DAGScheduler.md#submitStage[提交该 `ShuffleMapStage` 以供执行]。
 
 #### TaskEndReason: Resubmitted { #handleTaskCompletion-Resubmitted }
 
-For `Resubmitted` case, you should see the following INFO message in the logs:
+对于 `Resubmitted` 的情况，日志中会出现以下 INFO 消息：
 
 ```text
 Resubmitted [task], so marking it as still running
 ```
 
-The task (by `task.partitionId`) is added to the collection of pending partitions of the stage (using `stage.pendingPartitions`).
+根据 `task.partitionId`，把该任务对应的分区加入阶段的待处理分区集合 `stage.pendingPartitions`。
 
-TIP: A stage knows how many partitions are yet to be calculated. A task knows about the partition id for which it was launched.
+TIP: 阶段知道还有多少分区尚未计算。任务知道自己要处理的分区的 ID。
 
-#### Task Failed with FetchFailed Exception { #handleTaskCompletion-FetchFailed }
+#### 任务因 FetchFailed 异常失败 { #handleTaskCompletion-FetchFailed }
 
 ```scala
 FetchFailed(
@@ -1115,51 +1115,51 @@ FetchFailed(
 extends TaskFailedReason
 ```
 
-When `FetchFailed` happens, `stageIdToStage` is used to access the failed stage (using `task.stageId` and the `task` is available in `event` in `handleTaskCompletion(event: CompletionEvent)`). `shuffleToMapStage` is used to access the map stage (using `shuffleId`).
+发生 `FetchFailed` 时，用 `task.stageId` 从 `stageIdToStage` 中取得失败的阶段，其中 `task` 可以从 `handleTaskCompletion(event: CompletionEvent)` 的 `event` 中获得。再用 `shuffleId` 从 `shuffleToMapStage` 中取得 map 阶段。
 
-If `failedStage.latestInfo.attemptId != task.stageAttemptId`, you should see the following INFO in the logs:
+如果 `failedStage.latestInfo.attemptId != task.stageAttemptId`，日志中会出现以下 INFO 消息：
 
 ```text
 Ignoring fetch failure from [task] as it's from [failedStage] attempt [task.stageAttemptId] and there is a more recent attempt for that stage (attempt ID [failedStage.latestInfo.attemptId]) running
 ```
 
-CAUTION: FIXME What does `failedStage.latestInfo.attemptId != task.stageAttemptId` mean?
+CAUTION: FIXME `failedStage.latestInfo.attemptId != task.stageAttemptId` 是什么意思？
 
-And the case finishes. Otherwise, the case continues.
+这种情况的处理到此结束。否则继续处理。
 
-If the failed stage is in `runningStages`, the following INFO message shows in the logs:
+如果失败的阶段在 `runningStages` 中，日志中会出现以下 INFO 消息：
 
 ```text
 Marking [failedStage] ([failedStage.name]) as failed due to a fetch failure from [mapStage] ([mapStage.name])
 ```
 
-`markStageAsFinished(failedStage, Some(failureMessage))` is called.
+然后调用 `markStageAsFinished(failedStage, Some(failureMessage))`。
 
-CAUTION: FIXME What does `markStageAsFinished` do?
+CAUTION: FIXME `markStageAsFinished` 做了什么？
 
-If the failed stage is not in `runningStages`, the following DEBUG message shows in the logs:
+如果失败的阶段不在 `runningStages` 中，日志中会出现以下 DEBUG 消息：
 
 ```text
 Received fetch failure from [task], but its from [failedStage] which is no longer running
 ```
 
-When `disallowStageRetryForTest` is set, `abortStage(failedStage, "Fetch failure will not retry stage due to testing config", None)` is called.
+如果设置了 `disallowStageRetryForTest`，就调用 `abortStage(failedStage, "Fetch failure will not retry stage due to testing config", None)`。
 
-CAUTION: FIXME Describe `disallowStageRetryForTest` and `abortStage`.
+CAUTION: FIXME 说明 `disallowStageRetryForTest` 和 `abortStage`。
 
-If the scheduler:Stage.md#failedOnFetchAndShouldAbort[number of fetch failed attempts for the stage exceeds the allowed number], the scheduler:DAGScheduler.md#abortStage[failed stage is aborted] with the reason:
+如果 scheduler:Stage.md#failedOnFetchAndShouldAbort[该阶段因拉取失败而失败的阶段尝试次数超过上限]，就以如下原因 scheduler:DAGScheduler.md#abortStage[中止失败的阶段]：
 
 ```text
 [failedStage] ([name]) has failed the maximum allowable number of times: 4. Most recent failure reason: [failureMessage]
 ```
 
-If there are no failed stages reported (scheduler:DAGScheduler.md#failedStages[DAGScheduler.failedStages] is empty), the following INFO shows in the logs:
+如果还没有报告任何失败的阶段，即 scheduler:DAGScheduler.md#failedStages[DAGScheduler.failedStages] 为空，日志中会出现以下 INFO 消息：
 
 ```text
 Resubmitting [mapStage] ([mapStage.name]) and [failedStage] ([failedStage.name]) due to fetch failure
 ```
 
-And the following code is executed:
+并执行以下代码：
 
 ```text
 messageScheduler.schedule(
@@ -1168,21 +1168,21 @@ messageScheduler.schedule(
   }, DAGScheduler.RESUBMIT_TIMEOUT, TimeUnit.MILLISECONDS)
 ```
 
-CAUTION: FIXME What does the above code do?
+CAUTION: FIXME 上面的代码做了什么？
 
-For all the cases, the failed stage and map stages are both added to the internal scheduler:DAGScheduler.md#failedStages[registry of failed stages].
+在所有情况下，失败的阶段和 map 阶段都会被加入 scheduler:DAGScheduler.md#failedStages[失败阶段的内部注册表]。
 
-If `mapId` (in the `FetchFailed` object for the case) is provided, the map stage output is cleaned up (as it is broken) using `mapStage.removeOutputLoc(mapId, bmAddress)` and scheduler:MapOutputTracker.md#unregisterMapOutput[MapOutputTrackerMaster.unregisterMapOutput(shuffleId, mapId, bmAddress)] methods.
+如果 `FetchFailed` 对象中提供了 `mapId`，就调用 `mapStage.removeOutputLoc(mapId, bmAddress)` 和 scheduler:MapOutputTracker.md#unregisterMapOutput[MapOutputTrackerMaster.unregisterMapOutput(shuffleId, mapId, bmAddress)] 方法，清理已经损坏的 map 阶段输出。
 
-CAUTION: FIXME What does `mapStage.removeOutputLoc` do?
+CAUTION: FIXME `mapStage.removeOutputLoc` 做了什么？
 
-If `BlockManagerId` (as `bmAddress` in the `FetchFailed` object) is defined, `handleTaskCompletion` [notifies DAGScheduler that an executor was lost](#handleExecutorLost) (with `filesLost` enabled and `maybeEpoch` from the scheduler:Task.md#epoch[Task] that completed).
+如果定义了 `BlockManagerId`，即 `FetchFailed` 对象中的 `bmAddress`，`handleTaskCompletion` 会[通知 DAGScheduler 有 executor 丢失](#handleExecutorLost)，其中 `filesLost` 为启用状态，`maybeEpoch` 取自已完成的 scheduler:Task.md#epoch[Task]。
 
-`handleTaskCompletion` is used when:
+以下情况会使用 `handleTaskCompletion`：
 
-* [DAGSchedulerEventProcessLoop](DAGSchedulerEventProcessLoop.md) is requested to handle a [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent) event.
+* 请求 [DAGSchedulerEventProcessLoop](DAGSchedulerEventProcessLoop.md) 处理 [CompletionEvent](DAGSchedulerEvent.md#CompletionEvent) 事件时。
 
-### ExecutorAdded Event Handler { #handleExecutorAdded }
+### ExecutorAdded 事件处理器 { #handleExecutorAdded }
 
 ```scala
 handleExecutorAdded(
@@ -1190,11 +1190,11 @@ handleExecutorAdded(
   host: String): Unit
 ```
 
-`handleExecutorAdded`...FIXME
+`handleExecutorAdded`……FIXME
 
-`handleExecutorAdded` is used when `DAGSchedulerEventProcessLoop` is requested to handle an [ExecutorAdded](DAGSchedulerEvent.md#ExecutorAdded) event.
+请求 `DAGSchedulerEventProcessLoop` 处理 [ExecutorAdded](DAGSchedulerEvent.md#ExecutorAdded) 事件时会使用 `handleExecutorAdded`。
 
-### ExecutorLost Event Handler { #handleExecutorLost }
+### ExecutorLost 事件处理器 { #handleExecutorLost }
 
 ```scala
 handleExecutorLost(
@@ -1202,68 +1202,68 @@ handleExecutorLost(
   workerLost: Boolean): Unit
 ```
 
-`handleExecutorLost` checks whether the input optional `maybeEpoch` is defined and if not requests the scheduler:MapOutputTracker.md#getEpoch[current epoch from `MapOutputTrackerMaster`].
+`handleExecutorLost` 检查可选的输入参数 `maybeEpoch` 是否已定义，如果没有定义，就 scheduler:MapOutputTracker.md#getEpoch[从 `MapOutputTrackerMaster` 获取当前 epoch]。
 
-NOTE: `MapOutputTrackerMaster` is passed in (as `mapOutputTracker`) when scheduler:DAGScheduler.md#creating-instance[DAGScheduler is created].
+NOTE: scheduler:DAGScheduler.md#creating-instance[创建 DAGScheduler] 时，会将 `MapOutputTrackerMaster` 作为 `mapOutputTracker` 参数传入。
 
-CAUTION: FIXME When is `maybeEpoch` passed in?
+CAUTION: FIXME 什么时候会传入 `maybeEpoch`？
 
 .DAGScheduler.handleExecutorLost
 image::dagscheduler-handleExecutorLost.png[align="center"]
 
-Recurring `ExecutorLost` events lead to the following repeating DEBUG message in the logs:
+重复出现的 `ExecutorLost` 事件会使日志中反复出现以下 DEBUG 消息：
 
 ```
 DEBUG Additional executor lost message for [execId] (epoch [currentEpoch])
 ```
 
-NOTE: `handleExecutorLost` handler uses `DAGScheduler`'s `failedEpoch` and FIXME internal registries.
+NOTE: `handleExecutorLost` 处理器使用 `DAGScheduler` 的 `failedEpoch` 和 FIXME 内部注册表。
 
-Otherwise, when the executor `execId` is not in the scheduler:DAGScheduler.md#failedEpoch[list of executor lost] or the executor failure's epoch is smaller than the input `maybeEpoch`, the executor's lost event is recorded in scheduler:DAGScheduler.md#failedEpoch[`failedEpoch` internal registry].
+否则，如果 executor `execId` 不在 scheduler:DAGScheduler.md#failedEpoch[丢失 executor 列表] 中，或者该 executor 失败时的 epoch 小于输入的 `maybeEpoch`，就把该 executor 的丢失事件记录到 scheduler:DAGScheduler.md#failedEpoch[内部注册表 `failedEpoch`] 中。
 
-CAUTION: FIXME Describe the case above in simpler non-technical words. Perhaps change the order, too.
+CAUTION: FIXME 用更简单、不那么技术化的话描述上面的情况，也许还要调整顺序。
 
-You should see the following INFO message in the logs:
+日志中会出现以下 INFO 消息：
 
 ```
 INFO Executor lost: [execId] (epoch [epoch])
 ```
 
-storage:BlockManagerMaster.md#removeExecutor[`BlockManagerMaster` is requested to remove the lost executor `execId`].
+storage:BlockManagerMaster.md#removeExecutor[请求 `BlockManagerMaster` 移除丢失的 executor `execId`]。
 
-CAUTION: FIXME Review what's `filesLost`.
+CAUTION: FIXME 核实 `filesLost` 是什么。
 
-`handleExecutorLost` exits unless the `ExecutorLost` event was for a map output fetch operation (and the input `filesLost` is `true`) or [external shuffle service](../external-shuffle-service/index.md) is _not_ used.
+除非 `ExecutorLost` 事件与拉取 map 输出有关且传入的 `filesLost` 为 `true`，或者 *没有* 使用[外部 shuffle 服务](../external-shuffle-service/index.md)，否则 `handleExecutorLost` 直接退出。
 
-In such a case, you should see the following INFO message in the logs:
+这种情况下，日志中会出现以下 INFO 消息：
 
 ```text
 Shuffle files lost for executor: [execId] (epoch [epoch])
 ```
 
-`handleExecutorLost` walks over all scheduler:ShuffleMapStage.md[ShuffleMapStage]s in scheduler:DAGScheduler.md#shuffleToMapStage[DAGScheduler's `shuffleToMapStage` internal registry] and do the following (in order):
+`handleExecutorLost` 遍历 scheduler:DAGScheduler.md#shuffleToMapStage[DAGScheduler 的内部注册表 `shuffleToMapStage`] 中的所有 scheduler:ShuffleMapStage.md[ShuffleMapStage]，依次执行以下操作：
 
-1. `ShuffleMapStage.removeOutputsOnExecutor(execId)` is called
-2. scheduler:MapOutputTrackerMaster.md#registerMapOutputs[MapOutputTrackerMaster.registerMapOutputs(shuffleId, stage.outputLocInMapOutputTrackerFormat(), changeEpoch = true)] is called.
+1. 调用 `ShuffleMapStage.removeOutputsOnExecutor(execId)`
+2. 调用 scheduler:MapOutputTrackerMaster.md#registerMapOutputs[MapOutputTrackerMaster.registerMapOutputs(shuffleId, stage.outputLocInMapOutputTrackerFormat(), changeEpoch = true)]。
 
-In case scheduler:DAGScheduler.md#shuffleToMapStage[DAGScheduler's `shuffleToMapStage` internal registry] has no shuffles registered,  scheduler:MapOutputTrackerMaster.md#incrementEpoch[`MapOutputTrackerMaster` is requested to increment epoch].
+如果 scheduler:DAGScheduler.md#shuffleToMapStage[DAGScheduler 的内部注册表 `shuffleToMapStage`] 中没有注册任何 shuffle，就 scheduler:MapOutputTrackerMaster.md#incrementEpoch[请求 `MapOutputTrackerMaster` 递增 epoch]。
 
-Ultimatelly, DAGScheduler scheduler:DAGScheduler.md#clearCacheLocs[clears the internal cache of RDD partition locations].
+最终，DAGScheduler scheduler:DAGScheduler.md#clearCacheLocs[清空 RDD 分区位置的内部缓存]。
 
-`handleExecutorLost` is used when `DAGSchedulerEventProcessLoop` is requested to handle an [ExecutorLost](DAGSchedulerEvent.md#ExecutorLost) event.
+请求 `DAGSchedulerEventProcessLoop` 处理 [ExecutorLost](DAGSchedulerEvent.md#ExecutorLost) 事件时会使用 `handleExecutorLost`。
 
-### GettingResultEvent Event Handler { #handleGetTaskResult }
+### GettingResultEvent 事件处理器 { #handleGetTaskResult }
 
 ```scala
 handleGetTaskResult(
   taskInfo: TaskInfo): Unit
 ```
 
-`handleGetTaskResult`...FIXME
+`handleGetTaskResult`……FIXME
 
-`handleGetTaskResult` is used when `DAGSchedulerEventProcessLoop` is requested to handle a [GettingResultEvent](DAGSchedulerEvent.md#GettingResultEvent) event.
+请求 `DAGSchedulerEventProcessLoop` 处理 [GettingResultEvent](DAGSchedulerEvent.md#GettingResultEvent) 事件时会使用 `handleGetTaskResult`。
 
-### JobCancelled Event Handler { #handleJobCancellation }
+### JobCancelled 事件处理器 { #handleJobCancellation }
 
 ```scala
 handleJobCancellation(
@@ -1271,40 +1271,40 @@ handleJobCancellation(
   reason: Option[String]): Unit
 ```
 
-`handleJobCancellation` looks up the active job for the input job ID (in [jobIdToActiveJob](#jobIdToActiveJob) internal registry) and [fails it and all associated independent stages](#failJobAndIndependentStages) with failure reason:
+`handleJobCancellation` 在内部注册表 [jobIdToActiveJob](#jobIdToActiveJob) 中查找输入作业 ID 对应的活跃作业，并[使该作业及其关联的所有独立阶段失败](#failJobAndIndependentStages)，失败原因如下：
 
 ```text
 Job [jobId] cancelled [reason]
 ```
 
-When the input job ID is not found, `handleJobCancellation` prints out the following DEBUG message to the logs:
+如果找不到输入的作业 ID，`handleJobCancellation` 会记录如下 DEBUG 日志：
 
 ```text
 Trying to cancel unregistered job [jobId]
 ```
 
-`handleJobCancellation` is used when `DAGScheduler` is requested to handle a [JobCancelled](DAGSchedulerEvent.md#JobCancelled) event, [doCancelAllJobs](#doCancelAllJobs), [handleJobGroupCancelled](#handleJobGroupCancelled), [handleStageCancellation](#handleStageCancellation).
+请求 `DAGScheduler` 处理 [JobCancelled](DAGSchedulerEvent.md#JobCancelled) 事件，以及执行 [doCancelAllJobs](#doCancelAllJobs)、[handleJobGroupCancelled](#handleJobGroupCancelled)、[handleStageCancellation](#handleStageCancellation) 时，会使用 `handleJobCancellation`。
 
-### JobGroupCancelled Event Handler { #handleJobGroupCancelled }
+### JobGroupCancelled 事件处理器 { #handleJobGroupCancelled }
 
 ```scala
 handleJobGroupCancelled(
   groupId: String): Unit
 ```
 
-`handleJobGroupCancelled` finds active jobs in a group and cancels them.
+`handleJobGroupCancelled` 找出某个作业组中的活跃作业并取消它们。
 
-Internally, `handleJobGroupCancelled` computes all the active jobs (registered in the internal [collection of active jobs](#activeJobs)) that have `spark.jobGroup.id` scheduling property set to `groupId`.
+`handleJobGroupCancelled` 从内部的[活跃作业集合](#activeJobs)中找出调度属性 `spark.jobGroup.id` 为 `groupId` 的所有活跃作业。
 
-`handleJobGroupCancelled` then [cancels every active job](#handleJobCancellation) in the group one by one and the cancellation reason:
+然后，`handleJobGroupCancelled` 逐个[取消](#handleJobCancellation)该组中的活跃作业，取消原因如下：
 
 ```text
 part of cancelled job group [groupId]
 ```
 
-`handleJobGroupCancelled` is used when `DAGScheduler` is requested to handle [JobGroupCancelled](DAGSchedulerEvent.md#JobGroupCancelled) event.
+请求 `DAGScheduler` 处理 [JobGroupCancelled](DAGSchedulerEvent.md#JobGroupCancelled) 事件时会使用 `handleJobGroupCancelled`。
 
-### Handling JobSubmitted Event { #handleJobSubmitted }
+### 处理 JobSubmitted 事件 { #handleJobSubmitted }
 
 ```scala
 handleJobSubmitted(
@@ -1317,22 +1317,22 @@ handleJobSubmitted(
   properties: Properties): Unit
 ```
 
-`handleJobSubmitted` [creates a ResultStage](#createResultStage) (`finalStage`) for the given [RDD](../rdd/RDD.md), `func`, `partitions`, `jobId` and `callSite`.
+`handleJobSubmitted` 根据给定的 [RDD](../rdd/RDD.md)、`func`、`partitions`、`jobId` 和 `callSite` [创建一个 ResultStage](#createResultStage)，即 `finalStage`。
 
-??? danger "BarrierJobSlotsNumberCheckFailed Exception"
-    [Creating a ResultStage](#createResultStage) may fail with a [BarrierJobSlotsNumberCheckFailed](#handleJobSubmitted-BarrierJobSlotsNumberCheckFailed) exception.
+??? danger "BarrierJobSlotsNumberCheckFailed 异常"
+    [创建 ResultStage](#createResultStage) 时可能因 [BarrierJobSlotsNumberCheckFailed](#handleJobSubmitted-BarrierJobSlotsNumberCheckFailed) 异常而失败。
 
-![DAGScheduler.handleJobSubmitted Method](../images/scheduler/dagscheduler-handleJobSubmitted.png)
+![DAGScheduler.handleJobSubmitted 方法](../images/scheduler/dagscheduler-handleJobSubmitted.png)
 
-`handleJobSubmitted` removes the given `jobId` from the [barrierJobIdToNumTasksCheckFailures](#barrierJobIdToNumTasksCheckFailures).
+`handleJobSubmitted` 从 [barrierJobIdToNumTasksCheckFailures](#barrierJobIdToNumTasksCheckFailures) 中移除给定的 `jobId`。
 
-`handleJobSubmitted` creates an [ActiveJob](ActiveJob.md) for the [ResultStage](ResultStage.md) (with the given `jobId`, the `callSite`, the [JobListener](JobListener.md) and the `properties`).
+`handleJobSubmitted` 以给定的 `jobId`、`callSite`、[JobListener](JobListener.md) 和 `properties`，为该 [ResultStage](ResultStage.md) 创建一个 [ActiveJob](ActiveJob.md)。
 
-`handleJobSubmitted` [clears the internal cache of RDD partition locations](#clearCacheLocs).
+`handleJobSubmitted` [清空 RDD 分区位置的内部缓存](#clearCacheLocs)。
 
-??? note "FIXME Why is this clearing here so important?"
+??? note "FIXME 为什么在这里清空缓存如此重要？"
 
-`handleJobSubmitted` prints out the following INFO messages to the logs (with [missingParentStages](#getMissingParentStages)):
+`handleJobSubmitted` 会记录如下 INFO 日志，其中包含 [missingParentStages](#getMissingParentStages)：
 
 ```text
 Got job [id] ([callSite]) with [number] output partitions
@@ -1341,36 +1341,36 @@ Parents of final stage: [parents]
 Missing parents: [missingParentStages]
 ```
 
-`handleJobSubmitted` registers the new `ActiveJob` in [jobIdToActiveJob](#jobIdToActiveJob) and [activeJobs](#activeJobs) internal registries.
+`handleJobSubmitted` 把新的 `ActiveJob` 注册到内部注册表 [jobIdToActiveJob](#jobIdToActiveJob) 和 [activeJobs](#activeJobs) 中。
 
-`handleJobSubmitted` requests the `ResultStage` to [associate itself with the ActiveJob](ResultStage.md#setActiveJob).
+`handleJobSubmitted` 请求该 `ResultStage` [与 ActiveJob 建立关联](ResultStage.md#setActiveJob)。
 
-`handleJobSubmitted` uses the [jobIdToStageIds](#jobIdToStageIds) internal registry to find all registered stages for the given `jobId`. `handleJobSubmitted` uses the [stageIdToStage](#stageIdToStage) internal registry to request the `Stages` for the [latestInfo](Stage.md#latestInfo).
+`handleJobSubmitted` 通过内部注册表 [jobIdToStageIds](#jobIdToStageIds) 找出给定 `jobId` 的所有已注册阶段，再通过内部注册表 [stageIdToStage](#stageIdToStage) 获取这些 `Stages` 的 [latestInfo](Stage.md#latestInfo)。
 
-In the end, `handleJobSubmitted` posts a [SparkListenerJobStart](../SparkListener.md#SparkListenerJobStart) message to the [LiveListenerBus](#listenerBus) and [submits the ResultStage](#submitStage).
+最后，`handleJobSubmitted` 向 [LiveListenerBus](#listenerBus) 发布一条 [SparkListenerJobStart](../SparkListener.md#SparkListenerJobStart) 消息，并[提交该 ResultStage](#submitStage)。
 
 ---
 
-`handleJobSubmitted` is used when:
+以下情况会使用 `handleJobSubmitted`：
 
-* `DAGSchedulerEventProcessLoop` is requested to handle a [JobSubmitted](DAGSchedulerEvent.md#JobSubmitted) event
+* 请求 `DAGSchedulerEventProcessLoop` 处理 [JobSubmitted](DAGSchedulerEvent.md#JobSubmitted) 事件时
 
 #### BarrierJobSlotsNumberCheckFailed { #handleJobSubmitted-BarrierJobSlotsNumberCheckFailed }
 
-In case of a [BarrierJobSlotsNumberCheckFailed](../barrier-execution-mode/BarrierJobSlotsNumberCheckFailed.md) exception while [creating a ResultStage](#createResultStage), `handleJobSubmitted` increments the number of failures in the [barrierJobIdToNumTasksCheckFailures](#barrierJobIdToNumTasksCheckFailures) for the given `jobId`.
+如果[创建 ResultStage](#createResultStage) 时出现 [BarrierJobSlotsNumberCheckFailed](../barrier-execution-mode/BarrierJobSlotsNumberCheckFailed.md) 异常，`handleJobSubmitted` 会在 [barrierJobIdToNumTasksCheckFailures](#barrierJobIdToNumTasksCheckFailures) 中递增给定 `jobId` 的失败次数。
 
-`handleJobSubmitted` prints out the following WARN message to the logs (with [spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures)):
+`handleJobSubmitted` 会记录如下 WARN 日志，其中包含 [spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures)：
 
 ```text
 Barrier stage in job [jobId] requires [requiredConcurrentTasks] slots, but only [maxConcurrentTasks] are available. Will retry up to [maxFailures] more times
 ```
 
-If the number of failures is below the [spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures) threshold, `handleJobSubmitted` requests the [messageScheduler](#messageScheduler) to schedule a one-shot task that requests the [DAGSchedulerEventProcessLoop](#eventProcessLoop) to post a `JobSubmitted` event (after [spark.scheduler.barrier.maxConcurrentTasksCheck.interval](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.interval) seconds).
+如果失败次数低于阈值 [spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures)，`handleJobSubmitted` 会请求 [messageScheduler](#messageScheduler) 调度一个一次性任务，在 [spark.scheduler.barrier.maxConcurrentTasksCheck.interval](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.interval) 秒后请求 [DAGSchedulerEventProcessLoop](#eventProcessLoop) 发布一个 `JobSubmitted` 事件。
 
 !!! note
-    Posting a `JobSubmitted` event is to request the `DAGScheduler` to re-consider the request, hoping that there will be enough resources to fulfill the resource requirements of a barrier job.
+    发布 `JobSubmitted` 事件是为了让 `DAGScheduler` 重新评估该请求，希望届时的可用资源能够满足屏障作业的需求。
 
-Otherwise, if the number of failures crossed the [spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures) threshold, `handleJobSubmitted` removes the `jobId` from the [barrierJobIdToNumTasksCheckFailures](#barrierJobIdToNumTasksCheckFailures) and informs the given [JobListener](JobListener.md) that the [jobFailed](JobListener.md#jobFailed).
+否则，如果失败次数超过了阈值 [spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures](../configuration-properties.md#spark.scheduler.barrier.maxConcurrentTasksCheck.maxFailures)，`handleJobSubmitted` 会从 [barrierJobIdToNumTasksCheckFailures](#barrierJobIdToNumTasksCheckFailures) 中移除该 `jobId`，并调用给定的 [JobListener](JobListener.md) 的 [jobFailed](JobListener.md#jobFailed) 方法，通知其作业已失败。
 
 ### MapStageSubmitted { #handleMapStageSubmitted }
 
@@ -1383,18 +1383,18 @@ handleMapStageSubmitted(
   properties: Properties): Unit
 ```
 
-![MapStageSubmitted Event Handling](../images/scheduler/scheduler-handlemapstagesubmitted.png)
+![MapStageSubmitted 事件处理](../images/scheduler/scheduler-handlemapstagesubmitted.png)
 
 !!! note
-    `MapStageSubmitted` event processing is very similar to [JobSubmitted](#JobSubmitted) event's.
+    `MapStageSubmitted` 事件与 [JobSubmitted](#JobSubmitted) 事件的处理方式非常相似。
 
-`handleMapStageSubmitted` [finds or creates a new ShuffleMapStage](#getOrCreateShuffleMapStage) for the given [ShuffleDependency](../rdd/ShuffleDependency.md) and `jobId`.
+`handleMapStageSubmitted` 为给定的 [ShuffleDependency](../rdd/ShuffleDependency.md) 和 `jobId` [查找或创建新的 ShuffleMapStage](#getOrCreateShuffleMapStage)。
 
-`handleMapStageSubmitted` creates an [ActiveJob](ActiveJob.md) (with the given `jobId`, the `ShuffleMapStage`, the given `JobListener`).
+`handleMapStageSubmitted` 以给定的 `jobId`、该 `ShuffleMapStage` 和给定的 `JobListener` 创建一个 [ActiveJob](ActiveJob.md)。
 
-`handleMapStageSubmitted` [clears the internal cache of RDD partition locations](#clearCacheLocs).
+`handleMapStageSubmitted` [清空 RDD 分区位置的内部缓存](#clearCacheLocs)。
 
-`handleMapStageSubmitted` prints out the following INFO messages to the logs:
+`handleMapStageSubmitted` 会记录如下 INFO 日志：
 
 ```text
 Got map stage job [id] ([callSite]) with [number] output partitions
@@ -1403,90 +1403,90 @@ Parents of final stage: [parents]
 Missing parents: [missingParentStages]
 ```
 
-`handleMapStageSubmitted` adds the new `ActiveJob` to [jobIdToActiveJob](#jobIdToActiveJob) and [activeJobs](#activeJobs) internal registries, and the [ShuffleMapStage](ShuffleMapStage.md#addActiveJob).
+`handleMapStageSubmitted` 把新的 `ActiveJob` 加入内部注册表 [jobIdToActiveJob](#jobIdToActiveJob) 和 [activeJobs](#activeJobs)，并将其注册到该 [ShuffleMapStage](ShuffleMapStage.md#addActiveJob) 中。
 
 !!! note
-    `ShuffleMapStage` can have multiple `ActiveJob`s registered.
+    `ShuffleMapStage` 可以注册多个 `ActiveJob`。
 
-`handleMapStageSubmitted` [finds all the registered stages for the input `jobId`](#jobIdToStageIds) and collects [their latest `StageInfo`](Stage.md#latestInfo).
+`handleMapStageSubmitted` [找出输入 `jobId` 的所有已注册阶段](#jobIdToStageIds)，并收集[它们最新的 `StageInfo`](Stage.md#latestInfo)。
 
-In the end, `handleMapStageSubmitted` posts a [SparkListenerJobStart](../SparkListener.md#SparkListenerJobStart) event to the [LiveListenerBus](#listenerBus) and [submits the ShuffleMapStage](#submitStage).
+最后，`handleMapStageSubmitted` 向 [LiveListenerBus](#listenerBus) 发布一个 [SparkListenerJobStart](../SparkListener.md#SparkListenerJobStart) 事件，并[提交该 ShuffleMapStage](#submitStage)。
 
-When the [ShuffleMapStage is available](ShuffleMapStage.md#isAvailable) already, `handleMapStageSubmitted` [marks the job finished](#markMapStageJobAsFinished).
+如果 [ShuffleMapStage 已经可用](ShuffleMapStage.md#isAvailable)，`handleMapStageSubmitted` 会[把该作业标记为已完成](#markMapStageJobAsFinished)。
 
 ---
 
-When `handleMapStageSubmitted` could not find or create a `ShuffleMapStage`, `handleMapStageSubmitted` prints out the following WARN message to the logs.
+如果 `handleMapStageSubmitted` 无法找到或创建 `ShuffleMapStage`，会记录如下 WARN 日志。
 
 ```text
 Creating new stage failed due to exception - job: [id]
 ```
 
-`handleMapStageSubmitted` [notifies the JobListener about the job failure](JobListener.md#jobFailed) and exits.
+`handleMapStageSubmitted` [把作业失败通知给 JobListener](JobListener.md#jobFailed)，然后退出。
 
 ---
 
-`handleMapStageSubmitted` is used when:
+以下情况会使用 `handleMapStageSubmitted`：
 
-* [DAGSchedulerEventProcessLoop](DAGSchedulerEventProcessLoop.md) is requested to handle a [MapStageSubmitted](DAGSchedulerEvent.md#MapStageSubmitted) event
+* 请求 [DAGSchedulerEventProcessLoop](DAGSchedulerEventProcessLoop.md) 处理 [MapStageSubmitted](DAGSchedulerEvent.md#MapStageSubmitted) 事件时
 
-### ResubmitFailedStages Event Handler { #resubmitFailedStages }
+### ResubmitFailedStages 事件处理器 { #resubmitFailedStages }
 
 ```scala
 resubmitFailedStages(): Unit
 ```
 
-`resubmitFailedStages` iterates over the internal [collection of failed stages](#failedStages) and [submits](#submitStage) them.
+`resubmitFailedStages` 遍历内部的[失败阶段集合](#failedStages)，并[提交](#submitStage)其中的阶段。
 
 !!! note
-    `resubmitFailedStages` does nothing when there are no [failed stages reported](#failedStages).
+    如果当前没有[记录任何失败阶段](#failedStages)，`resubmitFailedStages` 什么也不做。
 
-`resubmitFailedStages` prints out the following INFO message to the logs:
+`resubmitFailedStages` 会记录如下 INFO 日志：
 
 ```text
 Resubmitting failed stages
 ```
 
-`resubmitFailedStages` [clears the internal cache of RDD partition locations](#clearCacheLocs) and makes a copy of the [collection of failed stages](#failedStages) to track failed stages afresh.
+`resubmitFailedStages` [清空 RDD 分区位置的内部缓存](#clearCacheLocs)，并复制一份[失败阶段集合](#failedStages)，以便重新开始跟踪失败的阶段。
 
 !!! note
-    At this point DAGScheduler has no failed stages reported.
+    此时，DAGScheduler 中没有任何已报告的失败阶段。
 
-The previously-reported failed stages are sorted by the corresponding job ids in incremental order and [resubmitted](#submitStage).
+之前报告的失败阶段按对应的作业 ID 升序排列，然后[重新提交](#submitStage)。
 
-`resubmitFailedStages` is used when `DAGSchedulerEventProcessLoop` is requested to handle a [ResubmitFailedStages](DAGSchedulerEvent.md#ResubmitFailedStages) event.
+请求 `DAGSchedulerEventProcessLoop` 处理 [ResubmitFailedStages](DAGSchedulerEvent.md#ResubmitFailedStages) 事件时会使用 `resubmitFailedStages`。
 
-### SpeculativeTaskSubmitted Event Handler { #handleSpeculativeTaskSubmitted }
+### SpeculativeTaskSubmitted 事件处理器 { #handleSpeculativeTaskSubmitted }
 
 ```scala
 handleSpeculativeTaskSubmitted(): Unit
 ```
 
-`handleSpeculativeTaskSubmitted`...FIXME
+`handleSpeculativeTaskSubmitted`……FIXME
 
-`handleSpeculativeTaskSubmitted` is used when `DAGSchedulerEventProcessLoop` is requested to handle a [SpeculativeTaskSubmitted](DAGSchedulerEvent.md#SpeculativeTaskSubmitted) event.
+请求 `DAGSchedulerEventProcessLoop` 处理 [SpeculativeTaskSubmitted](DAGSchedulerEvent.md#SpeculativeTaskSubmitted) 事件时会使用 `handleSpeculativeTaskSubmitted`。
 
-### StageCancelled Event Handler { #handleStageCancellation }
+### StageCancelled 事件处理器 { #handleStageCancellation }
 
 ```scala
 handleStageCancellation(): Unit
 ```
 
-`handleStageCancellation`...FIXME
+`handleStageCancellation`……FIXME
 
-`handleStageCancellation` is used when `DAGSchedulerEventProcessLoop` is requested to handle a [StageCancelled](DAGSchedulerEvent.md#StageCancelled) event.
+请求 `DAGSchedulerEventProcessLoop` 处理 [StageCancelled](DAGSchedulerEvent.md#StageCancelled) 事件时会使用 `handleStageCancellation`。
 
-### TaskSetFailed Event Handler { #handleTaskSetFailed }
+### TaskSetFailed 事件处理器 { #handleTaskSetFailed }
 
 ```scala
 handleTaskSetFailed(): Unit
 ```
 
-`handleTaskSetFailed`...FIXME
+`handleTaskSetFailed`……FIXME
 
-`handleTaskSetFailed` is used when `DAGSchedulerEventProcessLoop` is requested to handle a [TaskSetFailed](DAGSchedulerEvent.md#TaskSetFailed) event.
+请求 `DAGSchedulerEventProcessLoop` 处理 [TaskSetFailed](DAGSchedulerEvent.md#TaskSetFailed) 事件时会使用 `handleTaskSetFailed`。
 
-### WorkerRemoved Event Handler { #handleWorkerRemoved }
+### WorkerRemoved 事件处理器 { #handleWorkerRemoved }
 
 ```scala
 handleWorkerRemoved(
@@ -1495,9 +1495,9 @@ handleWorkerRemoved(
   message: String): Unit
 ```
 
-`handleWorkerRemoved`...FIXME
+`handleWorkerRemoved`……FIXME
 
-`handleWorkerRemoved` is used when `DAGSchedulerEventProcessLoop` is requested to handle a [WorkerRemoved](DAGSchedulerEvent.md#WorkerRemoved) event.
+请求 `DAGSchedulerEventProcessLoop` 处理 [WorkerRemoved](DAGSchedulerEvent.md#WorkerRemoved) 事件时会使用 `handleWorkerRemoved`。
 
 ## Internal Properties { #internal-properties }
 
