@@ -39,7 +39,9 @@ List<String> buildJavaCommand(
 
 如果设置了 `javaHome`，`buildJavaCommand` 把 `[javaHome]/bin/java` 添加到生成的 Java 命令中。否则使用 `JAVA_HOME`；如果前面的检查都不成功，最后退回到 Java 系统属性 `java.home`。
 
-CAUTION: FIXME 内部属性 `javaHome` 由谁、在何时设置？
+!!! caution
+
+    FIXME 内部属性 `javaHome` 由谁、在何时设置？
 
 如果[配置目录](#configuration-directory)中存在文件 `java-opts`，`buildJavaCommand` 会从中加载额外的 Java 选项，并添加到生成的 Java 命令中。
 
@@ -63,12 +65,16 @@ List<String> buildClassPath(
 2. 输入的 `appClassPath`
 3. [配置目录](#getConfDir)
 4. （仅当设置了 `SPARK_PREPEND_CLASSES` 或 `SPARK_TESTING` 为 `1` 时）`classes`、`test-classes` 中本地编译的 Spark 类，以及 Core 的 jar。
-+
-CAUTION: FIXME 详述“本地编译的 Spark 类”。
+
+    !!! caution
+
+        FIXME 详述“本地编译的 Spark 类”。
 
 5. （仅当 `SPARK_SQL_TESTING` 为 `1` 时）……
-+
-CAUTION: FIXME 详述 SQL 测试的情况
+
+    !!! caution
+
+        FIXME 详述 SQL 测试的情况
 
 6. 环境变量 `HADOOP_CONF_DIR`
 
@@ -76,7 +82,9 @@ CAUTION: FIXME 详述 SQL 测试的情况
 
 8. 环境变量 `SPARK_DIST_CLASSPATH`
 
-NOTE: 先查询 `childEnv`，再查询系统属性。对 `AbstractCommandBuilder`（以及 `SparkSubmitCommandBuilder`）来说，它总是为空。
+!!! note
+
+    先查询 `childEnv`，再查询系统属性。对 `AbstractCommandBuilder`（以及 `SparkSubmitCommandBuilder`）来说，它总是为空。
 
 ## <span id="loadPropertiesFile"> 加载属性文件 { #loading-properties-file }
 

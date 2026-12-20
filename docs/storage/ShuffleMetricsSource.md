@@ -1,24 +1,25 @@
-= ShuffleMetricsSource
+# ShuffleMetricsSource
 
-*ShuffleMetricsSource* 是 storage:BlockManager.md[] 用于 <<metrics, shuffle 指标>> 的 metrics:spark-metrics-Source.md[指标源]。
+*ShuffleMetricsSource* 是 [BlockManager](BlockManager.md) 用于 shuffle 指标的[指标源](../metrics/Source.md)。
 
-ShuffleMetricsSource 位于 Spark executor 上，executor:Executor.md#creating-instance-BlockManager-shuffleMetricsSource[仅在 Spark 应用程序以非本地（集群）模式运行时注册]。
+ShuffleMetricsSource 位于 Spark executor 上，[仅在 Spark 应用程序以非本地（集群）模式运行时注册](../executor/Executor.md#creating-instance-BlockManager-shuffleMetricsSource)。
 
-.向 "executor" MetricsSystem 注册 ShuffleMetricsSource
-image::ShuffleMetricsSource.png[align="center"]
+**向 "executor" MetricsSystem 注册 ShuffleMetricsSource**
 
-== [[creating-instance]] 创建实例
+![](../images/storage/ShuffleMetricsSource.png)
+
+## 创建实例 { #creating-instance }
 
 创建 ShuffleMetricsSource 需要以下参数：
 
-* <<sourceName, 源名称>>
-* <<metricSet, MetricSet>>
+* [源名称](#sourceName)
+* MetricSet
 
-从 BlockManager 获取 storage:BlockManager.md#shuffleMetricsSource[shuffle 指标源]时，会创建 ShuffleMetricsSource。
+从 BlockManager 获取 [shuffle 指标源](BlockManager.md#shuffleMetricsSource)时，会创建 ShuffleMetricsSource。
 
-== [[sourceName]] 源名称
+## 源名称 { #sourceName }
 
-<<creating-instance, 创建>> ShuffleMetricsSource 时会传入一个名称，取以下值之一：
+[创建](#creating-instance) ShuffleMetricsSource 时会传入一个名称，取以下值之一：
 
 * **NettyBlockTransfer**：配置属性 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) 关闭（`false`）时
 

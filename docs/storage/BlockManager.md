@@ -691,15 +691,17 @@ getBlockData(
 
 `getBlockData` 是 [BlockDataManager](BlockDataManager.md#getBlockData) 抽象的一部分。
 
-对于 shuffle 的 BlockId.md[]（即 ShuffleBlockId），getBlockData 从 <<shuffleManager, ShuffleManager>> 获取 shuffle:ShuffleManager.md#shuffleBlockResolver[ShuffleBlockResolver]，再调用它的 shuffle:ShuffleBlockResolver.md#getBlockData[getBlockData]。
+对于 shuffle 的 [BlockId](BlockId.md)（即 ShuffleBlockId），getBlockData 从 [ShuffleManager](#shuffleManager) 获取 [ShuffleBlockResolver](../shuffle/ShuffleManager.md#shuffleBlockResolver)，再调用它的 [getBlockData](../shuffle/ShuffleBlockResolver.md#getBlockData)。
 
-否则，getBlockData 针对给定的 BlockId 执行 <<getLocalBytes, getLocalBytes>>。
+否则，getBlockData 针对给定的 BlockId 执行 [getLocalBytes](#getLocalBytes)。
 
-如果找到，getBlockData 会用 <<blockInfoManager, BlockInfoManager>>、输入的 BlockId、取到的 BlockData，并启用 dispose 标志，创建一个新的 BlockManagerManagedBuffer。
+如果找到，getBlockData 会用 [BlockInfoManager](#blockInfoManager)、输入的 BlockId、取到的 BlockData，并启用 dispose 标志，创建一个新的 BlockManagerManagedBuffer。
 
-如果没有找到，getBlockData 会<<reportBlockStatus, 通知 BlockManagerMaster>> 找不到该数据块（master 不应再认为该 executor 上有这个数据块），并抛出 BlockNotFoundException。
+如果没有找到，getBlockData 会[通知 BlockManagerMaster](#reportBlockStatus) 找不到该数据块（master 不应再认为该 executor 上有这个数据块），并抛出 BlockNotFoundException。
 
-NOTE: `getBlockData` 针对 shuffle 数据块，或者 BlockManagerMaster 知道该 executor 确实拥有的本地数据块执行（除非 BlockManagerMaster 的信息已过时）。
+!!! note
+
+    `getBlockData` 针对 shuffle 数据块，或者 BlockManagerMaster 知道该 executor 确实拥有的本地数据块执行（除非 BlockManagerMaster 的信息已过时）。
 
 ## <span id="getLocalBytes"> 获取非 shuffle 本地数据块的内容 { #retrieving-non-shuffle-local-block-data }
 
@@ -759,11 +761,11 @@ doPutBytes[T](
   keepReadLock: Boolean = false): Boolean
 ```
 
-`doPutBytes` 调用内部辅助方法 <<doPut, doPut>>，并传入一个接收 `BlockInfo` 并执行上传的函数。
+`doPutBytes` 调用内部辅助方法 [doPut](#doPut)，并传入一个接收 `BlockInfo` 并执行上传的函数。
 
-在该函数中，如果 StorageLevel.md[存储级别 `level`] 的副本数大于 1，它会立即在一个单独的线程（来自线程池 `futureExecutionContext`）上开始数据块 `blockId` 的<<replicate, 复制>>。复制使用输入的 `bytes` 和存储级别 `level`。
+在该函数中，如果[存储级别 `level`](StorageLevel.md) 的副本数大于 1，它会立即在一个单独的线程（来自线程池 `futureExecutionContext`）上开始数据块 `blockId` 的[复制](#replicate)。复制使用输入的 `bytes` 和存储级别 `level`。
 
-对于使用内存的存储级别，该函数会检查存储级别 `level` 是否为反序列化形式。如果是，``BlockManager`` 的 serializer:SerializerManager.md#dataDeserializeStream[`SerializerManager` 把 `bytes` 反序列化为值的迭代器]，再由 MemoryStore.md#putIteratorAsValues[`MemoryStore` 存储]。但如果存储级别 `level` 不是反序列化形式，该函数会请求 MemoryStore.md#putBytes[`MemoryStore` 存储这些字节]
+对于使用内存的存储级别，该函数会检查存储级别 `level` 是否为反序列化形式。如果是，``BlockManager`` 的 [`SerializerManager` 把 `bytes` 反序列化为值的迭代器](../serializer/SerializerManager.md#dataDeserializeStream)，再由 [`MemoryStore` 存储](MemoryStore.md#putIteratorAsValues)。但如果存储级别 `level` 不是反序列化形式，该函数会请求 [`MemoryStore` 存储这些字节](MemoryStore.md#putBytes)
 
 如果存储没有成功，且存储级别使用磁盘，会记录如下 WARN 日志：
 
@@ -771,13 +773,15 @@ doPutBytes[T](
 Persisting block [blockId] to disk instead.
 ```
 
-然后由 DiskStore.md#putBytes[`DiskStore` 存储这些字节]。
+然后由 [`DiskStore` 存储这些字节](DiskStore.md#putBytes)。
 
-NOTE: 对于存储级别同时使用内存和磁盘的数据块，只有当 MemoryStore.md[MemoryStore] 存储失败时，才会请求 DiskStore.md[DiskStore] 存储该数据块的字节。
+!!! note
 
-如果存储级别只使用磁盘，则由 DiskStore.md#putBytes[`DiskStore` 存储这些字节]。
+    对于存储级别同时使用内存和磁盘的数据块，只有当 [MemoryStore](MemoryStore.md) 存储失败时，才会请求 [DiskStore](DiskStore.md) 存储该数据块的字节。
 
-`doPutBytes` 获取<<getCurrentBlockStatus, 当前数据块状态>>；如果数据块存储成功，且需要让 driver 知道（`tellMaster`），该函数会<<reportBlockStatus, 向 driver 上报数据块当前的存储状态>>。仅当在可以获取 `TaskContext` 的任务中执行时，才会 executor:TaskMetrics.md#incUpdatedBlockStatuses[用更新后的数据块状态更新当前 `TaskContext` 的指标]。
+如果存储级别只使用磁盘，则由 [`DiskStore` 存储这些字节](DiskStore.md#putBytes)。
+
+`doPutBytes` 获取[当前数据块状态](#getCurrentBlockStatus)；如果数据块存储成功，且需要让 driver 知道（`tellMaster`），该函数会[向 driver 上报数据块当前的存储状态](#reportBlockStatus)。仅当在可以获取 `TaskContext` 的任务中执行时，才会[用更新后的数据块状态更新当前 `TaskContext` 的指标](../executor/TaskMetrics.md)。
 
 会记录如下 DEBUG 日志：
 
@@ -789,7 +793,9 @@ Put block [blockId] locally took [time] ms
 
 `doPutBytes` 的最终结果就是之前计算出的数据块存储是否成功。
 
-NOTE: 只有调用 BlockManager 的 <<putBytes, putBytes>> 时，才会使用 `doPutBytes`。
+!!! note
+
+    只有调用 BlockManager 的 [putBytes](#putBytes) 时，才会使用 `doPutBytes`。
 
 ## <span id="doPut"> 存入新数据块 { #putting-new-block }
 
@@ -880,11 +886,13 @@ removeRdd(
 Removing RDD [rddId]
 ```
 
-然后，它从 BlockInfoManager.md[] 获取 RDD 数据块，并<<removeBlock, 从内存和磁盘中移除它们>>，不通知 driver。
+然后，它从 [BlockInfoManager](BlockInfoManager.md) 获取 RDD 数据块，并[从内存和磁盘中移除它们](#removeBlock)，不通知 driver。
 
 最终结果是移除的数据块数量。
 
-NOTE: BlockManagerSlaveEndpoint.md#RemoveRdd[`BlockManagerSlaveEndpoint` 处理 `RemoveRdd` 消息时]会使用它。
+!!! note
+
+    [`BlockManagerSlaveEndpoint` 处理 `RemoveRdd` 消息时](BlockManagerSlaveEndpoint.md#RemoveRdd)会使用它。
 
 ## <span id="removeBroadcast"> 移除广播变量的所有数据块 { #removing-all-blocks-of-broadcast-variable }
 
@@ -900,11 +908,13 @@ removeBroadcast(broadcastId: Long, tellMaster: Boolean): Int
 Removing broadcast [broadcastId]
 ```
 
-然后，它从 BlockInfoManager.md[] 获取属于广播变量 `broadcastId` 的所有 BlockId.md#BroadcastBlockId[BroadcastBlockId] 对象，并<<removeBlock, 从内存和磁盘中移除它们>>。
+然后，它从 [BlockInfoManager](BlockInfoManager.md) 获取属于广播变量 `broadcastId` 的所有 [BroadcastBlockId](BlockId.md#BroadcastBlockId) 对象，并[从内存和磁盘中移除它们](#removeBlock)。
 
 最终结果是移除的数据块数量。
 
-NOTE: BlockManagerSlaveEndpoint.md#RemoveBroadcast[`BlockManagerSlaveEndpoint` 处理 `RemoveBroadcast` 消息时]会使用它。
+!!! note
+
+    [`BlockManagerSlaveEndpoint` 处理 `RemoveBroadcast` 消息时](BlockManagerSlaveEndpoint.md#RemoveBroadcast)会使用它。
 
 ## <span id="shuffleServerId"> 外部 Shuffle 服务器的地址 { #external-shuffle-servers-address }
 
@@ -982,17 +992,21 @@ getCurrentBlockStatus(
   info: BlockInfo): BlockStatus
 ```
 
-`getCurrentBlockStatus` 返回数据块 `BlockId` 当前的 `BlockStatus`，其中包含该数据块当前的 StorageLevel.md[StorageLevel]、内存大小和磁盘大小。它借助 MemoryStore.md[MemoryStore] 和 DiskStore.md[DiskStore] 获取大小及其他信息。
+`getCurrentBlockStatus` 返回数据块 `BlockId` 当前的 `BlockStatus`，其中包含该数据块当前的 [StorageLevel](StorageLevel.md)、内存大小和磁盘大小。它借助 [MemoryStore](MemoryStore.md) 和 [DiskStore](DiskStore.md) 获取大小及其他信息。
 
-NOTE: 构建 `BlockStatus` 所需的大部分信息已在 `BlockInfo` 中，只是它不一定反映 MemoryStore.md[MemoryStore] 和 DiskStore.md[DiskStore] 中的当前状态。
+!!! note
 
-在内部，它通过输入的 BlockInfo.md[] 了解数据块的存储级别。如果未设置存储级别（即 `null`），返回的 `BlockStatus` 采用 StorageLevel.md[默认存储级别 `NONE`]，内存大小和磁盘大小均为 `0`。
+    构建 `BlockStatus` 所需的大部分信息已在 `BlockInfo` 中，只是它不一定反映 [MemoryStore](MemoryStore.md) 和 [DiskStore](DiskStore.md) 中的当前状态。
 
-但如果设置了存储级别，`getCurrentBlockStatus` 会借助 MemoryStore.md[MemoryStore] 和 DiskStore.md[DiskStore] 检查数据块是否存储在其中，并分别获取它在各存储中的大小（使用它们的 `getSize`，否则视为 `0`）。
+在内部，它通过输入的 [BlockInfo](BlockInfo.md) 了解数据块的存储级别。如果未设置存储级别（即 `null`），返回的 `BlockStatus` 采用[默认存储级别 `NONE`](StorageLevel.md)，内存大小和磁盘大小均为 `0`。
 
-NOTE: `BlockInfo` 表示使用内存或磁盘，但数据块尚未存入这些存储，或已从中移除，这种情况是允许的。该方法会给出当前状态。
+但如果设置了存储级别，`getCurrentBlockStatus` 会借助 [MemoryStore](MemoryStore.md) 和 [DiskStore](DiskStore.md) 检查数据块是否存储在其中，并分别获取它在各存储中的大小（使用它们的 `getSize`，否则视为 `0`）。
 
-<<reregister, 请求 executor 的 BlockManager 向 master 上报本地数据块的当前状态>>、<<doPutBytes, 把数据块保存到存储中>>、<<dropFromMemory, 只从内存中移除数据块>>或<<removeBlock, 同时从内存和磁盘中移除数据块>>时，会使用 `getCurrentBlockStatus`。
+!!! note
+
+    `BlockInfo` 表示使用内存或磁盘，但数据块尚未存入这些存储，或已从中移除，这种情况是允许的。该方法会给出当前状态。
+
+[请求 executor 的 BlockManager 向 master 上报本地数据块的当前状态](#reregister)、[把数据块保存到存储中](#doPutBytes)、[只从内存中移除数据块](#dropFromMemory)或[同时从内存和磁盘中移除数据块](#removeBlock)时，会使用 `getCurrentBlockStatus`。
 
 ## <span id="reportBlockStatus"> 向 driver 上报数据块的当前存储状态 { #reporting-current-storage-status-of-block-to-driver }
 

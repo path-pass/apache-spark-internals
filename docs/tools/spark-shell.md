@@ -5,7 +5,7 @@
 !!! tip
     Spark shell 特别适合快速的交互式原型开发。
 
-Spark shell 底层是一个用 Scala 编写的独立 Spark 应用程序，提供带自动补全（按 `TAB` 键）的环境，你可以在其中运行即席查询，熟悉 Spark 的各项特性（这有助于开发自己的独立 Spark 应用程序）。它能即时给出反馈，是探索 Spark 众多功能的非常方便的工具。这也是 spark-overview.md#why-spark[Spark 非常适合处理任意规模数据集]的众多原因之一。
+Spark shell 底层是一个用 Scala 编写的独立 Spark 应用程序，提供带自动补全（按 `TAB` 键）的环境，你可以在其中运行即席查询，熟悉 Spark 的各项特性（这有助于开发自己的独立 Spark 应用程序）。它能即时给出反馈，是探索 Spark 众多功能的非常方便的工具。这也是 [Spark 非常适合处理任意规模数据集](../overview.md#why-spark)的众多原因之一。
 
 Spark shell 针对不同语言有不同的变体：Scala 用 `spark-shell`，Python 用 `pyspark`，R 用 `sparkR`。
 
@@ -16,7 +16,7 @@ $ ./bin/spark-shell
 scala>
 ```
 
-`spark-shell` 是 Scala REPL 的扩展，会自动把 spark-sql-SparkSession.md[SparkSession] 实例化为 `spark`（并把 SparkContext.md[] 实例化为 `sc`）。
+`spark-shell` 是 Scala REPL 的扩展，会自动把 SparkSession 实例化为 `spark`（并把 [SparkContext](../SparkContext.md) 实例化为 `sc`）。
 
 ```text
 scala> :type spark
@@ -36,7 +36,7 @@ scala> :imports
 ```
 
 !!! note
-    执行 `spark-shell` 时，实际上是按如下方式执行 spark-submit/index.md[Spark submit]：
+    执行 `spark-shell` 时，实际上是按如下方式执行 [Spark submit](spark-submit/index.md)：
 
     ```text
     org.apache.spark.deploy.SparkSubmit --class org.apache.spark.repl.Main --name Spark shell spark-shell
@@ -72,7 +72,7 @@ Type :help for more information.
 scala>
 ```
 
-Spark shell 会替你创建一个名为 `spark` 的 spark-sql-SparkSession.md[SparkSession] 实例（这样第一天上手时，你不必了解自己动手创建的细节）。
+Spark shell 会替你创建一个名为 `spark` 的 SparkSession 实例（这样第一天上手时，你不必了解自己动手创建的细节）。
 
 ```text
 scala> :type spark

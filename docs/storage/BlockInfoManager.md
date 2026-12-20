@@ -40,7 +40,7 @@ readLocksByTask: HashMap[TaskAttemptId, ConcurrentHashMultiset[BlockId]]
 
 ### <span id="writeLocksByTask"> 写锁 { #write-locks }
 
-按 `TaskAttemptId` 跟踪各任务以及它们加了写锁的数据块（以 BlockId.md[] 表示）。
+按 `TaskAttemptId` 跟踪各任务以及它们加了写锁的数据块（以 [BlockId](BlockId.md) 表示）。
 
 ## <span id="registerTask"> 注册任务（执行尝试） { #registering-task-execution-attempt }
 
@@ -143,7 +143,7 @@ Task [currentTaskAttemptId] trying to acquire write lock for [blockId]
 Task [currentTaskAttemptId] acquired write lock for [blockId]
 ```
 
-如果出于某种原因 BlockInfo.md#writerTask[`blockId` 有写者]，或者读者数量为正，即 `BlockInfo.readerCount` 大于 `0`，如果启用了传入的 `blocking` 标志，该方法会等待并反复尝试获取写锁，直到成功。
+如果出于某种原因 [`blockId` 有写者](BlockInfo.md#writerTask)，或者读者数量为正，即 `BlockInfo.readerCount` 大于 `0`，如果启用了传入的 `blocking` 标志，该方法会等待并反复尝试获取写锁，直到成功。
 
 NOTE:（可能死锁）该方法是 `synchronized` 的，并且可能阻塞，即调用 `wait`，使当前线程一直等待，直到另一个线程调用该对象的 `Object.notify` 或 `Object.notifyAll` 方法。
 

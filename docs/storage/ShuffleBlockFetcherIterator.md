@@ -38,7 +38,7 @@
 initialize(): Unit
 ```
 
-`initialize` 注册一个[任务清理回调](#onCompleteCallback)，并从远程和本地 storage:BlockManager.md[BlockManager] 拉取 shuffle 数据块。
+`initialize` 注册一个[任务清理回调](#onCompleteCallback)，并从远程和本地 [BlockManager](BlockManager.md) 拉取 shuffle 数据块。
 
 在内部，`initialize` 借助 [TaskContext](#context) [注册](../scheduler/TaskContext.md#addTaskCompletionListener) [ShuffleFetchCompletionListener](#onCompleteCallback)，用于执行 [cleanup](#cleanup)。
 

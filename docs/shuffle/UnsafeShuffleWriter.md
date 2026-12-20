@@ -141,16 +141,15 @@ long[] mergeSpillsWithTransferTo(
 
 调用 `UnsafeShuffleWriter` 的 [mergeSpills](#mergeSpills) 时，如果启用了 [transferToEnabled](#transferToEnabled) 标志且没有加密，会使用 `mergeSpillsWithTransferTo`。
 
-== [[updatePeakMemoryUsed]] 内部方法 updatePeakMemoryUsed
+## 内部方法 updatePeakMemoryUsed { #updatePeakMemoryUsed }
 
-[source, java]
-----
+```java
 void updatePeakMemoryUsed()
-----
+```
 
 updatePeakMemoryUsed……FIXME
 
-从 UnsafeShuffleWriter 获取<<getPeakMemoryUsedBytes, 内存使用峰值>>，以及请求它<<closeAndWriteOutput, 关闭内部资源并合并溢写文件>>时，会使用 updatePeakMemoryUsed。
+从 UnsafeShuffleWriter 获取[内存使用峰值](#getPeakMemoryUsedBytes)，以及请求它[关闭内部资源并合并溢写文件](#closeAndWriteOutput)时，会使用 updatePeakMemoryUsed。
 
 ## <span id="write"> 写入分区的键值记录 { #writing-key-value-records-of-partition }
 
@@ -163,49 +162,49 @@ void write(
 
 最后，`write` 请求 `ShuffleExternalSorter` [清理资源](ShuffleExternalSorter.md#cleanupResources)。
 
-CAUTION: FIXME
+!!! caution
 
-UnsafeShuffleWriter <<write, 写入某个分区的键值记录>>时，只需<<insertRecordIntoSorter, 把每条记录插入 ShuffleExternalSorter>>，然后<<closeAndWriteOutput, 关闭内部资源并合并溢写文件>>（这一步还会创建 <<mapStatus, MapStatus>> 等）。
+    FIXME
+
+UnsafeShuffleWriter [写入某个分区的键值记录](#write)时，只需[把每条记录插入 ShuffleExternalSorter](#insertRecordIntoSorter)，然后[关闭内部资源并合并溢写文件](#closeAndWriteOutput)（这一步还会创建 [MapStatus](#mapStatus) 等）。
 
 `write` 是 [ShuffleWriter](ShuffleWriter.md#write) 抽象的一部分。
 
-== [[stop]] 停止 ShuffleWriter
+## 停止 ShuffleWriter { #stop }
 
-[source, java]
-----
+```java
 Option<MapStatus> stop(
   boolean success)
-----
+```
 
 `stop`……FIXME
 
-调用 UnsafeShuffleWriter 的 <<stop, stop>> 时，它会记录执行内存峰值指标，并返回调用 <<write, write>> 时创建的 <<mapStatus, mapStatus>>。
+调用 UnsafeShuffleWriter 的 [stop](#stop) 时，它会记录执行内存峰值指标，并返回调用 [write](#write) 时创建的 [mapStatus](#mapStatus)。
 
 `stop` 是 [ShuffleWriter](ShuffleWriter.md#stop) 抽象的一部分。
 
-== [[insertRecordIntoSorter]] 把记录插入 ShuffleExternalSorter
+## 把记录插入 ShuffleExternalSorter { #insertRecordIntoSorter }
 
-[source, java]
-----
+```java
 void insertRecordIntoSorter(
   Product2<K, V> record)
-----
+```
 
-insertRecordIntoSorter 要求 <<sorter, ShuffleExternalSorter>> 可用。
+insertRecordIntoSorter 要求 [ShuffleExternalSorter](#sorter) 可用。
 
-insertRecordIntoSorter 请求 <<serBuffer, MyByteArrayOutputStream>> 重置，即丢弃输出流中当前累积的所有输出，并复用已分配的缓冲区空间。
+insertRecordIntoSorter 请求 [MyByteArrayOutputStream](#serBuffer) 重置，即丢弃输出流中当前累积的所有输出，并复用已分配的缓冲区空间。
 
-insertRecordIntoSorter 请求 <<serOutputStream, SerializationStream>> 写出该记录（写入 serializer:SerializationStream.md#writeKey[键]和 serializer:SerializationStream.md#writeValue[值]），然后 serializer:SerializationStream.md#flush[flush]。
+insertRecordIntoSorter 请求 [SerializationStream](#serOutputStream) 写出该记录（写入[键](../serializer/SerializationStream.md#writeKey)和[值](../serializer/SerializationStream.md#writeValue)），然后 [flush](../serializer/SerializationStream.md#flush)。
 
-[[insertRecordIntoSorter-serializedRecordSize]]
-insertRecordIntoSorter 从 <<serBuffer, MyByteArrayOutputStream>> 获取缓冲区的长度。
+<span id="insertRecordIntoSorter-serializedRecordSize"></span>
+insertRecordIntoSorter 从 [MyByteArrayOutputStream](#serBuffer) 获取缓冲区的长度。
 
-[[insertRecordIntoSorter-partitionId]]
-insertRecordIntoSorter 从 <<partitioner, Partitioner>> 获取给定记录（按其键）所属的 ../rdd/Partitioner.md#getPartition[分区]。
+<span id="insertRecordIntoSorter-partitionId"></span>
+insertRecordIntoSorter 从 [Partitioner](#partitioner) 获取给定记录（按其键）所属的[分区](../rdd/Partitioner.md#getPartition)。
 
-最后，insertRecordIntoSorter 请求 <<sorter, ShuffleExternalSorter>> 以字节数组的形式 ShuffleExternalSorter.md#insertRecord[插入] <<serBuffer, MyByteArrayOutputStream>> 中的数据，同时传入<<insertRecordIntoSorter-serializedRecordSize, 长度>>和<<insertRecordIntoSorter-partitionId, 分区>>。
+最后，insertRecordIntoSorter 请求 [ShuffleExternalSorter](#sorter) 以字节数组的形式[插入](ShuffleExternalSorter.md#insertRecord) [MyByteArrayOutputStream](#serBuffer) 中的数据，同时传入[长度](#insertRecordIntoSorter-serializedRecordSize)和[分区](#insertRecordIntoSorter-partitionId)。
 
-请求 UnsafeShuffleWriter <<write, 写入记录>>时会使用 insertRecordIntoSorter。
+请求 UnsafeShuffleWriter [写入记录](#write)时会使用 insertRecordIntoSorter。
 
 ## <span id="closeAndWriteOutput"> 关闭并写入输出（合并溢写文件） { #closing-and-writing-output-merging-spill-files }
 
@@ -217,20 +216,20 @@ void closeAndWriteOutput()
 
 `closeAndWriteOutput` [更新内存使用峰值](#updatePeakMemoryUsed)。
 
-`closeAndWriteOutput` 移除对 <<serBuffer, ByteArrayOutputStream>> 和 <<serOutputStream, SerializationStream>> 这两个输出流的引用（把它们设为 ``null``）。
+`closeAndWriteOutput` 移除对 [ByteArrayOutputStream](#serBuffer) 和 [SerializationStream](#serOutputStream) 这两个输出流的引用（把它们设为 ``null``）。
 
-`closeAndWriteOutput` 请求 <<sorter, ShuffleExternalSorter>> ShuffleExternalSorter.md#closeAndGetSpills[关闭并返回溢写元数据]。
+`closeAndWriteOutput` 请求 [ShuffleExternalSorter](#sorter) [关闭并返回溢写元数据](ShuffleExternalSorter.md#closeAndGetSpills)。
 
-`closeAndWriteOutput` 移除对 <<sorter, ShuffleExternalSorter>> 的引用（把它设为 ``null``）。
+`closeAndWriteOutput` 移除对 [ShuffleExternalSorter](#sorter) 的引用（把它设为 ``null``）。
 
-`closeAndWriteOutput` 从 <<shuffleBlockResolver, IndexShuffleBlockResolver>> 获取 <<shuffleId, shuffle>> ID 和 <<mapId, map>> ID 对应的 IndexShuffleBlockResolver.md#getDataFile[输出数据文件]。
+`closeAndWriteOutput` 从 [IndexShuffleBlockResolver](#shuffleBlockResolver) 获取 [shuffle](#shuffleId) ID 和 [map](#mapId) ID 对应的[输出数据文件](IndexShuffleBlockResolver.md#getDataFile)。
 
-[[closeAndWriteOutput-partitionLengths]][[closeAndWriteOutput-tmp]]
-closeAndWriteOutput 在数据输出文件所在的目录中创建一个临时文件，用它来<<mergeSpills, 合并溢写文件>>，得到一个分区长度数组。随后删除所有溢写文件。
+<span id="closeAndWriteOutput-partitionLengths"></span><span id="closeAndWriteOutput-tmp"></span>
+closeAndWriteOutput 在数据输出文件所在的目录中创建一个临时文件，用它来[合并溢写文件](#mergeSpills)，得到一个分区长度数组。随后删除所有溢写文件。
 
-closeAndWriteOutput 请求 <<shuffleBlockResolver, IndexShuffleBlockResolver>> 使用 <<shuffleId, shuffle>> ID 和 <<mapId, map>> ID、<<closeAndWriteOutput-partitionLengths, 分区长度数组>>以及<<closeAndWriteOutput-tmp, 临时输出数据文件>>，IndexShuffleBlockResolver.md#writeIndexFileAndCommit[写入 shuffle 索引文件和数据文件]。
+closeAndWriteOutput 请求 [IndexShuffleBlockResolver](#shuffleBlockResolver) 使用 [shuffle](#shuffleId) ID 和 [map](#mapId) ID、[分区长度数组](#closeAndWriteOutput-partitionLengths)以及[临时输出数据文件](#closeAndWriteOutput-tmp)，[写入 shuffle 索引文件和数据文件](IndexShuffleBlockResolver.md#writeIndexFileAndCommit)。
 
-最后，closeAndWriteOutput 使用 storage:BlockManager.md#shuffleServerId[本地 BlockManager 的位置]和<<closeAndWriteOutput-partitionLengths, 分区长度数组>>创建一个 scheduler:MapStatus.md[MapStatus]。
+最后，closeAndWriteOutput 使用[本地 BlockManager 的位置](../storage/BlockManager.md#shuffleServerId)和[分区长度数组](#closeAndWriteOutput-partitionLengths)创建一个 [MapStatus](../scheduler/MapStatus.md)。
 
 如果删除溢写文件时出现问题，closeAndWriteOutput 会记录如下 ERROR 日志：
 
@@ -238,7 +237,7 @@ closeAndWriteOutput 请求 <<shuffleBlockResolver, IndexShuffleBlockResolver>> �
 Error while deleting spill file [path]
 ```
 
-如果删除<<closeAndWriteOutput-tmp, 临时输出数据文件>>时出现问题，closeAndWriteOutput 会记录如下 ERROR 日志：
+如果删除[临时输出数据文件](#closeAndWriteOutput-tmp)时出现问题，closeAndWriteOutput 会记录如下 ERROR 日志：
 
 ```text
 Error while deleting temp file [path]
@@ -246,46 +245,43 @@ Error while deleting temp file [path]
 
 请求 `UnsafeShuffleWriter` [写入记录](#write)时会使用 `closeAndWriteOutput`。
 
-== [[getPeakMemoryUsedBytes]] 获取内存使用峰值
+## 获取内存使用峰值 { #getPeakMemoryUsedBytes }
 
-[source, java]
-----
+```java
 long getPeakMemoryUsedBytes()
-----
+```
 
-getPeakMemoryUsedBytes 只是执行 <<updatePeakMemoryUsed, updatePeakMemoryUsed>>，并返回内部字段 <<peakMemoryUsedBytes, peakMemoryUsedBytes>>。
+getPeakMemoryUsedBytes 只是执行 [updatePeakMemoryUsed](#updatePeakMemoryUsed)，并返回内部字段 [peakMemoryUsedBytes](#peakMemoryUsedBytes)。
 
-调用 UnsafeShuffleWriter 的 <<stop, stop>> 时会使用 getPeakMemoryUsedBytes。
+调用 UnsafeShuffleWriter 的 [stop](#stop) 时会使用 getPeakMemoryUsedBytes。
 
-== [[open]] 打开 UnsafeShuffleWriter 及其缓冲区
+## 打开 UnsafeShuffleWriter 及其缓冲区 { #open }
 
-[source, java]
-----
+```java
 void open()
-----
+```
 
-open 要求当前没有可用的 <<sorter, ShuffleExternalSorter>>。
+open 要求当前没有可用的 [ShuffleExternalSorter](#sorter)。
 
-open 创建一个 ShuffleExternalSorter.md[ShuffleExternalSorter]。
+open 创建一个 [ShuffleExternalSorter](ShuffleExternalSorter.md)。
 
-open 创建一个容量为 <<DEFAULT_INITIAL_SER_BUFFER_SIZE, 1M>> 的<<serBuffer, 序列化缓冲区>>。
+open 创建一个容量为 [1M](#DEFAULT_INITIAL_SER_BUFFER_SIZE) 的[序列化缓冲区](#serBuffer)。
 
-open 从 <<serializer, SerializerInstance>> 获取一个写入 <<serBuffer, serBuffer>> 的 serializer:SerializerInstance.md#serializeStream[SerializationStream]，在内部以 <<serOutputStream, serOutputStream>> 引用保存。
+open 从 [SerializerInstance](#serializer) 获取一个写入 [serBuffer](#serBuffer) 的 [SerializationStream](../serializer/SerializerInstance.md#serializeStream)，在内部以 [serOutputStream](#serOutputStream) 引用保存。
 
-<<creating-instance, 创建>> UnsafeShuffleWriter 时会使用 open。
+[创建](#creating-instance) UnsafeShuffleWriter 时会使用 open。
 
-== [[logging]] 日志
+## 日志 { #logging }
 
 为 `org.apache.spark.shuffle.sort.UnsafeShuffleWriter` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
 在 `conf/log4j.properties` 中添加以下内容：
 
-[source,plaintext]
-----
+```text
 log4j.logger.org.apache.spark.shuffle.sort.UnsafeShuffleWriter=ALL
-----
+```
 
-参见 spark-logging.md[日志]。
+参见[日志](../spark-logging.md)。
 
 ## 内部属性 { #internal-properties }
 
@@ -293,70 +289,70 @@ log4j.logger.org.apache.spark.shuffle.sort.UnsafeShuffleWriter=ALL
 
 [MapStatus](../scheduler/MapStatus.md)
 
-在请求 UnsafeShuffleWriter <<closeAndWriteOutput, 关闭内部资源并合并溢写文件>>时创建（使用 <<blockManager, BlockManager>> 的 storage:BlockManagerId.md[] 和 `partitionLengths`）
+在请求 UnsafeShuffleWriter [关闭内部资源并合并溢写文件](#closeAndWriteOutput)时创建（使用 [BlockManager](#blockManager) 的 [BlockManagerId](../storage/BlockManagerId.md) 和 `partitionLengths`）
 
-在调用 UnsafeShuffleWriter 的 <<stop, stop>> 时返回
+在调用 UnsafeShuffleWriter 的 [stop](#stop) 时返回
 
 ### <span id="partitioner"> Partitioner { #partitioner }
 
-[Partitioner](../rdd/Partitioner.md)（即 <<handle, SerializedShuffleHandle>> 的 BaseShuffleHandle.md#dependency[ShuffleDependency] 所用的 Partitioner）
+[Partitioner](../rdd/Partitioner.md)（即 [SerializedShuffleHandle](#handle) 的 [ShuffleDependency](BaseShuffleHandle.md#dependency) 所用的 Partitioner）
 
 UnsafeShuffleWriter 执行以下操作时会使用它：
 
-* <<open, open>>（并使用给定的 ../rdd/Partitioner.md#numPartitions[分区数]创建 ShuffleExternalSorter.md[ShuffleExternalSorter]）
+* [open](#open)（并使用给定的[分区数](../rdd/Partitioner.md#numPartitions)创建 [ShuffleExternalSorter](ShuffleExternalSorter.md)）
 
-* <<insertRecordIntoSorter, insertRecordIntoSorter>>（并获取 ../rdd/Partitioner.md#getPartition[键所属的分区]）
+* [insertRecordIntoSorter](#insertRecordIntoSorter)（并获取[键所属的分区](../rdd/Partitioner.md#getPartition)）
 
-* <<mergeSpills, mergeSpills>>、<<mergeSpillsWithFileStream, mergeSpillsWithFileStream>> 和 <<mergeSpillsWithTransferTo, mergeSpillsWithTransferTo>>（根据 ../rdd/Partitioner.md#numPartitions[分区数]创建分区长度数组）
+* [mergeSpills](#mergeSpills)、[mergeSpillsWithFileStream](#mergeSpillsWithFileStream) 和 [mergeSpillsWithTransferTo](#mergeSpillsWithTransferTo)（根据[分区数](../rdd/Partitioner.md#numPartitions)创建分区长度数组）
 
 ### <span id="peakMemoryUsedBytes"> 内存使用峰值 { #peak-memory-used }
 
-内存使用峰值（以字节为单位），只在 <<updatePeakMemoryUsed, updatePeakMemoryUsed>> 中更新（调用 <<sorter, ShuffleExternalSorter>> 的 ShuffleExternalSorter.md#getPeakMemoryUsedBytes[getPeakMemoryUsedBytes] 获取内存使用峰值之后）
+内存使用峰值（以字节为单位），只在 [updatePeakMemoryUsed](#updatePeakMemoryUsed) 中更新（调用 [ShuffleExternalSorter](#sorter) 的 [getPeakMemoryUsedBytes](ShuffleExternalSorter.md#getPeakMemoryUsedBytes) 获取内存使用峰值之后）
 
-使用 <<getPeakMemoryUsedBytes, getPeakMemoryUsedBytes>> 访问当前值
+使用 [getPeakMemoryUsedBytes](#getPeakMemoryUsedBytes) 访问当前值
 
 ### <span id="serBuffer"> 存放序列化数据的 ByteArrayOutputStream { #bytearrayoutputstream-for-serialized-data }
 
-存放序列化数据的 {java-javadoc-url}/java/io/ByteArrayOutputStream.html[java.io.ByteArrayOutputStream]（数据写入一个初始大小为 <<DEFAULT_INITIAL_SER_BUFFER_SIZE, 1MB>> 的字节数组）
+存放序列化数据的 [java.io.ByteArrayOutputStream]({{ java.api }}/java/io/ByteArrayOutputStream.html)（数据写入一个初始大小为 [1MB](#DEFAULT_INITIAL_SER_BUFFER_SIZE) 的字节数组）
 
 UnsafeShuffleWriter 执行以下操作时会使用它：
 
-* <<open, open>>（并创建内部的 <<serOutputStream, SerializationStream>>）
+* [open](#open)（并创建内部的 [SerializationStream](#serOutputStream)）
 
-* <<insertRecordIntoSorter, insertRecordIntoSorter>>
+* [insertRecordIntoSorter](#insertRecordIntoSorter)
 
-在请求<<closeAndWriteOutput, 关闭内部资源并合并溢写文件>>时销毁（设为 `null`）。
+在请求[关闭内部资源并合并溢写文件](#closeAndWriteOutput)时销毁（设为 `null`）。
 
-=== [[serializer]] serializer
+### serializer { #serializer }
 
-serializer:SerializerInstance.md[SerializerInstance]（由 <<handle, SerializedShuffleHandle>> 对应的 BaseShuffleHandle.md#dependency[ShuffleDependency] 所用的 [Serializer](../rdd/ShuffleDependency.md#serializer) 创建的新实例）
+[SerializerInstance](../serializer/SerializerInstance.md)（由 [SerializedShuffleHandle](#handle) 对应的 [ShuffleDependency](BaseShuffleHandle.md#dependency) 所用的 [Serializer](../rdd/ShuffleDependency.md#serializer) 创建的新实例）
 
-只在调用 UnsafeShuffleWriter 的 <<open, open>>（并创建 <<serOutputStream, SerializationStream>>）时使用
+只在调用 UnsafeShuffleWriter 的 [open](#open)（并创建 [SerializationStream](#serOutputStream)）时使用
 
-=== [[serOutputStream]] serOutputStream
+### serOutputStream { #serOutputStream }
 
-serializer:SerializationStream.md[SerializationStream]（请求 <<serializer, SerializerInstance>> 以 <<serBuffer, ByteArrayOutputStream>> 为参数执行 serializer:SerializerInstance.md#serializeStream[serializeStream] 时创建）
+[SerializationStream](../serializer/SerializationStream.md)（请求 [SerializerInstance](#serializer) 以 [ByteArrayOutputStream](#serBuffer) 为参数执行 [serializeStream](../serializer/SerializerInstance.md#serializeStream) 时创建）
 
-调用 UnsafeShuffleWriter 的 <<insertRecordIntoSorter, insertRecordIntoSorter>> 时使用
+调用 UnsafeShuffleWriter 的 [insertRecordIntoSorter](#insertRecordIntoSorter) 时使用
 
-在请求<<closeAndWriteOutput, 关闭内部资源并合并溢写文件>>时销毁（设为 `null`）。
+在请求[关闭内部资源并合并溢写文件](#closeAndWriteOutput)时销毁（设为 `null`）。
 
-## <span id="shuffleId"> Shuffle ID { #shuffle-id }
+### <span id="shuffleId"> Shuffle ID { #shuffle-id }
 
 [SerializedShuffleHandle](#handle) 的 [ShuffleDependency](BaseShuffleHandle.md#dependency) 的 [Shuffle ID](../rdd/ShuffleDependency.md#shuffleId)
 
-只在请求<<closeAndWriteOutput, 关闭内部资源并合并溢写文件>>时使用
+只在请求[关闭内部资源并合并溢写文件](#closeAndWriteOutput)时使用
 
-=== [[writeMetrics]] writeMetrics
+### writeMetrics
 
-<<taskContext, TaskContext>> 的 [TaskMetrics](../scheduler/TaskContext.md#taskMetrics) 中的 executor:ShuffleWriteMetrics.md[]
+[TaskContext](#taskContext) 的 [TaskMetrics](../scheduler/TaskContext.md#taskMetrics) 中的 [ShuffleWriteMetrics](../executor/ShuffleWriteMetrics.md)
 
 UnsafeShuffleWriter 执行以下操作时会使用它：
 
-* <<open, open>>（并创建 <<sorter, ShuffleExternalSorter>>）
+* [open](#open)（并创建 [ShuffleExternalSorter](#sorter)）
 
-* <<mergeSpills, mergeSpills>>
+* [mergeSpills](#mergeSpills)
 
-* <<mergeSpillsWithFileStream, mergeSpillsWithFileStream>>
+* [mergeSpillsWithFileStream](#mergeSpillsWithFileStream)
 
-* <<mergeSpillsWithTransferTo, mergeSpillsWithTransferTo>>
+* [mergeSpillsWithTransferTo](#mergeSpillsWithTransferTo)

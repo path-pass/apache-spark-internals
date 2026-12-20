@@ -1,106 +1,127 @@
-== [[StorageStatus]] StorageStatus
+# StorageStatus { #StorageStatus }
 
-`StorageStatus` 是一个开发者 API，Spark 用它在各服务之间传递有关 Spark 应用程序中已注册 storage:BlockManager.md[BlockManager] 的信息，信息量以“刚好够用”为限。这些信息主要供 spark-webui.md[Web UI] 或 SparkListener.md[] 等用于监控。
+`StorageStatus` 是一个开发者 API，Spark 用它在各服务之间传递有关 Spark 应用程序中已注册 [BlockManager](BlockManager.md) 的信息，信息量以“刚好够用”为限。这些信息主要供 [Web UI](../webui/index.md) 或 [SparkListener](../SparkListener.md) 等用于监控。
 
-[NOTE]
-====
-有两种方式可以访问 Spark 应用程序中所有已知 `BlockManagers` 的 `StorageStatus`：
+!!! note
 
-* SparkContext.md#getExecutorStorageStatus[SparkContext.getExecutorStorageStatus]
+    有两种方式可以访问 Spark 应用程序中所有已知 `BlockManagers` 的 `StorageStatus`：
 
-* 作为 SparkListener.md[]，拦截 SparkListener.md#onBlockManagerAdded[onBlockManagerAdded] 和 SparkListener.md#onBlockManagerRemoved[onBlockManagerRemoved] 事件 { #being-a-sparklistenermd-and-intercepting-sparklistenermdonblockmanageraddedonblockmanageradded-and-sparklistenermdonblockmanagerremovedonblockmanagerremoved-events }
-====
+    * [SparkContext.getExecutorStorageStatus](../SparkContext.md)
 
-以下情况会<<creating-instance, 创建>> `StorageStatus`：
+    * 作为 [SparkListener](../SparkListener.md)，拦截 [onBlockManagerAdded](../SparkListener.md) 和 [onBlockManagerRemoved](../SparkListener.md) 事件
 
-* storage:BlockManagerMasterEndpoint.md#storageStatus[从 `BlockManagerMasterEndpoint` 获取] Spark 应用程序中每个 storage:BlockManager.md[BlockManager] 的存储状态时
+以下情况会[创建](#creating-instance) `StorageStatus`：
 
-[[internal-registries]]
-.StorageStatus 的内部注册表和计数器
-[cols="1,2",options="header",width="100%"]
-|===
-| 名称
-| 说明
+* [从 `BlockManagerMasterEndpoint` 获取](BlockManagerMasterEndpoint.md#storageStatus) Spark 应用程序中每个 [BlockManager](BlockManager.md) 的存储状态时
 
-| [[_nonRddBlocks]] `_nonRddBlocks`
-| 以 `BlockId` 为键的 `BlockIds` 查找表。
+<span id="internal-registries"></span>
+
+**StorageStatus 的内部注册表和计数器**
+
+<table markdown="1">
+<tr markdown="1">
+<th markdown="span">名称</th>
+<th markdown="span">说明</th>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="_nonRddBlocks"></span> `_nonRddBlocks`
+
+</td>
+<td markdown="block">
+
+以 `BlockId` 为键的 `BlockIds` 查找表。
 
 以下情况会使用……FIXME
 
-| [[_rddBlocks]] `_rddBlocks`
-| 以 RDD ID 为键的查找表，记录 `BlockIds` 及其对应的 `BlockStatus`。
+</td>
+</tr>
+<tr markdown="1">
+<td markdown="block">
+
+<span id="_rddBlocks"></span> `_rddBlocks`
+
+</td>
+<td markdown="block">
+
+以 RDD ID 为键的查找表，记录 `BlockIds` 及其对应的 `BlockStatus`。
 
 以下情况会使用……FIXME
-|===
 
-=== [[updateStorageInfo]] 内部方法 `updateStorageInfo`
+</td>
+</tr>
+</table>
 
-[source, scala]
-----
+## 内部方法 `updateStorageInfo` { #updateStorageInfo }
+
+```scala
 updateStorageInfo(
   blockId: BlockId,
   newBlockStatus: BlockStatus): Unit
-----
+```
 
 `updateStorageInfo`……FIXME
 
-NOTE: 以下情况会使用 `updateStorageInfo`……FIXME
+!!! note
 
-=== [[creating-instance]] 创建 StorageStatus 实例
+    以下情况会使用 `updateStorageInfo`……FIXME
+
+## 创建 StorageStatus 实例 { #creating-instance }
 
 创建 `StorageStatus` 需要以下参数：
 
-* [[blockManagerId]] storage:BlockManagerId.md[]
-* [[maxMem]] 最大内存，即 storage:BlockManager.md#maxMemory[`BlockManager` 上可用于存储的堆内和堆外内存总量]
+* <span id="blockManagerId"></span> [BlockManagerId](BlockManagerId.md)
+* <span id="maxMem"></span> 最大内存，即 [`BlockManager` 上可用于存储的堆内和堆外内存总量](BlockManager.md#maxMemory)
 
-`StorageStatus` 会初始化<<internal-registries, 内部注册表和计数器>>。
+`StorageStatus` 会初始化[内部注册表和计数器](#internal-registries)。
 
-=== [[rddBlocksById]] 获取 RDD 的数据块：`rddBlocksById` 方法
+## 获取 RDD 的数据块：`rddBlocksById` 方法 { #rddBlocksById }
 
-[source, scala]
-----
+```scala
 rddBlocksById(rddId: Int): Map[BlockId, BlockStatus]
-----
+```
 
 `rddBlocksById` 返回属于 ID 为 `rddId` 的 RDD 的数据块，即各个 `BlockId` 及其状态 `BlockStatus`。
 
-=== [[removeBlock]] 从内部注册表中移除数据块：内部方法 `removeBlock`
+## 从内部注册表中移除数据块：内部方法 `removeBlock` { #removeBlock }
 
-[source, scala]
-----
+```scala
 removeBlock(blockId: BlockId): Option[BlockStatus]
-----
+```
 
-`removeBlock` 从注册表 <<_rddBlocks, _rddBlocks>> 中移除 `blockId` 并返回它。
+`removeBlock` 从注册表 [_rddBlocks](#_rddBlocks) 中移除 `blockId` 并返回它。
 
-在内部，`removeBlock` 将 `blockId` 对应的<<updateStorageInfo, 数据块状态更新>>为空，表示该数据块已移除。
+在内部，`removeBlock` 将 `blockId` 对应的[数据块状态更新](#updateStorageInfo)为空，表示该数据块已移除。
 
-`removeBlock` 根据 storage:BlockId.md[] 是否为 `RDDBlockId`，采取不同的处理方式。
+`removeBlock` 根据 [BlockId](BlockId.md) 是否为 `RDDBlockId`，采取不同的处理方式。
 
-对于 `RDDBlockId`，`removeBlock` 在 <<_rddBlocks, _rddBlocks>> 中找到该 RDD 并移除 `blockId`。如果该 RDD 已没有注册的数据块，`removeBlock` 会把这个 RDD 从 <<_rddBlocks, _rddBlocks>> 中彻底移除。
+对于 `RDDBlockId`，`removeBlock` 在 [_rddBlocks](#_rddBlocks) 中找到该 RDD 并移除 `blockId`。如果该 RDD 已没有注册的数据块，`removeBlock` 会把这个 RDD 从 [_rddBlocks](#_rddBlocks) 中彻底移除。
 
-对于非 ``RDDBlockId``，`removeBlock` 从注册表 <<_nonRddBlocks, _nonRddBlocks>> 中移除 `blockId`。
+对于非 ``RDDBlockId``，`removeBlock` 从注册表 [_nonRddBlocks](#_nonRddBlocks) 中移除 `blockId`。
 
-=== [[addBlock]] 注册数据块状态：`addBlock` 方法
+## 注册数据块状态：`addBlock` 方法 { #addBlock }
 
-[source, scala]
-----
+```scala
 addBlock(
   blockId: BlockId,
   blockStatus: BlockStatus): Unit
-----
+```
 
 `addBlock`……FIXME
 
-NOTE: 以下情况会使用 `addBlock`……FIXME
+!!! note
 
-=== [[getBlock]] `getBlock` 方法
+    以下情况会使用 `addBlock`……FIXME
 
-[source, scala]
-----
+## `getBlock` 方法 { #getBlock }
+
+```scala
 getBlock(blockId: BlockId): Option[BlockStatus]
-----
+```
 
 `getBlock`……FIXME
 
-NOTE: 以下情况会使用 `getBlock`……FIXME
+!!! note
+
+    以下情况会使用 `getBlock`……FIXME
