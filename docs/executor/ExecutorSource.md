@@ -1,34 +1,34 @@
-# ExecutorSource
+# ExecutorSource { #executorsource }
 
-`ExecutorSource` is a [Source](../metrics/Source.md) of [Executor](Executor.md#executorSource)s.
+`ExecutorSource` 是 [Executor](Executor.md#executorSource) 的 [Source](../metrics/Source.md)。
 
-![ExecutorSource in JConsole (using Spark Standalone)](../images/executor/spark-executorsource-jconsole.png)
+![JConsole 中的 ExecutorSource（使用 Spark Standalone）](../images/executor/spark-executorsource-jconsole.png)
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExecutorSource` takes the following to be created:
+创建 `ExecutorSource` 需要以下参数：
 
 * <span id="threadPool"> [ThreadPoolExecutor](Executor.md#threadPool)
-* <span id="executorId"> [Executor ID](Executor.md#executorId) (_unused_)
-* <span id="fileSystemSchemes"> File System Schemes (to report based on [spark.executor.metrics.fileSystemSchemes](../configuration-properties.md#spark.executor.metrics.fileSystemSchemes))
+* <span id="executorId"> [Executor ID](Executor.md#executorId)（*未使用*）
+* <span id="fileSystemSchemes"> 要上报的文件系统 scheme（由 [spark.executor.metrics.fileSystemSchemes](../configuration-properties.md#spark.executor.metrics.fileSystemSchemes) 指定）
 
-`ExecutorSource` is created when:
+以下情况会创建 `ExecutorSource`：
 
-* `Executor` is [created](Executor.md#executorSource)
+* [创建](Executor.md#executorSource) `Executor` 时
 
-## <span id="sourceName"> Name
+## <span id="sourceName"> 名称 { #name }
 
-`ExecutorSource` is known under the name **executor**.
+`ExecutorSource` 的名称是 **executor**。
 
-## <span id="metricRegistry"> Metrics
+## <span id="metricRegistry"> 指标 { #metrics }
 
 ```scala
 metricRegistry: MetricRegistry
 ```
 
-`metricRegistry` is part of the [Source](../metrics/Source.md#metricRegistry) abstraction.
+`metricRegistry` 是 [Source](../metrics/Source.md#metricRegistry) 抽象的一部分。
 
-Name | Description
+名称 | 说明
 -----|----------
- threadpool.activeTasks | Approximate number of threads that are actively executing tasks (based on [ThreadPoolExecutor.getActiveCount]({{ java.api }}/java/util/concurrent/ThreadPoolExecutor.html))
- _others_ |
+ threadpool.activeTasks | 正在执行任务的线程数的近似值（基于 [ThreadPoolExecutor.getActiveCount]({{ java.api }}/java/util/concurrent/ThreadPoolExecutor.html)）
+ _其他_ |

@@ -3,32 +3,32 @@ tags:
   - DeveloperApi
 ---
 
-# ShuffleWriteMetrics
+# ShuffleWriteMetrics { #shufflewritemetrics }
 
-`ShuffleWriteMetrics` is a [ShuffleWriteMetricsReporter](../shuffle/ShuffleWriteMetricsReporter.md) of metrics ([accumulators](../accumulators/index.md)) related to writing shuffle data (in shuffle map tasks):
+`ShuffleWriteMetrics` 是一种 [ShuffleWriteMetricsReporter](../shuffle/ShuffleWriteMetricsReporter.md)，用于报告 shuffle map 任务中与写入 shuffle 数据相关的指标（[累加器](../accumulators/index.md)）：
 
-* Shuffle Bytes Written
-* Shuffle Write Time
-* Shuffle Records Written
+* shuffle 写入字节数（Shuffle Bytes Written）
+* shuffle 写入时间（Shuffle Write Time）
+* shuffle 写入记录数（Shuffle Records Written）
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ShuffleWriteMetrics` takes no input arguments to be created.
+创建 `ShuffleWriteMetrics` 不需要输入参数。
 
-`ShuffleWriteMetrics` is created when:
+以下情况会创建 `ShuffleWriteMetrics`：
 
-* `TaskMetrics` is [created](TaskMetrics.md#shuffleWriteMetrics)
-* `ShuffleExternalSorter` is requested to [writeSortedFile](../shuffle/ShuffleExternalSorter.md#writeSortedFile)
-* `MapIterator` (of [BytesToBytesMap](../BytesToBytesMap.md)) is requested to `spill`
-* `ExternalAppendOnlyMap` is [created](../shuffle/ExternalAppendOnlyMap.md#writeMetrics)
-* `ExternalSorter` is requested to [spillMemoryIteratorToDisk](../shuffle/ExternalSorter.md#spillMemoryIteratorToDisk)
-* `UnsafeExternalSorter` is requested to [spill](../memory/UnsafeExternalSorter.md#spill)
-* `SpillableIterator` (of [UnsafeExternalSorter](../memory/UnsafeExternalSorter.md)) is requested to `spill`
+* [创建](TaskMetrics.md#shuffleWriteMetrics) `TaskMetrics` 时
+* 调用 `ShuffleExternalSorter` 的 [writeSortedFile](../shuffle/ShuffleExternalSorter.md#writeSortedFile) 时
+* 调用 [BytesToBytesMap](../BytesToBytesMap.md) 中 `MapIterator` 的 `spill` 时
+* [创建](../shuffle/ExternalAppendOnlyMap.md#writeMetrics) `ExternalAppendOnlyMap` 时
+* 调用 `ExternalSorter` 的 [spillMemoryIteratorToDisk](../shuffle/ExternalSorter.md#spillMemoryIteratorToDisk) 时
+* 调用 `UnsafeExternalSorter` 的 [spill](../memory/UnsafeExternalSorter.md#spill) 时
+* 调用 [UnsafeExternalSorter](../memory/UnsafeExternalSorter.md) 中 `SpillableIterator` 的 `spill` 时
 
-## <span id="TaskMetrics"> TaskMetrics
+## <span id="TaskMetrics"> TaskMetrics { #taskmetrics }
 
-`ShuffleWriteMetrics` is available using [TaskMetrics.shuffleWriteMetrics](TaskMetrics.md#shuffleWriteMetrics).
+`ShuffleWriteMetrics` 可以通过 [TaskMetrics.shuffleWriteMetrics](TaskMetrics.md#shuffleWriteMetrics) 访问。
 
-## <span id="Serializable"> Serializable
+## <span id="Serializable"> Serializable { #serializable }
 
-`ShuffleWriteMetrics` is a `Serializable` ([Java]({{ java.api }}/java/io/Serializable.html)).
+`ShuffleWriteMetrics` 实现了 `Serializable` 接口（[Java]({{ java.api }}/java/io/Serializable.html)）。

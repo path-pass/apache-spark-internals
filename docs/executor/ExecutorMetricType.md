@@ -1,36 +1,36 @@
-# ExecutorMetricType
+# ExecutorMetricType { #executormetrictype }
 
-`ExecutorMetricType`  is an [abstraction](#contract) of [executor metric types](#implementations).
+`ExecutorMetricType` 是 [executor 指标类型](#implementations)的[抽象](#contract)。
 
-## Contract
+## 契约 { #contract }
 
-### <span id="getMetricValues"> Metric Values
+### <span id="getMetricValues"> 指标值 { #metric-values }
 
 ```scala
 getMetricValues(
   memoryManager: MemoryManager): Array[Long]
 ```
 
-Used when:
+以下情况会使用：
 
-* `ExecutorMetrics` utility is used for the [current metric values](ExecutorMetrics.md#getCurrentMetrics)
+* 使用 `ExecutorMetrics` 工具获取[当前指标值](ExecutorMetrics.md#getCurrentMetrics)时
 
-### <span id="names"> Metric Names
+### <span id="names"> 指标名称 { #metric-names }
 
 ```scala
 names: Seq[String]
 ```
 
-Used when:
+以下情况会使用：
 
-* `ExecutorMetricType` utility is used for the [metricToOffset](#metricToOffset) and [number of metrics](#numMetrics)
+* 使用 `ExecutorMetricType` 工具获取 [metricToOffset](#metricToOffset) 和[指标数](#numMetrics)时
 
-## Implementations
+## 实现 { #implementations }
 
-??? note "Sealed Trait"
-    `ExecutorMetricType` is a Scala **sealed trait** which means that all of the implementations are in the same compilation unit (a single file).
+??? note "密封特质"
+    `ExecutorMetricType` 是一个 Scala **密封特质（sealed trait）**，这意味着它的所有实现都位于同一个编译单元（单个文件）中。
 
-    Learn more in the [Scala Language Specification]({{ scala.spec }}/05-classes-and-objects.html#sealed).
+    详见 [Scala Language Specification]({{ scala.spec }}/05-classes-and-objects.html#sealed)。
 
 * `GarbageCollectionMetrics`
 * `ProcessTreeMetrics`
@@ -48,9 +48,9 @@ Used when:
 * `OnHeapStorageMemory`
 * `OnHeapUnifiedMemory`
 
-## <span id="metricGetters"> Executor Metric Getters (Ordered ExecutorMetricTypes)
+## <span id="metricGetters"> Executor 指标获取器（有序的 ExecutorMetricType） { #executor-metric-getters-ordered-executormetrictypes }
 
-`ExecutorMetricType` defines an ordered collection of [ExecutorMetricType](#implementations)s:
+`ExecutorMetricType` 定义了一个有序的 [ExecutorMetricType](#implementations) 集合：
 
 1. `JVMHeapMemory`
 1. `JVMOffHeapMemory`
@@ -65,9 +65,9 @@ Used when:
 1. `ProcessTreeMetrics`
 1. `GarbageCollectionMetrics`
 
-This ordering allows for passing metric values as arrays (to save space) with indices being a metric of a metric type.
+这种排序方式使得指标值可以用数组传递（以节省空间），其中每个数组下标都对应某一指标类型下的一个具体指标。
 
-`metricGetters` is used when:
+以下情况会使用 `metricGetters`：
 
-* `ExecutorMetrics` utility is used for the [current metric values](ExecutorMetrics.md#getCurrentMetrics)
-* `ExecutorMetricType` utility is used to get the [metricToOffset](#metricToOffset) and the [numMetrics](#numMetrics)
+* 使用 `ExecutorMetrics` 工具获取[当前指标值](ExecutorMetrics.md#getCurrentMetrics)时
+* 使用 `ExecutorMetricType` 工具获取 [metricToOffset](#metricToOffset) 和 [numMetrics](#numMetrics) 时

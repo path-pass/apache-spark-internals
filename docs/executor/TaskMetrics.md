@@ -3,21 +3,21 @@ tags:
   - DeveloperApi
 ---
 
-# TaskMetrics
+# TaskMetrics { #taskmetrics }
 
-`TaskMetrics` is a collection of [metrics](#metrics) ([accumulators](../accumulators/index.md)) tracked during execution of a [task](#Task).
+`TaskMetrics` 是[任务](#Task)执行期间跟踪的[指标](#metrics)（[累加器](../accumulators/index.md)）的集合。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`TaskMetrics` takes no input arguments to be created.
+创建 `TaskMetrics` 不需要输入参数。
 
-`TaskMetrics` is created when:
+以下情况会创建 `TaskMetrics`：
 
-* `Stage` is requested to [makeNewStageAttempt](../scheduler/Stage.md#makeNewStageAttempt)
+* 调用 `Stage` 的 [makeNewStageAttempt](../scheduler/Stage.md#makeNewStageAttempt) 时
 
-## Metrics
+## 指标 { #metrics }
 
-### <span id="shuffleWriteMetrics"> ShuffleWriteMetrics
+### <span id="shuffleWriteMetrics"> ShuffleWriteMetrics { #shufflewritemetrics }
 
 [ShuffleWriteMetrics](ShuffleWriteMetrics.md)
 
@@ -25,105 +25,105 @@ tags:
 * shuffle.write.recordsWritten
 * shuffle.write.writeTime
 
-`ShuffleWriteMetrics` is exposed using Dropwizard metrics system using [ExecutorSource](ExecutorSource.md) (when `TaskRunner` is about to finish [running](TaskRunner.md#run)):
+当 `TaskRunner` 即将结束[运行](TaskRunner.md#run)时，[ExecutorSource](ExecutorSource.md) 会通过 Dropwizard 指标系统对外提供 `ShuffleWriteMetrics` 的以下指标：
 
 * shuffleBytesWritten
 * shuffleRecordsWritten
 * shuffleWriteTime
 
-`ShuffleWriteMetrics` can be monitored using:
+可以通过以下方式监控 `ShuffleWriteMetrics`：
 
-* [StatsReportListener](../StatsReportListener.md) (when a [stage completes](../StatsReportListener.md#onStageCompleted))
+* [StatsReportListener](../StatsReportListener.md)（[阶段完成](../StatsReportListener.md#onStageCompleted)时）
     * shuffle bytes written
-* [JsonProtocol](../history-server/JsonProtocol.md) (when requested to [taskMetricsToJson](../history-server/JsonProtocol.md#taskMetricsToJson))
+* [JsonProtocol](../history-server/JsonProtocol.md)（调用 [taskMetricsToJson](../history-server/JsonProtocol.md#taskMetricsToJson) 时）
     * Shuffle Bytes Written
     * Shuffle Write Time
     * Shuffle Records Written
 
-`shuffleWriteMetrics` is used when:
+以下情况会使用 `shuffleWriteMetrics`：
 
-* `ShuffleWriteProcessor` is requested for a [ShuffleWriteMetricsReporter](../shuffle/ShuffleWriteProcessor.md#createMetricsReporter)
-* `SortShuffleWriter` is [created](../shuffle/SortShuffleWriter.md#writeMetrics)
-* `AppStatusListener` is requested to [handle a SparkListenerTaskEnd](../status/AppStatusListener.md#onTaskEnd)
-* `LiveTask` is requested to `updateMetrics`
-* `ExternalSorter` is requested to [writePartitionedFile](../shuffle/ExternalSorter.md#writePartitionedFile) (to create a [DiskBlockObjectWriter](../storage/DiskBlockObjectWriter.md#writeMetrics)), [writePartitionedMapOutput](../shuffle/ExternalSorter.md#writePartitionedMapOutput)
-* `ShuffleExchangeExec` ([Spark SQL]({{ book.spark_sql }}/physical-operators/ShuffleExchangeExec)) is requested for a `ShuffleWriteProcessor` (to create a [ShuffleDependency](../rdd/ShuffleDependency.md#shuffleWriterProcessor))
+* 从 `ShuffleWriteProcessor` 获取 [ShuffleWriteMetricsReporter](../shuffle/ShuffleWriteProcessor.md#createMetricsReporter) 时
+* [创建](../shuffle/SortShuffleWriter.md#writeMetrics) `SortShuffleWriter` 时
+* 请求 `AppStatusListener` [处理 SparkListenerTaskEnd](../status/AppStatusListener.md#onTaskEnd) 时
+* 调用 `LiveTask` 的 `updateMetrics` 时
+* 调用 `ExternalSorter` 的 [writePartitionedFile](../shuffle/ExternalSorter.md#writePartitionedFile)（用于创建 [DiskBlockObjectWriter](../storage/DiskBlockObjectWriter.md#writeMetrics)）或 [writePartitionedMapOutput](../shuffle/ExternalSorter.md#writePartitionedMapOutput) 时
+* 从 `ShuffleExchangeExec`（[Spark SQL]({{ book.spark_sql }}/physical-operators/ShuffleExchangeExec)）获取 `ShuffleWriteProcessor`（用于创建 [ShuffleDependency](../rdd/ShuffleDependency.md#shuffleWriterProcessor)）时
 
-### <span id="_memoryBytesSpilled"><span id="memoryBytesSpilled"><span id="incMemoryBytesSpilled"><span id="MEMORY_BYTES_SPILLED"> Memory Bytes Spilled
+### <span id="_memoryBytesSpilled"><span id="memoryBytesSpilled"><span id="incMemoryBytesSpilled"><span id="MEMORY_BYTES_SPILLED"> 内存溢写字节数 { #memory-bytes-spilled }
 
-Number of in-memory bytes spilled by the tasks (of a stage)
+某个阶段中各任务溢写的内存字节数
 
-`_memoryBytesSpilled` is a `LongAccumulator` with `internal.metrics.memoryBytesSpilled` name.
+`_memoryBytesSpilled` 是一个名为 `internal.metrics.memoryBytesSpilled` 的 `LongAccumulator`。
 
-`memoryBytesSpilled` metric is exposed using [ExecutorSource](ExecutorSource.md) as [memoryBytesSpilled](ExecutorSource.md#METRIC_MEMORY_BYTES_SPILLED) (using Dropwizard metrics system).
+`memoryBytesSpilled` 指标通过 [ExecutorSource](ExecutorSource.md)（使用 Dropwizard 指标系统）以 [memoryBytesSpilled](ExecutorSource.md#METRIC_MEMORY_BYTES_SPILLED) 的名称对外暴露。
 
-#### memoryBytesSpilled
+#### memoryBytesSpilled { #memorybytesspilled }
 
 ```scala
 memoryBytesSpilled: Long
 ```
 
-`memoryBytesSpilled` is the sum of all memory bytes spilled across all tasks.
+`memoryBytesSpilled` 是所有任务溢写的内存字节数之和。
 
 ---
 
-`memoryBytesSpilled` is used when:
+以下情况会使用 `memoryBytesSpilled`：
 
-* `SpillListener` is requested to [onStageCompleted](../SpillListener.md#onStageCompleted)
-* `TaskRunner` is requested to [run](TaskRunner.md#run) (and updates task metrics in the Dropwizard metrics system)
-* `LiveTask` is requested to `updateMetrics`
-* `JsonProtocol` is requested to [taskMetricsToJson](../history-server/JsonProtocol.md#taskMetricsToJson)
+* 调用 `SpillListener` 的 [onStageCompleted](../SpillListener.md#onStageCompleted) 时
+* 调用 `TaskRunner` 的 [run](TaskRunner.md#run)（并更新 Dropwizard 指标系统中的任务指标）时
+* 调用 `LiveTask` 的 `updateMetrics` 时
+* 调用 `JsonProtocol` 的 [taskMetricsToJson](../history-server/JsonProtocol.md#taskMetricsToJson) 时
 
-#### incMemoryBytesSpilled
+#### incMemoryBytesSpilled { #incmemorybytesspilled }
 
 ```scala
 incMemoryBytesSpilled(
   v: Long): Unit
 ```
 
-`incMemoryBytesSpilled` adds the `v` value to the [_memoryBytesSpilled](#_memoryBytesSpilled) metric.
+`incMemoryBytesSpilled` 把 `v` 的值加到指标 [_memoryBytesSpilled](#_memoryBytesSpilled) 上。
 
 ---
 
-`incMemoryBytesSpilled` is used when:
+以下情况会使用 `incMemoryBytesSpilled`：
 
-* `Aggregator` is requested to [updateMetrics](../rdd/Aggregator.md#updateMetrics)
-* `BasePythonRunner.ReaderIterator` is requested to `handleTimingData`
-* `CoGroupedRDD` is requested to [compute a partition](../rdd/CoGroupedRDD.md#compute)
-* `ShuffleExternalSorter` is requested to [spill](../shuffle/ShuffleExternalSorter.md#spill)
-* `JsonProtocol` is requested to [taskMetricsFromJson](../history-server/JsonProtocol.md#taskMetricsFromJson)
-* `ExternalSorter` is requested to [insertAllAndUpdateMetrics](../shuffle/ExternalSorter.md#insertAllAndUpdateMetrics), [writePartitionedFile](../shuffle/ExternalSorter.md#writePartitionedFile), [writePartitionedMapOutput](../shuffle/ExternalSorter.md#writePartitionedMapOutput)
-* `UnsafeExternalSorter` is requested to [createWithExistingInMemorySorter](../memory/UnsafeExternalSorter.md#createWithExistingInMemorySorter), [spill](../memory/UnsafeExternalSorter.md#spill)
-* `UnsafeExternalSorter.SpillableIterator` is requested to `spill`
+* 调用 `Aggregator` 的 [updateMetrics](../rdd/Aggregator.md#updateMetrics) 时
+* 调用 `BasePythonRunner.ReaderIterator` 的 `handleTimingData` 时
+* 请求 `CoGroupedRDD` [计算分区](../rdd/CoGroupedRDD.md#compute)时
+* 调用 `ShuffleExternalSorter` 的 [spill](../shuffle/ShuffleExternalSorter.md#spill) 时
+* 调用 `JsonProtocol` 的 [taskMetricsFromJson](../history-server/JsonProtocol.md#taskMetricsFromJson) 时
+* 调用 `ExternalSorter` 的 [insertAllAndUpdateMetrics](../shuffle/ExternalSorter.md#insertAllAndUpdateMetrics)、[writePartitionedFile](../shuffle/ExternalSorter.md#writePartitionedFile)、[writePartitionedMapOutput](../shuffle/ExternalSorter.md#writePartitionedMapOutput) 时
+* 调用 `UnsafeExternalSorter` 的 [createWithExistingInMemorySorter](../memory/UnsafeExternalSorter.md#createWithExistingInMemorySorter)、[spill](../memory/UnsafeExternalSorter.md#spill) 时
+* 调用 `UnsafeExternalSorter.SpillableIterator` 的 `spill` 时
 
-## <span id="TaskContext"> TaskContext
+## <span id="TaskContext"> TaskContext { #taskcontext }
 
-`TaskMetrics` is available using [TaskContext.taskMetrics](../scheduler/TaskContext.md#taskMetrics).
+`TaskMetrics` 可以通过 [TaskContext.taskMetrics](../scheduler/TaskContext.md#taskMetrics) 访问。
 
 ```scala
 TaskContext.get.taskMetrics
 ```
 
-## <span id="Serializable"> Serializable
+## <span id="Serializable"> Serializable { #serializable }
 
-`TaskMetrics` is a `Serializable` ([Java]({{ java.api }}/java/io/Serializable.html)).
+`TaskMetrics` 实现了 `Serializable` 接口（[Java]({{ java.api }}/java/io/Serializable.html)）。
 
-## <span id="Task"> Task
+## <span id="Task"> Task { #task }
 
-`TaskMetrics` is part of [Task](../scheduler/Task.md#metrics).
+`TaskMetrics` 是 [Task](../scheduler/Task.md#metrics) 的一部分。
 
 ```scala
 task.metrics
 ```
 
-## <span id="SparkListener"> SparkListener
+## <span id="SparkListener"> SparkListener { #sparklistener }
 
-`TaskMetrics` is available using [SparkListener](../SparkListener.md) and intercepting [SparkListenerTaskEnd](../SparkListenerTaskEnd.md) events.
+可以通过 [SparkListener](../SparkListener.md) 拦截 [SparkListenerTaskEnd](../SparkListenerTaskEnd.md) 事件来获取 `TaskMetrics`。
 
-## <span id="StatsReportListener"> StatsReportListener
+## <span id="StatsReportListener"> StatsReportListener { #statsreportlistener }
 
-[StatsReportListener](../StatsReportListener.md) can be used for summary statistics at runtime (after a stage completes).
+[StatsReportListener](../StatsReportListener.md) 可以在运行时（阶段完成后）提供汇总统计信息。
 
-## Spark History Server
+## Spark 历史服务器 { #spark-history-server }
 
-Spark History Server uses [EventLoggingListener](../history-server/EventLoggingListener.md) to intercept post-execution statistics (incl. `TaskMetrics`).
+Spark 历史服务器使用 [EventLoggingListener](../history-server/EventLoggingListener.md) 拦截执行后的统计信息（包括 `TaskMetrics`）。

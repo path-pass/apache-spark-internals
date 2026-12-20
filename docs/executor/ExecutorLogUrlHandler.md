@@ -1,17 +1,17 @@
-# ExecutorLogUrlHandler
+# ExecutorLogUrlHandler { #executorlogurlhandler }
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExecutorLogUrlHandler` takes the following to be created:
+创建 `ExecutorLogUrlHandler` 需要以下参数：
 
-* <span id="logUrlPattern"> Optional Log URL Pattern
+* <span id="logUrlPattern"> 可选的日志 URL 模式
 
-`ExecutorLogUrlHandler` is created for the following:
+以下组件会创建 `ExecutorLogUrlHandler`：
 
 * [DriverEndpoint](../scheduler/DriverEndpoint.md#logUrlHandler)
 * [HistoryAppStatusStore](../history-server/HistoryAppStatusStore.md#logUrlHandler)
 
-## <span id="applyPattern"> Applying Pattern
+## <span id="applyPattern"> 应用模式 { #applying-pattern }
 
 ```scala
 applyPattern(
@@ -19,14 +19,14 @@ applyPattern(
   attributes: Map[String, String]): Map[String, String]
 ```
 
-`applyPattern` [doApplyPattern](#doApplyPattern) for [logUrlPattern](#logUrlPattern) defined or simply returns the given `logUrls` back.
+如果定义了 [logUrlPattern](#logUrlPattern)，`applyPattern` 会执行 [doApplyPattern](#doApplyPattern)；否则直接返回给定的 `logUrls`。
 
-`applyPattern` is used when:
+以下情况会使用 `applyPattern`：
 
-* `DriverEndpoint` is requested to handle a [RegisterExecutor](../scheduler/DriverEndpoint.md#RegisterExecutor) message (and creates a [ExecutorData](../scheduler/ExecutorData.md))
-* `HistoryAppStatusStore` is requested to [replaceLogUrls](../history-server/HistoryAppStatusStore.md#replaceLogUrls)
+* 请求 `DriverEndpoint` 处理 [RegisterExecutor](../scheduler/DriverEndpoint.md#RegisterExecutor) 消息（并创建 [ExecutorData](../scheduler/ExecutorData.md)）时
+* 调用 `HistoryAppStatusStore` 的 [replaceLogUrls](../history-server/HistoryAppStatusStore.md#replaceLogUrls) 时
 
-### <span id="doApplyPattern"> doApplyPattern
+### <span id="doApplyPattern"> doApplyPattern { #doapplypattern }
 
 ```scala
 doApplyPattern(
@@ -35,4 +35,4 @@ doApplyPattern(
   urlPattern: String): Map[String, String]
 ```
 
-`doApplyPattern`...FIXME
+`doApplyPattern`……FIXME

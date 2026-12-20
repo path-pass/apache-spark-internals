@@ -13,6 +13,6 @@ title: BarrierCoordinatorMessage
 ??? note "密封特质"
     `BarrierCoordinatorMessage` 是一个 Scala **密封特质（sealed trait）**，这意味着它的所有实现都位于同一个编译单元（单个文件）中。
 
-    详见 [Scala 语言规范]({{ scala.spec }}/05-classes-and-objects.html#sealed)。
+    详见 [Scala Language Specification]({{ scala.spec }}/05-classes-and-objects.html#sealed)。
 
 * [RequestToSync](RequestToSync.md)

@@ -1,25 +1,25 @@
-# Executor
+# Executor { #executor }
 
-Spark applications start one or more [Executor](Executor.md)s for [executing tasks](Executor.md#launchTask).
+Spark 应用程序会启动一个或多个 [Executor](Executor.md) 来[执行任务](Executor.md#launchTask)。
 
-By default (in **Static Allocation of Executors**) executors run for the entire lifetime of a Spark application (unlike in [Dynamic Allocation](../dynamic-allocation/index.md)).
+默认情况下（即 **Executor 静态分配**），executor 会在 Spark 应用程序的整个生命周期内运行（这与[动态分配](../dynamic-allocation/index.md)不同）。
 
-Executors are managed by [ExecutorBackend](ExecutorBackend.md).
+executor 由 [ExecutorBackend](ExecutorBackend.md) 管理。
 
-Executors [reports heartbeat and partial metrics for active tasks](Executor.md#startDriverHeartbeater) to the [HeartbeatReceiver RPC Endpoint](Executor.md#heartbeatReceiverRef) on the driver.
+executor 会向 driver 上的 [HeartbeatReceiver RPC 端点](Executor.md#heartbeatReceiverRef)[报告心跳以及活动任务的部分指标](Executor.md#startDriverHeartbeater)。
 
-![HeartbeatReceiver's Heartbeat Message Handler](../images/executor/HeartbeatReceiver-Heartbeat.png)
+![HeartbeatReceiver 的 Heartbeat 消息处理器](../images/executor/HeartbeatReceiver-Heartbeat.png)
 
-Executors provide in-memory storage for `RDD`s that are cached in Spark applications (via [BlockManager](../storage/BlockManager.md)).
+executor（通过 [BlockManager](../storage/BlockManager.md)）为 Spark 应用程序中缓存的 `RDD` 提供内存存储。
 
-When started, an executor first registers itself with the driver that establishes a communication channel directly to the driver to accept tasks for execution.
+executor 启动后，首先会向 driver 注册自己，从而与 driver 直接建立通信通道，用于接收要执行的任务。
 
-![Launching tasks on executor using TaskRunners](../images/executor/executor-taskrunner-executorbackend.png)
+![在 executor 上使用 TaskRunner 启动任务](../images/executor/executor-taskrunner-executorbackend.png)
 
-[Executor offers](Executor.md#resource-offers) are described by executor id and the host on which an executor runs.
+executor 的[资源 offer](Executor.md#resource-offers)由 executor ID 和其所在的主机描述。
 
-Executors can run multiple tasks over their lifetime, both in parallel and sequentially, and track [running tasks](Executor.md#runningTasks).
+executor 在其生命周期内可以并行或串行地运行多个任务，并跟踪[正在运行的任务](Executor.md#runningTasks)。
 
-Executors use an [Executor task launch worker thread pool](Executor.md#threadPool) for [launching tasks](Executor.md#launchTask).
+executor 使用名为 [Executor task launch worker](Executor.md#threadPool) 的线程池[启动任务](Executor.md#launchTask)。
 
-Executors send [metrics](Executor.md#metrics) (and heartbeats) using the [Heartbeat Sender Thread](Executor.md#heartbeater).
+executor 使用[心跳发送线程](Executor.md#heartbeater)发送[指标](Executor.md#metrics)（以及心跳）。

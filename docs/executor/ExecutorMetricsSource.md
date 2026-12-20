@@ -1,60 +1,60 @@
-# ExecutorMetricsSource
+# ExecutorMetricsSource { #executormetricssource }
 
-`ExecutorMetricsSource` is a [metrics source](../metrics/Source.md).
+`ExecutorMetricsSource` 是一种[指标源](../metrics/Source.md)。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExecutorMetricsSource` takes no arguments to be created.
+创建 `ExecutorMetricsSource` 不需要参数。
 
-`ExecutorMetricsSource` is created when:
+以下情况会创建 `ExecutorMetricsSource`：
 
-* `SparkContext` is [created](../SparkContext.md#ExecutorMetricsSource) (with [spark.metrics.executorMetricsSource.enabled](../metrics/configuration-properties.md#spark.metrics.executorMetricsSource.enabled) enabled)
-* `Executor` is [created](../executor/Executor.md#executorMetricsSource) (with [spark.metrics.executorMetricsSource.enabled](../metrics/configuration-properties.md#spark.metrics.executorMetricsSource.enabled) enabled)
+* [创建](../SparkContext.md#ExecutorMetricsSource) `SparkContext`（且启用了 [spark.metrics.executorMetricsSource.enabled](../metrics/configuration-properties.md#spark.metrics.executorMetricsSource.enabled)）时
+* [创建](../executor/Executor.md#executorMetricsSource) `Executor`（且启用了 [spark.metrics.executorMetricsSource.enabled](../metrics/configuration-properties.md#spark.metrics.executorMetricsSource.enabled)）时
 
-## <span id="sourceName"> Source Name
+## <span id="sourceName"> 源名称 { #source-name }
 
 ```scala
 sourceName: String
 ```
 
-`sourceName` is **ExecutorMetrics**.
+`sourceName` 是 **ExecutorMetrics**。
 
-`sourceName` is part of the [Source](../metrics/Source.md#sourceName) abstraction.
+`sourceName` 是 [Source](../metrics/Source.md#sourceName) 抽象的一部分。
 
-## <span id="register"> Registering with MetricsSystem
+## <span id="register"> 向 MetricsSystem 注册 { #registering-with-metricssystem }
 
 ```scala
 register(
   metricsSystem: MetricsSystem): Unit
 ```
 
-`register` creates `ExecutorMetricGauge`s for every [executor metric](ExecutorMetricType.md#metricGetters).
+`register` 为每个 [executor 指标](ExecutorMetricType.md#metricGetters)创建一个 `ExecutorMetricGauge`。
 
-`register` requests the [MetricRegistry](#metricRegistry) to register every [metric type](ExecutorMetricType.md#metricGetters).
+`register` 请求 [MetricRegistry](#metricRegistry) 注册每个[指标类型](ExecutorMetricType.md#metricGetters)。
 
-In the end, `register` requests the [MetricRegistry](#metricRegistry) to [register](../metrics/MetricsSystem.md#registerSource) this `ExecutorMetricsSource`.
+最后，`register` 请求 [MetricRegistry](#metricRegistry) [注册](../metrics/MetricsSystem.md#registerSource)这个 `ExecutorMetricsSource`。
 
-`register` is used when:
+以下情况会使用 `register`：
 
-* `SparkContext` is [created](../SparkContext.md#ExecutorMetricsSource)
-* `Executor` is [created](../executor/Executor.md#executorMetricsSource) (for non-local mode)
+* [创建](../SparkContext.md#ExecutorMetricsSource) `SparkContext` 时
+* （非本地模式下）[创建](../executor/Executor.md#executorMetricsSource) `Executor` 时
 
-## <span id="metricsSnapshot"> Metrics Snapshot
+## <span id="metricsSnapshot"> 指标快照 { #metrics-snapshot }
 
-`ExecutorMetricsSource` defines `metricsSnapshot` internal registry of values of [every metric](ExecutorMetricType.md#metricGetters).
+`ExecutorMetricsSource` 定义了内部注册表 `metricsSnapshot`，用于保存[每个指标](ExecutorMetricType.md#metricGetters)的值。
 
-The values are updated in [updateMetricsSnapshot](#updateMetricsSnapshot) and read using `ExecutorMetricGauge`s.
+这些值在 [updateMetricsSnapshot](#updateMetricsSnapshot) 中更新，通过 `ExecutorMetricGauge` 读取。
 
-### <span id="updateMetricsSnapshot"> updateMetricsSnapshot
+### <span id="updateMetricsSnapshot"> updateMetricsSnapshot { #updatemetricssnapshot }
 
 ```scala
 updateMetricsSnapshot(
   metricsUpdates: Array[Long]): Unit
 ```
 
-`updateMetricsSnapshot` updates the [metricsSnapshot](#metricsSnapshot) registry with the given `metricsUpdates`.
+`updateMetricsSnapshot` 用给定的 `metricsUpdates` 更新注册表 [metricsSnapshot](#metricsSnapshot)。
 
-`updateMetricsSnapshot` is used when:
+以下情况会使用 `updateMetricsSnapshot`：
 
-* `SparkContext` is requested to [reportHeartBeat](../SparkContext.md#reportHeartBeat)
-* `ExecutorMetricsPoller` is requested to [poll](../executor/ExecutorMetricsPoller.md#poll)
+* 调用 `SparkContext` 的 [reportHeartBeat](../SparkContext.md#reportHeartBeat) 时
+* 调用 `ExecutorMetricsPoller` 的 [poll](../executor/ExecutorMetricsPoller.md#poll) 时

@@ -3,36 +3,36 @@ tags:
   - DeveloperApi
 ---
 
-# ExecutorMetrics
+# ExecutorMetrics { #executormetrics }
 
-`ExecutorMetrics` is a collection of executor metrics.
+`ExecutorMetrics` 是 executor 指标的集合。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`ExecutorMetrics` takes the following to be created:
+创建 `ExecutorMetrics` 需要以下参数：
 
-* <span id="metrics"> Metrics
+* <span id="metrics"> 指标
 
-`ExecutorMetrics` is created when:
+以下情况会创建 `ExecutorMetrics`：
 
-* `SparkContext` is requested to [reportHeartBeat](../SparkContext.md#reportHeartBeat)
-* `DAGScheduler` is requested to [post a SparkListenerTaskEnd event](../scheduler/DAGScheduler.md#postTaskEnd)
-* `ExecutorMetricsPoller` is requested to [getExecutorUpdates](ExecutorMetricsPoller.md#getExecutorUpdates)
-* `ExecutorMetricsJsonDeserializer` is requested to `deserialize`
-* `JsonProtocol` is requested to [executorMetricsFromJson](../history-server/JsonProtocol.md#executorMetricsFromJson)
+* 调用 `SparkContext` 的 [reportHeartBeat](../SparkContext.md#reportHeartBeat) 时
+* 请求 `DAGScheduler` [发布 SparkListenerTaskEnd 事件](../scheduler/DAGScheduler.md#postTaskEnd)时
+* 调用 `ExecutorMetricsPoller` 的 [getExecutorUpdates](ExecutorMetricsPoller.md#getExecutorUpdates) 时
+* 调用 `ExecutorMetricsJsonDeserializer` 的 `deserialize` 时
+* 调用 `JsonProtocol` 的 [executorMetricsFromJson](../history-server/JsonProtocol.md#executorMetricsFromJson) 时
 
-## <span id="getCurrentMetrics"> Current Metric Values
+## <span id="getCurrentMetrics"> 当前指标值 { #current-metric-values }
 
 ```scala
 getCurrentMetrics(
   memoryManager: MemoryManager): Array[Long]
 ```
 
-`getCurrentMetrics` gives [metric values](ExecutorMetricType.md#getMetricValues) for every [metric getter](ExecutorMetricType.md#metricGetters).
+`getCurrentMetrics` 返回各个[指标获取器](ExecutorMetricType.md#metricGetters)获取的[指标值](ExecutorMetricType.md#getMetricValues)。
 
-Given that one metric getter (type) can report multiple metrics, the length of the result collection is the [number of metrics](ExecutorMetricType.md#numMetrics) (and at least the number of metric getters). The order matters and is exactly as [metricGetters](ExecutorMetricType.md#metricGetters).
+由于一个指标获取器（类型）可以报告多个指标，结果集合的长度等于[指标数](ExecutorMetricType.md#numMetrics)（至少等于指标获取器的个数）。指标值的排列顺序很重要，它与 [metricGetters](ExecutorMetricType.md#metricGetters) 中获取器的排列顺序完全一致。
 
-`getCurrentMetrics` is used when:
+以下情况会使用 `getCurrentMetrics`：
 
-* `SparkContext` is requested to [reportHeartBeat](../SparkContext.md#reportHeartBeat)
-* `ExecutorMetricsPoller` is requested to [poll](ExecutorMetricsPoller.md#poll)
+* 调用 `SparkContext` 的 [reportHeartBeat](../SparkContext.md#reportHeartBeat) 时
+* 调用 `ExecutorMetricsPoller` 的 [poll](ExecutorMetricsPoller.md#poll) 时

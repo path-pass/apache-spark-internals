@@ -1,14 +1,14 @@
-# ExecutorBackend
+# ExecutorBackend { #executorbackend }
 
-`ExecutorBackend` is an [abstraction](#contract) of [executor backends](#implementations) (that [TaskRunner](TaskRunner.md)s use to [report task status updates](#statusUpdate) to a scheduler).
+`ExecutorBackend` 是 [executor 后端](#implementations)的[抽象](#contract)（[TaskRunner](TaskRunner.md) 通过它向调度器[报告任务状态更新](#statusUpdate)）。
 
-![ExecutorBackend receives notifications from TaskRunners](../images/executor/ExecutorBackend.png)
+![ExecutorBackend 接收来自 TaskRunner 的通知](../images/executor/ExecutorBackend.png)
 
-`ExecutorBackend` acts as a bridge between executors and the driver.
+`ExecutorBackend` 充当 executor 与 driver 之间的桥梁。
 
-## Contract
+## 契约 { #contract }
 
-### Reporting Task Status { #statusUpdate }
+### 报告任务状态 { #statusUpdate }
 
 ```scala
 statusUpdate(
@@ -17,17 +17,17 @@ statusUpdate(
   data: ByteBuffer): Unit
 ```
 
-Reports task status of the given task to a scheduler
+向调度器报告指定任务的状态
 
-See:
+参见：
 
 * [CoarseGrainedExecutorBackend](CoarseGrainedExecutorBackend.md#statusUpdate)
 
-Used when:
+以下情况会使用：
 
-* `TaskRunner` is requested to [run a task](TaskRunner.md#run)
+* 请求 `TaskRunner` [运行任务](TaskRunner.md#run)时
 
-## Implementations
+## 实现 { #implementations }
 
 * [CoarseGrainedExecutorBackend](CoarseGrainedExecutorBackend.md)
 * [LocalSchedulerBackend](../local/LocalSchedulerBackend.md)
