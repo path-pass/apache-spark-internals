@@ -1,29 +1,22 @@
-= 状态 REST API：使用 REST API 监控 Spark 应用程序
+# 状态 REST API：使用 REST API 监控 Spark 应用程序
 
-*状态 REST API* 是 spark-api-UIRoot.md[应用程序 UI 信息的根容器]中 URI 路径 `/api/v1` 下的一组 REST 端点：
+*状态 REST API* 是[应用程序 UI 信息的根容器](UIRoot.md)中 URI 路径 `/api/v1` 下的一组 REST 端点：
 
-* [[SparkUI]] spark-webui-SparkUI.md[SparkUI]：为处于活动状态的 Spark 应用程序（即仍在运行的 Spark 应用程序）提供应用程序 UI
+* <span id="SparkUI"></span> [SparkUI](../webui/SparkUI.md)：为处于活动状态的 Spark 应用程序（即仍在运行的 Spark 应用程序）提供应用程序 UI
 
-* [[HistoryServer]] spark-history-server:HistoryServer.md[HistoryServer]：为处于活动状态或已完成的 Spark 应用程序（即仍在运行或已经结束的 Spark 应用程序）提供应用程序 UI
+* <span id="HistoryServer"></span> [HistoryServer](../history-server/HistoryServer.md)：为处于活动状态或已完成的 Spark 应用程序（即仍在运行或已经结束的 Spark 应用程序）提供应用程序 UI
 
-状态 REST API 使用主资源类 spark-api-ApiRootResource.md[ApiRootResource]，由它注册 URI <<paths, 路径 `/api/v1` 及其子路径>>。
+状态 REST API 使用主资源类 [ApiRootResource](ApiRootResource.md)，由它注册 URI [路径 `/api/v1` 及其子路径](#paths)。
 
-[[paths]]
-.URI 路径
-[cols="1,2",options="header",width="100%"]
-|===
-| 路径
-| 说明
+<span id="paths"></span>
 
-| [[applications]] `applications`
-| [[ApplicationListResource]] 委托给资源类 spark-api-ApplicationListResource.md[ApplicationListResource]
+**URI 路径**
 
-| [[applications_appId]] `applications/\{appId}`
-| [[OneApplicationResource]] 委托给资源类 spark-api-OneApplicationResource.md[OneApplicationResource]
-
-| [[version]] `version`
-| 用当前 Spark 版本创建一个 `VersionInfo`
-|===
+| 路径 | 说明 |
+|---|---|
+| <span id="applications"></span> `applications` | <span id="ApplicationListResource"></span> 委托给资源类 [ApplicationListResource](ApplicationListResource.md) |
+| <span id="applications_appId"></span> `applications/{appId}` | <span id="OneApplicationResource"></span> 委托给资源类 [OneApplicationResource](OneApplicationResource.md) |
+| <span id="version"></span> `version` | 用当前 Spark 版本创建一个 `VersionInfo` |
 
 状态 REST API 使用以下组件：
 

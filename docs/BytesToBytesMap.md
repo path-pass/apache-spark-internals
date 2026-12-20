@@ -131,7 +131,7 @@ BytesToBytesMap registers a new UnsafeSorterSpillWriter when requested to [spill
 
 BytesToBytesMap uses the UnsafeSorterSpillWriters when:
 
-* [Freeing Up Allocated Memory](memory/MemoryAllocator.md#free)
+* Freeing Up Allocated Memory
 
 * FIXME
 

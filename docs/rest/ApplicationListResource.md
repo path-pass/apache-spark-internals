@@ -1,19 +1,14 @@
-== [[ApplicationListResource]] ApplicationListResource：URI applications 的处理器
+# ApplicationListResource：URI applications 的处理器 { #ApplicationListResource }
 
-`ApplicationListResource` 是一种 spark-api-ApiRequestContext.md[ApiRequestContext]，spark-api-ApiRootResource.md#applications[ApiRootResource] 用它处理 URI 路径 <<root, applications>>。
+`ApplicationListResource` 是一种 [ApiRequestContext](ApiRequestContext.md)，[ApiRootResource](ApiRootResource.md#applications) 用它处理 URI 路径 [applications](#root)。
 
-[[paths]]
-.ApplicationListResource 的路径
-[cols="1,1,2",options="header",width="100%"]
-|===
-| 路径
-| HTTP 方法
-| 说明
+<span id="paths"></span>
 
-| [[root]] `/`
-| GET
-| <<appList, appList>>
-|===
+**ApplicationListResource 的路径**
+
+| 路径 | HTTP 方法 | 说明 |
+|---|---|---|
+| <span id="root"></span> `/` | GET | [appList](#appList) |
 
 ```
 // start spark-shell
@@ -49,10 +44,9 @@ Vary: Accept-Encoding, User-Agent
 ]
 ```
 
-=== [[isAttemptInRange]] 内部方法 `isAttemptInRange`
+## 内部方法 `isAttemptInRange` { #isAttemptInRange }
 
-[source, scala]
-----
+```scala
 isAttemptInRange(
   attempt: ApplicationAttemptInfo,
   minStartDate: SimpleDateParam,
@@ -60,16 +54,17 @@ isAttemptInRange(
   minEndDate: SimpleDateParam,
   maxEndDate: SimpleDateParam,
   anyRunning: Boolean): Boolean
-----
+```
 
 `isAttemptInRange`……FIXME
 
-NOTE: 仅在请求 `ApplicationListResource` 处理 HTTP 请求 <<appList, GET />> 时使用 `isAttemptInRange`。
+!!! note
 
-=== [[appList]] `appList` 方法
+    仅在请求 `ApplicationListResource` 处理 HTTP 请求 [GET /](#appList) 时使用 `isAttemptInRange`。
 
-[source, scala]
-----
+## `appList` 方法 { #appList }
+
+```scala
 appList(
   @QueryParam("status") status: JList[ApplicationStatus],
   @DefaultValue("2010-01-01") @QueryParam("minDate") minDate: SimpleDateParam,
@@ -78,8 +73,10 @@ appList(
   @DefaultValue("3000-01-01") @QueryParam("maxEndDate") maxEndDate: SimpleDateParam,
   @QueryParam("limit") limit: Integer)
 : Iterator[ApplicationInfo]
-----
+```
 
 `appList`……FIXME
 
-NOTE: 以下情况会使用 `appList`：……FIXME
+!!! note
+
+    以下情况会使用 `appList`：……FIXME

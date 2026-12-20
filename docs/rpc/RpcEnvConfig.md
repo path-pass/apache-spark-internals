@@ -1,23 +1,22 @@
-= RpcEnvConfig
-:page-toclevels: -1
+# RpcEnvConfig
 
-[[creating-instance]]
-*RpcEnvConfig* 是 rpc:RpcEnv.md[] 的配置，包含：
+<span id="creating-instance"></span>
+*RpcEnvConfig* 是 [RpcEnv](RpcEnv.md) 的配置，包含：
 
-* [[conf]] SparkConf.md[]
-* [[name]] 系统名称
-* [[bindAddress]] 绑定地址
-* [[advertiseAddress]] 对外通告地址
-* [[port]] 端口
-* [[securityManager]] SecurityManager
-* [[numUsableCores]] CPU 核数
-* <<clientMode, clientMode 标志>>
+* <span id="conf"></span> [SparkConf](../SparkConf.md)
+* <span id="name"></span> 系统名称
+* <span id="bindAddress"></span> 绑定地址
+* <span id="advertiseAddress"></span> 对外通告地址
+* <span id="port"></span> 端口
+* <span id="securityManager"></span> SecurityManager
+* <span id="numUsableCores"></span> CPU 核数
+* [clientMode 标志](#clientMode)
 
-使用 RpcEnv 工具 rpc:RpcEnv.md#create[创建 RpcEnv]（通过 rpc:RpcEnvFactory.md[]）时，会创建 RpcEnvConfig。
+使用 RpcEnv 工具[创建 RpcEnv](RpcEnv.md#create)（通过 [RpcEnvFactory](RpcEnvFactory.md)）时，会创建 RpcEnvConfig。
 
-== [[clientMode]] 客户端模式
+## 客户端模式 { #clientMode }
 
-在 core:SparkEnv.md#createDriverEnv[初始化 driver] 或 core:SparkEnv.md#createExecutorEnv[executor] 的过程中使用 `RpcEnv.create` 初始化 RPC 环境时，driver 的 `clientMode` 为 `false`，executor 的为 `true`。
+在[初始化 driver](../SparkEnv.md#createDriverEnv) 或 [executor](../SparkEnv.md#createExecutorEnv) 的过程中使用 `RpcEnv.create` 初始化 RPC 环境时，driver 的 `clientMode` 为 `false`，executor 的为 `true`。
 
 以下内容几乎逐字摘自 [SPARK-10997 Netty-based RPC env should support a "client-only" mode](https://issues.apache.org/jira/browse/SPARK-10997) 及其 [提交](https://github.com/apache/spark/commit/71d1c907dec446db566b19f912159fd8f46deb7d)：
 
@@ -35,4 +34,4 @@ The AM connects to the driver in "client mode", and that connection is used for 
 
 因此，在“一般”情况下（即非 YARN 场景），executor 启用 `clientMode` 标志，driver 则禁用。
 
-不过，在 Spark on YARN 的 `client` 部署模式下，spark-yarn-applicationmaster.md#runExecutorLauncher-sparkYarnAM[ApplicationMaster] 创建 RPC 环境 `sparkYarnAM` 时，会显式启用 `clientMode` 标志。
+不过，在 Spark on YARN 的 `client` 部署模式下，ApplicationMaster 创建 RPC 环境 `sparkYarnAM` 时，会显式启用 `clientMode` 标志。

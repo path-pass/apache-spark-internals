@@ -272,7 +272,7 @@ initialize(): Unit
 
     `initialize` 是 [WebUI 契约](WebUI.md#initialize)的一部分，用于初始化 Web 组件。
 
-`initialize` 创建并[挂载](WebUI.md#attachTab)以下标签页，创建时传入对 SparkUI 及其 [AppStatusStore](#store_1) 的引用：
+`initialize` 创建并挂载以下标签页，创建时传入对 SparkUI 及其 [AppStatusStore](#store_1) 的引用：
 
 1. [StagesTab](StagesTab.md)
 1. [StorageTab](StorageTab.md)

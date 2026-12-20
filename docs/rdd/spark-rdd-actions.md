@@ -10,7 +10,7 @@ action: RDD => a value
 
     行动操作是同步的。可以使用 [AsyncRDDActions](#AsyncRDDActions)，在调用行动操作时释放调用线程。
 
-行动操作会触发 [RDD 转换操作](index.md#transformations)的执行以返回值。简单地说，行动操作会对 [RDD 血缘图](lineage.md)求值。
+行动操作会触发 RDD 转换操作的执行以返回值。简单地说，行动操作会对 [RDD 血缘图](lineage.md)求值。
 
 可以把行动操作看作阀门：在行动操作触发之前，待处理的数据甚至还没有进入管道（即转换操作）。只有行动操作才能用实际数据将整个处理管道物化。
 

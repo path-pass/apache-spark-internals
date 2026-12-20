@@ -525,7 +525,7 @@ extends CoarseGrainedClusterMessage
 
 !!! note
 
-    `Shutdown` message is sent exclusively when [CoarseGrainedExecutorBackend receives `StopExecutor`](../local/LocalEndpoint.md#StopExecutor).
+    `Shutdown` message is sent exclusively when CoarseGrainedExecutorBackend receives `StopExecutor`.
 
 ## Terminating CoarseGrainedExecutorBackend (and Notifying Driver with RemoveExecutor) -- `exitExecutor` Method { #exitExecutor }
 
@@ -611,7 +611,7 @@ Initialized when [CoarseGrainedExecutorBackend is created](#creating-instance).
 
 ### stopping Flag { #stopping }
 
-Enabled when CoarseGrainedExecutorBackend gets notified to [stop itself](../local/LocalEndpoint.md#StopExecutor) or shut down the managed executor.
+Enabled when CoarseGrainedExecutorBackend gets notified to stop itself or shut down the managed executor.
 
 Default: `false`
 

@@ -1,6 +1,6 @@
-== [[AbstractApplicationResource]] AbstractApplicationResource
+# AbstractApplicationResource { #AbstractApplicationResource }
 
-`AbstractApplicationResource` 是一种 spark-api-BaseAppResource.md[BaseAppResource]，带有一组各<<implementations, 实现>>通用的 <<paths, URI 路径>>。
+`AbstractApplicationResource` 是一种 [BaseAppResource](BaseAppResource.md)，带有一组各[实现](#implementations)通用的 [URI 路径](#paths)。
 
 ```
 // start spark-shell
@@ -51,138 +51,111 @@ $ http http://localhost:4040/api/v1/applications/local-1528211089216/storage/rdd
 // output omitted for brevity
 ```
 
-[[implementations]]
-.AbstractApplicationResources
-[cols="1,2",options="header",width="100%"]
-|===
-| AbstractApplicationResource
-| 说明
+<span id="implementations"></span>
 
-| spark-api-OneApplicationResource.md[OneApplicationResource]
-| [[OneApplicationResource]] 处理 `applications/appId` 请求
+**AbstractApplicationResources**
 
-| spark-api-OneApplicationAttemptResource.md[OneApplicationAttemptResource]
-| [[OneApplicationAttemptResource]]
-|===
+| AbstractApplicationResource | 说明 |
+|---|---|
+| [OneApplicationResource](OneApplicationResource.md) | <span id="OneApplicationResource"></span> 处理 `applications/appId` 请求 |
+| [OneApplicationAttemptResource](OneApplicationAttemptResource.md) | <span id="OneApplicationAttemptResource"></span> |
 
-[[paths]]
-.AbstractApplicationResource 的路径
-[cols="1,1,2",options="header",width="100%"]
-|===
-| 路径
-| HTTP 方法
-| 说明
+<span id="paths"></span>
 
-| `allexecutors`
-| GET
-| <<allExecutorList, allExecutorList>>
+**AbstractApplicationResource 的路径**
 
-| `environment`
-| GET
-| <<environmentInfo, environmentInfo>>
+| 路径 | HTTP 方法 | 说明 |
+|---|---|---|
+| `allexecutors` | GET | [allExecutorList](#allExecutorList) |
+| `environment` | GET | [environmentInfo](#environmentInfo) |
+| `executors` | GET | [executorList](#executorList) |
+| `jobs` | GET | [jobsList](#jobsList) |
+| `jobs/{jobId: \\d+}` | GET | [oneJob](#oneJob) |
+| `logs` | GET | getEventLogs |
+| `stages` |  | stages |
+| `storage/rdd/{rddId: \\d+}` | GET | [rddData](#rddData) |
+| <span id="storage_rdd"></span> `storage/rdd` | GET | [rddList](#rddList) |
 
-| `executors`
-| GET
-| <<executorList, executorList>>
+## `rddList` 方法 { #rddList }
 
-| `jobs`
-| GET
-| <<jobsList, jobsList>>
-
-| `jobs/{jobId: \\d+}`
-| GET
-| <<oneJob, oneJob>>
-
-| `logs`
-| GET
-| <<getEventLogs, getEventLogs>>
-
-| `stages`
-|
-| <<stages, stages>>
-
-| `storage/rdd/{rddId: \\d+}`
-| GET
-| <<rddData, rddData>>
-
-| [[storage_rdd]] `storage/rdd`
-| GET
-| <<rddList, rddList>>
-|===
-
-=== [[rddList]] `rddList` 方法
-
-[source, scala]
-----
+```scala
 rddList(): Seq[RDDStorageInfo]
-----
+```
 
 `rddList`……FIXME
 
-NOTE: 以下情况会使用 `rddList`：……FIXME
+!!! note
 
-=== [[environmentInfo]] `environmentInfo` 方法
+    以下情况会使用 `rddList`：……FIXME
 
-[source, scala]
-----
+## `environmentInfo` 方法 { #environmentInfo }
+
+```scala
 environmentInfo(): ApplicationEnvironmentInfo
-----
+```
 
 `environmentInfo`……FIXME
 
-NOTE: 以下情况会使用 `environmentInfo`：……FIXME
+!!! note
 
-=== [[rddData]] `rddData` 方法
+    以下情况会使用 `environmentInfo`：……FIXME
 
-[source, scala]
-----
+## `rddData` 方法 { #rddData }
+
+```scala
 rddData(@PathParam("rddId") rddId: Int): RDDStorageInfo
-----
+```
 
 `rddData`……FIXME
 
-NOTE: 以下情况会使用 `rddData`：……FIXME
+!!! note
 
-=== [[allExecutorList]] `allExecutorList` 方法
+    以下情况会使用 `rddData`：……FIXME
 
-[source, scala]
-----
+## `allExecutorList` 方法 { #allExecutorList }
+
+```scala
 allExecutorList(): Seq[ExecutorSummary]
-----
+```
 
 `allExecutorList`……FIXME
 
-NOTE: 以下情况会使用 `allExecutorList`：……FIXME
+!!! note
 
-=== [[executorList]] `executorList` 方法
+    以下情况会使用 `allExecutorList`：……FIXME
 
-[source, scala]
-----
+## `executorList` 方法 { #executorList }
+
+```scala
 executorList(): Seq[ExecutorSummary]
-----
+```
 
 `executorList`……FIXME
 
-NOTE: 以下情况会使用 `executorList`：……FIXME
+!!! note
 
-=== [[oneJob]] `oneJob` 方法
+    以下情况会使用 `executorList`：……FIXME
 
-[source, scala]
-----
+## `oneJob` 方法 { #oneJob }
+
+```scala
 oneJob(@PathParam("jobId") jobId: Int): JobData
-----
+```
 
 `oneJob`……FIXME
 
-NOTE: 以下情况会使用 `oneJob`：……FIXME
+!!! note
 
-=== [[jobsList]] `jobsList` 方法
+    以下情况会使用 `oneJob`：……FIXME
 
-[source, scala]
-----
+## `jobsList` 方法 { #jobsList }
+
+```scala
 jobsList(@QueryParam("status") statuses: JList[JobExecutionStatus]): Seq[JobData]
-----
+```
 
 `jobsList`……FIXME
 
-NOTE: 以下情况会使用 `jobsList`：……FIXME
+!!! note
+
+    以下情况会使用 `jobsList`：……FIXME

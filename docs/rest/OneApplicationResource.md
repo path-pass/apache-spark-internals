@@ -1,19 +1,14 @@
-== [[OneApplicationResource]] OneApplicationResource：URI applications/appId 的处理器
+# OneApplicationResource：URI applications/appId 的处理器 { #OneApplicationResource }
 
-`OneApplicationResource` 是一种 spark-api-AbstractApplicationResource.md[AbstractApplicationResource]（因此间接地也是一种 spark-api-ApiRequestContext.md[ApiRequestContext]），spark-api-ApiRootResource.md#applications_appId[ApiRootResource] 用它处理 URI 路径 <<root, applications/appId>>。
+`OneApplicationResource` 是一种 [AbstractApplicationResource](AbstractApplicationResource.md)（因此间接地也是一种 [ApiRequestContext](ApiRequestContext.md)），[ApiRootResource](ApiRootResource.md#applications_appId) 用它处理 URI 路径 [applications/appId](#root)。
 
-[[paths]]
-.OneApplicationResource 的路径
-[cols="1,1,2",options="header",width="100%"]
-|===
-| 路径
-| HTTP 方法
-| 说明
+<span id="paths"></span>
 
-| [[root]] `/`
-| GET
-| <<getApp, getApp>>
-|===
+**OneApplicationResource 的路径**
+
+| 路径 | HTTP 方法 | 说明 |
+|---|---|---|
+| <span id="root"></span> `/` | GET | [getApp](#getApp) |
 
 ```
 // start spark-shell
@@ -77,14 +72,13 @@ Vary: Accept-Encoding, User-Agent
 }
 ```
 
-=== [[getApp]] `getApp` 方法
+## `getApp` 方法 { #getApp }
 
-[source, scala]
-----
+```scala
 getApp(): ApplicationInfo
-----
+```
 
-`getApp` 根据 spark-api-BaseAppResource.md#appId[appId]，从 spark-api-ApiRequestContext.md#uiRoot[UIRoot] 获取 spark-api-UIRoot.md#getApplicationInfo[应用程序信息]。
+`getApp` 根据 [appId](BaseAppResource.md#appId)，从 [UIRoot](ApiRequestContext.md#uiRoot) 获取[应用程序信息](UIRoot.md#getApplicationInfo)。
 
 最后，如果找到了 `ApplicationInfo`，`getApp` 就返回它，否则报告 `NotFoundException`：
 

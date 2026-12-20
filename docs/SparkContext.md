@@ -560,35 +560,35 @@ SparkContext offers the following functions:
     * unique identifier of execution attempt
     * deploy mode
     * default level of parallelism that specifies the number of [partitions](rdd/spark-rdd-partitions.md) in RDDs when they are created without specifying the number explicitly by a user.
-    * [Spark user](SparkContext-creating-instance-internals.md#sparkUser)
+    * Spark user
     * the time (in milliseconds) when SparkContext was created
     * URL of web UI
     * Spark version
     * Storage status
 
 * Setting Configuration
-    * [master URL](local/index.md#master-url)
+    * master URL
     * [Local Properties](#localProperties)
     * [Setting Local Properties to Group Spark Jobs](#setJobGroup)
-    * [Default Logging Level](spark-logging.md#setting-default-log-level)
+    * Default Logging Level
 
 * Creating Distributed Entities
-    * [RDDs](rdd/index.md#creating-rdds)
+    * RDDs
     * Accumulators
-    * [Broadcast variables](broadcast-variables/Broadcast.md#broadcast)
+    * Broadcast variables
 
-* Accessing services, e.g. [AppStatusStore](#statusStore), [TaskScheduler](scheduler/DAGScheduler.md#taskScheduler), [LiveListenerBus](scheduler/LiveListenerBus.md), [BlockManager](storage/BlockManager.md), [SchedulerBackends](scheduler/SchedulerBackend.md), [ShuffleManager](shuffle/ShuffleManager.md) and the [optional ContextCleaner](dynamic-allocation/ExecutorAllocationManager.md#cleaner).
+* Accessing services, e.g. [AppStatusStore](#statusStore), TaskScheduler, [LiveListenerBus](scheduler/LiveListenerBus.md), [BlockManager](storage/BlockManager.md), [SchedulerBackends](scheduler/SchedulerBackend.md), [ShuffleManager](shuffle/ShuffleManager.md) and the optional ContextCleaner.
 
 * [Running jobs synchronously](#runJob)
-* [Submitting jobs asynchronously](scheduler/DAGScheduler.md#submitJob)
-* [Cancelling a job](scheduler/DAGScheduler.md#cancelJob)
-* [Cancelling a stage](scheduler/DAGScheduler.md#cancelStage)
+* Submitting jobs asynchronously
+* Cancelling a job
+* Cancelling a stage
 * Assigning custom Scheduler Backend, TaskScheduler and DAGScheduler
 * [Closure cleaning](#closure-cleaning)
 * Accessing persistent RDDs
 * Unpersisting RDDs, i.e. marking RDDs as non-persistent
 * Registering SparkListener
-* [Programmable Dynamic Allocation](stage-level-scheduling/index.md#dynamic-allocation)
+* Programmable Dynamic Allocation
 
 !!! tip
 
@@ -683,7 +683,7 @@ cancelStage(stageId: Int, reason: String): Unit
 SparkContext offers the following methods as the developer API for [Dynamic Allocation of Executors](dynamic-allocation/index.md):
 
 * requestExecutors
-* [killExecutors](dynamic-allocation/ExecutorAllocationClient.md#killExecutors)
+* killExecutors
 * requestTotalExecutors
 * (private!) getExecutorIds
 
@@ -828,7 +828,7 @@ applicationAttemptId: Option[String]
 
     * [ShuffleMapTask](scheduler/ShuffleMapTask.md#creating-instance) and [ResultTask](scheduler/ResultTask.md#creating-instance) are created
 
-    * SparkContext [announces that a Spark application has started](SparkContext-creating-instance-internals.md#postApplicationStart)
+    * SparkContext announces that a Spark application has started
 
 ## Storage Status (of All BlockManagers) -- `getExecutorStorageStatus` Method { #getExecutorStorageStatus }
 
@@ -894,7 +894,7 @@ getAllPools: Seq[Schedulable]
 defaultParallelism: Int
 ```
 
-`defaultParallelism` requests [TaskScheduler](scheduler/DAGScheduler.md#taskScheduler) for the [default level of parallelism](scheduler/TaskScheduler.md#defaultParallelism).
+`defaultParallelism` requests TaskScheduler for the [default level of parallelism](scheduler/TaskScheduler.md#defaultParallelism).
 
 !!! note
 
@@ -902,7 +902,7 @@ defaultParallelism: Int
 
 !!! note
 
-    `defaultParallelism` is used in [SparkContext.parallelize](rdd/index.md#parallelize), `SparkContext.range` and [SparkContext.makeRDD](rdd/index.md#makeRDD) (as well as Spark Streaming's `DStream.countByValue` and `DStream.countByValueAndWindow` et al.).
+    `defaultParallelism` is used in SparkContext.parallelize, `SparkContext.range` and SparkContext.makeRDD (as well as Spark Streaming's `DStream.countByValue` and `DStream.countByValueAndWindow` et al.).
 
     `defaultParallelism` is also used to instantiate [HashPartitioner](rdd/HashPartitioner.md) and for the minimum number of partitions in [HadoopRDDs](rdd/HadoopRDD.md).
 
@@ -961,7 +961,7 @@ It is used in:
 
 ## SparkContext and RDDs { #sparkcontext-and-rdd }
 
-You use a Spark context to create RDDs (see [Creating RDD](rdd/index.md#creating-rdds)).
+You use a Spark context to create RDDs (see Creating RDD).
 
 When an RDD is created, it belongs to and is completely owned by the Spark context it originated from. RDDs can't by design be shared between SparkContexts.
 
@@ -1204,7 +1204,7 @@ setLogLevel(logLevel: String)
 
 `setLogLevel` allows you to set the root logging level in a Spark application, e.g. [Spark shell](tools/spark-shell.md).
 
-Internally, `setLogLevel` calls [org.apache.log4j.Level.toLevel(logLevel)](http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/Level.html#toLevel(java.lang.String)) that it then uses to set using [org.apache.log4j.LogManager.getRootLogger().setLevel(level)](http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/LogManager.html#getRootLogger()).
+Internally, `setLogLevel` calls [org.apache.log4j.LogManager.getRootLogger().setLevel(level)](http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/Level.html#toLevel(java.lang.String)`[org.apache.log4j.Level.toLevel(logLevel)] that it then uses to set using `http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/LogManager.html#getRootLogger()).
 
 !!! tip
 
@@ -1379,7 +1379,7 @@ See [Executor Memory](executor/Executor.md).
 </td>
 <td markdown="block">
 
-The user who is running SparkContext. Available later as [sparkUser](SparkContext-creating-instance-internals.md#sparkUser).
+The user who is running SparkContext. Available later as sparkUser.
 
 </td>
 </tr>

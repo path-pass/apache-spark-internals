@@ -387,6 +387,9 @@ class Converter:
                 out.append(indent + marker + " " + self.inline(lm.group(2)))
                 i += 1
                 continue
+            if re.match(r"^:[A-Za-z0-9_-]+:", l):  # AsciiDoc 文档属性(如 :page-toclevels:),无对应效果,删除
+                i += 1
+                continue
             if l.rstrip() == "+" or re.match(r"^// ", l) or re.match(r"^\S.*[^:]::( |$)", l):
                 self.warn.append(f"manual: {l.strip()[:60]}")
             if re.match(r"^\s*<span id=\"[^\"]+\"></span>\s*$", self.inline(l)) and i + 1 < n \
@@ -444,6 +447,7 @@ def selfcheck():
     assert cv("=== \"Scala\"\n\n    x") == "=== \"Scala\"\n\n    x"
     assert cv("* a\n** b") == "* a\n    * b"
     assert cv("# T\n\n=== [[a]] A\n") == "# T\n\n## A { #a }\n"
+    assert cv("= T\n:page-toclevels: -1\n\n正文") == "# T\n\n正文"
     assert cv("一个 webui:SparkUI.md[++RDD[T]++]") == "一个 [`RDD[T]`](SparkUI.md)"
     assert cv("可以<<FIXME, FIXME>>，见<<b, `b`>>时") == "可以 [FIXME](#FIXME)，见 [`b`](#b) 时"
     assert cv('[cols="1,2",options="header"]\n|===\n| A | B\n| x\na| y\n|===\n') == "| A | B |\n|---|---|\n| x | y |\n"

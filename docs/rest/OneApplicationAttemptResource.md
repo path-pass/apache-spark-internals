@@ -1,21 +1,16 @@
-== [[OneApplicationAttemptResource]] OneApplicationAttemptResource
+# OneApplicationAttemptResource { #OneApplicationAttemptResource }
 
-`OneApplicationAttemptResource` 是一种 spark-api-AbstractApplicationResource.md[AbstractApplicationResource]（因此间接地也是一种 spark-api-ApiRequestContext.md[ApiRequestContext]）。
+`OneApplicationAttemptResource` 是一种 [AbstractApplicationResource](AbstractApplicationResource.md)（因此间接地也是一种 [ApiRequestContext](ApiRequestContext.md)）。
 
-调用 `AbstractApplicationResource` 的 spark-api-AbstractApplicationResource.md#applicationAttempt[applicationAttempt] 时，会使用 `OneApplicationAttemptResource`。
+调用 `AbstractApplicationResource` 的 [applicationAttempt](AbstractApplicationResource.md) 时，会使用 `OneApplicationAttemptResource`。
 
-[[paths]]
-.OneApplicationAttemptResource 的路径
-[cols="1,1,2",options="header",width="100%"]
-|===
-| 路径
-| HTTP 方法
-| 说明
+<span id="paths"></span>
 
-| [[root]] `/`
-| GET
-| <<getAttempt, getAttempt>>
-|===
+**OneApplicationAttemptResource 的路径**
+
+| 路径 | HTTP 方法 | 说明 |
+|---|---|---|
+| <span id="root"></span> `/` | GET | [getAttempt](#getAttempt) |
 
 ```
 // start spark-shell
@@ -23,16 +18,17 @@
 // CAUTION: FIXME Demo of OneApplicationAttemptResource in Action
 ```
 
-=== [[getAttempt]] `getAttempt` 方法
+## `getAttempt` 方法 { #getAttempt }
 
-[source, scala]
-----
+```scala
 getAttempt(): ApplicationAttemptInfo
-----
+```
 
-`getAttempt` 根据 spark-api-BaseAppResource.md#appId[appId]，从 spark-api-ApiRequestContext.md#uiRoot[UIRoot] 获取 spark-api-UIRoot.md#getApplicationInfo[应用程序信息]，并在可用的尝试中查找 spark-api-BaseAppResource.md#attemptId[attemptId]。
+`getAttempt` 根据 [appId](BaseAppResource.md#appId)，从 [UIRoot](ApiRequestContext.md#uiRoot) 获取[应用程序信息](UIRoot.md#getApplicationInfo)，并在可用的尝试中查找 [attemptId](BaseAppResource.md#attemptId)。
 
-NOTE: spark-api-BaseAppResource.md#appId[appId] 和 spark-api-BaseAppResource.md#attemptId[attemptId] 是路径参数。
+!!! note
+
+    [appId](BaseAppResource.md#appId) 和 [attemptId](BaseAppResource.md#attemptId) 是路径参数。
 
 最后，如果找到了 `ApplicationAttemptInfo`，`getAttempt` 就返回它，否则报告 `NotFoundException`：
 
