@@ -1,20 +1,20 @@
-== Working with Datasets from JDBC Data Sources (and PostgreSQL)
+== 使用从 JDBC 数据源读取的 Dataset（以 PostgreSQL 为例）
 
-Start `spark-shell` with the JDBC driver for the database you want to use. In our case, it is PostgreSQL JDBC Driver.
+带上所用数据库的 JDBC 驱动启动 `spark-shell`。本例中是 PostgreSQL JDBC 驱动。
 
-NOTE: Download the jar for PostgreSQL JDBC Driver 42.1.1 directly from the http://central.maven.org/maven2/org/postgresql/postgresql/42.1.1/postgresql-42.1.1.jar[Maven repository].
+NOTE: 直接从 [Maven 仓库](http://central.maven.org/maven2/org/postgresql/postgresql/42.1.1/postgresql-42.1.1.jar) 下载 PostgreSQL JDBC 驱动 42.1.1 的 jar。
 
 [TIP]
 ====
-Execute the command to have the jar downloaded into `~/.ivy2/jars` directory by `spark-shell` itself:
+执行以下命令，让 `spark-shell` 自己把 jar 下载到目录 `~/.ivy2/jars`：
 
 ```
 ./bin/spark-shell --packages org.postgresql:postgresql:42.1.1
 ```
 
-The entire path to the driver file is then like `/Users/jacek/.ivy2/jars/org.postgresql_postgresql-42.1.1.jar`.
+驱动文件的完整路径类似于 `/Users/jacek/.ivy2/jars/org.postgresql_postgresql-42.1.1.jar`。
 
-You should see the following while `spark-shell` downloads the driver.
+`spark-shell` 下载驱动时会出现以下输出。
 
 ```
 Ivy Default Cache set to: /Users/jacek/.ivy2/cache
@@ -41,15 +41,15 @@ downloading https://repo1.maven.org/maven2/org/postgresql/postgresql/42.1.1/post
 ```
 ====
 
-Start `./bin/spark-shell` with spark-submit/index.md#driver-class-path[--driver-class-path] command line option and the driver jar.
+启动 `./bin/spark-shell` 时，用命令行选项 spark-submit/index.md#driver-class-path[--driver-class-path] 指定驱动 jar 的路径。
 
 ```
 SPARK_PRINT_LAUNCH_COMMAND=1 ./bin/spark-shell --driver-class-path /Users/jacek/.ivy2/jars/org.postgresql_postgresql-42.1.1.jar
 ```
 
-It will give you the proper setup for accessing PostgreSQL using the JDBC driver.
+这样就为用 JDBC 驱动访问 PostgreSQL 做好了配置。
 
-Execute the following to access `projects` table in `sparkdb`.
+执行以下代码，访问 `sparkdb` 中的表 `projects`。
 
 [source, scala]
 ----
@@ -64,7 +64,7 @@ val df = spark.
   load
 ----
 
-NOTE: Use `user` and `password` options to specify the credentials if needed.
+NOTE: 如有需要，可以用选项 `user` 和 `password` 指定凭据。
 
 [source, scala]
 ----
@@ -109,13 +109,13 @@ scala> df4parts.show(truncate = false)
 +---+------------+-----------------------+
 ----
 
-=== Troubleshooting
+=== 故障排除
 
-If things can go wrong, they sooner or later go wrong. Here is a list of possible issues and their solutions.
+可能出错的事，迟早会出错。下面列出可能遇到的问题及其解决办法。
 
 ==== java.sql.SQLException: No suitable driver
 
-Ensure that the JDBC driver sits on the CLASSPATH. Use spark-submit/index.md#driver-class-path[--driver-class-path] as described above (`--packages` or `--jars` do not work).
+确保 JDBC 驱动位于 CLASSPATH 中。按上文所述使用 spark-submit/index.md#driver-class-path[--driver-class-path]（`--packages` 或 `--jars` 都不行）。
 
 ```
 scala> val df = spark.
@@ -137,25 +137,25 @@ java.sql.SQLException: No suitable driver
   ... 52 elided
 ```
 
-=== PostgreSQL Setup
+=== 配置 PostgreSQL
 
-NOTE: I'm on Mac OS X so YMMV (aka _Your Mileage May Vary_).
+NOTE: 我用的是 Mac OS X，所以你的情况可能不同（YMMV，即 *Your Mileage May Vary*）。
 
-Use the sections to have a properly configured PostgreSQL database.
+按以下各节配置好 PostgreSQL 数据库。
 
-* <<installation, Installation>>
-* <<starting-database-server, Starting Database Server>>
-* <<creating-database, Create Database>>
-* <<accessing-database, Accessing Database>>
-* <<creating-table, Creating Table>>
-* <<dropping-database, Dropping Database>>
-* <<stopping-database-server, Stopping Database Server>>
+* <<installation, 安装>>
+* <<starting-database-server, 启动数据库服务器>>
+* <<creating-database, 创建数据库>>
+* <<accessing-database, 访问数据库>>
+* <<creating-table, 创建表>>
+* <<dropping-database, 删除数据库>>
+* <<stopping-database-server, 停止数据库服务器>>
 
-==== [[installation]] Installation
+==== [[installation]] 安装
 
-Install PostgreSQL as described in...TK
+按相关说明安装 PostgreSQL（TK，出处待补）。
 
-CAUTION: This page serves as a cheatsheet for the author so he does not have to search Internet to find the installation steps.
+CAUTION: 本页是作者自用的速查表，这样就不必在网上搜索安装步骤了。
 
 ```
 $ initdb /usr/local/var/postgres -E utf8
@@ -199,45 +199,45 @@ Success. You can now start the database server using:
     pg_ctl -D /usr/local/var/postgres -l logfile start
 ```
 
-==== [[starting-database-server]] Starting Database Server
+==== [[starting-database-server]] 启动数据库服务器
 
-NOTE: Consult http://www.postgresql.org/docs/current/static/server-start.html[17.3. Starting the Database Server] in the official documentation.
+NOTE: 参阅官方文档中的 [17.3. Starting the Database Server](http://www.postgresql.org/docs/current/static/server-start.html)。
 
 [TIP]
 ====
-Enable `all` logs in PostgreSQL to see query statements.
+在 PostgreSQL 中将语句日志记录选项设为 `all`，以便在日志中查看查询语句。
 
 ```
 log_statement = 'all'
 ```
 
-Add `log_statement = 'all'` to `/usr/local/var/postgres/postgresql.conf` on Mac OS X with PostgreSQL installed using `brew`.
+在用 `brew` 安装了 PostgreSQL 的 Mac OS X 上，把 `log_statement = 'all'` 添加到 `/usr/local/var/postgres/postgresql.conf`。 { #add-log_statement-all-to-usrlocalvarpostgrespostgresqlconf-on-mac-os-x-with-postgresql-installed-using-brew }
 ====
 
-Start the database server using `pg_ctl`.
+用 `pg_ctl` 启动数据库服务器。
 
 ```
 $ pg_ctl -D /usr/local/var/postgres -l logfile start
 server starting
 ```
 
-Alternatively, you can run the database server using `postgres`.
+也可以用 `postgres` 运行数据库服务器。
 
 ```
 $ postgres -D /usr/local/var/postgres
 ```
 
-==== [[creating-database]] Create Database
+==== [[creating-database]] 创建数据库
 
 ```
 $ createdb sparkdb
 ```
 
-TIP: Consult http://www.postgresql.org/docs/current/static/app-createdb.html[createdb] in the official documentation.
+TIP: 参阅官方文档中的 [createdb](http://www.postgresql.org/docs/current/static/app-createdb.html)。
 
-==== Accessing Database
+==== 访问数据库
 
-Use `psql sparkdb` to access the database.
+用 `psql sparkdb` 访问数据库。
 
 ```
 $ psql sparkdb
@@ -247,7 +247,7 @@ Type "help" for help.
 sparkdb=#
 ```
 
-Execute `SELECT version()` to know the version of the database server you have connected to.
+执行 `SELECT version()`，查看所连接的数据库服务器的版本。
 
 ```
 sparkdb=# SELECT version();
@@ -257,11 +257,11 @@ sparkdb=# SELECT version();
 (1 row)
 ```
 
-Use `\h` for help and `\q` to leave a session.
+用 `\h` 获取帮助，用 `\q` 退出会话。
 
-==== Creating Table
+==== 创建表
 
-Create a table using `CREATE TABLE` command.
+用命令 `CREATE TABLE` 创建表。
 
 ```
 CREATE TABLE projects (
@@ -271,7 +271,7 @@ CREATE TABLE projects (
 );
 ```
 
-Insert rows to initialize the table with data.
+插入几行数据，初始化该表。
 
 ```
 INSERT INTO projects (name, website) VALUES ('Apache Spark', 'http://spark.apache.org');
@@ -280,7 +280,7 @@ INSERT INTO projects VALUES (DEFAULT, 'Apache Kafka', 'http://kafka.apache.org')
 INSERT INTO projects VALUES (DEFAULT, 'Apache Flink', 'http://flink.apache.org');
 ```
 
-Execute `select * from projects;` to ensure that you have the following records in `projects` table:
+执行 `select * from projects;`，确认表 `projects` 中有以下记录：
 
 ```
 sparkdb=# select * from projects;
@@ -293,15 +293,15 @@ sparkdb=# select * from projects;
 (4 rows)
 ```
 
-==== Dropping Database
+==== 删除数据库
 
 ```
 $ dropdb sparkdb
 ```
 
-TIP: Consult http://www.postgresql.org/docs/current/static/app-dropdb.html[dropdb] in the official documentation.
+TIP: 参阅官方文档中的 [dropdb](http://www.postgresql.org/docs/current/static/app-dropdb.html)。
 
-==== Stopping Database Server
+==== 停止数据库服务器
 
 ```
 pg_ctl -D /usr/local/var/postgres stop
