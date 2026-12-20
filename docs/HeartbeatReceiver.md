@@ -1,216 +1,216 @@
-# HeartbeatReceiver RPC Endpoint
+# HeartbeatReceiver RPC 端点 { #heartbeatreceiver-rpc-endpoint }
 
-`HeartbeatReceiver` is a [ThreadSafeRpcEndpoint](rpc/RpcEndpoint.md#ThreadSafeRpcEndpoint) that is registered on the driver as **HeartbeatReceiver**.
+`HeartbeatReceiver` 是一种 [ThreadSafeRpcEndpoint](rpc/RpcEndpoint.md#ThreadSafeRpcEndpoint)，以名称 **HeartbeatReceiver** 注册在 driver 上。
 
-`HeartbeatReceiver` receives [Heartbeat](#Heartbeat) messages from executors for accumulator updates (with task metrics and a Spark application's accumulators) and [pass them along to TaskScheduler](scheduler/TaskScheduler.md#executorHeartbeatReceived).
+`HeartbeatReceiver` 接收来自 executor 的 [Heartbeat](#Heartbeat) 消息，其中包含累加器更新（任务指标和 Spark 应用程序的累加器），并[把它们转交给 TaskScheduler](scheduler/TaskScheduler.md#executorHeartbeatReceived)。
 
-![HeartbeatReceiver RPC Endpoint and Heartbeats from Executors](images/executor/HeartbeatReceiver-Heartbeat.png)
+![HeartbeatReceiver RPC 端点与来自 executor 的心跳](images/executor/HeartbeatReceiver-Heartbeat.png)
 
-`HeartbeatReceiver` is registered immediately after a Spark application is started (i.e. when [SparkContext](SparkContext.md) is created).
+Spark 应用程序启动后（即创建 [SparkContext](SparkContext.md) 时），会立即注册 `HeartbeatReceiver`。
 
-`HeartbeatReceiver` is a [SparkListener](SparkListener.md) to get notified about [new executors](#onExecutorAdded) or [executors that are no longer available](#onExecutorRemoved).
+`HeartbeatReceiver` 是一种 [SparkListener](SparkListener.md)，用于接收关于[新 executor](#onExecutorAdded) 或[不再可用的 executor](#onExecutorRemoved) 的通知。
 
-## Creating Instance
+## 创建实例 { #creating-instance }
 
-`HeartbeatReceiver` takes the following to be created:
+创建 `HeartbeatReceiver` 需要以下参数：
 
 * <span id="sc"> [SparkContext](SparkContext.md)
-* <span id="clock"> `Clock` (default: `SystemClock`)
+* <span id="clock"> `Clock`（默认值：`SystemClock`）
 
-`HeartbeatReceiver` is created when `SparkContext` is [created](SparkContext-creating-instance-internals.md#_heartbeatReceiver)
+[创建](SparkContext-creating-instance-internals.md#_heartbeatReceiver) `SparkContext` 时，会创建 `HeartbeatReceiver`
 
-## <span id="scheduler"> TaskScheduler
+## <span id="scheduler"> TaskScheduler { #taskscheduler }
 
-`HeartbeatReceiver` manages a reference to [TaskScheduler](scheduler/TaskScheduler.md).
+`HeartbeatReceiver` 管理一个指向 [TaskScheduler](scheduler/TaskScheduler.md) 的引用。
 
-## RPC Messages
+## RPC 消息 { #rpc-messages }
 
-### <span id="ExecutorRemoved"> ExecutorRemoved
+### <span id="ExecutorRemoved"> ExecutorRemoved { #executorremoved }
 
-Attributes:
-
-* Executor ID
-
-Posted when `HeartbeatReceiver` is notified that an [executor is no longer available](#removeExecutor)
-
-When received, `HeartbeatReceiver` removes the executor (from [executorLastSeen](#executorLastSeen) internal registry).
-
-### <span id="ExecutorRegistered"> ExecutorRegistered
-
-Attributes:
+属性：
 
 * Executor ID
 
-Posted when `HeartbeatReceiver` is notified that a [new executor has been registered](#addExecutor)
+`HeartbeatReceiver` 收到 [executor 不再可用](#removeExecutor)的通知时，会发送该消息
 
-When received, `HeartbeatReceiver` registers the executor and the current time (in [executorLastSeen](#executorLastSeen) internal registry).
+收到该消息时，`HeartbeatReceiver` 从内部注册表 [executorLastSeen](#executorLastSeen) 中移除该 executor。
 
-### <span id="ExpireDeadHosts"> ExpireDeadHosts
+### <span id="ExecutorRegistered"> ExecutorRegistered { #executorregistered }
 
-No attributes
+属性：
 
-When received, `HeartbeatReceiver` prints out the following TRACE message to the logs:
+* Executor ID
+
+`HeartbeatReceiver` 收到[新 executor 已注册](#addExecutor)的通知时，会发送该消息
+
+收到该消息时，`HeartbeatReceiver` 在内部注册表 [executorLastSeen](#executorLastSeen) 中登记该 executor 及当前时间。
+
+### <span id="ExpireDeadHosts"> ExpireDeadHosts { #expiredeadhosts }
+
+无属性
+
+收到该消息时，`HeartbeatReceiver` 会记录如下 TRACE 日志：
 
 ```text
 Checking for hosts with no recent heartbeats in HeartbeatReceiver.
 ```
 
-Each executor (in [executorLastSeen](#executorLastSeen) internal registry) is checked whether the time it was last seen is not past [spark.network.timeout](#spark.network.timeout).
+对于内部注册表 [executorLastSeen](#executorLastSeen) 中的每个 executor，检查距上次记录该 executor 的活动时间是否仍在 [spark.network.timeout](#spark.network.timeout) 规定的时限内。
 
-For any such executor, `HeartbeatReceiver` prints out the following WARN message to the logs:
+对于每个超时的 executor，`HeartbeatReceiver` 会记录如下 WARN 日志：
 
 ```text
 Removing executor [executorId] with no recent heartbeats: [time] ms exceeds timeout [timeout] ms
 ```
 
-`HeartbeatReceiver` [TaskScheduler.executorLost](scheduler/TaskScheduler.md#executorLost) (with `SlaveLost("Executor heartbeat timed out after [timeout] ms"`).
+`HeartbeatReceiver` 以 `SlaveLost("Executor heartbeat timed out after [timeout] ms"` 为参数，调用 [TaskScheduler.executorLost](scheduler/TaskScheduler.md#executorLost)。
 
-`SparkContext.killAndReplaceExecutor` is asynchronously called for the executor (i.e. on [killExecutorThread](#killExecutorThread)).
+针对该 executor，在 [killExecutorThread](#killExecutorThread) 上异步调用 `SparkContext.killAndReplaceExecutor`。
 
-The executor is removed from the [executorLastSeen](#executorLastSeen) internal registry.
+该 executor 会从内部注册表 [executorLastSeen](#executorLastSeen) 中移除。
 
-### <span id="Heartbeat"> Heartbeat
+### <span id="Heartbeat"> Heartbeat { #heartbeat }
 
-Attributes:
+属性：
 
 * Executor ID
-* [AccumulatorV2](accumulators/AccumulatorV2.md) updates (by task ID)
+* [AccumulatorV2](accumulators/AccumulatorV2.md) 更新（按任务 ID）
 * [BlockManagerId](storage/BlockManagerId.md)
-* `ExecutorMetrics` peaks (by stage and stage attempt IDs)
+* `ExecutorMetrics` 峰值（按阶段 ID 和阶段尝试 ID）
 
-Posted when `Executor` [informs that it is alive and reports task metrics](executor/Executor.md#reportHeartBeat).
+`Executor` [告知自己仍然存活并上报任务指标](executor/Executor.md#reportHeartBeat)时，会发送该消息。
 
-When received, `HeartbeatReceiver` finds the `executorId` executor (in [executorLastSeen](#executorLastSeen) internal registry).
+收到该消息时，`HeartbeatReceiver` 在内部注册表 [executorLastSeen](#executorLastSeen) 中查找 executor `executorId`。
 
-When the executor is found, `HeartbeatReceiver` updates the time the heartbeat was received (in [executorLastSeen](#executorLastSeen) internal registry).
+如果找到该 executor，`HeartbeatReceiver` 会在内部注册表 [executorLastSeen](#executorLastSeen) 中更新收到心跳的时间。
 
-`HeartbeatReceiver` uses the [Clock](#clock) to know the current time.
+`HeartbeatReceiver` 通过 [Clock](#clock) 获取当前时间。
 
-`HeartbeatReceiver` then submits an asynchronous task to notify `TaskScheduler` that the [heartbeat was received from the executor](scheduler/TaskScheduler.md#executorHeartbeatReceived) (using [TaskScheduler](#scheduler) internal reference). `HeartbeatReceiver` posts a `HeartbeatResponse` back to the executor (with the response from `TaskScheduler` whether the executor has been registered already or not so it may eventually need to re-register).
+然后，`HeartbeatReceiver` 提交一个异步任务，通过内部引用 [TaskScheduler](#scheduler) 通知 `TaskScheduler` [已收到该 executor 的心跳](scheduler/TaskScheduler.md#executorHeartbeatReceived)。`HeartbeatReceiver` 向该 executor 回发一个 `HeartbeatResponse`，其中包含 `TaskScheduler` 的响应，说明该 executor 是否已注册，以便它在需要时重新注册。
 
-If however the executor was not found (in [executorLastSeen](#executorLastSeen) internal registry), i.e. the executor was not registered before, you should see the following DEBUG message in the logs and the response is to notify the executor to re-register.
+但如果在内部注册表 [executorLastSeen](#executorLastSeen) 中没有找到该 executor，即该 executor 之前未注册，会记录如下 DEBUG 日志，并通过响应通知该 executor 重新注册。
 
 ```text
 Received heartbeat from unknown executor [executorId]
 ```
 
-In a very rare case, when [TaskScheduler](#scheduler) is not yet assigned to `HeartbeatReceiver`, you should see the following WARN message in the logs and the response is to notify the executor to re-register.
+在极少数情况下，如果 `HeartbeatReceiver` 尚未设置 [TaskScheduler](#scheduler)，会记录如下 WARN 日志，并通过响应通知该 executor 重新注册。
 
 ```text
 Dropping [heartbeat] because TaskScheduler is not ready yet
 ```
 
-### <span id="TaskSchedulerIsSet"> TaskSchedulerIsSet
+### <span id="TaskSchedulerIsSet"> TaskSchedulerIsSet { #taskschedulerisset }
 
-No attributes
+无属性
 
-Posted when `SparkContext` [informs that `TaskScheduler` is available](SparkContext-creating-instance-internals.md#TaskSchedulerIsSet).
+`SparkContext` [告知 `TaskScheduler` 已可用](SparkContext-creating-instance-internals.md#TaskSchedulerIsSet)时，会发送该消息。
 
-When received, `HeartbeatReceiver` sets the internal reference to `TaskScheduler`.
+收到该消息时，`HeartbeatReceiver` 设置指向 `TaskScheduler` 的内部引用。
 
-## <span id="onExecutorAdded"> onExecutorAdded
+## <span id="onExecutorAdded"> onExecutorAdded { #onexecutoradded }
 
 ```scala
 onExecutorAdded(
   executorAdded: SparkListenerExecutorAdded): Unit
 ```
 
-`onExecutorAdded` [sends an ExecutorRegistered message to itself](#addExecutor).
+`onExecutorAdded` [向自身发送 ExecutorRegistered 消息](#addExecutor)。
 
-`onExecutorAdded` is part of the [SparkListener](SparkListener.md#onExecutorAdded) abstraction.
+`onExecutorAdded` 是 [SparkListener](SparkListener.md#onExecutorAdded) 抽象的一部分。
 
-### <span id="addExecutor"> addExecutor
+### <span id="addExecutor"> addExecutor { #addexecutor }
 
 ```scala
 addExecutor(
   executorId: String): Option[Future[Boolean]]
 ```
 
-`addExecutor`...FIXME
+`addExecutor`……FIXME
 
-## <span id="onExecutorRemoved"> onExecutorRemoved
+## <span id="onExecutorRemoved"> onExecutorRemoved { #onexecutorremoved }
 
 ```scala
 onExecutorRemoved(
   executorRemoved: SparkListenerExecutorRemoved): Unit
 ```
 
-`onExecutorRemoved` [removes the executor](#removeExecutor).
+`onExecutorRemoved` [移除该 executor](#removeExecutor)。
 
-`onExecutorRemoved` is part of the [SparkListener](SparkListener.md#onExecutorRemoved) abstraction.
+`onExecutorRemoved` 是 [SparkListener](SparkListener.md#onExecutorRemoved) 抽象的一部分。
 
-### <span id="removeExecutor"> removeExecutor
+### <span id="removeExecutor"> removeExecutor { #removeexecutor }
 
 ```scala
 removeExecutor(
   executorId: String): Option[Future[Boolean]]
 ```
 
-`removeExecutor`...FIXME
+`removeExecutor`……FIXME
 
-## <span id="onStart"> Starting HeartbeatReceiver
+## <span id="onStart"> 启动 HeartbeatReceiver { #starting-heartbeatreceiver }
 
 ```scala
 onStart(): Unit
 ```
 
-`onStart` sends a blocking [ExpireDeadHosts](#ExpireDeadHosts) every [spark.network.timeoutInterval](configuration-properties.md#spark.network.timeoutInterval) on [eventLoopThread](#eventLoopThread).
+`onStart` 在 [eventLoopThread](#eventLoopThread) 上每隔 [spark.network.timeoutInterval](configuration-properties.md#spark.network.timeoutInterval) 以阻塞方式发送一次 [ExpireDeadHosts](#ExpireDeadHosts) 消息。
 
-`onStart` is part of the [RpcEndpoint](rpc/RpcEndpoint.md#onStart) abstraction.
+`onStart` 是 [RpcEndpoint](rpc/RpcEndpoint.md#onStart) 抽象的一部分。
 
-## <span id="onStop"> Stopping HeartbeatReceiver
+## <span id="onStop"> 停止 HeartbeatReceiver { #stopping-heartbeatreceiver }
 
 ```scala
 onStop(): Unit
 ```
 
-`onStop` shuts down the [eventLoopThread](#eventLoopThread) and [killExecutorThread](#killExecutorThread) thread pools.
+`onStop` 关闭线程池 [eventLoopThread](#eventLoopThread) 和 [killExecutorThread](#killExecutorThread)。
 
-`onStop` is part of the [RpcEndpoint](rpc/RpcEndpoint.md#onStop) abstraction.
+`onStop` 是 [RpcEndpoint](rpc/RpcEndpoint.md#onStop) 抽象的一部分。
 
-## <span id="receiveAndReply"> Handling Two-Way Messages
+## <span id="receiveAndReply"> 处理双向消息 { #handling-two-way-messages }
 
 ```scala
 receiveAndReply(
   context: RpcCallContext): PartialFunction[Any, Unit]
 ```
 
-`receiveAndReply`...FIXME
+`receiveAndReply`……FIXME
 
-`receiveAndReply` is part of the [RpcEndpoint](rpc/RpcEndpoint.md#receiveAndReply) abstraction.
+`receiveAndReply` 是 [RpcEndpoint](rpc/RpcEndpoint.md#receiveAndReply) 抽象的一部分。
 
-## Thread Pools
+## 线程池 { #thread-pools }
 
-### <span id="killExecutorThread"><span id="kill-executor-thread"> kill-executor-thread
+### <span id="killExecutorThread"><span id="kill-executor-thread"> kill-executor-thread { #kill-executor-thread }
 
-`killExecutorThread` is a daemon [ScheduledThreadPoolExecutor]({{ java.api }}/java/util/concurrent/ScheduledThreadPoolExecutor.html) with a single thread.
+`killExecutorThread` 是使用单个守护线程的 [ScheduledThreadPoolExecutor]({{ java.api }}/java/util/concurrent/ScheduledThreadPoolExecutor.html)。
 
-The name of the thread pool is **kill-executor-thread**.
+该线程池的名称是 **kill-executor-thread**。
 
-### <span id="eventLoopThread"><span id="heartbeat-receiver-event-loop-thread"> heartbeat-receiver-event-loop-thread
+### <span id="eventLoopThread"><span id="heartbeat-receiver-event-loop-thread"> heartbeat-receiver-event-loop-thread { #heartbeat-receiver-event-loop-thread }
 
-`eventLoopThread` is a daemon [ScheduledThreadPoolExecutor]({{ java.api }}/java/util/concurrent/ScheduledThreadPoolExecutor.html) with a single thread.
+`eventLoopThread` 是使用单个守护线程的 [ScheduledThreadPoolExecutor]({{ java.api }}/java/util/concurrent/ScheduledThreadPoolExecutor.html)。
 
-The name of the thread pool is **heartbeat-receiver-event-loop-thread**.
+该线程池的名称是 **heartbeat-receiver-event-loop-thread**。
 
-## <span id="expireDeadHosts"> Expiring Dead Hosts
+## <span id="expireDeadHosts"> 清理心跳超时的主机 { #expiring-dead-hosts }
 
 ```scala
 expireDeadHosts(): Unit
 ```
 
-`expireDeadHosts`...FIXME
+`expireDeadHosts`……FIXME
 
-`expireDeadHosts` is used when `HeartbeatReceiver` is requested to [receives an ExpireDeadHosts message](#receiveAndReply).
+请求 `HeartbeatReceiver` [接收 ExpireDeadHosts 消息](#receiveAndReply)时，会使用 `expireDeadHosts`。
 
-## Logging
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.HeartbeatReceiver` logger to see what happens inside.
+为 `org.apache.spark.HeartbeatReceiver` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 ```text
 log4j.logger.org.apache.spark.HeartbeatReceiver=ALL
 ```
 
-Refer to [Logging](spark-logging.md).
+参见[日志](spark-logging.md)。
