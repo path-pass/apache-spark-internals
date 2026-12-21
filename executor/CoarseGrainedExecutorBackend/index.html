@@ -3,9 +3,9 @@
 </span><span id=__span-0-3><a id=__codelineno-0-3 name=__codelineno-0-3 href=#__codelineno-0-3></a><span class=w>  </span><span class=n>state</span><span class=p>:</span><span class=w> </span><span class=nc>TaskState</span><span class=p>,</span>
 </span><span id=__span-0-4><a id=__codelineno-0-4 name=__codelineno-0-4 href=#__codelineno-0-4></a><span class=w>  </span><span class=n>data</span><span class=p>:</span><span class=w> </span><span class=nc>ByteBuffer</span><span class=p>):</span><span class=w> </span><span class=nc>Unit</span>
 </span></code></pre></div> <p><code>statusUpdate</code> 是 <a href=../ExecutorBackend/#statusUpdate>ExecutorBackend</a> 抽象的一部分。</p> </details> <p><code>statusUpdate</code>……FIXME</p> <!---
-`statusUpdate` creates a [StatusUpdate](../scheduler/DriverEndpoint.md#StatusUpdate) (with the input `taskId`, `state`, and `data` together with the [executor id](#executorId)) and sends it to the [driver](#driver) (if connected already).
+`statusUpdate` 创建一个 [StatusUpdate](../scheduler/DriverEndpoint.md#StatusUpdate)（包含输入的 `taskId`、`state` 和 `data`，以及 [executor ID](#executorId)），并把它发送给 [driver](#driver)（如果已经连接）。
 
-**CoarseGrainedExecutorBackend Sending Task Status Updates to Driver's CoarseGrainedScheduler Endpoint**
+**CoarseGrainedExecutorBackend 向 driver 的 CoarseGrainedScheduler 端点发送任务状态更新**
 
 ![](../images/executor/CoarseGrainedExecutorBackend-statusUpdate.png)
 --> <h2 id=onStart>启动<a class=headerlink href=#onStart title="Permanent link">&para;</a></h2> <details class=note> <summary>RpcEndpoint</summary> <div class="language-scala highlight"><pre><span></span><code><span id=__span-1-1><a id=__codelineno-1-1 name=__codelineno-1-1 href=#__codelineno-1-1></a><span class=n>onStart</span><span class=p>():</span><span class=w> </span><span class=nc>Unit</span>
@@ -15,62 +15,62 @@
 </span></code></pre></div> <p><code>CoarseGrainedExecutorBackend</code>（使用给定的 <a href=#executorId>executorId</a> 和 <a href=#hostname>hostname</a>）初始化它管理的唯一 <a href=#executor>Executor</a>，并向 driver 回送一条 LaunchedExecutor 消息。</p> <hr> <p><code>CoarseGrainedSchedulerBackend</code> 成功完成 <a href=#onStart>onStart</a>（并向 driver 注册）后，会发出 <code>RegisteredExecutor</code>。</p> <h2 id=logging>日志<a class=headerlink href=#logging title="Permanent link">&para;</a></h2> <p>为 <code>org.apache.spark.executor.CoarseGrainedExecutorBackend</code> logger 启用 <code>ALL</code> 日志级别，即可查看其内部运行情况。</p> <p>在 <code>conf/log4j2.properties</code> 中添加以下内容：</p> <div class="language-text highlight"><pre><span></span><code><span id=__span-5-1><a id=__codelineno-5-1 name=__codelineno-5-1 href=#__codelineno-5-1></a>logger.CoarseGrainedExecutorBackend.name = org.apache.spark.executor.CoarseGrainedExecutorBackend
 </span><span id=__span-5-2><a id=__codelineno-5-2 name=__codelineno-5-2 href=#__codelineno-5-2></a>logger.CoarseGrainedExecutorBackend.level = all
 </span></code></pre></div> <p>参见<a href=../../spark-logging/ >日志</a>。</p> <!---
-## Review Me
+## 待审校
 
 <span id="messages"></span>
 
-**CoarseGrainedExecutorBackend's RPC Messages**
+**CoarseGrainedExecutorBackend 的 RPC 消息**
 
-| Message | Description |
+| 消息 | 说明 |
 |---|---|
 | [KillTask](#KillTask) |  |
-| [LaunchTask](#LaunchTask) | Forwards launch task requests from the driver to the single managed coarse-grained [executor](#executor). |
+| [LaunchTask](#LaunchTask) | 把来自 driver 的启动任务请求转发给该后端管理的唯一粗粒度 [executor](#executor)。 |
 | RegisterExecutorFailed |  |
 | [StopExecutor](#StopExecutor) |  |
 | [Shutdown](#Shutdown) |  |
 
-## Forwarding Launch Task Request to Executor (from Driver) -- `LaunchTask` Message Handler { #LaunchTask }
+## 将来自 driver 的任务启动请求转发给 executor：消息处理器 `LaunchTask` { #LaunchTask }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nc">LaunchTask</span><span class="p">(</span><span class="n">data</span><span class="p">:</span><span class="w"> </span><span class="nc">SerializableBuffer</span><span class="p">)</span><span class="w"> </span><span class="k">extends</span><span class="w"> </span><span class="nc">CoarseGrainedClusterMessage</span>
 </span></code></pre></div>
 
 !!! note
 
-    CoarseGrainedExecutorBackend acts as a proxy between the driver and the managed single [executor](#executor) and merely re-packages `LaunchTask` payload (as serialized `data`) to pass it along for execution.
+    CoarseGrainedExecutorBackend 充当 driver 与该后端管理的唯一 [executor](#executor) 之间的代理，只是把 `LaunchTask` 的载荷重新打包（作为序列化的 `data`），再传递下去执行。
 
-`LaunchTask` first [decodes `TaskDescription` from `data`](../scheduler/TaskDescription.md#decode). You should see the following INFO message in the logs:
+`LaunchTask` 首先[从 `data` 解码出 `TaskDescription`](../scheduler/TaskDescription.md#decode)。日志中会出现如下 INFO 消息：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>INFO CoarseGrainedExecutorBackend: Got assigned task [id]
 </span></code></pre></div>
 
-`LaunchTask` then [launches the task on the executor](Executor.md#launchTask) (passing itself as the owning [ExecutorBackend](ExecutorBackend.md) and decoded [TaskDescription](../scheduler/TaskDescription.md)).
+然后，`LaunchTask` [在 executor 上启动该任务](Executor.md#launchTask)（将自身作为管理该 executor 的 [ExecutorBackend](ExecutorBackend.md)，连同解码得到的 [TaskDescription](../scheduler/TaskDescription.md) 一并传入）。
 
-If [executor](#executor) is not available, `LaunchTask` terminates CoarseGrainedExecutorBackend with the error code `1` and `ExecutorLossReason` with the following message:
+如果 [executor](#executor) 不可用，`LaunchTask` 会以错误码 `1` 和带有如下消息的 `ExecutorLossReason` 终止 CoarseGrainedExecutorBackend：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Received LaunchTask command but executor was null
 </span></code></pre></div>
 
 !!! note
 
-    `LaunchTask` is sent when `CoarseGrainedSchedulerBackend` is requested to [launch tasks](../scheduler/DriverEndpoint.md#launchTasks) (one `LaunchTask` per task).
+    请求 `CoarseGrainedSchedulerBackend` [启动任务](../scheduler/DriverEndpoint.md#launchTasks)时，会发送 `LaunchTask`（每个任务一条 `LaunchTask`）。
 
-## Driver's URL { #driverURL }
+## driver 的 URL { #driverURL }
 
-The driver's URL is of the format `spark://[RpcEndpoint name]@[hostname]:[port]`, e.g. `spark://CoarseGrainedScheduler@192.168.1.6:64859`.
+driver 的 URL 格式为 `spark://[RpcEndpoint name]@[hostname]:[port]`，例如 `spark://CoarseGrainedScheduler@192.168.1.6:64859`。
 
-## Launching CoarseGrainedExecutorBackend Standalone Application (in Resource Container) { #main }
+## （在资源容器中）启动 CoarseGrainedExecutorBackend 独立应用程序 { #main }
 
-CoarseGrainedExecutorBackend is a standalone application (i.e. comes with main entry method) that parses command-line arguments and runs CoarseGrainedExecutorBackend's Executor RPC endpoint to communicate with the driver.
+CoarseGrainedExecutorBackend 是一个独立应用程序（即带有 main 入口方法），它解析命令行参数，并运行 CoarseGrainedExecutorBackend 的 Executor RPC 端点，与 driver 通信。
 
 <span id="command-line-arguments"></span>
 
-**CoarseGrainedExecutorBackend Command-Line Arguments**
+**CoarseGrainedExecutorBackend 的命令行参数**
 
 <table markdown="1">
 <tr markdown="1">
-<th markdown="span">Argument</th>
-<th markdown="span">Required?</th>
-<th markdown="span">Description</th>
+<th markdown="span">参数</th>
+<th markdown="span">是否必需</th>
+<th markdown="span">说明</th>
 </tr>
 <tr markdown="1">
 <td markdown="block">
@@ -80,12 +80,12 @@ CoarseGrainedExecutorBackend is a standalone application (i.e. comes with main e
 </td>
 <td markdown="block">
 
-yes
+是
 
 </td>
 <td markdown="block">
 
-Driver's URL. See driver's URL
+driver 的 URL。参见 driver 的 URL
 
 </td>
 </tr>
@@ -97,12 +97,12 @@ Driver's URL. See driver's URL
 </td>
 <td markdown="block">
 
-yes
+是
 
 </td>
 <td markdown="block">
 
-Executor id
+executor ID
 
 </td>
 </tr>
@@ -114,12 +114,12 @@ Executor id
 </td>
 <td markdown="block">
 
-yes
+是
 
 </td>
 <td markdown="block">
 
-Host name
+主机名
 
 </td>
 </tr>
@@ -131,12 +131,12 @@ Host name
 </td>
 <td markdown="block">
 
-yes
+是
 
 </td>
 <td markdown="block">
 
-Number of cores (that must be greater than `0`).
+核数（必须大于 `0`）。
 
 </td>
 </tr>
@@ -148,12 +148,12 @@ Number of cores (that must be greater than `0`).
 </td>
 <td markdown="block">
 
-yes
+是
 
 </td>
 <td markdown="block">
 
-Application id
+应用程序 ID
 
 </td>
 </tr>
@@ -165,16 +165,16 @@ Application id
 </td>
 <td markdown="block">
 
-no
+否
 
 </td>
 <td markdown="block">
 
-Worker's URL, e.g. `spark://Worker@192.168.1.6:64557`
+worker 的 URL，例如 `spark://Worker@192.168.1.6:64557`
 
 !!! note
 
-    `--worker-url` is only used in Spark Standalone to enforce fate-sharing with the worker.
+    `--worker-url` 只在 Spark Standalone 中使用，用于强制与 worker 同生共死（fate-sharing）。
 
 </td>
 </tr>
@@ -186,18 +186,18 @@ Worker's URL, e.g. `spark://Worker@192.168.1.6:64557`
 </td>
 <td markdown="block">
 
-no
+否
 
 </td>
 <td markdown="block">
 
-User-defined class path entry which can be an URL or path to a resource (often a jar file) to be added to CLASSPATH; can be specified multiple times.
+用户自定义的类路径条目，可以是 URL，也可以是资源路径（资源通常是 jar 文件）。该条目会添加到 CLASSPATH，可以多次指定。
 
 </td>
 </tr>
 </table>
 
-When executed with unrecognized command-line arguments or required arguments are missing, main shows the usage help and exits (with exit status `1`).
+如果执行时遇到无法识别的命令行参数，或缺少必需参数，main 会显示用法帮助并退出（退出状态为 `1`）。
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>$ ./bin/spark-class org.apache.spark.executor.CoarseGrainedExecutorBackend
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
@@ -213,15 +213,15 @@ When executed with unrecognized command-line arguments or required arguments are
 </span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>   --user-class-path &lt;url&gt;
 </span></code></pre></div>
 
-main is used when:
+以下情况会使用 main：
 
-* (Spark Standalone) StandaloneSchedulerBackend is requested to start
+* （Spark Standalone）调用 StandaloneSchedulerBackend 的 start 方法时
 
-* (Spark on YARN) ExecutorRunnable is requested to start (in a YARN resource container).
+* （Spark on YARN）（在 YARN 资源容器中）调用 ExecutorRunnable 的 start 方法时
 
-* (Spark on Mesos) MesosCoarseGrainedSchedulerBackend is requested to launch Spark executors
+* （Spark on Mesos）MesosCoarseGrainedSchedulerBackend 启动 Spark executor 时
 
-## Starting CoarseGrainedExecutorBackend { #run }
+## 启动 CoarseGrainedExecutorBackend { #run }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">run</span><span class="p">(</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="n">driverUrl</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">,</span>
@@ -233,147 +233,147 @@ main is used when:
 </span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="w">  </span><span class="n">userClassPath</span><span class="p">:</span><span class="w"> </span><span class="n">scala</span><span class="p">.</span><span class="nc">Seq</span><span class="p">[</span><span class="nc">URL</span><span class="p">]):</span><span class="w"> </span><span class="nc">Unit</span>
 </span></code></pre></div>
 
-When executed, `run` executes `Utils.initDaemon(log)`.
+执行时，`run` 会调用 `Utils.initDaemon(log)`。
 
 !!! caution
 
-    FIXME What does `initDaemon` do?
+    FIXME `initDaemon` 做什么？
 
 !!! note
 
-    `run` runs itself with a Hadoop `UserGroupInformation` (as a thread local variable distributed to child threads for authenticating HDFS and YARN calls).
+    `run` 使用 Hadoop `UserGroupInformation` 所表示的用户身份运行。该对象作为线程局部变量传递给子线程，用于对 HDFS 和 YARN 调用进行认证。
 
 !!! note
 
-    `run` expects a clear `hostname` with no `:` included (for a port perhaps).
+    `run` 要求 `hostname` 是不含 `:` 的纯主机名（`:` 可能用于分隔端口号）。
 
 <span id="run-driverPropsFetcher"></span>
-`run` uses [spark.executor.port](Executor.md) Spark property (or `0` if not set) for the port to [create a `RpcEnv`](../rpc/index.md) called *driverPropsFetcher* (together with the input `hostname` and `clientMode` enabled).
+`run` 使用 Spark 属性 [spark.executor.port](Executor.md)（未设置时为 `0`）作为端口，[创建一个名为 *driverPropsFetcher* 的 `RpcEnv`](../rpc/index.md)（同时传入给定的 `hostname`，并启用 `clientMode`）。
 
-`run` [resolves `RpcEndpointRef` for the input `driverUrl`](../rpc/index.md) and requests `SparkAppConfig` (by posting a blocking `RetrieveSparkAppConfig`).
+`run` [为输入的 `driverUrl` 解析出 `RpcEndpointRef`](../rpc/index.md)，并通过发送阻塞式 `RetrieveSparkAppConfig` 消息请求 `SparkAppConfig`。
 
 !!! important
 
-    This is the first moment when CoarseGrainedExecutorBackend initiates communication with the driver available at `driverUrl` through `RpcEnv`.
+    这是 CoarseGrainedExecutorBackend 第一次通过 `RpcEnv` 与位于 `driverUrl` 的 driver 建立通信。
 
-`run` uses `SparkAppConfig` to get the driver's `sparkProperties` and adds [spark.app.id](../SparkConf.md) Spark property with the value of the input `appId`.
+`run` 使用 `SparkAppConfig` 获取 driver 的 `sparkProperties`，并添加 Spark 属性 [spark.app.id](../SparkConf.md)，其值为输入的 `appId`。
 
-`run` [shuts `driverPropsFetcher` RPC Endpoint down](../rpc/index.md).
+`run` [关闭 RPC 端点 `driverPropsFetcher`](../rpc/index.md)。
 
-`run` creates a [SparkConf](../SparkConf.md) using the Spark properties fetched from the driver, i.e. with the [executor-related Spark settings](../SparkConf.md) if they [were missing](../SparkConf.md) and the [rest unconditionally](../SparkConf.md).
+`run` 使用从 driver 拉取的 Spark 属性创建一个 [SparkConf](../SparkConf.md)：[与 executor 相关的 Spark 设置](../SparkConf.md)只在[缺失](../SparkConf.md)时设置，[其余设置则无条件设置](../SparkConf.md)。
 
-If spark.yarn.credentials.file Spark property is defined in `SparkConf`, you should see the following INFO message in the logs:
+如果 `SparkConf` 中定义了 Spark 属性 spark.yarn.credentials.file，日志中会出现如下 INFO 消息：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>INFO Will periodically update credentials from: [spark.yarn.credentials.file]
 </span></code></pre></div>
 
-`run` requests the current `SparkHadoopUtil` to start start the credential updater.
+`run` 请求当前的 `SparkHadoopUtil` 启动凭据更新器。
 
 !!! note
 
-    `run` uses SparkHadoopUtil.get to access the current `SparkHadoopUtil`.
+    `run` 使用 SparkHadoopUtil.get 访问当前的 `SparkHadoopUtil`。
 
-`run` [creates `SparkEnv` for executors](../SparkEnv.md#createExecutorEnv) (with the input `executorId`, `hostname` and `cores`, and `isLocal` disabled).
+`run` [为 executor 创建 `SparkEnv`](../SparkEnv.md#createExecutorEnv)（传入给定的 `executorId`、`hostname` 和 `cores`，并禁用 `isLocal`）。
 
 !!! important
 
-    This is the moment when `SparkEnv` gets created with all the executor services.
+    此时会创建带有所有 executor 服务的 `SparkEnv`。
 
-`run` [sets up an RPC endpoint](../rpc/index.md) with the name *Executor* and [CoarseGrainedExecutorBackend](#creating-instance) as the endpoint.
+`run` [注册一个 RPC 端点](../rpc/index.md)，名称为 *Executor*，端点为 [CoarseGrainedExecutorBackend](#creating-instance)。
 
-(only in Spark Standalone) If the optional input `workerUrl` was defined, `run` sets up an RPC endpoint with the name *WorkerWatcher* and `WorkerWatcher` RPC endpoint.
+（仅限 Spark Standalone）如果定义了可选的输入 `workerUrl`，`run` 会注册一个名为 *WorkerWatcher* 的 RPC 端点，端点为 `WorkerWatcher`。
 
 !!! note
 
-    The optional input `workerUrl` is defined only when `--worker-url` command-line argument was used to launch CoarseGrainedExecutorBackend standalone application.
+    只有使用命令行参数 `--worker-url` 启动 CoarseGrainedExecutorBackend 独立应用程序时，才会定义可选的输入 `workerUrl`。
 
-    `--worker-url` is only used in Spark Standalone.
+    `--worker-url` 只在 Spark Standalone 中使用。
 
-``run``'s main thread is blocked until [`RpcEnv` terminates](../rpc/index.md) and only the RPC endpoints process RPC messages.
+`run` 的主线程会一直阻塞，直到 [`RpcEnv` 终止](../rpc/index.md)；期间只有 RPC 端点在处理 RPC 消息。
 
-Once `RpcEnv` has terminated, `run` stops the credential updater.
+`RpcEnv` 终止后，`run` 停止凭据更新器。
 
 !!! caution
 
-    FIXME Think of the place for `Utils.initDaemon`, `Utils.getProcessName` et al.
+    FIXME 考虑 `Utils.initDaemon`、`Utils.getProcessName` 等的位置。
 
-run is used when CoarseGrainedExecutorBackend standalone application is launched.
+启动 CoarseGrainedExecutorBackend 独立应用程序时，会使用 run。
 
-## Creating Single Managed Executor -- `RegisteredExecutor` Message Handler { #RegisteredExecutor }
+## 创建该后端管理的唯一 Executor：消息处理器 `RegisteredExecutor` { #RegisteredExecutor }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="nc">RegisteredExecutor</span>
 </span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="k">extends</span><span class="w"> </span><span class="nc">CoarseGrainedClusterMessage</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="nc">RegisterExecutorResponse</span>
 </span></code></pre></div>
 
-When `RegisteredExecutor` is received, you should see the following INFO in the logs:
+收到 `RegisteredExecutor` 时，日志中会出现如下 INFO 消息：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>INFO CoarseGrainedExecutorBackend: Successfully registered with driver
 </span></code></pre></div>
 
-CoarseGrainedExecutorBackend [creates a `Executor`](Executor.md#creating-instance) (with `isLocal` disabled) that becomes the single managed [Executor](#executor).
+CoarseGrainedExecutorBackend [创建一个 `Executor`](Executor.md#creating-instance)（禁用 `isLocal`），它就成为该后端管理的唯一 [Executor](#executor)。
 
 !!! note
 
-    CoarseGrainedExecutorBackend uses `executorId`, `hostname`, `env`, `userClassPath` to create the `Executor` that are specified when CoarseGrainedExecutorBackend [is created](#creating-instance).
+    CoarseGrainedExecutorBackend 使用 `executorId`、`hostname`、`env` 和 `userClassPath` 创建该 `Executor`，这些值都是在[创建](#creating-instance) CoarseGrainedExecutorBackend 时指定的。
 
-If creating the `Executor` fails with a non-fatal exception, `RegisteredExecutor` terminates CoarseGrainedExecutorBackend with the reason:
+如果创建 `Executor` 时出现非致命异常，`RegisteredExecutor` 会以如下原因终止 CoarseGrainedExecutorBackend：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Unable to create executor due to [message]
 </span></code></pre></div>
 
 !!! note
 
-    `RegisteredExecutor` is sent when `CoarseGrainedSchedulerBackend` RPC Endpoint [receives a `RegisterExecutor`](../scheduler/DriverEndpoint.md#RegisterExecutor) (that is sent right before `CoarseGrainedExecutorBackend` RPC Endpoint [starts accepting messages](#onStart) which happens when `CoarseGrainedExecutorBackend` is started).
+    RPC 端点 `CoarseGrainedSchedulerBackend` [收到 `RegisterExecutor`](../scheduler/DriverEndpoint.md#RegisterExecutor) 时，会发送 `RegisteredExecutor`。`RegisterExecutor` 是在 RPC 端点 `CoarseGrainedExecutorBackend` [开始接收消息](#onStart)之前发送的，这发生在 `CoarseGrainedExecutorBackend` 启动时。
 
 ## RegisterExecutorFailed { #RegisterExecutorFailed }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="nc">RegisterExecutorFailed</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
 </span></code></pre></div>
 
-When a `RegisterExecutorFailed` message arrives, the following ERROR is printed out to the logs:
+收到 `RegisterExecutorFailed` 消息时，日志中会打印如下 ERROR：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>ERROR CoarseGrainedExecutorBackend: Slave registration failed: [message]
 </span></code></pre></div>
 
-CoarseGrainedExecutorBackend then exits with the exit code `1`.
+然后，CoarseGrainedExecutorBackend 以退出码 `1` 退出。
 
-## Killing Tasks -- `KillTask` Message Handler { #KillTask }
+## 杀死任务：消息处理器 `KillTask` { #KillTask }
 
-`KillTask(taskId, _, interruptThread)` message kills a task (calls `Executor.killTask`).
+`KillTask(taskId, _, interruptThread)` 消息会杀死一个任务（调用 `Executor.killTask`）。
 
-If an executor has not been initialized yet (FIXME: why?), the following ERROR message is printed out to the logs and CoarseGrainedExecutorBackend exits:
+如果 executor 尚未初始化（FIXME：为什么？），日志中会打印如下 ERROR 消息，并且 CoarseGrainedExecutorBackend 退出：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>ERROR Received KillTask command but executor was null
 </span></code></pre></div>
 
-## StopExecutor Handler { #StopExecutor }
+## StopExecutor 处理器 { #StopExecutor }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="k">case</span><span class="w"> </span><span class="k">object</span><span class="w"> </span><span class="nc">StopExecutor</span>
 </span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="k">extends</span><span class="w"> </span><span class="nc">CoarseGrainedClusterMessage</span>
 </span></code></pre></div>
 
-When `StopExecutor` is received, the handler turns stopping internal flag on. You should see the following INFO message in the logs:
+收到 `StopExecutor` 时，处理器会打开内部标志 stopping。日志中会出现如下 INFO 消息：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>INFO CoarseGrainedExecutorBackend: Driver commanded a shutdown
 </span></code></pre></div>
 
-In the end, the handler sends a [Shutdown](#Shutdown) message to itself.
+最后，处理器向自身发送一条 [Shutdown](#Shutdown) 消息。
 
-`StopExecutor` message is sent when `CoarseGrainedSchedulerBackend` RPC Endpoint (aka `DriverEndpoint`) processes [StopExecutors](../scheduler/DriverEndpoint.md#StopExecutors) or [RemoveExecutor](../scheduler/DriverEndpoint.md#RemoveExecutor) messages.
+RPC 端点 `CoarseGrainedSchedulerBackend`（又称 `DriverEndpoint`）处理 [StopExecutors](../scheduler/DriverEndpoint.md#StopExecutors) 或 [RemoveExecutor](../scheduler/DriverEndpoint.md#RemoveExecutor) 消息时，会发送 `StopExecutor` 消息。
 
-## Shutdown Handler { #Shutdown }
+## Shutdown 处理器 { #Shutdown }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="k">case</span><span class="w"> </span><span class="k">object</span><span class="w"> </span><span class="nc">Shutdown</span>
 </span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="k">extends</span><span class="w"> </span><span class="nc">CoarseGrainedClusterMessage</span>
 </span></code></pre></div>
 
-`Shutdown` turns stopping internal flag on and starts the `CoarseGrainedExecutorBackend-stop-executor` thread that [stops the owned `Executor`](Executor.md) (using [executor](#executor) reference).
+`Shutdown` 打开内部标志 stopping，并启动线程 `CoarseGrainedExecutorBackend-stop-executor`，该线程通过 [executor](#executor) 引用[停止后端管理的 `Executor`](Executor.md)。
 
 !!! note
 
-    `Shutdown` message is sent exclusively when CoarseGrainedExecutorBackend receives `StopExecutor`.
+    只有 CoarseGrainedExecutorBackend 收到 `StopExecutor` 时，才会发送 `Shutdown` 消息。
 
-## Terminating CoarseGrainedExecutorBackend (and Notifying Driver with RemoveExecutor) -- `exitExecutor` Method { #exitExecutor }
+## 终止 CoarseGrainedExecutorBackend（并用 RemoveExecutor 通知 driver）：方法 `exitExecutor` { #exitExecutor }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">exitExecutor</span><span class="p">(</span>
 </span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="w">  </span><span class="n">code</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span>
@@ -382,47 +382,47 @@ In the end, the handler sends a [Shutdown](#Shutdown) message to itself.
 </span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="w">  </span><span class="n">notifyDriver</span><span class="p">:</span><span class="w"> </span><span class="nc">Boolean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">):</span><span class="w"> </span><span class="nc">Unit</span>
 </span></code></pre></div>
 
-When `exitExecutor` is executed, you should see the following ERROR message in the logs (followed by `throwable` if available):
+执行 `exitExecutor` 时，日志中会出现如下 ERROR 消息（如果有 `throwable`，会跟在后面）：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>Executor self-exiting due to : [reason]
 </span></code></pre></div>
 
-If `notifyDriver` is enabled (it is by default) `exitExecutor` informs the [driver](#driver) that the executor should be removed (by sending a [blocking `RemoveExecutor` message](../scheduler/DriverEndpoint.md#RemoveExecutor) with [executor id](#executorId) and a `ExecutorLossReason` with the input `reason`).
+如果启用了 `notifyDriver`（默认启用），`exitExecutor` 会通知 [driver](#driver) 应移除该 executor（发送一条[阻塞式的 `RemoveExecutor` 消息](../scheduler/DriverEndpoint.md#RemoveExecutor)，其中包含 [executor ID](#executorId) 和一个带有输入 `reason` 的 `ExecutorLossReason`）。
 
-You may see the following WARN message in the logs when the notification fails.
+通知失败时，日志中可能出现如下 WARN 消息。
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>Unable to notify the driver due to [message]
 </span></code></pre></div>
 
-In the end, `exitExecutor` terminates the CoarseGrainedExecutorBackend JVM process with the status `code`.
+最后，`exitExecutor` 以状态 `code` 终止 CoarseGrainedExecutorBackend 的 JVM 进程。
 
 !!! note
 
-    `exitExecutor` uses Java's [System.exit](https://docs.oracle.com/javase/8/docs/api/java/lang/System.html#exit-int-) and initiates JVM's shutdown sequence (and executing all registered shutdown hooks).
+    `exitExecutor` 使用 Java 的 [System.exit](https://docs.oracle.com/javase/8/docs/api/java/lang/System.html#exit-int-)，启动 JVM 的关闭流程（并执行所有已注册的关闭钩子）。
 
 !!! note
 
-    `exitExecutor` is used when:
+    以下情况会使用 `exitExecutor`：
 
-    * CoarseGrainedExecutorBackend fails to [associate with the driver](#onStart), [create a managed executor](#RegisteredExecutor) or register with the driver
+    * CoarseGrainedExecutorBackend 未能[与 driver 建立关联](#onStart)、[创建受管理的 executor](#RegisteredExecutor) 或向 driver 注册
 
-    * no [executor](#executor) has been created before launch or kill task requests
+    * 收到启动或杀死任务的请求时，尚未创建 [executor](#executor)
 
-    * driver has disconnected.
+    * driver 已断开连接。
 
-## `onDisconnected` Callback { #onDisconnected }
+## 回调 `onDisconnected` { #onDisconnected }
 
 !!! caution
 
     FIXME
 
-## `start` Method { #start }
+## 方法 `start` { #start }
 
 !!! caution
 
     FIXME
 
-## `stop` Method { #stop }
+## 方法 `stop` { #stop }
 
 !!! caution
 
@@ -434,35 +434,35 @@ In the end, `exitExecutor` terminates the CoarseGrainedExecutorBackend JVM proce
 
     FIXME
 
-## Extracting Log URLs -- `extractLogUrls` Method { #extractLogUrls }
+## 提取日志 URL：方法 `extractLogUrls` { #extractLogUrls }
 
 !!! caution
 
     FIXME
 
-## Internal Properties { #internal-properties }
+## 内部属性 { #internal-properties }
 
 ### SerializerInstance { #ser }
 
 [SerializerInstance](../serializer/SerializerInstance.md)
 
-Initialized when [CoarseGrainedExecutorBackend is created](#creating-instance).
+[创建 CoarseGrainedExecutorBackend](#creating-instance) 时初始化。
 
 !!! note
 
-    CoarseGrainedExecutorBackend uses the input `env` to [access `closureSerializer`](../SparkEnv.md#closureSerializer).
+    CoarseGrainedExecutorBackend 使用输入的 `env` [访问 `closureSerializer`](../SparkEnv.md#closureSerializer)。
 
-### stopping Flag { #stopping }
+### 标志 stopping { #stopping }
 
-Enabled when CoarseGrainedExecutorBackend gets notified to stop itself or shut down the managed executor.
+CoarseGrainedExecutorBackend 收到停止自身或关闭受管理 executor 的通知时启用。
 
-Default: `false`
+默认值：`false`
 
-Used when CoarseGrainedExecutorBackend RPC Endpoint gets notified that a remote RPC endpoint disconnected.
+RPC 端点 CoarseGrainedExecutorBackend 收到远程 RPC 端点已断开连接的通知时使用。
 
 ### Executor { #executor }
 
-Single managed coarse-grained [Executor](Executor.md) managed exclusively by the CoarseGrainedExecutorBackend to forward launch and kill task requests to from the driver.
+这是由 CoarseGrainedExecutorBackend 独占管理的唯一粗粒度 [Executor](Executor.md)。CoarseGrainedExecutorBackend 将来自 driver 的任务启动和杀死请求转发给它。
 
-Initialized after CoarseGrainedExecutorBackend [has registered with `CoarseGrainedSchedulerBackend`](#RegisteredExecutor) and stopped when CoarseGrainedExecutorBackend gets requested to shut down.
+CoarseGrainedExecutorBackend [向 `CoarseGrainedSchedulerBackend` 注册](#RegisteredExecutor)之后初始化；CoarseGrainedExecutorBackend 被要求关闭时停止。
 --> </article> </div> <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script> <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script> </div> <button type=button class="md-top md-icon" data-md-component=top hidden> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg> 回到页面顶部 </button> </main> <footer class=md-footer> <div class="md-footer-meta md-typeset"> <div class="md-footer-meta__inner md-grid"> <div class=md-copyright> <div class=md-copyright__highlight> 原著 Copyright &copy; 2026 Jacek Laskowski · 中文翻译 <a href=https://github.com/path-pass>path-pass</a> · Apache License 2.0 </div> Made with <a href=https://squidfunk.github.io/mkdocs-material/ target=_blank rel=noopener> Material for MkDocs </a> </div> <div class=md-social> <a href=https://github.com/jaceklaskowski target=_blank rel=noopener title=github.com class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 512 512"><!-- Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg> </a> <a href=https://bsky.app/profile/books.japila.pl target=_blank rel=noopener title=bsky.app class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 576 512"><!-- Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg> </a> <a href=https://twitter.com/jaceklaskowski target=_blank rel=noopener title=twitter.com class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 512 512"><!-- Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M459.4 151.7c.3 4.5.3 9.1.3 13.6 0 138.7-105.6 298.6-298.6 298.6-59.5 0-114.7-17.2-161.1-47.1 8.4 1 16.6 1.3 25.3 1.3 49.1 0 94.2-16.6 130.3-44.8-46.1-1-84.8-31.2-98.1-72.8 6.5 1 13 1.6 19.8 1.6 9.4 0 18.8-1.3 27.6-3.6-48.1-9.7-84.1-52-84.1-103v-1.3c14 7.8 30.2 12.7 47.4 13.3-28.3-18.8-46.8-51-46.8-87.4 0-19.5 5.2-37.4 14.3-53C87.4 130.8 165 172.4 252.1 176.9c-1.6-7.8-2.6-15.9-2.6-24C249.5 95.1 296.3 48 354.4 48c30.2 0 57.5 12.7 76.7 33.1 23.7-4.5 46.5-13.3 66.6-25.3-7.8 24.4-24.4 44.8-46.1 57.8 21.1-2.3 41.6-8.1 60.4-16.2-14.3 20.8-32.2 39.3-52.6 54.3"/></svg> </a> <a href=https://linkedin.com/in/jaceklaskowski target=_blank rel=noopener title=linkedin.com class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 448 512"><!-- Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg> </a> <a href=https://jaceklaskowski.medium.com target=_blank rel=noopener title=jaceklaskowski.medium.com class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 448 512"><!-- Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M369.4 32c43.4 0 78.6 35.2 78.6 78.6v83.8c-1.9-.1-3.8-.2-5.7-.2h-.4c-10 0-22.3 2.4-31.1 6.8-10 4.6-18.7 11.5-26 20.6-11.8 14.6-18.9 34.3-20.6 56.4-.1.7-.1 1.3-.2 2s-.1 1.2-.1 1.9c-.1 1.2-.1 2.4-.1 3.6 0 1.9-.1 3.8 0 5.8 1.2 50.1 28.2 90.2 76.3 90.2 2.7 0 5.3-.1 7.9-.4v20.4c0 43.4-35.2 78.6-78.6 78.6L78.6 480C35.2 480 0 444.8 0 401.4V110.6C0 67.2 35.2 32 78.6 32zM82.3 138.9l.3.1c13.2 3 19.8 7.4 19.8 23.4v187.2c0 16-6.7 20.4-19.9 23.4l-.3.1v2.8H135v-2.8l-.3-.1c-13.2-3-19.9-7.4-19.9-23.4V173.3l86.1 202.5h4.9l88.6-208.2v186.6c-1.1 12.6-7.8 16.5-19.7 19.2l-.3.1v2.7h91.9v-2.7l-.3-.1c-11.9-2.7-18.7-6.6-19.9-19.2l-.1-191.8h.1c0-16 6.7-20.4 19.9-23.4l.3-.1v-2.7h-72.2l-67 157.4-67-157.4H82.3zM448 340.3c-25.1-7.4-43-35.1-41.2-67.8h41.1v67.8zm-6.4-135.6c2.3 0 4.4.3 6.4.9V263h-40.2c1.5-33.6 13.6-57.9 33.8-58.3"/></svg> </a> <a href=https://fosstodon.org/@jaceklaskowski target=_blank rel="noopener me" title=fosstodon.org class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 448 512"><!-- Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg> </a> </div> </div> </div> </footer> </div> <div class=md-dialog data-md-component=dialog> <div class="md-dialog__inner md-typeset"></div> </div> <script id=__config type=application/json>{"annotate": null, "base": "../..", "features": ["content.code.annotate", "content.code.copy", "content.tabs.link", "content.tooltips", "navigation.indexes", "navigation.instant", "navigation.path", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": {"DeveloperApi": "developerapi"}, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script> <script src=../../assets/javascripts/bundle.a5f9d56c.min.js></script> </body> </html>
