@@ -465,33 +465,33 @@ zipPartitionsWithEvaluator[U: ClassTag](
 `zipPartitionsWithEvaluator` 用这个 `RDD`、给定的 `RDD` 和 [PartitionEvaluatorFactory](../PartitionEvaluatorFactory.md) 创建一个 [ZippedPartitionsWithEvaluatorRDD](ZippedPartitionsWithEvaluatorRDD.md)。
 
 <!---
-## Review Me
+## 待审校
 
 ## <span id="getStorageLevel"></span>StorageLevel { #storageLevel }
 
-RDD can have a [StorageLevel](../storage/StorageLevel.md) specified. The default StorageLevel is [NONE](../storage/StorageLevel.md).
+RDD 可以指定一个 [StorageLevel](../storage/StorageLevel.md)。默认的 StorageLevel 是 [NONE](../storage/StorageLevel.md)。
 
-storageLevel can be specified using persist method.
+storageLevel 可以通过 persist 方法指定。
 
-storageLevel becomes NONE again after unpersisting.
+取消持久化后，storageLevel 会重新变为 NONE。
 
-The current StorageLevel is available using `getStorageLevel` method.
+当前的 StorageLevel 可以通过 `getStorageLevel` 方法获取。
 
 ```scala
 getStorageLevel: StorageLevel
 ```
 
-## Unique Identifier { #id }
+## 唯一标识符 { #id }
 
 ```scala
 id: Int
 ```
 
-id is an *unique identifier* (aka *RDD ID*) in the given [SparkContext](#_sc).
+id 是该 RDD 在给定 [SparkContext](#_sc) 中的 *唯一标识符*（又称 *RDD ID*）。
 
-id requests the [SparkContext](#sc) for [newRddId](../SparkContext.md) right when RDD is created.
+创建 RDD 时，id 会立即调用 [SparkContext](#sc) 的 [newRddId](../SparkContext.md)。
 
-## Getting Or Computing RDD Partition { #getOrCompute }
+## 获取或计算 RDD 分区 { #getOrCompute }
 
 ```scala
 getOrCompute(
@@ -499,76 +499,76 @@ getOrCompute(
   context: TaskContext): Iterator[T]
 ```
 
-`getOrCompute` creates a [RDDBlockId](../storage/BlockId.md#RDDBlockId) for the RDD id and the [partition index](Partition.md#index).
+`getOrCompute` 根据 RDD id 和[分区索引](Partition.md#index)创建一个 [RDDBlockId](../storage/BlockId.md#RDDBlockId)。
 
-`getOrCompute` requests the `BlockManager` to [getOrElseUpdate](../storage/BlockManager.md#getOrElseUpdate) for the block ID (with the storage level and the `makeIterator` function).
+`getOrCompute` 针对该数据块 ID（连同存储级别和 `makeIterator` 函数）调用 `BlockManager` 的 [getOrElseUpdate](../storage/BlockManager.md#getOrElseUpdate)。
 
 !!! note
 
-    `getOrCompute` uses [SparkEnv](../SparkEnv.md) to access the current [BlockManager](../SparkEnv.md#blockManager).
+    `getOrCompute` 通过 [SparkEnv](../SparkEnv.md) 访问当前的 [BlockManager](../SparkEnv.md#blockManager)。
 
 <span id="getOrCompute-readCachedBlock"></span>
-`getOrCompute` records whether...FIXME (readCachedBlock)
+`getOrCompute` 记录是否……FIXME（readCachedBlock）
 
-`getOrCompute` branches off per the response from the [BlockManager](../storage/BlockManager.md#getOrElseUpdate) and whether the internal `readCachedBlock` flag is now on or still off. In either case, `getOrCompute` creates an [InterruptibleIterator](../InterruptibleIterator.md).
-
-!!! note
-
-    [InterruptibleIterator](../InterruptibleIterator.md) simply delegates to a wrapped internal `Iterator`, but allows for [task killing functionality](../scheduler/TaskContext.md#isInterrupted).
-
-For a `BlockResult` available and `readCachedBlock` flag on, `getOrCompute`...FIXME
-
-For a `BlockResult` available and `readCachedBlock` flag off, `getOrCompute`...FIXME
+`getOrCompute` 根据 [BlockManager](../storage/BlockManager.md#getOrElseUpdate) 的返回结果，以及内部标志 `readCachedBlock` 当前是开还是关，分别处理。无论哪种情况，`getOrCompute` 都会创建一个 [InterruptibleIterator](../InterruptibleIterator.md)。
 
 !!! note
 
-    The `BlockResult` could be found in a local block manager or fetched from a remote block manager. It may also have been stored (persisted) just now. In either case, the `BlockResult` is available (and [BlockManager.getOrElseUpdate](../storage/BlockManager.md#getOrElseUpdate) gives a `Left` value with the `BlockResult`).
+    [InterruptibleIterator](../InterruptibleIterator.md) 只是把调用委托给内部包装的 `Iterator`，但支持[杀死任务](../scheduler/TaskContext.md#isInterrupted)。
 
-For `Right(iter)` (regardless of the value of `readCachedBlock` flag since...FIXME), `getOrCompute`...FIXME
+如果有可用的 `BlockResult` 且 `readCachedBlock` 标志为开，`getOrCompute`……FIXME
 
-!!! note
-
-    [BlockManager.getOrElseUpdate](../storage/BlockManager.md#getOrElseUpdate) gives a `Right(iter)` value to indicate an error with a block.
+如果有可用的 `BlockResult` 且 `readCachedBlock` 标志为关，`getOrCompute`……FIXME
 
 !!! note
 
-    `getOrCompute` is used on Spark executors.
+    `BlockResult` 可能在本地 block manager 中找到，也可能从远程 block manager 拉取，还可能是刚刚才存储（持久化）的。无论哪种情况，`BlockResult` 都可用（[BlockManager.getOrElseUpdate](../storage/BlockManager.md#getOrElseUpdate) 返回包含该 `BlockResult` 的 `Left` 值）。
+
+对于 `Right(iter)`（无论 `readCachedBlock` 标志取何值，因为……FIXME），`getOrCompute`……FIXME
 
 !!! note
 
-    `getOrCompute` is used exclusively when RDD is requested for the [iterator over values in a partition](#iterator).
+    [BlockManager.getOrElseUpdate](../storage/BlockManager.md#getOrElseUpdate) 返回 `Right(iter)` 值，表示数据块出错。
 
-## Getting CheckpointRDD { #checkpointRDD }
+!!! note
+
+    `getOrCompute` 在 Spark executor 上使用。
+
+!!! note
+
+    只有在调用 RDD 的 [iterator](#iterator)（获取分区中值的迭代器）时，才会使用 `getOrCompute`。
+
+## 获取 CheckpointRDD { #checkpointRDD }
 
 ```scala
 checkpoint Option[CheckpointRDD[T]]
 ```
 
-checkpointRDD gives the CheckpointRDD from the [checkpointData](#checkpointData) internal registry if available (if the RDD was checkpointed).
+如果内部注册表 [checkpointData](#checkpointData) 中有 CheckpointRDD（即该 RDD 已做过检查点），checkpointRDD 就返回它。
 
-checkpointRDD is used when RDD is requested for the [dependencies](#dependencies), [partitions](#partitions) and [preferredLocations](#preferredLocations).
+调用 RDD 的 [dependencies](#dependencies)、[partitions](#partitions) 和 [preferredLocations](#preferredLocations) 时，会使用 checkpointRDD。
 
-## isCheckpointedAndMaterialized Method { #isCheckpointedAndMaterialized }
+## 方法 isCheckpointedAndMaterialized { #isCheckpointedAndMaterialized }
 
 ```scala
 isCheckpointedAndMaterialized: Boolean
 ```
 
-isCheckpointedAndMaterialized...FIXME
+isCheckpointedAndMaterialized……FIXME
 
-isCheckpointedAndMaterialized is used when RDD is requested to [computeOrReadCheckpoint](#computeOrReadCheckpoint), localCheckpoint and isCheckpointed.
+调用 RDD 的 [computeOrReadCheckpoint](#computeOrReadCheckpoint)、localCheckpoint 和 isCheckpointed 时，会使用 isCheckpointedAndMaterialized。
 
-## getNarrowAncestors Method { #getNarrowAncestors }
+## 方法 getNarrowAncestors { #getNarrowAncestors }
 
 ```scala
 getNarrowAncestors: Seq[RDD[_]]
 ```
 
-getNarrowAncestors...FIXME
+getNarrowAncestors……FIXME
 
-getNarrowAncestors is used when StageInfo is requested to [fromStage](../scheduler/StageInfo.md#fromStage).
+调用 StageInfo 的 [fromStage](../scheduler/StageInfo.md#fromStage) 时，会使用 getNarrowAncestors。
 
-## Persisting RDD { #persist }
+## 持久化 RDD { #persist }
 
 ```scala
 persist(): this.type
@@ -576,9 +576,9 @@ persist(
   newLevel: StorageLevel): this.type
 ```
 
-Refer to [Persisting RDD](spark-rdd-caching.md#persist).
+参见[持久化 RDD](spark-rdd-caching.md#persist)。
 
-## persist Internal Method { #persist-internal }
+## 内部方法 persist { #persist-internal }
 
 ```scala
 persist(
@@ -586,11 +586,11 @@ persist(
   allowOverride: Boolean): this.type
 ```
 
-persist...FIXME
+persist……FIXME
 
-persist (private) is used when RDD is requested to persist and localCheckpoint.
+调用 RDD 的 persist 和 localCheckpoint 时，会使用（私有的）persist。
 
-## Computing Partition or Reading From Checkpoint { #computeOrReadCheckpoint }
+## 计算分区或从检查点读取 { #computeOrReadCheckpoint }
 
 ```scala
 computeOrReadCheckpoint(
@@ -598,7 +598,7 @@ computeOrReadCheckpoint(
   context: TaskContext): Iterator[T]
 ```
 
-computeOrReadCheckpoint reads `split` partition from a checkpoint (if available already) or [computes it](#compute) yourself.
+computeOrReadCheckpoint 从检查点读取 `split` 分区（如果已有检查点），否则调用 [compute](#compute) 方法自行计算该分区。
 
-computeOrReadCheckpoint is used when RDD is requested to [compute records for a partition](#iterator) or [getOrCompute](#getOrCompute).
+调用 RDD 的 [iterator](#iterator)（计算分区的记录）或 [getOrCompute](#getOrCompute) 时，会使用 computeOrReadCheckpoint。
 -->

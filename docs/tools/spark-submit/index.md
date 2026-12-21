@@ -113,23 +113,23 @@ Spark Command: /Library/Ja...
 ```
 
 <!---
-## Review Me
+## 待审校
 
 | `--conf` | | | | `sparkProperties`
-| `--driver-java-options` | `spark.driver.extraJavaOptions` | | The driver's JVM options | `driverExtraJavaOptions`
-| `--driver-library-path` | `spark.driver.extraLibraryPath` | | The driver's native library path | `driverExtraLibraryPath`
-| <span id="driver-memory"></span> `--driver-memory` | <span id="spark_driver_memory"></span> `spark.driver.memory` | `SPARK_DRIVER_MEMORY` | The driver's memory | `driverMemory`
+| `--driver-java-options` | `spark.driver.extraJavaOptions` | | driver 的 JVM 选项 | `driverExtraJavaOptions`
+| `--driver-library-path` | `spark.driver.extraLibraryPath` | | driver 的本地库路径 | `driverExtraLibraryPath`
+| <span id="driver-memory"></span> `--driver-memory` | <span id="spark_driver_memory"></span> `spark.driver.memory` | `SPARK_DRIVER_MEMORY` | driver 的内存 | `driverMemory`
 | `--exclude-packages` | `spark.jars.excludes` | | | `packagesExclusions`
-| `--executor-cores` | `spark.executor.cores` | `SPARK_EXECUTOR_CORES` | The number of executor CPU cores | `executorCores`
-| <span id="executor-memory"></span> `--executor-memory` | <span id="spark.executor.memory"></span> `spark.executor.memory` | `SPARK_EXECUTOR_MEMORY` | An executor's memory | `executorMemory`
+| `--executor-cores` | `spark.executor.cores` | `SPARK_EXECUTOR_CORES` | executor 的 CPU 核数 | `executorCores`
+| <span id="executor-memory"></span> `--executor-memory` | <span id="spark.executor.memory"></span> `spark.executor.memory` | `SPARK_EXECUTOR_MEMORY` | executor 的内存 | `executorMemory`
 | `--files` | `spark.files` | | | `files`
 | `ivyRepoPath` | `spark.jars.ivy` | | |
 | `--jars` | `spark.jars` | | | `jars`
 | `--keytab` | `spark.yarn.keytab` | | | `keytab`
-| `--kill` | | | `submissionToKill` and `action` set to `KILL` |
-| `--master` | `spark.master` | `MASTER` | Master URL. Defaults to `local[*]` | `master`
+| `--kill` | | | 设置 `submissionToKill`，并将 `action` 设为 `KILL` |
+| `--master` | `spark.master` | `MASTER` | master URL。默认为 `local[*]` | `master`
 | `--class` | | | | `mainClass`
-| `--name` | `spark.app.name` | `SPARK_YARN_APP_NAME` (YARN only) | Uses `mainClass` or the directory off `primaryResource` when no other ways set it | `name`
+| `--name` | `spark.app.name` | `SPARK_YARN_APP_NAME`（仅 YARN） | 没有通过其他方式设置时，使用 `mainClass` 或 `primaryResource` 所在的目录 | `name`
 | `--num-executors` | [spark.executor.instances](../../executor/Executor.md) | | | `numExecutors`
 | <span id="packages"></span> `--packages` | `spark.jars.packages` | | | `packages`
 | `--principal` | `spark.yarn.principal` | | | `principal`
@@ -137,19 +137,19 @@ Spark Command: /Library/Ja...
 | `--proxy-user` | | | | `proxyUser`
 | `--py-files` | | | | `pyFiles`
 | `--repositories` | | | | `repositories`
-| `--status` | | | `submissionToRequestStatusFor` and `action` set to `REQUEST_STATUS` |
+| `--status` | | | 设置 `submissionToRequestStatusFor`，并将 `action` 设为 `REQUEST_STATUS` |
 | `--supervise` | | | | `supervise`
 | `--total-executor-cores` | `spark.cores.max` | | | `totalExecutorCores`
 | `--verbose` | | | | `verbose`
 | `--help` | | | `printUsageAndExit(0)` |
 
-## Avoid scala.App
+## 避免使用 scala.App
 
-Avoid using `scala.App` trait for a Spark application's main class in Scala as reported in [SPARK-4170 Closure problems when running Scala app that "extends App"](https://issues.apache.org/jira/browse/SPARK-4170).
+在 Scala 中，应避免让 Spark 应用程序的主类继承 `scala.App` 特质，原因参见 [SPARK-4170 Closure problems when running Scala app that "extends App"](https://issues.apache.org/jira/browse/SPARK-4170)。
 
-## Command-line Options
+## 命令行选项
 
-Execute `spark-submit --help` to know about the command-line options supported.
+执行 `spark-submit --help` 可以查看支持的命令行选项。
 
 ```
 ➜  spark git:(master) ✗ ./bin/spark-submit --help
@@ -234,51 +234,51 @@ Options:
 ```
 
 * `--class`
-* `--conf` or `-c`
-* `--deploy-mode` (see [Deploy Mode](#deploy-mode))
-* `--driver-class-path` (see [`--driver-class-path` command-line option](#driver-class-path))
-* `--driver-cores`  (see [Driver Cores in Cluster Deploy Mode](#driver-cores))
+* `--conf` 或 `-c`
+* `--deploy-mode`（参见[部署模式](#deploy-mode)）
+* `--driver-class-path`（参见[命令行选项 `--driver-class-path`](#driver-class-path)）
+* `--driver-cores`（参见[集群部署模式下的 driver 核数](#driver-cores)）
 * `--driver-java-options`
 * `--driver-library-path`
 * `--driver-memory`
 * `--executor-memory`
 * `--files`
 * `--jars`
-* `--kill` for Standalone cluster mode only
+* `--kill`，仅用于 Standalone 集群模式
 * `--master`
 * `--name`
 * `--packages`
 * `--exclude-packages`
-* `--properties-file` (see [Custom Spark Properties File](#properties-file))
+* `--properties-file`（参见[自定义 Spark 属性文件](#properties-file)）
 * `--proxy-user`
 * `--py-files`
 * `--repositories`
-* `--status` for Standalone cluster mode only
+* `--status`，仅用于 Standalone 集群模式
 * `--total-executor-cores`
 
-List of switches, i.e. command-line options that do not take parameters:
+开关列表，即不带参数的命令行选项：
 
-* `--help` or `-h`
-* `--supervise` for Standalone cluster mode only
+* `--help` 或 `-h`
+* `--supervise`，仅用于 Standalone 集群模式
 * `--usage-error`
-* `--verbose` or `-v` (see Verbose Mode)
-* `--version` (see [Version](#version))
+* `--verbose` 或 `-v`（参见详细模式）
+* `--version`（参见[版本](#version)）
 
-## Environment Variables
+## 环境变量
 
-The following is the list of environment variables that are considered when command-line options are not specified:
+未指定命令行选项时，会参考以下环境变量：
 
-* `MASTER` for `--master`
-* `SPARK_DRIVER_MEMORY` for `--driver-memory`
-* `SPARK_EXECUTOR_MEMORY` (see [Environment Variables](../../SparkContext.md) in the SparkContext document)
+* `MASTER`，对应 `--master`
+* `SPARK_DRIVER_MEMORY`，对应 `--driver-memory`
+* `SPARK_EXECUTOR_MEMORY`（参见 SparkContext 文档中的[环境变量](../../SparkContext.md)）
 * `SPARK_EXECUTOR_CORES`
 * `DEPLOY_MODE`
 * `SPARK_YARN_APP_NAME`
 * `_SPARK_CMD_USAGE`
 
-## External packages and custom repositories
+## 外部包与自定义仓库
 
-The `spark-submit` utility supports specifying external packages using Maven coordinates using `--packages` and custom repositories using `--repositories`.
+`spark-submit` 工具支持用 `--packages` 以 Maven 坐标指定外部包，并用 `--repositories` 指定自定义仓库。
 
 ```
 ./bin/spark-submit \

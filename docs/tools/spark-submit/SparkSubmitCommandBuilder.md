@@ -147,53 +147,53 @@ SparkSubmitCommandBuilder 属性 | SparkSubmitOptionParser 属性
  `appArgs` | `appArgs`（直接传递）
 
 <!---
-## Review Me
+## 待审校
 
-### `getEffectiveConfig` Internal Method { #getEffectiveConfig }
+### 内部方法 `getEffectiveConfig` { #getEffectiveConfig }
 
 ```java
 Map<String, String> getEffectiveConfig()
 ```
 
-`getEffectiveConfig` internal method builds `effectiveConfig` that is `conf` with the Spark properties file loaded (using [loadPropertiesFile](../AbstractCommandBuilder.md#loadPropertiesFile) internal method) skipping keys that have already been loaded (it happened when the command-line options were parsed in handle method).
+内部方法 `getEffectiveConfig` 构建 `effectiveConfig`：在 `conf` 的基础上加载 Spark 属性文件（使用内部方法 [loadPropertiesFile](../AbstractCommandBuilder.md#loadPropertiesFile)），并跳过已经加载过的键（这些键是在 handle 方法中解析命令行选项时加载的）。
 
 !!! note
 
-    Command-line options (e.g. `--driver-class-path`) have higher precedence than their corresponding Spark settings in a Spark properties file (e.g. `spark.driver.extraClassPath`). You can therefore control the final settings by overriding Spark settings on command line using the command-line options.
-    charset and trims white spaces around values.
+    命令行选项（例如 `--driver-class-path`）的优先级高于 Spark 属性文件中对应的 Spark 设置（例如 `spark.driver.extraClassPath`）。因此，可以在命令行上用命令行选项覆盖 Spark 设置，从而控制最终的设置。
+    字符集，并去除值两侧的空白。
 
-### `isClientMode` Internal Method { #isClientMode }
+### 内部方法 `isClientMode` { #isClientMode }
 
 ```java
 private boolean isClientMode(Map<String, String> userProps)
 ```
 
-`isClientMode` checks `master` first (from the command-line options) and then `spark.master` Spark property. Same with `deployMode` and `spark.submit.deployMode`.
+`isClientMode` 先检查（来自命令行选项的）`master`，再检查 Spark 属性 `spark.master`。`deployMode` 和 `spark.submit.deployMode` 也是如此。
 
 !!! caution
 
-    FIXME Review `master` and `deployMode`. How are they set?
+    FIXME 检查 `master` 和 `deployMode`。它们是如何设置的？
 
-`isClientMode` responds positive when no explicit master and `client` deploy mode set explicitly.
+如果没有显式指定 master，并且显式设置了 `client` 部署模式，`isClientMode` 返回真。
 
 ## OptionParser { #OptionParser }
 
-`OptionParser` is a custom [SparkSubmitOptionParser](SparkSubmitOptionParser.md) that `SparkSubmitCommandBuilder` uses to parse command-line arguments. It defines all the [SparkSubmitOptionParser callbacks](SparkSubmitOptionParser.md), i.e. handle, handleUnknown, and handleExtraArgs, for command-line argument handling.
+`OptionParser` 是 `SparkSubmitCommandBuilder` 用来解析命令行参数的自定义 [SparkSubmitOptionParser](SparkSubmitOptionParser.md)。它定义了全部 [SparkSubmitOptionParser 回调](SparkSubmitOptionParser.md)，即 handle、handleUnknown 和 handleExtraArgs，用于处理命令行参数。
 
-### OptionParser's `handle` Callback { #OptionParser-handle }
+### OptionParser 的回调 `handle` { #OptionParser-handle }
 
 ```scala
 boolean handle(String opt, String value)
 ```
 
-`OptionParser` comes with a custom `handle` callback (from the [SparkSubmitOptionParser callbacks](SparkSubmitOptionParser.md)).
+`OptionParser` 提供了一个自定义的回调 `handle`（来自 [SparkSubmitOptionParser 回调](SparkSubmitOptionParser.md)）。
 
-**`handle` Method**
+**方法 `handle`**
 
 <table markdown="1">
 <tr markdown="1">
-<th markdown="span">Command-Line Option</th>
-<th markdown="span">Property / Behaviour</th>
+<th markdown="span">命令行选项</th>
+<th markdown="span">属性 / 行为</th>
 </tr>
 <tr markdown="1">
 <td markdown="block">
@@ -239,7 +239,7 @@ boolean handle(String opt, String value)
 </td>
 <td markdown="block">
 
-Sets `spark.driver.memory` (in `conf`)
+设置 `conf` 中的`spark.driver.memory`
 
 </td>
 </tr>
@@ -251,7 +251,7 @@ Sets `spark.driver.memory` (in `conf`)
 </td>
 <td markdown="block">
 
-Sets `spark.driver.extraJavaOptions` (in `conf`)
+设置 `conf` 中的`spark.driver.extraJavaOptions`
 
 </td>
 </tr>
@@ -263,7 +263,7 @@ Sets `spark.driver.extraJavaOptions` (in `conf`)
 </td>
 <td markdown="block">
 
-Sets `spark.driver.extraLibraryPath` (in `conf`)
+设置 `conf` 中的`spark.driver.extraLibraryPath`
 
 </td>
 </tr>
@@ -275,7 +275,7 @@ Sets `spark.driver.extraLibraryPath` (in `conf`)
 </td>
 <td markdown="block">
 
-Sets `spark.driver.extraClassPath` (in `conf`)
+设置 `conf` 中的`spark.driver.extraClassPath`
 
 </td>
 </tr>
@@ -287,7 +287,7 @@ Sets `spark.driver.extraClassPath` (in `conf`)
 </td>
 <td markdown="block">
 
-Expects a `key=value` pair that it puts in `conf`
+需要一个 `key=value` 键值对，并把它放入 `conf`
 
 </td>
 </tr>
@@ -299,9 +299,9 @@ Expects a `key=value` pair that it puts in `conf`
 </td>
 <td markdown="block">
 
-Sets `mainClass` (in `conf`).
+设置 `conf` 中的`mainClass`。
 
-It may also set `allowsMixedArguments` and `appResource` if the execution is for one of the special classes, i.e. [spark-shell](../spark-shell.md), `SparkSQLCLIDriver`, or HiveThriftServer2.
+如果执行的是某个特殊类，即 [spark-shell](../spark-shell.md)、`SparkSQLCLIDriver` 或 HiveThriftServer2，它还可能设置 `allowsMixedArguments` 和 `appResource`。
 
 </td>
 </tr>
@@ -313,7 +313,7 @@ It may also set `allowsMixedArguments` and `appResource` if the execution is for
 </td>
 <td markdown="block">
 
-Disables `isAppResourceReq` and adds itself with the value to `sparkArgs`.
+禁用 `isAppResourceReq`，并把该选项及其值添加到 `sparkArgs`。
 
 </td>
 </tr>
@@ -325,7 +325,7 @@ Disables `isAppResourceReq` and adds itself with the value to `sparkArgs`.
 </td>
 <td markdown="block">
 
-Disables `isAppResourceReq` and adds itself to `sparkArgs`.
+禁用 `isAppResourceReq`，并把该选项添加到 `sparkArgs`。
 
 </td>
 </tr>
@@ -337,49 +337,49 @@ Disables `isAppResourceReq` and adds itself to `sparkArgs`.
 </td>
 <td markdown="block">
 
-Disables `isAppResourceReq` and adds itself to `sparkArgs`.
+禁用 `isAppResourceReq`，并把该选项添加到 `sparkArgs`。
 
 </td>
 </tr>
 <tr markdown="1">
 <td markdown="block">
 
-_anything else_
+_其他任何选项_
 
 </td>
 <td markdown="block">
 
-Adds an element to `sparkArgs`
+向 `sparkArgs` 添加一个元素
 
 </td>
 </tr>
 </table>
 
-### OptionParser's `handleUnknown` Method { #OptionParser-handleUnknown }
+### OptionParser 的方法 `handleUnknown` { #OptionParser-handleUnknown }
 
 ```scala
 boolean handleUnknown(String opt)
 ```
 
-If `allowsMixedArguments` is enabled, `handleUnknown` simply adds the input `opt` to `appArgs` and allows for further [parsing of the argument list](SparkSubmitOptionParser.md#parse).
+如果启用了 `allowsMixedArguments`，`handleUnknown` 只是把输入的 `opt` 添加到 `appArgs`，并允许继续[解析参数列表](SparkSubmitOptionParser.md#parse)。
 
 !!! caution
 
-    FIXME Where's `allowsMixedArguments` enabled?
+    FIXME 在哪里启用 `allowsMixedArguments`？
 
-If `isExample` is enabled, `handleUnknown` sets `mainClass` to be `org.apache.spark.examples.[opt]` (unless the input `opt` has already the package prefix) and stops further [parsing of the argument list](SparkSubmitOptionParser.md#parse).
+如果启用了 `isExample`，`handleUnknown` 会把 `mainClass` 设为 `org.apache.spark.examples.[opt]`（除非输入的 `opt` 已经带有包前缀），并不再继续[解析参数列表](SparkSubmitOptionParser.md#parse)。
 
 !!! caution
 
-    FIXME Where's `isExample` enabled?
+    FIXME 在哪里启用 `isExample`？
 
-Otherwise, `handleUnknown` sets `appResource` and stops further [parsing of the argument list](SparkSubmitOptionParser.md#parse).
+否则，`handleUnknown` 设置 `appResource`，并不再继续[解析参数列表](SparkSubmitOptionParser.md#parse)。
 
-### OptionParser's `handleExtraArgs` Method { #OptionParser-handleExtraArgs }
+### OptionParser 的方法 `handleExtraArgs` { #OptionParser-handleExtraArgs }
 
 ```scala
 void handleExtraArgs(List<String> extra)
 ```
 
-`handleExtraArgs` adds all the `extra` arguments to `appArgs`.
+`handleExtraArgs` 把所有 `extra` 参数添加到 `appArgs`。
 -->
