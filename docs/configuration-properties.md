@@ -830,14 +830,14 @@ FIXME
 默认值：`false`
 
 <!---
-## Review Me
+## 待审校
 
-## Properties { #properties }
+## 属性 { #properties }
 
 <table markdown="1">
 <tr markdown="1">
-<th markdown="span">Name</th>
-<th markdown="span">Description</th>
+<th markdown="span">名称</th>
+<th markdown="span">说明</th>
 </tr>
 <tr markdown="1">
 <td markdown="block">
@@ -847,11 +847,11 @@ spark.blockManager.port
 </td>
 <td markdown="block">
 
-<span id="spark.blockManager.port"></span><span id="BLOCK_MANAGER_PORT"></span> Port to use for block managers to listen on when a more specific setting is not provided (i.e. spark.driver.blockManager.port for the driver).
+<span id="spark.blockManager.port"></span><span id="BLOCK_MANAGER_PORT"></span> 在没有提供更具体的设置时（例如 driver 的 spark.driver.blockManager.port），block manager 监听的端口。
 
-Default: `0`
+默认值：`0`
 
-In Spark on Kubernetes the default port is `7079`
+在 Spark on Kubernetes 中，默认端口为 `7079`
 
 </td>
 </tr>
@@ -863,13 +863,13 @@ spark.default.parallelism
 </td>
 <td markdown="block">
 
-<span id="spark.default.parallelism"></span> Number of partitions to use for [HashPartitioner](rdd/HashPartitioner.md)
+<span id="spark.default.parallelism"></span> [HashPartitioner](rdd/HashPartitioner.md) 使用的分区数
 
-`spark.default.parallelism` corresponds to [default parallelism](scheduler/SchedulerBackend.md#defaultParallelism) of a scheduler backend and is as follows:
+`spark.default.parallelism` 对应调度后端的[默认并行度](scheduler/SchedulerBackend.md#defaultParallelism)，具体如下：
 
-* The number of threads for [LocalSchedulerBackend](local/LocalSchedulerBackend.md).
-* the number of CPU cores in Spark on Mesos and defaults to `8`.
-* Maximum of `totalCoreCount` and `2` in [CoarseGrainedSchedulerBackend](scheduler/CoarseGrainedSchedulerBackend.md#defaultParallelism).
+* 对于 [LocalSchedulerBackend](local/LocalSchedulerBackend.md)，为线程数。
+* 在 Spark on Mesos 中，为 CPU 核数，默认为 `8`。
+* 在 [CoarseGrainedSchedulerBackend](scheduler/CoarseGrainedSchedulerBackend.md#defaultParallelism) 中，为 `totalCoreCount` 和 `2` 中的较大值。
 
 </td>
 </tr>
@@ -881,9 +881,9 @@ spark.driver.blockManager.port
 </td>
 <td markdown="block">
 
-<span id="spark.driver.blockManager.port"></span><span id="DRIVER_BLOCK_MANAGER_PORT"></span> Port the [block manager](storage/BlockManager.md) on the driver listens on
+<span id="spark.driver.blockManager.port"></span><span id="DRIVER_BLOCK_MANAGER_PORT"></span> driver 上的 [block manager](storage/BlockManager.md) 监听的端口
 
-Default: spark.blockManager.port
+默认值：spark.blockManager.port
 
 </td>
 </tr>
@@ -895,23 +895,23 @@ spark.executor.extraClassPath
 </td>
 <td markdown="block">
 
-<span id="spark.executor.extraClassPath"></span><span id="EXECUTOR_CLASS_PATH"></span> *User-defined class path for executors*, i.e. URLs representing user-defined class path entries that are added to an executor's class path. URLs are separated by system-dependent path separator, i.e. `:` on Unix-like systems and `;` on Microsoft Windows.
+<span id="spark.executor.extraClassPath"></span><span id="EXECUTOR_CLASS_PATH"></span> *executor 的用户自定义类路径*，即表示用户自定义类路径条目的 URL，这些条目会被添加到 executor 的类路径中。URL 之间用系统相关的路径分隔符分隔，即在类 Unix 系统上为 `:`，在 Microsoft Windows 上为 `;`。
 
-Default: `(empty)`
+默认值：`(empty)`
 
-Used when:
+以下情况会使用：
 
-* `StandaloneSchedulerBackend` (Spark Standalone) is requested to `start` (and creates a command for [CoarseGrainedExecutorBackend](executor/CoarseGrainedExecutorBackend.md))
+* 调用 `StandaloneSchedulerBackend`（Spark Standalone）的 `start` 时（并为 [CoarseGrainedExecutorBackend](executor/CoarseGrainedExecutorBackend.md) 创建命令）
 
-* Spark local's `LocalSchedulerBackend` is requested for the [user-defined class path for executors](local/LocalSchedulerBackend.md)
+* 在本地模式下，从 `LocalSchedulerBackend` 获取 [executor 的用户自定义类路径](local/LocalSchedulerBackend.md)时
 
-* Spark on Mesos' `MesosCoarseGrainedSchedulerBackend` is requested to create a command for CoarseGrainedExecutorBackend
+* Spark on Mesos 的 `MesosCoarseGrainedSchedulerBackend` 为 CoarseGrainedExecutorBackend 创建命令时
 
-* Spark on Mesos' `MesosFineGrainedSchedulerBackend` is requested to create a command for `MesosExecutorBackend`
+* Spark on Mesos 的 `MesosFineGrainedSchedulerBackend` 为 `MesosExecutorBackend` 创建命令时
 
-* Spark on Kubernetes' `BasicExecutorFeatureStep` is requested to `configurePod`
+* 调用 Spark on Kubernetes 的 `BasicExecutorFeatureStep` 的 `configurePod` 时
 
-* Spark on YARN's `ExecutorRunnable` is requested to prepareEnvironment (for `CoarseGrainedExecutorBackend`)
+* 在 Spark on YARN 中，调用 `ExecutorRunnable` 的 prepareEnvironment 为 `CoarseGrainedExecutorBackend` 准备环境时
 
 </td>
 </tr>
@@ -923,9 +923,9 @@ spark.executor.extraJavaOptions
 </td>
 <td markdown="block">
 
-<span id="spark.executor.extraJavaOptions"></span> Extra Java options of an [Executor](executor/Executor.md)
+<span id="spark.executor.extraJavaOptions"></span> [Executor](executor/Executor.md) 的额外 Java 选项
 
-Used when Spark on YARN's `ExecutorRunnable` is requested to prepare the command to launch CoarseGrainedExecutorBackend in a YARN container
+Spark on YARN 的 `ExecutorRunnable` 准备在 YARN 容器中启动 CoarseGrainedExecutorBackend 的命令时使用
 
 </td>
 </tr>
@@ -937,9 +937,9 @@ spark.executor.extraLibraryPath
 </td>
 <td markdown="block">
 
-<span id="spark.executor.extraLibraryPath"></span> Extra library paths separated by system-dependent path separator, i.e. `:` on Unix/MacOS systems and `;` on Microsoft Windows
+<span id="spark.executor.extraLibraryPath"></span> 额外的库路径，用系统相关的路径分隔符分隔，即在 Unix/MacOS 系统上为 `:`，在 Microsoft Windows 上为 `;`
 
-Used when Spark on YARN's `ExecutorRunnable` is requested to prepare the command to launch CoarseGrainedExecutorBackend in a YARN container
+Spark on YARN 的 `ExecutorRunnable` 准备在 YARN 容器中启动 CoarseGrainedExecutorBackend 的命令时使用
 
 </td>
 </tr>
@@ -951,7 +951,7 @@ spark.executor.uri
 </td>
 <td markdown="block">
 
-<span id="spark.executor.uri"></span> Equivalent to `SPARK_EXECUTOR_URI`
+<span id="spark.executor.uri"></span> 等同于 `SPARK_EXECUTOR_URI`
 
 </td>
 </tr>
@@ -1047,9 +1047,9 @@ spark.logging.exceptionPrintInterval
 </td>
 <td markdown="block">
 
-<span id="spark.logging.exceptionPrintInterval"></span> How frequently to reprint duplicate exceptions in full (in millis).
+<span id="spark.logging.exceptionPrintInterval"></span> 再次完整打印重复异常的时间间隔（单位为毫秒）。
 
-Default: `10000`
+默认值：`10000`
 
 </td>
 </tr>
@@ -1061,9 +1061,9 @@ spark.scheduler.allocation.file
 </td>
 <td markdown="block">
 
-<span id="spark.scheduler.allocation.file"></span> Path to the configuration file of [FairSchedulableBuilder](scheduler/FairSchedulableBuilder.md)
+<span id="spark.scheduler.allocation.file"></span> [FairSchedulableBuilder](scheduler/FairSchedulableBuilder.md) 的配置文件路径
 
-Default: `fairscheduler.xml` (on a Spark application's class path)
+默认值：`fairscheduler.xml`（位于 Spark 应用程序的类路径上）
 
 </td>
 </tr>
@@ -1075,9 +1075,9 @@ spark.scheduler.executorTaskBlacklistTime
 </td>
 <td markdown="block">
 
-<span id="spark.scheduler.executorTaskBlacklistTime"></span> How long to wait before a task can be re-launched on the executor where it once failed. It is to prevent repeated task failures due to executor failures.
+<span id="spark.scheduler.executorTaskBlacklistTime"></span> 任务在某个 executor 上失败后，再次在该 executor 上启动前需要等待的时长。用于防止因 executor 故障导致任务反复失败。
 
-Default: `0L`
+默认值：`0L`
 
 </td>
 </tr>
@@ -1089,18 +1089,18 @@ spark.scheduler.mode
 </td>
 <td markdown="block">
 
-<span id="spark.scheduler.mode"></span><span id="SCHEDULER_MODE_PROPERTY"></span> *Scheduling Mode* of the [TaskSchedulerImpl](scheduler/TaskSchedulerImpl.md), i.e. case-insensitive name of the [scheduling mode](scheduler/SchedulingMode.md) that `TaskSchedulerImpl` uses to choose between the [available SchedulableBuilders](scheduler/SchedulableBuilder.md#implementations) for task scheduling (of tasks of jobs submitted for execution to the same `SparkContext`)
+<span id="spark.scheduler.mode"></span><span id="SCHEDULER_MODE_PROPERTY"></span> [TaskSchedulerImpl](scheduler/TaskSchedulerImpl.md) 的 *调度模式*，即[调度模式](scheduler/SchedulingMode.md)的名称（不区分大小写）。`TaskSchedulerImpl` 据此在[可用的 SchedulableBuilder](scheduler/SchedulableBuilder.md#implementations) 中选择一个，用于调度提交给同一个 `SparkContext` 执行的各个作业中的任务
 
-Default: `FIFO`
+默认值：`FIFO`
 
-Supported values:
+支持的值：
 
-* *FAIR* for fair sharing (of cluster resources)
-* *FIFO* (default) for queueing jobs one after another
+* *FAIR*：（集群资源的）公平共享
+* *FIFO*（默认）：作业依次排队
 
-*Task scheduling* is an algorithm that is used to assign cluster resources (CPU cores and memory) to tasks (that are part of jobs with one or more stages). Fair sharing allows for executing tasks of different jobs at the same time (that were all submitted to the same `SparkContext`). In FIFO scheduling mode a single `SparkContext` can submit a single job for execution only (regardless of how many cluster resources the job really use which could lead to a inefficient utilization of cluster resources and a longer execution of the Spark application overall).
+*任务调度* 是一种为任务（属于包含一个或多个阶段的作业）分配集群资源（CPU 核和内存）的算法。公平共享允许同时执行不同作业中的任务，前提是这些作业都提交给了同一个 `SparkContext`。在 FIFO 调度模式下，单个 `SparkContext` 一次只能提交一个作业执行（无论该作业实际使用多少集群资源），这可能导致集群资源利用率低下，并使 Spark 应用程序整体执行时间变长。
 
-Scheduling mode is particularly useful in multi-tenant environments in which a single `SparkContext` could be shared across different users (to make a cluster resource utilization more efficient).
+调度模式在多租户环境中尤其有用，在这种环境中，单个 `SparkContext` 可能由不同用户共享（以更高效地利用集群资源）。
 
 </td>
 </tr>
@@ -1112,9 +1112,9 @@ spark.starvation.timeout
 </td>
 <td markdown="block">
 
-<span id="spark.starvation.timeout"></span> Threshold above which Spark warns a user that an initial TaskSet may be starved
+<span id="spark.starvation.timeout"></span> 阈值，超过该阈值时，Spark 会警告用户初始 TaskSet 可能处于饥饿状态
 
-Default: `15s`
+默认值：`15s`
 
 </td>
 </tr>
@@ -1146,125 +1146,125 @@ spark.unsafe.exceptionOnMemoryLeak
 
 ## spark.shuffle.spill.batchSize { #spark.shuffle.spill.batchSize }
 
-Size of object batches when reading or writing from serializers.
+从序列化器读取或向序列化器写入时，对象批次的大小。
 
-Default: `10000`
+默认值：`10000`
 
-Used by [ExternalAppendOnlyMap](shuffle/ExternalAppendOnlyMap.md) and [ExternalSorter](shuffle/ExternalSorter.md)
+由 [ExternalAppendOnlyMap](shuffle/ExternalAppendOnlyMap.md) 和 [ExternalSorter](shuffle/ExternalSorter.md) 使用
 
 ## spark.shuffle.mapOutput.dispatcher.numThreads { #spark.shuffle.mapOutput.dispatcher.numThreads }
 
-Default: `8`
+默认值：`8`
 
 ## spark.shuffle.mapOutput.minSizeForBroadcast { #spark.shuffle.mapOutput.minSizeForBroadcast }
 
-Size of serialized shuffle map output statuses when [MapOutputTrackerMaster](scheduler/MapOutputTrackerMaster.md#MessageLoop) uses to determine whether to use a broadcast variable to send them to executors
+序列化后的 shuffle map 输出状态的大小阈值，[MapOutputTrackerMaster](scheduler/MapOutputTrackerMaster.md#MessageLoop) 据此决定是否使用广播变量把它们发送给 executor
 
-Default: `512k`
+默认值：`512k`
 
-Must be below [spark.rpc.message.maxSize](#spark.rpc.message.maxSize) (to prevent sending an RPC message that is too large)
+必须小于 [spark.rpc.message.maxSize](#spark.rpc.message.maxSize)（以免发送过大的 RPC 消息）
 
 ## spark.shuffle.reduceLocality.enabled { #spark.shuffle.reduceLocality.enabled }
 
-Enables locality preferences for reduce tasks
+为 reduce 任务启用本地性偏好
 
-Default: `true`
+默认值：`true`
 
-When enabled (`true`), MapOutputTrackerMaster will [compute the preferred hosts](scheduler/MapOutputTrackerMaster.md#getPreferredLocationsForShuffle) on which to run a given map output partition in a given shuffle, i.e. the nodes that the most outputs for that partition are on.
+启用（`true`）时，MapOutputTrackerMaster 会[计算首选主机](scheduler/MapOutputTrackerMaster.md#getPreferredLocationsForShuffle)，用于运行给定 shuffle 中给定的 map 输出分区，即存放该分区对应的 map 输出最多的那些节点。
 
 ## spark.shuffle.sort.initialBufferSize { #spark.shuffle.sort.initialBufferSize }
 
-Initial buffer size for sorting
+排序的初始缓冲区大小
 
-Default: [4096](shuffle/UnsafeShuffleWriter.md#DEFAULT_INITIAL_SORT_BUFFER_SIZE)
+默认值：[4096](shuffle/UnsafeShuffleWriter.md#DEFAULT_INITIAL_SORT_BUFFER_SIZE)
 
-Used exclusively when `UnsafeShuffleWriter` is requested to [open](shuffle/UnsafeShuffleWriter.md#open) (and creates a [ShuffleExternalSorter](shuffle/ShuffleExternalSorter.md))
+只在调用 `UnsafeShuffleWriter` 的 [open](shuffle/UnsafeShuffleWriter.md#open) 时使用（并创建一个 [ShuffleExternalSorter](shuffle/ShuffleExternalSorter.md)）
 
 ## spark.shuffle.unsafe.file.output.buffer { #spark.shuffle.unsafe.file.output.buffer }
 
-The file system for this buffer size after each partition is written in unsafe shuffle writer. In KiB unless otherwise specified.
+unsafe shuffle 写入器每写完一个分区后，文件系统使用的缓冲区大小。除非另行指定，单位为 KiB。
 
-Default: `32k`
+默认值：`32k`
 
-Must be greater than `0` and less than or equal to `2097151` (`(Integer.MAX_VALUE - 15) / 1024`)
+必须大于 `0`，且小于或等于 `2097151`（`(Integer.MAX_VALUE - 15) / 1024`）
 
 ## spark.scheduler.maxRegisteredResourcesWaitingTime { #spark.scheduler.maxRegisteredResourcesWaitingTime }
 
-Time to wait for sufficient resources available
+等待足够资源可用的时长
 
-Default: `30s`
+默认值：`30s`
 
 ## spark.shuffle.unsafe.fastMergeEnabled { #spark.shuffle.unsafe.fastMergeEnabled }
 
-Enables fast merge strategy for UnsafeShuffleWriter to [merge spill files](shuffle/UnsafeShuffleWriter.md#mergeSpills).
+为 UnsafeShuffleWriter 启用快速合并策略，用于[合并溢写文件](shuffle/UnsafeShuffleWriter.md#mergeSpills)。
 
-Default: `true`
+默认值：`true`
 
 ## spark.shuffle.spill.compress { #spark.shuffle.spill.compress }
 
-Controls whether to compress shuffle output temporarily spilled to disk.
+控制是否压缩临时溢写到磁盘的 shuffle 输出。
 
-Default: `true`
+默认值：`true`
 
 ## spark.block.failures.beforeLocationRefresh { #spark.block.failures.beforeLocationRefresh }
 
-Default: `5`
+默认值：`5`
 
 ## spark.closure.serializer { #spark.closure.serializer }
 
 [Serializer](serializer/Serializer.md)
 
-Default: `org.apache.spark.serializer.JavaSerializer`
+默认值：`org.apache.spark.serializer.JavaSerializer`
 
 ## spark.buffer.size { #spark.buffer.size }
 
-Default: `65536`
+默认值：`65536`
 
 ## spark.cleaner.referenceTracking.cleanCheckpoints { #spark.cleaner.referenceTracking.cleanCheckpoints }
 
-Enables cleaning checkpoint files when a checkpointed reference is out of scope
+启用后，当指向已设置检查点的 RDD 的引用超出作用域时，会清理检查点文件
 
-Default: `false`
+默认值：`false`
 
 ## spark.cleaner.periodicGC.interval { #spark.cleaner.periodicGC.interval }
 
-Controls how often to trigger a garbage collection
+控制触发垃圾回收的频率
 
-Default: `30min`
+默认值：`30min`
 
 ## spark.cleaner.referenceTracking.blocking { #spark.cleaner.referenceTracking.blocking }
 
-Controls whether the cleaning thread should block on cleanup tasks (other than shuffle, which is controlled by spark.cleaner.referenceTracking.blocking.shuffle)
+控制清理线程是否在清理任务上阻塞（shuffle 清理任务除外，它由 spark.cleaner.referenceTracking.blocking.shuffle 控制）
 
-Default: `true`
+默认值：`true`
 
 ## spark.cleaner.referenceTracking.blocking.shuffle { #spark.cleaner.referenceTracking.blocking.shuffle }
 
-Controls whether the cleaning thread should block on shuffle cleanup tasks.
+控制清理线程是否在 shuffle 清理任务上阻塞。
 
-Default: `false`
+默认值：`false`
 
 ## spark.app.name { #spark.app.name }
 
-Application Name
+应用程序名称
 
-Default: (undefined)
+默认值：（未定义）
 
 ## spark.rpc.numRetries { #spark.rpc.numRetries }
 
-Number of attempts to send a message to and receive a response from a remote endpoint.
+向远程端点发送消息并接收响应的尝试次数。
 
-Default: `3`
+默认值：`3`
 
 ## spark.rpc.retry.wait { #spark.rpc.retry.wait }
 
-Time to wait between retries.
+两次重试之间的等待时长。
 
-Default: `3s`
+默认值：`3s`
 
 ## spark.rpc.askTimeout { #spark.rpc.askTimeout }
 
-Timeout for RPC ask calls
+RPC ask 调用的超时时间
 
-Default: `120s`
+默认值：`120s`
 -->
