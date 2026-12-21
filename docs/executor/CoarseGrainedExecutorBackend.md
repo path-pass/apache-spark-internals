@@ -75,9 +75,9 @@
 `statusUpdate`……FIXME
 
 <!---
-`statusUpdate` creates a [StatusUpdate](../scheduler/DriverEndpoint.md#StatusUpdate) (with the input `taskId`, `state`, and `data` together with the [executor id](#executorId)) and sends it to the [driver](#driver) (if connected already).
+`statusUpdate` 创建一个 [StatusUpdate](../scheduler/DriverEndpoint.md#StatusUpdate)（包含输入的 `taskId`、`state` 和 `data`，以及 [executor ID](#executorId)），并把它发送给 [driver](#driver)（如果已经连接）。
 
-**CoarseGrainedExecutorBackend Sending Task Status Updates to Driver's CoarseGrainedScheduler Endpoint**
+**CoarseGrainedExecutorBackend 向 driver 的 CoarseGrainedScheduler 端点发送任务状态更新**
 
 ![](../images/executor/CoarseGrainedExecutorBackend-statusUpdate.png)
 -->
@@ -154,21 +154,21 @@ logger.CoarseGrainedExecutorBackend.level = all
 参见[日志](../spark-logging.md)。
 
 <!---
-## Review Me
+## 待审校
 
 <span id="messages"></span>
 
-**CoarseGrainedExecutorBackend's RPC Messages**
+**CoarseGrainedExecutorBackend 的 RPC 消息**
 
-| Message | Description |
+| 消息 | 说明 |
 |---|---|
 | [KillTask](#KillTask) |  |
-| [LaunchTask](#LaunchTask) | Forwards launch task requests from the driver to the single managed coarse-grained [executor](#executor). |
+| [LaunchTask](#LaunchTask) | 把来自 driver 的启动任务请求转发给该后端管理的唯一粗粒度 [executor](#executor)。 |
 | RegisterExecutorFailed |  |
 | [StopExecutor](#StopExecutor) |  |
 | [Shutdown](#Shutdown) |  |
 
-## Forwarding Launch Task Request to Executor (from Driver) -- `LaunchTask` Message Handler { #LaunchTask }
+## 将来自 driver 的任务启动请求转发给 executor：消息处理器 `LaunchTask` { #LaunchTask }
 
 ```scala
 LaunchTask(data: SerializableBuffer) extends CoarseGrainedClusterMessage
@@ -176,17 +176,17 @@ LaunchTask(data: SerializableBuffer) extends CoarseGrainedClusterMessage
 
 !!! note
 
-    CoarseGrainedExecutorBackend acts as a proxy between the driver and the managed single [executor](#executor) and merely re-packages `LaunchTask` payload (as serialized `data`) to pass it along for execution.
+    CoarseGrainedExecutorBackend 充当 driver 与该后端管理的唯一 [executor](#executor) 之间的代理，只是把 `LaunchTask` 的载荷重新打包（作为序列化的 `data`），再传递下去执行。
 
-`LaunchTask` first [decodes `TaskDescription` from `data`](../scheduler/TaskDescription.md#decode). You should see the following INFO message in the logs:
+`LaunchTask` 首先[从 `data` 解码出 `TaskDescription`](../scheduler/TaskDescription.md#decode)。日志中会出现如下 INFO 消息：
 
 ```
 INFO CoarseGrainedExecutorBackend: Got assigned task [id]
 ```
 
-`LaunchTask` then [launches the task on the executor](Executor.md#launchTask) (passing itself as the owning [ExecutorBackend](ExecutorBackend.md) and decoded [TaskDescription](../scheduler/TaskDescription.md)).
+然后，`LaunchTask` [在 executor 上启动该任务](Executor.md#launchTask)（将自身作为管理该 executor 的 [ExecutorBackend](ExecutorBackend.md)，连同解码得到的 [TaskDescription](../scheduler/TaskDescription.md) 一并传入）。
 
-If [executor](#executor) is not available, `LaunchTask` terminates CoarseGrainedExecutorBackend with the error code `1` and `ExecutorLossReason` with the following message:
+如果 [executor](#executor) 不可用，`LaunchTask` 会以错误码 `1` 和带有如下消息的 `ExecutorLossReason` 终止 CoarseGrainedExecutorBackend：
 
 ```text
 Received LaunchTask command but executor was null
@@ -194,25 +194,25 @@ Received LaunchTask command but executor was null
 
 !!! note
 
-    `LaunchTask` is sent when `CoarseGrainedSchedulerBackend` is requested to [launch tasks](../scheduler/DriverEndpoint.md#launchTasks) (one `LaunchTask` per task).
+    请求 `CoarseGrainedSchedulerBackend` [启动任务](../scheduler/DriverEndpoint.md#launchTasks)时，会发送 `LaunchTask`（每个任务一条 `LaunchTask`）。
 
-## Driver's URL { #driverURL }
+## driver 的 URL { #driverURL }
 
-The driver's URL is of the format `spark://[RpcEndpoint name]@[hostname]:[port]`, e.g. `spark://CoarseGrainedScheduler@192.168.1.6:64859`.
+driver 的 URL 格式为 `spark://[RpcEndpoint name]@[hostname]:[port]`，例如 `spark://CoarseGrainedScheduler@192.168.1.6:64859`。
 
-## Launching CoarseGrainedExecutorBackend Standalone Application (in Resource Container) { #main }
+## （在资源容器中）启动 CoarseGrainedExecutorBackend 独立应用程序 { #main }
 
-CoarseGrainedExecutorBackend is a standalone application (i.e. comes with main entry method) that parses command-line arguments and runs CoarseGrainedExecutorBackend's Executor RPC endpoint to communicate with the driver.
+CoarseGrainedExecutorBackend 是一个独立应用程序（即带有 main 入口方法），它解析命令行参数，并运行 CoarseGrainedExecutorBackend 的 Executor RPC 端点，与 driver 通信。
 
 <span id="command-line-arguments"></span>
 
-**CoarseGrainedExecutorBackend Command-Line Arguments**
+**CoarseGrainedExecutorBackend 的命令行参数**
 
 <table markdown="1">
 <tr markdown="1">
-<th markdown="span">Argument</th>
-<th markdown="span">Required?</th>
-<th markdown="span">Description</th>
+<th markdown="span">参数</th>
+<th markdown="span">是否必需</th>
+<th markdown="span">说明</th>
 </tr>
 <tr markdown="1">
 <td markdown="block">
@@ -222,12 +222,12 @@ CoarseGrainedExecutorBackend is a standalone application (i.e. comes with main e
 </td>
 <td markdown="block">
 
-yes
+是
 
 </td>
 <td markdown="block">
 
-Driver's URL. See driver's URL
+driver 的 URL。参见 driver 的 URL
 
 </td>
 </tr>
@@ -239,12 +239,12 @@ Driver's URL. See driver's URL
 </td>
 <td markdown="block">
 
-yes
+是
 
 </td>
 <td markdown="block">
 
-Executor id
+executor ID
 
 </td>
 </tr>
@@ -256,12 +256,12 @@ Executor id
 </td>
 <td markdown="block">
 
-yes
+是
 
 </td>
 <td markdown="block">
 
-Host name
+主机名
 
 </td>
 </tr>
@@ -273,12 +273,12 @@ Host name
 </td>
 <td markdown="block">
 
-yes
+是
 
 </td>
 <td markdown="block">
 
-Number of cores (that must be greater than `0`).
+核数（必须大于 `0`）。
 
 </td>
 </tr>
@@ -290,12 +290,12 @@ Number of cores (that must be greater than `0`).
 </td>
 <td markdown="block">
 
-yes
+是
 
 </td>
 <td markdown="block">
 
-Application id
+应用程序 ID
 
 </td>
 </tr>
@@ -307,16 +307,16 @@ Application id
 </td>
 <td markdown="block">
 
-no
+否
 
 </td>
 <td markdown="block">
 
-Worker's URL, e.g. `spark://Worker@192.168.1.6:64557`
+worker 的 URL，例如 `spark://Worker@192.168.1.6:64557`
 
 !!! note
 
-    `--worker-url` is only used in Spark Standalone to enforce fate-sharing with the worker.
+    `--worker-url` 只在 Spark Standalone 中使用，用于强制与 worker 同生共死（fate-sharing）。
 
 </td>
 </tr>
@@ -328,18 +328,18 @@ Worker's URL, e.g. `spark://Worker@192.168.1.6:64557`
 </td>
 <td markdown="block">
 
-no
+否
 
 </td>
 <td markdown="block">
 
-User-defined class path entry which can be an URL or path to a resource (often a jar file) to be added to CLASSPATH; can be specified multiple times.
+用户自定义的类路径条目，可以是 URL，也可以是资源路径（资源通常是 jar 文件）。该条目会添加到 CLASSPATH，可以多次指定。
 
 </td>
 </tr>
 </table>
 
-When executed with unrecognized command-line arguments or required arguments are missing, main shows the usage help and exits (with exit status `1`).
+如果执行时遇到无法识别的命令行参数，或缺少必需参数，main 会显示用法帮助并退出（退出状态为 `1`）。
 
 ```
 $ ./bin/spark-class org.apache.spark.executor.CoarseGrainedExecutorBackend
@@ -356,15 +356,15 @@ Usage: CoarseGrainedExecutorBackend [options]
    --user-class-path <url>
 ```
 
-main is used when:
+以下情况会使用 main：
 
-* (Spark Standalone) StandaloneSchedulerBackend is requested to start
+* （Spark Standalone）调用 StandaloneSchedulerBackend 的 start 方法时
 
-* (Spark on YARN) ExecutorRunnable is requested to start (in a YARN resource container).
+* （Spark on YARN）（在 YARN 资源容器中）调用 ExecutorRunnable 的 start 方法时
 
-* (Spark on Mesos) MesosCoarseGrainedSchedulerBackend is requested to launch Spark executors
+* （Spark on Mesos）MesosCoarseGrainedSchedulerBackend 启动 Spark executor 时
 
-## Starting CoarseGrainedExecutorBackend { #run }
+## 启动 CoarseGrainedExecutorBackend { #run }
 
 ```scala
 run(
@@ -377,93 +377,93 @@ run(
   userClassPath: scala.Seq[URL]): Unit
 ```
 
-When executed, `run` executes `Utils.initDaemon(log)`.
+执行时，`run` 会调用 `Utils.initDaemon(log)`。
 
 !!! caution
 
-    FIXME What does `initDaemon` do?
+    FIXME `initDaemon` 做什么？
 
 !!! note
 
-    `run` runs itself with a Hadoop `UserGroupInformation` (as a thread local variable distributed to child threads for authenticating HDFS and YARN calls).
+    `run` 使用 Hadoop `UserGroupInformation` 所表示的用户身份运行。该对象作为线程局部变量传递给子线程，用于对 HDFS 和 YARN 调用进行认证。
 
 !!! note
 
-    `run` expects a clear `hostname` with no `:` included (for a port perhaps).
+    `run` 要求 `hostname` 是不含 `:` 的纯主机名（`:` 可能用于分隔端口号）。
 
 <span id="run-driverPropsFetcher"></span>
-`run` uses [spark.executor.port](Executor.md) Spark property (or `0` if not set) for the port to [create a `RpcEnv`](../rpc/index.md) called *driverPropsFetcher* (together with the input `hostname` and `clientMode` enabled).
+`run` 使用 Spark 属性 [spark.executor.port](Executor.md)（未设置时为 `0`）作为端口，[创建一个名为 *driverPropsFetcher* 的 `RpcEnv`](../rpc/index.md)（同时传入给定的 `hostname`，并启用 `clientMode`）。
 
-`run` [resolves `RpcEndpointRef` for the input `driverUrl`](../rpc/index.md) and requests `SparkAppConfig` (by posting a blocking `RetrieveSparkAppConfig`).
+`run` [为输入的 `driverUrl` 解析出 `RpcEndpointRef`](../rpc/index.md)，并通过发送阻塞式 `RetrieveSparkAppConfig` 消息请求 `SparkAppConfig`。
 
 !!! important
 
-    This is the first moment when CoarseGrainedExecutorBackend initiates communication with the driver available at `driverUrl` through `RpcEnv`.
+    这是 CoarseGrainedExecutorBackend 第一次通过 `RpcEnv` 与位于 `driverUrl` 的 driver 建立通信。
 
-`run` uses `SparkAppConfig` to get the driver's `sparkProperties` and adds [spark.app.id](../SparkConf.md) Spark property with the value of the input `appId`.
+`run` 使用 `SparkAppConfig` 获取 driver 的 `sparkProperties`，并添加 Spark 属性 [spark.app.id](../SparkConf.md)，其值为输入的 `appId`。
 
-`run` [shuts `driverPropsFetcher` RPC Endpoint down](../rpc/index.md).
+`run` [关闭 RPC 端点 `driverPropsFetcher`](../rpc/index.md)。
 
-`run` creates a [SparkConf](../SparkConf.md) using the Spark properties fetched from the driver, i.e. with the [executor-related Spark settings](../SparkConf.md) if they [were missing](../SparkConf.md) and the [rest unconditionally](../SparkConf.md).
+`run` 使用从 driver 拉取的 Spark 属性创建一个 [SparkConf](../SparkConf.md)：[与 executor 相关的 Spark 设置](../SparkConf.md)只在[缺失](../SparkConf.md)时设置，[其余设置则无条件设置](../SparkConf.md)。
 
-If spark.yarn.credentials.file Spark property is defined in `SparkConf`, you should see the following INFO message in the logs:
+如果 `SparkConf` 中定义了 Spark 属性 spark.yarn.credentials.file，日志中会出现如下 INFO 消息：
 
 ```
 INFO Will periodically update credentials from: [spark.yarn.credentials.file]
 ```
 
-`run` requests the current `SparkHadoopUtil` to start start the credential updater.
+`run` 请求当前的 `SparkHadoopUtil` 启动凭据更新器。
 
 !!! note
 
-    `run` uses SparkHadoopUtil.get to access the current `SparkHadoopUtil`.
+    `run` 使用 SparkHadoopUtil.get 访问当前的 `SparkHadoopUtil`。
 
-`run` [creates `SparkEnv` for executors](../SparkEnv.md#createExecutorEnv) (with the input `executorId`, `hostname` and `cores`, and `isLocal` disabled).
+`run` [为 executor 创建 `SparkEnv`](../SparkEnv.md#createExecutorEnv)（传入给定的 `executorId`、`hostname` 和 `cores`，并禁用 `isLocal`）。
 
 !!! important
 
-    This is the moment when `SparkEnv` gets created with all the executor services.
+    此时会创建带有所有 executor 服务的 `SparkEnv`。
 
-`run` [sets up an RPC endpoint](../rpc/index.md) with the name *Executor* and [CoarseGrainedExecutorBackend](#creating-instance) as the endpoint.
+`run` [注册一个 RPC 端点](../rpc/index.md)，名称为 *Executor*，端点为 [CoarseGrainedExecutorBackend](#creating-instance)。
 
-(only in Spark Standalone) If the optional input `workerUrl` was defined, `run` sets up an RPC endpoint with the name *WorkerWatcher* and `WorkerWatcher` RPC endpoint.
+（仅限 Spark Standalone）如果定义了可选的输入 `workerUrl`，`run` 会注册一个名为 *WorkerWatcher* 的 RPC 端点，端点为 `WorkerWatcher`。
 
 !!! note
 
-    The optional input `workerUrl` is defined only when `--worker-url` command-line argument was used to launch CoarseGrainedExecutorBackend standalone application.
+    只有使用命令行参数 `--worker-url` 启动 CoarseGrainedExecutorBackend 独立应用程序时，才会定义可选的输入 `workerUrl`。
 
-    `--worker-url` is only used in Spark Standalone.
+    `--worker-url` 只在 Spark Standalone 中使用。
 
-``run``'s main thread is blocked until [`RpcEnv` terminates](../rpc/index.md) and only the RPC endpoints process RPC messages.
+`run` 的主线程会一直阻塞，直到 [`RpcEnv` 终止](../rpc/index.md)；期间只有 RPC 端点在处理 RPC 消息。
 
-Once `RpcEnv` has terminated, `run` stops the credential updater.
+`RpcEnv` 终止后，`run` 停止凭据更新器。
 
 !!! caution
 
-    FIXME Think of the place for `Utils.initDaemon`, `Utils.getProcessName` et al.
+    FIXME 考虑 `Utils.initDaemon`、`Utils.getProcessName` 等的位置。
 
-run is used when CoarseGrainedExecutorBackend standalone application is launched.
+启动 CoarseGrainedExecutorBackend 独立应用程序时，会使用 run。
 
-## Creating Single Managed Executor -- `RegisteredExecutor` Message Handler { #RegisteredExecutor }
+## 创建该后端管理的唯一 Executor：消息处理器 `RegisteredExecutor` { #RegisteredExecutor }
 
 ```scala
 RegisteredExecutor
 extends CoarseGrainedClusterMessage with RegisterExecutorResponse
 ```
 
-When `RegisteredExecutor` is received, you should see the following INFO in the logs:
+收到 `RegisteredExecutor` 时，日志中会出现如下 INFO 消息：
 
 ```
 INFO CoarseGrainedExecutorBackend: Successfully registered with driver
 ```
 
-CoarseGrainedExecutorBackend [creates a `Executor`](Executor.md#creating-instance) (with `isLocal` disabled) that becomes the single managed [Executor](#executor).
+CoarseGrainedExecutorBackend [创建一个 `Executor`](Executor.md#creating-instance)（禁用 `isLocal`），它就成为该后端管理的唯一 [Executor](#executor)。
 
 !!! note
 
-    CoarseGrainedExecutorBackend uses `executorId`, `hostname`, `env`, `userClassPath` to create the `Executor` that are specified when CoarseGrainedExecutorBackend [is created](#creating-instance).
+    CoarseGrainedExecutorBackend 使用 `executorId`、`hostname`、`env` 和 `userClassPath` 创建该 `Executor`，这些值都是在[创建](#creating-instance) CoarseGrainedExecutorBackend 时指定的。
 
-If creating the `Executor` fails with a non-fatal exception, `RegisteredExecutor` terminates CoarseGrainedExecutorBackend with the reason:
+如果创建 `Executor` 时出现非致命异常，`RegisteredExecutor` 会以如下原因终止 CoarseGrainedExecutorBackend：
 
 ```text
 Unable to create executor due to [message]
@@ -471,7 +471,7 @@ Unable to create executor due to [message]
 
 !!! note
 
-    `RegisteredExecutor` is sent when `CoarseGrainedSchedulerBackend` RPC Endpoint [receives a `RegisterExecutor`](../scheduler/DriverEndpoint.md#RegisterExecutor) (that is sent right before `CoarseGrainedExecutorBackend` RPC Endpoint [starts accepting messages](#onStart) which happens when `CoarseGrainedExecutorBackend` is started).
+    RPC 端点 `CoarseGrainedSchedulerBackend` [收到 `RegisterExecutor`](../scheduler/DriverEndpoint.md#RegisterExecutor) 时，会发送 `RegisteredExecutor`。`RegisterExecutor` 是在 RPC 端点 `CoarseGrainedExecutorBackend` [开始接收消息](#onStart)之前发送的，这发生在 `CoarseGrainedExecutorBackend` 启动时。
 
 ## RegisterExecutorFailed { #RegisterExecutorFailed }
 
@@ -479,55 +479,55 @@ Unable to create executor due to [message]
 RegisterExecutorFailed(message)
 ```
 
-When a `RegisterExecutorFailed` message arrives, the following ERROR is printed out to the logs:
+收到 `RegisterExecutorFailed` 消息时，日志中会打印如下 ERROR：
 
 ```
 ERROR CoarseGrainedExecutorBackend: Slave registration failed: [message]
 ```
 
-CoarseGrainedExecutorBackend then exits with the exit code `1`.
+然后，CoarseGrainedExecutorBackend 以退出码 `1` 退出。
 
-## Killing Tasks -- `KillTask` Message Handler { #KillTask }
+## 杀死任务：消息处理器 `KillTask` { #KillTask }
 
-`KillTask(taskId, _, interruptThread)` message kills a task (calls `Executor.killTask`).
+`KillTask(taskId, _, interruptThread)` 消息会杀死一个任务（调用 `Executor.killTask`）。
 
-If an executor has not been initialized yet (FIXME: why?), the following ERROR message is printed out to the logs and CoarseGrainedExecutorBackend exits:
+如果 executor 尚未初始化（FIXME：为什么？），日志中会打印如下 ERROR 消息，并且 CoarseGrainedExecutorBackend 退出：
 
 ```
 ERROR Received KillTask command but executor was null
 ```
 
-## StopExecutor Handler { #StopExecutor }
+## StopExecutor 处理器 { #StopExecutor }
 
 ```scala
 case object StopExecutor
 extends CoarseGrainedClusterMessage
 ```
 
-When `StopExecutor` is received, the handler turns stopping internal flag on. You should see the following INFO message in the logs:
+收到 `StopExecutor` 时，处理器会打开内部标志 stopping。日志中会出现如下 INFO 消息：
 
 ```
 INFO CoarseGrainedExecutorBackend: Driver commanded a shutdown
 ```
 
-In the end, the handler sends a [Shutdown](#Shutdown) message to itself.
+最后，处理器向自身发送一条 [Shutdown](#Shutdown) 消息。
 
-`StopExecutor` message is sent when `CoarseGrainedSchedulerBackend` RPC Endpoint (aka `DriverEndpoint`) processes [StopExecutors](../scheduler/DriverEndpoint.md#StopExecutors) or [RemoveExecutor](../scheduler/DriverEndpoint.md#RemoveExecutor) messages.
+RPC 端点 `CoarseGrainedSchedulerBackend`（又称 `DriverEndpoint`）处理 [StopExecutors](../scheduler/DriverEndpoint.md#StopExecutors) 或 [RemoveExecutor](../scheduler/DriverEndpoint.md#RemoveExecutor) 消息时，会发送 `StopExecutor` 消息。
 
-## Shutdown Handler { #Shutdown }
+## Shutdown 处理器 { #Shutdown }
 
 ```scala
 case object Shutdown
 extends CoarseGrainedClusterMessage
 ```
 
-`Shutdown` turns stopping internal flag on and starts the `CoarseGrainedExecutorBackend-stop-executor` thread that [stops the owned `Executor`](Executor.md) (using [executor](#executor) reference).
+`Shutdown` 打开内部标志 stopping，并启动线程 `CoarseGrainedExecutorBackend-stop-executor`，该线程通过 [executor](#executor) 引用[停止后端管理的 `Executor`](Executor.md)。
 
 !!! note
 
-    `Shutdown` message is sent exclusively when CoarseGrainedExecutorBackend receives `StopExecutor`.
+    只有 CoarseGrainedExecutorBackend 收到 `StopExecutor` 时，才会发送 `Shutdown` 消息。
 
-## Terminating CoarseGrainedExecutorBackend (and Notifying Driver with RemoveExecutor) -- `exitExecutor` Method { #exitExecutor }
+## 终止 CoarseGrainedExecutorBackend（并用 RemoveExecutor 通知 driver）：方法 `exitExecutor` { #exitExecutor }
 
 ```scala
 exitExecutor(
@@ -537,49 +537,49 @@ exitExecutor(
   notifyDriver: Boolean = true): Unit
 ```
 
-When `exitExecutor` is executed, you should see the following ERROR message in the logs (followed by `throwable` if available):
+执行 `exitExecutor` 时，日志中会出现如下 ERROR 消息（如果有 `throwable`，会跟在后面）：
 
 ```text
 Executor self-exiting due to : [reason]
 ```
 
-If `notifyDriver` is enabled (it is by default) `exitExecutor` informs the [driver](#driver) that the executor should be removed (by sending a [blocking `RemoveExecutor` message](../scheduler/DriverEndpoint.md#RemoveExecutor) with [executor id](#executorId) and a `ExecutorLossReason` with the input `reason`).
+如果启用了 `notifyDriver`（默认启用），`exitExecutor` 会通知 [driver](#driver) 应移除该 executor（发送一条[阻塞式的 `RemoveExecutor` 消息](../scheduler/DriverEndpoint.md#RemoveExecutor)，其中包含 [executor ID](#executorId) 和一个带有输入 `reason` 的 `ExecutorLossReason`）。
 
-You may see the following WARN message in the logs when the notification fails.
+通知失败时，日志中可能出现如下 WARN 消息。
 
 ```text
 Unable to notify the driver due to [message]
 ```
 
-In the end, `exitExecutor` terminates the CoarseGrainedExecutorBackend JVM process with the status `code`.
+最后，`exitExecutor` 以状态 `code` 终止 CoarseGrainedExecutorBackend 的 JVM 进程。
 
 !!! note
 
-    `exitExecutor` uses Java's [System.exit](https://docs.oracle.com/javase/8/docs/api/java/lang/System.html#exit-int-) and initiates JVM's shutdown sequence (and executing all registered shutdown hooks).
+    `exitExecutor` 使用 Java 的 [System.exit](https://docs.oracle.com/javase/8/docs/api/java/lang/System.html#exit-int-)，启动 JVM 的关闭流程（并执行所有已注册的关闭钩子）。
 
 !!! note
 
-    `exitExecutor` is used when:
+    以下情况会使用 `exitExecutor`：
 
-    * CoarseGrainedExecutorBackend fails to [associate with the driver](#onStart), [create a managed executor](#RegisteredExecutor) or register with the driver
+    * CoarseGrainedExecutorBackend 未能[与 driver 建立关联](#onStart)、[创建受管理的 executor](#RegisteredExecutor) 或向 driver 注册
 
-    * no [executor](#executor) has been created before launch or kill task requests
+    * 收到启动或杀死任务的请求时，尚未创建 [executor](#executor)
 
-    * driver has disconnected.
+    * driver 已断开连接。
 
-## `onDisconnected` Callback { #onDisconnected }
+## 回调 `onDisconnected` { #onDisconnected }
 
 !!! caution
 
     FIXME
 
-## `start` Method { #start }
+## 方法 `start` { #start }
 
 !!! caution
 
     FIXME
 
-## `stop` Method { #stop }
+## 方法 `stop` { #stop }
 
 !!! caution
 
@@ -591,35 +591,35 @@ In the end, `exitExecutor` terminates the CoarseGrainedExecutorBackend JVM proce
 
     FIXME
 
-## Extracting Log URLs -- `extractLogUrls` Method { #extractLogUrls }
+## 提取日志 URL：方法 `extractLogUrls` { #extractLogUrls }
 
 !!! caution
 
     FIXME
 
-## Internal Properties { #internal-properties }
+## 内部属性 { #internal-properties }
 
 ### SerializerInstance { #ser }
 
 [SerializerInstance](../serializer/SerializerInstance.md)
 
-Initialized when [CoarseGrainedExecutorBackend is created](#creating-instance).
+[创建 CoarseGrainedExecutorBackend](#creating-instance) 时初始化。
 
 !!! note
 
-    CoarseGrainedExecutorBackend uses the input `env` to [access `closureSerializer`](../SparkEnv.md#closureSerializer).
+    CoarseGrainedExecutorBackend 使用输入的 `env` [访问 `closureSerializer`](../SparkEnv.md#closureSerializer)。
 
-### stopping Flag { #stopping }
+### 标志 stopping { #stopping }
 
-Enabled when CoarseGrainedExecutorBackend gets notified to stop itself or shut down the managed executor.
+CoarseGrainedExecutorBackend 收到停止自身或关闭受管理 executor 的通知时启用。
 
-Default: `false`
+默认值：`false`
 
-Used when CoarseGrainedExecutorBackend RPC Endpoint gets notified that a remote RPC endpoint disconnected.
+RPC 端点 CoarseGrainedExecutorBackend 收到远程 RPC 端点已断开连接的通知时使用。
 
 ### Executor { #executor }
 
-Single managed coarse-grained [Executor](Executor.md) managed exclusively by the CoarseGrainedExecutorBackend to forward launch and kill task requests to from the driver.
+这是由 CoarseGrainedExecutorBackend 独占管理的唯一粗粒度 [Executor](Executor.md)。CoarseGrainedExecutorBackend 将来自 driver 的任务启动和杀死请求转发给它。
 
-Initialized after CoarseGrainedExecutorBackend [has registered with `CoarseGrainedSchedulerBackend`](#RegisteredExecutor) and stopped when CoarseGrainedExecutorBackend gets requested to shut down.
+CoarseGrainedExecutorBackend [向 `CoarseGrainedSchedulerBackend` 注册](#RegisteredExecutor)之后初始化；CoarseGrainedExecutorBackend 被要求关闭时停止。
 -->

@@ -652,12 +652,12 @@ logger.TaskSchedulerImpl.level = all
 参见[日志](../spark-logging.md)。
 
 <!---
-## Internal Properties
+## 内部属性
 
 <table markdown="1">
 <tr markdown="1">
-<th markdown="span">Name</th>
-<th markdown="span">Description</th>
+<th markdown="span">名称</th>
+<th markdown="span">说明</th>
 </tr>
 <tr markdown="1">
 <td markdown="block">
@@ -667,9 +667,9 @@ executorIdToHost
 </td>
 <td markdown="block">
 
-<span id="executorIdToHost"></span> Lookup table of hosts per executor.
+<span id="executorIdToHost"></span> 每个 executor 所在主机的查找表。
 
-Used when...FIXME
+以下情况会使用：……FIXME
 
 </td>
 </tr>
@@ -681,9 +681,9 @@ executorIdToRunningTaskIds
 </td>
 <td markdown="block">
 
-<span id="executorIdToRunningTaskIds"></span> Lookup table of running tasks per executor.
+<span id="executorIdToRunningTaskIds"></span> 每个 executor 上正在运行的任务的查找表。
 
-Used when...FIXME
+以下情况会使用：……FIXME
 
 </td>
 </tr>
@@ -695,7 +695,7 @@ executorIdToTaskCount
 </td>
 <td markdown="block">
 
-<span id="executorIdToTaskCount"></span> Lookup table of the number of running tasks by [Executor](../executor/Executor.md).
+<span id="executorIdToTaskCount"></span> 每个 [Executor](../executor/Executor.md) 上正在运行的任务数的查找表。
 
 </td>
 </tr>
@@ -707,7 +707,7 @@ executorsByHost
 </td>
 <td markdown="block">
 
-<span id="executorsByHost"></span> Collection of [executors](../executor/Executor.md) per host
+<span id="executorsByHost"></span> 每台主机上的 [executor](../executor/Executor.md) 集合
 
 </td>
 </tr>
@@ -719,9 +719,9 @@ hostToExecutors
 </td>
 <td markdown="block">
 
-<span id="hostToExecutors"></span> Lookup table of executors per hosts in a cluster.
+<span id="hostToExecutors"></span> 集群中每台主机上的 executor 的查找表。
 
-Used when...FIXME
+以下情况会使用：……FIXME
 
 </td>
 </tr>
@@ -733,9 +733,9 @@ hostsByRack
 </td>
 <td markdown="block">
 
-<span id="hostsByRack"></span> Lookup table of hosts per rack.
+<span id="hostsByRack"></span> 每个机架上的主机的查找表。
 
-Used when...FIXME
+以下情况会使用：……FIXME
 
 </td>
 </tr>
@@ -747,9 +747,9 @@ nextTaskId
 </td>
 <td markdown="block">
 
-<span id="nextTaskId"></span> The next [task](Task.md) id counting from `0`.
+<span id="nextTaskId"></span> 下一个[任务](Task.md) ID，从 `0` 开始计数。
 
-Used when TaskSchedulerImpl...
+TaskSchedulerImpl……时使用
 
 </td>
 </tr>
@@ -763,7 +763,7 @@ rootPool
 
 <span id="rootPool"></span> [Schedulable pool](Pool.md)
 
-Used when TaskSchedulerImpl...
+TaskSchedulerImpl……时使用
 
 </td>
 </tr>
@@ -777,15 +777,15 @@ schedulableBuilder
 
 <span id="schedulableBuilder"></span> [SchedulableBuilder](SchedulableBuilder.md)
 
-Created when TaskSchedulerImpl is requested to [initialize](#initialize) and can be one of two available builders:
+调用 TaskSchedulerImpl 的 [initialize](#initialize) 时创建，可以是以下两种构建器之一：
 
-* [FIFOSchedulableBuilder](FIFOSchedulableBuilder.md) when scheduling policy is FIFO (which is the default scheduling policy).
+* 调度策略为 FIFO（默认调度策略）时，使用 [FIFOSchedulableBuilder](FIFOSchedulableBuilder.md)。
 
-* [FairSchedulableBuilder](FairSchedulableBuilder.md) for FAIR scheduling policy.
+* 调度策略为 FAIR 时，使用 [FairSchedulableBuilder](FairSchedulableBuilder.md)。
 
 !!! note
 
-    Use [spark.scheduler.mode](../configuration-properties.md#spark.scheduler.mode) configuration property to select the scheduling policy.
+    使用配置属性 [spark.scheduler.mode](../configuration-properties.md#spark.scheduler.mode) 选择调度策略。
 
 </td>
 </tr>
@@ -799,7 +799,7 @@ schedulingMode
 
 <span id="schedulingMode"></span> [SchedulingMode](SchedulingMode.md)
 
-Used when TaskSchedulerImpl...
+TaskSchedulerImpl……时使用
 
 </td>
 </tr>
@@ -811,7 +811,7 @@ taskSetsByStageIdAndAttempt
 </td>
 <td markdown="block">
 
-<span id="taskSetsByStageIdAndAttempt"></span> Lookup table of [TaskSet](TaskSet.md) by stage and attempt ids.
+<span id="taskSetsByStageIdAndAttempt"></span> 按阶段 ID 和尝试 ID 查找 [TaskSet](TaskSet.md) 的查找表。
 
 </td>
 </tr>
@@ -823,7 +823,7 @@ taskIdToExecutorId
 </td>
 <td markdown="block">
 
-<span id="taskIdToExecutorId"></span> Lookup table of [Executor](../executor/Executor.md) by task id.
+<span id="taskIdToExecutorId"></span> 按任务 ID 查找 [Executor](../executor/Executor.md) 的查找表。
 
 </td>
 </tr>
@@ -835,7 +835,7 @@ taskIdToTaskSetManager
 </td>
 <td markdown="block">
 
-<span id="taskIdToTaskSetManager"></span> Registry of active [TaskSetManagers](TaskSetManager.md) per task id.
+<span id="taskIdToTaskSetManager"></span> 按任务 ID 登记活跃 [TaskSetManager](TaskSetManager.md) 的注册表。
 
 </td>
 </tr>

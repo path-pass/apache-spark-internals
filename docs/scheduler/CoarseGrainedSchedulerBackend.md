@@ -441,14 +441,14 @@ log4j.logger.org.apache.spark.scheduler.cluster.CoarseGrainedSchedulerBackend=AL
 参见[日志](../spark-logging.md)。
 
 <!---
-## Review Me
-## Internal Properties
+## 待审校
+## 内部属性
 
 <table markdown="1">
 <tr markdown="1">
-<th markdown="span">Name</th>
-<th markdown="span">Initial Value</th>
-<th markdown="span">Description</th>
+<th markdown="span">名称</th>
+<th markdown="span">初始值</th>
+<th markdown="span">说明</th>
 </tr>
 <tr markdown="1">
 <td markdown="block">
@@ -461,9 +461,9 @@ log4j.logger.org.apache.spark.scheduler.cluster.CoarseGrainedSchedulerBackend=AL
 </td>
 <td markdown="block">
 
-The last (highest) identifier of all allocated executors.
+所有已分配 executor 中最后（最大）的标识符。
 
-Used exclusively in `YarnSchedulerEndpoint` to respond to `RetrieveLastAllocatedExecutorId` message.
+只在 `YarnSchedulerEndpoint` 中用于响应 `RetrieveLastAllocatedExecutorId` 消息。
 
 </td>
 </tr>
@@ -475,12 +475,12 @@ Used exclusively in `YarnSchedulerEndpoint` to respond to `RetrieveLastAllocated
 </td>
 <td markdown="block">
 
-Current time
+当前时间
 
 </td>
 <td markdown="block">
 
-The time [`CoarseGrainedSchedulerBackend` was created](#creating-instance).
+[创建 `CoarseGrainedSchedulerBackend`](#creating-instance) 的时间。
 
 </td>
 </tr>
@@ -492,12 +492,12 @@ The time [`CoarseGrainedSchedulerBackend` was created](#creating-instance).
 </td>
 <td markdown="block">
 
-[spark.rpc.askTimeout](../rpc/index.md) or [spark.network.timeout](../rpc/index.md) or `120s`
+[spark.rpc.askTimeout](../rpc/index.md)、[spark.network.timeout](../rpc/index.md) 或 `120s`
 
 </td>
 <td markdown="block">
 
-Default timeout for blocking RPC messages (_aka_ ask messages).
+阻塞式 RPC 消息（_又称_ ask 消息）的默认超时时间。
 
 </td>
 </tr>
@@ -509,16 +509,16 @@ Default timeout for blocking RPC messages (_aka_ ask messages).
 </td>
 <td markdown="block">
 
-(uninitialized)
+（未初始化）
 
 </td>
 <td markdown="block">
 
-[RPC endpoint reference](../rpc/RpcEndpointRef.md) to `CoarseGrainedScheduler` RPC endpoint (with [DriverEndpoint](DriverEndpoint.md) as the message handler).
+指向 RPC 端点 `CoarseGrainedScheduler` 的 [RPC 端点引用](../rpc/RpcEndpointRef.md)（以 [DriverEndpoint](DriverEndpoint.md) 作为消息处理器）。
 
-Initialized when `CoarseGrainedSchedulerBackend` [starts](#start).
+`CoarseGrainedSchedulerBackend` [启动](#start)时初始化。
 
-Used when `CoarseGrainedSchedulerBackend` executes the following (asynchronously, i.e. on a separate thread):
+`CoarseGrainedSchedulerBackend` 在单独的线程上异步执行以下操作时会使用它：
 
 * killExecutorsOnHost
 * [killTask](#killTask)
@@ -537,12 +537,12 @@ Used when `CoarseGrainedSchedulerBackend` executes the following (asynchronously
 </td>
 <td markdown="block">
 
-empty
+空
 
 </td>
 <td markdown="block">
 
-Executors marked as removed but the confirmation from a cluster manager has not arrived yet.
+已标记为移除、但尚未收到集群管理器确认的 executor。
 
 </td>
 </tr>
@@ -554,12 +554,12 @@ Executors marked as removed but the confirmation from a cluster manager has not 
 </td>
 <td markdown="block">
 
-empty
+空
 
 </td>
 <td markdown="block">
 
-Registry of hostnames and possible number of task running on them.
+记录各主机的主机名及其可能运行的任务数的注册表。
 
 </td>
 </tr>
@@ -576,7 +576,7 @@ Registry of hostnames and possible number of task running on them.
 </td>
 <td markdown="block">
 
-Number of pending tasks...FIXME
+待执行任务的数量……FIXME
 
 </td>
 </tr>
@@ -623,7 +623,7 @@ spark.scheduler.maxRegisteredResourcesWaitingTime
 </td>
 <td markdown="block">
 
-Total number of CPU cores, i.e. the sum of all the cores on all executors.
+CPU 核总数，即所有 executor 上全部核数之和。
 
 </td>
 </tr>
