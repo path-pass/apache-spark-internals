@@ -304,34 +304,34 @@ log4j.logger.org.apache.spark.scheduler.TaskSetManager=ALL
 参见[日志](../spark-logging.md)。
 
 <!---
-## Review Me
+## 待审校
 
-`TaskSetManager` is [created](#creating-instance) exclusively when `TaskSchedulerImpl` is requested to [create one](TaskSchedulerImpl.md#createTaskSetManager) (when submitting tasks for a given `TaskSet`).
+只有在调用 `TaskSchedulerImpl` 的 [createTaskSetManager](TaskSchedulerImpl.md#createTaskSetManager) 时（为给定的 `TaskSet` 提交任务时），才会[创建](#creating-instance) `TaskSetManager`。
 
-When [created](#creating-instance) with a given [TaskSet](#taskSet), `TaskSetManager` registers all the tasks as pending execution.
+以给定的 [TaskSet](#taskSet) [创建](#creating-instance) `TaskSetManager` 时，它会把所有任务登记为待执行。
 
-`TaskSetManager` is notified when a task (from the `TaskSet` it manages) finishes -- sucessfully or due to a failure (in task execution or an executor being lost).
+（它所管理的 `TaskSet` 中的）任务结束时，无论成功还是失败（任务执行失败或 executor 丢失），`TaskSetManager` 都会收到通知。
 
-`TaskSetManager` uses [maxTaskFailures](#maxTaskFailures) to control how many times a single task can fail before an entire `TaskSet` gets aborted that can take the following values:
+`TaskSetManager` 使用 [maxTaskFailures](#maxTaskFailures) 控制单个任务的失败次数上限，达到上限时就会中止整个 `TaskSet`。它可以取以下值：
 
-* `1` for [`local` run mode](../local/index.md)
-* `maxFailures` in [Spark local-with-retries](../local/index.md#local-with-retries) (i.e. `local[N, maxFailures]`)
-* [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures) configuration property for [Spark local-cluster](../local/index.md) and Spark clustered (using Spark Standalone, Mesos and YARN)
+* [`local` 运行模式](../local/index.md)下为 `1`
+* [Spark local-with-retries](../local/index.md#local-with-retries)（即 `local[N, maxFailures]`）下为 `maxFailures`
+* [Spark local-cluster](../local/index.md) 和 Spark 集群模式（使用 Spark Standalone、Mesos 和 YARN）下为配置属性 [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures)
 
-The responsibilities of a `TaskSetManager` include:
+`TaskSetManager` 的职责包括：
 
-* Scheduling the tasks in a taskset
-* Retrying tasks on failure
-* Locality-aware scheduling via delay scheduling
+* 调度任务集中的任务
+* 失败时重试任务
+* 通过延迟调度实现本地性感知调度
 
 <span id="internal-registries"></span>
 
-**TaskSetManager's Internal Properties (e.g. Registries, Counters and Flags)**
+**TaskSetManager 的内部属性（注册表、计数器和标志等）**
 
 <table markdown="1">
 <tr markdown="1">
-<th markdown="span">Name</th>
-<th markdown="span">Description</th>
+<th markdown="span">名称</th>
+<th markdown="span">说明</th>
 </tr>
 <tr markdown="1">
 <td markdown="block">
@@ -341,9 +341,9 @@ The responsibilities of a `TaskSetManager` include:
 </td>
 <td markdown="block">
 
-Indices of all the pending tasks to execute (regardless of their localization preferences).
+所有待执行任务的索引（不论其本地性偏好）。
 
-Updated with an task index when `TaskSetManager` registers a task as pending execution (per preferred locations).
+`TaskSetManager` （按首选位置）把某个任务登记为待执行时，会加入该任务的索引。
 
 </td>
 </tr>
@@ -355,9 +355,9 @@ Updated with an task index when `TaskSetManager` registers a task as pending exe
 </td>
 <td markdown="block">
 
-The number of the tasks that have already completed execution.
+已经执行完成的任务数。
 
-Starts from `0` when a [`TaskSetManager` is created](#creating-instance) and is only incremented when the `TaskSetManager` checks that there is enough memory to fetch a task result.
+[创建 `TaskSetManager`](#creating-instance) 时从 `0` 开始，只有在 `TaskSetManager` 检查到有足够内存拉取任务结果时才会递增。
 
 </td>
 </tr>
@@ -369,9 +369,9 @@ Starts from `0` when a [`TaskSetManager` is created](#creating-instance) and is 
 </td>
 <td markdown="block">
 
-The number of task copies currently running per task (index in its task set).
+每个任务（以其在任务集中的索引标识）当前正在运行的副本数。
 
-The number of task copies of a task is increased when [finds a task for execution (given resource offer)](#resourceOffer) or checking for speculatable tasks and decreased when a task fails or an executor is lost (for a shuffle map stage and no external shuffle service).
+[（针对给定的资源 offer）找到要执行的任务](#resourceOffer)或检查可推测执行的任务时，任务副本数会增加；任务失败，或在未使用外部 shuffle 服务的 shuffle map 阶段发生 executor 丢失时，任务副本数会减少。
 
 </td>
 </tr>
@@ -393,7 +393,7 @@ The number of task copies of a task is increased when [finds a task for executio
 </td>
 <td markdown="block">
 
-Current [map output tracker epoch](MapOutputTracker.md).
+当前的 [map 输出跟踪器 epoch](MapOutputTracker.md)。
 
 </td>
 </tr>
@@ -405,9 +405,9 @@ Current [map output tracker epoch](MapOutputTracker.md).
 </td>
 <td markdown="block">
 
-Lookup table of [TaskInfo](TaskInfo.md) indices that failed to executor ids and the time of the failure.
+以失败任务的 [TaskInfo](TaskInfo.md) 索引为键、以 executor ID 和失败时间为值的查找表。
 
-Used in handleFailedTask.
+在 handleFailedTask 中使用。
 
 </td>
 </tr>
@@ -419,15 +419,15 @@ Used in handleFailedTask.
 </td>
 <td markdown="block">
 
-[`TaskLocality` locality preferences](TaskSchedulerImpl.md#TaskLocality) of the pending tasks in the [TaskSet](#taskSet) ranging from `PROCESS_LOCAL` through `NODE_LOCAL`, `NO_PREF`, and `RACK_LOCAL` to `ANY`.
+[TaskSet](#taskSet) 中待执行任务的 [`TaskLocality` 本地性偏好](TaskSchedulerImpl.md#TaskLocality)，范围从 `PROCESS_LOCAL`，经 `NODE_LOCAL`、`NO_PREF` 和 `RACK_LOCAL`，到 `ANY`。
 
 !!! note
 
-    `myLocalityLevels` may contain only a few of all the available `TaskLocality` preferences with `ANY` as a mandatory task locality preference.
+    `myLocalityLevels` 可能只包含全部可用 `TaskLocality` 偏好中的几种，其中 `ANY` 是必有的任务本地性偏好。
 
-[Set](#computeValidLocalityLevels) immediately when [`TaskSetManager` is created](#creating-instance).
+[创建 `TaskSetManager`](#creating-instance) 时立即[设置](#computeValidLocalityLevels)。
 
-[Recomputed](#recomputeLocality) every change in the status of executors.
+每当 executor 状态发生变化时[重新计算](#recomputeLocality)。
 
 </td>
 </tr>
@@ -439,9 +439,9 @@ Used in handleFailedTask.
 </td>
 <td markdown="block">
 
-Array of the number of task failures per task.
+每个任务的失败次数数组。
 
-Incremented when `TaskSetManager` handles a task failure and immediatelly checked if above [acceptable number of task failures](#maxTaskFailures).
+`TaskSetManager` 处理任务失败时递增，并立即检查是否超过[可接受的任务失败次数](#maxTaskFailures)。
 
 </td>
 </tr>
@@ -453,7 +453,7 @@ Incremented when `TaskSetManager` handles a task failure and immediatelly checke
 </td>
 <td markdown="block">
 
-Number of tasks to compute.
+要计算的任务数。
 
 </td>
 </tr>
@@ -465,9 +465,9 @@ Number of tasks to compute.
 </td>
 <td markdown="block">
 
-Lookup table of the indices of tasks pending execution per executor.
+每个 executor 上待执行任务的索引的查找表。
 
-Updated with an task index and executor when `TaskSetManager` registers a task as pending execution (per preferred locations) (and the location is a `ExecutorCacheTaskLocation` or `HDFSCacheTaskLocation`).
+`TaskSetManager` （按首选位置）把某个任务登记为待执行（且位置是 `ExecutorCacheTaskLocation` 或 `HDFSCacheTaskLocation`）时，会加入该任务的索引和 executor。
 
 </td>
 </tr>
@@ -479,9 +479,9 @@ Updated with an task index and executor when `TaskSetManager` registers a task a
 </td>
 <td markdown="block">
 
-Lookup table of the indices of tasks pending execution per host.
+每台主机上待执行任务的索引的查找表。
 
-Updated with an task index and host when `TaskSetManager` registers a task as pending execution (per preferred locations).
+`TaskSetManager` （按首选位置）把某个任务登记为待执行时，会加入该任务的索引和主机。
 
 </td>
 </tr>
@@ -493,9 +493,9 @@ Updated with an task index and host when `TaskSetManager` registers a task as pe
 </td>
 <td markdown="block">
 
-Lookup table of the indices of tasks pending execution per rack.
+每个机架上待执行任务的索引的查找表。
 
-Updated with an task index and rack when `TaskSetManager` registers a task as pending execution (per preferred locations).
+`TaskSetManager` （按首选位置）把某个任务登记为待执行时，会加入该任务的索引和机架。
 
 </td>
 </tr>
@@ -507,9 +507,9 @@ Updated with an task index and rack when `TaskSetManager` registers a task as pe
 </td>
 <td markdown="block">
 
-Lookup table of the indices of tasks pending execution with no location preferences.
+没有位置偏好的待执行任务的索引的查找表。
 
-Updated with an task index when `TaskSetManager` registers a task as pending execution (per preferred locations).
+`TaskSetManager` （按首选位置）把某个任务登记为待执行时，会加入该任务的索引。
 
 </td>
 </tr>
@@ -521,11 +521,11 @@ Updated with an task index when `TaskSetManager` registers a task as pending exe
 </td>
 <td markdown="block">
 
-Collection of running tasks that a `TaskSetManager` manages.
+`TaskSetManager` 管理的正在运行的任务的集合。
 
-Used to implement runningTasks (that is simply the size of `runningTasksSet` but a required part of any [Schedulable](Schedulable.md#contract)). `runningTasksSet` is expanded when registering a running task and shrinked when unregistering a running task.
+用于实现 runningTasks（它只是 `runningTasksSet` 的大小，但每个 [Schedulable](Schedulable.md#contract) 都必须提供）。登记正在运行的任务时，`runningTasksSet` 会扩大；注销正在运行的任务时会缩小。
 
-Used in [`TaskSchedulerImpl` to cancel tasks](TaskSchedulerImpl.md#cancelTasks).
+在 [`TaskSchedulerImpl` 中用于取消任务](TaskSchedulerImpl.md#cancelTasks)。
 
 </td>
 </tr>
@@ -537,13 +537,13 @@ Used in [`TaskSchedulerImpl` to cancel tasks](TaskSchedulerImpl.md#cancelTasks).
 </td>
 <td markdown="block">
 
-The stage's id a `TaskSetManager` runs for.
+`TaskSetManager` 所服务的阶段的 ID。
 
-Set when [`TaskSetManager` is created](#creating-instance).
+[创建 `TaskSetManager`](#creating-instance) 时设置。
 
 !!! note
 
-    `stageId` is part of [Schedulable contract](Schedulable.md#contract).
+    `stageId` 是 [Schedulable 契约](Schedulable.md#contract)的一部分。
 
 </td>
 </tr>
@@ -555,13 +555,13 @@ Set when [`TaskSetManager` is created](#creating-instance).
 </td>
 <td markdown="block">
 
-Status of tasks (with a boolean flag, i.e. `true` or `false`, per task).
+任务的状态（每个任务一个布尔标志，即 `true` 或 `false`）。
 
-All tasks start with their flags disabled, i.e. `false`, when [`TaskSetManager` is created](#creating-instance).
+[创建 `TaskSetManager`](#creating-instance) 时，所有任务的标志都处于关闭状态，即 `false`。
 
-The flag for a task is turned on, i.e. `true`, when a task finishes successfully but also with a failure.
+任务成功完成或失败结束时，其标志都会打开，即 `true`。
 
-A flag is explicitly turned off only for `ShuffleMapTask` tasks when their executor is lost.
+只有 `ShuffleMapTask` 任务在其 executor 丢失时，才会显式关闭标志。
 
 </td>
 </tr>
@@ -573,7 +573,7 @@ A flag is explicitly turned off only for `ShuffleMapTask` tasks when their execu
 </td>
 <td markdown="block">
 
-Registry of [TaskInfo](TaskInfo.md)s per every task attempt per task.
+按任务记录每次任务尝试的 [TaskInfo](TaskInfo.md) 的注册表。
 
 </td>
 </tr>
@@ -585,13 +585,13 @@ Registry of [TaskInfo](TaskInfo.md)s per every task attempt per task.
 </td>
 <td markdown="block">
 
-Registry of [TaskInfo](TaskInfo.md)s per task id.
+按任务 ID 记录 [TaskInfo](TaskInfo.md) 的注册表。
 
-Updated with the task (id) and the corresponding `TaskInfo` when `TaskSetManager` [finds a task for execution (given resource offer)](#resourceOffer).
+`TaskSetManager` [（针对给定的资源 offer）找到要执行的任务](#resourceOffer)时，会加入该任务（ID）及对应的 `TaskInfo`。
 
 !!! note
 
-    It _appears_ that the entires stay forever, i.e. are never removed (perhaps because the maintenance overhead is not needed given a `TaskSetManager` is a short-lived entity).
+    这些条目 _似乎_ 会一直保留，即永远不会被移除（可能是因为 `TaskSetManager` 是短生命周期的实体，不需要维护开销）。
 
 </td>
 </tr>
@@ -603,11 +603,11 @@ Updated with the task (id) and the corresponding `TaskInfo` when `TaskSetManager
 </td>
 <td markdown="block">
 
-Lookup table of [Tasks](Task.md) (per partition id) to schedule execution of.
+要调度执行的 [Task](Task.md) 的查找表（按分区 ID）。
 
 !!! note
 
-    The tasks all belong to a single [TaskSet](#taskSet) that was given when [`TaskSetManager` was created](#creating-instance) (which actually represent a single [Stage](Stage.md)).
+    这些任务都属于[创建 `TaskSetManager`](#creating-instance) 时给定的同一个 [TaskSet](#taskSet)（它实际上代表一个 [Stage](Stage.md)）。
 
 </td>
 </tr>
@@ -629,83 +629,83 @@ Lookup table of [Tasks](Task.md) (per partition id) to schedule execution of.
 </td>
 <td markdown="block">
 
-The current total size of the result of all the tasks that have finished.
+所有已结束任务的结果的当前总大小。
 
-Starts from `0` when [`TaskSetManager` is created](#creating-instance).
+[创建 `TaskSetManager`](#creating-instance) 时从 `0` 开始。
 
-Only increased with the size of a task result whenever a `TaskSetManager` checks that there is enough memory to fetch the task result.
+只有在 `TaskSetManager` 检查到有足够内存拉取任务结果时，才会加上该任务结果的大小。
 
 </td>
 </tr>
 </table>
 
-## `abortIfCompletelyBlacklisted` Internal Method { #abortIfCompletelyBlacklisted }
+## 内部方法 `abortIfCompletelyBlacklisted` { #abortIfCompletelyBlacklisted }
 
 ```scala
 abortIfCompletelyBlacklisted(
   hostToExecutors: HashMap[String, HashSet[String]]): Unit
 ```
 
-`abortIfCompletelyBlacklisted`...FIXME
+`abortIfCompletelyBlacklisted`……FIXME
 
 !!! note
 
-    `abortIfCompletelyBlacklisted` is used exclusively when `TaskSchedulerImpl` is requested to [resourceOffers](TaskSchedulerImpl.md#resourceOffers).
+    只有在调用 `TaskSchedulerImpl` 的 [resourceOffers](TaskSchedulerImpl.md#resourceOffers) 时，才会使用 `abortIfCompletelyBlacklisted`。
 
-## TaskSetManager is Schedulable { #schedulable }
+## TaskSetManager 是 Schedulable { #schedulable }
 
-`TaskSetManager` is a [Schedulable](Schedulable.md) with the following implementation:
+`TaskSetManager` 是一个 [Schedulable](Schedulable.md)，实现如下：
 
-* `name` is `TaskSet_[taskSet.stageId.toString]`
-* no `parent` is ever assigned, i.e. it is always `null`.
+* `name` 为 `TaskSet_[taskSet.stageId.toString]`
+* 从不指定 `parent`，即它始终为 `null`。
 
-    It means that it can only be a leaf in the tree of Schedulables (with [Pools](Pool.md) being the nodes).
+    这意味着它只能是 Schedulable 树中的叶子（[Pool](Pool.md) 是其中的节点）。
 
-* `schedulingMode` always returns `SchedulingMode.NONE` (since there is nothing to schedule).
-* `weight` is always `1`.
-* `minShare` is always `0`.
-* `runningTasks` is the number of running tasks in the internal  `runningTasksSet`.
-* `priority` is the priority of the owned [TaskSet](TaskSet.md) (using `taskSet.priority`).
-* `stageId` is the stage id of the owned [TaskSet](TaskSet.md) (using `taskSet.stageId`).
+* `schedulingMode` 始终返回 `SchedulingMode.NONE`（因为没有需要调度的对象）。
+* `weight` 始终为 `1`。
+* `minShare` 始终为 `0`。
+* `runningTasks` 是内部 `runningTasksSet` 中正在运行的任务数。
+* `priority` 是所拥有的 [TaskSet](TaskSet.md) 的优先级（使用 `taskSet.priority`）。
+* `stageId` 是所拥有的 [TaskSet](TaskSet.md) 的阶段 ID（使用 `taskSet.stageId`）。
 
-* `schedulableQueue` returns no queue, i.e. `null`.
-* `addSchedulable` and `removeSchedulable` do nothing.
-* `getSchedulableByName` always returns `null`.
+* `schedulableQueue` 不返回任何队列，即返回 `null`。
+* `addSchedulable` 和 `removeSchedulable` 什么也不做。
+* `getSchedulableByName` 始终返回 `null`。
 
-* `getSortedTaskSetQueue` returns a one-element collection with the sole element being itself.
+* `getSortedTaskSetQueue` 返回只有一个元素的集合，这个元素就是它自身。
 
 * executorLost
 * [checkSpeculatableTasks](#checkSpeculatableTasks)
 
-## Marking Task As Fetching Indirect Result -- `handleTaskGettingResult` Method { #handleTaskGettingResult }
+## 把任务标记为正在拉取间接结果：方法 `handleTaskGettingResult` { #handleTaskGettingResult }
 
 ```scala
 handleTaskGettingResult(tid: Long): Unit
 ```
 
-`handleTaskGettingResult` finds [TaskInfo](TaskInfo.md) for `tid` task in taskInfos internal registry and marks it as fetching indirect task result. It then [notifies `DAGScheduler`](DAGScheduler.md#taskGettingResult).
+`handleTaskGettingResult` 在内部注册表 taskInfos 中找到任务 `tid` 的 [TaskInfo](TaskInfo.md)，并把它标记为正在拉取间接任务结果，然后[通知 `DAGScheduler`](DAGScheduler.md#taskGettingResult)。
 
 !!! note
 
-    `handleTaskGettingResult` is executed when [`TaskSchedulerImpl` is notified about fetching indirect task result](TaskSchedulerImpl.md#handleTaskGettingResult).
+    [`TaskSchedulerImpl` 收到拉取间接任务结果的通知](TaskSchedulerImpl.md#handleTaskGettingResult)时，会执行 `handleTaskGettingResult`。
 
-## Registering Running Task -- `addRunningTask` Method { #addRunningTask }
+## 登记正在运行的任务：方法 `addRunningTask` { #addRunningTask }
 
 ```scala
 addRunningTask(tid: Long): Unit
 ```
 
-`addRunningTask` adds `tid` to runningTasksSet internal registry and [requests the `parent` pool to increase the number of running tasks](Pool.md#increaseRunningTasks) (if defined).
+`addRunningTask` 把 `tid` 添加到内部注册表 runningTasksSet；如果定义了 `parent` 池，还会[请求该池增加正在运行的任务数](Pool.md#increaseRunningTasks)。
 
-## Unregistering Running Task -- `removeRunningTask` Method { #removeRunningTask }
+## 注销正在运行的任务：方法 `removeRunningTask` { #removeRunningTask }
 
 ```scala
 removeRunningTask(tid: Long): Unit
 ```
 
-`removeRunningTask` removes `tid` from runningTasksSet internal registry and [requests the `parent` pool to decrease the number of running task](Pool.md#decreaseRunningTasks) (if defined).
+`removeRunningTask` 从内部注册表 runningTasksSet 中移除 `tid`；如果定义了 `parent` 池，还会[请求该池减少正在运行的任务数](Pool.md#decreaseRunningTasks)。
 
-## Checking Speculatable Tasks -- `checkSpeculatableTasks` Method { #checkSpeculatableTasks }
+## 检查可推测执行的任务：方法 `checkSpeculatableTasks` { #checkSpeculatableTasks }
 
 ```scala
 checkSpeculatableTasks(minTimeToSpeculation: Int): Boolean
@@ -713,59 +713,59 @@ checkSpeculatableTasks(minTimeToSpeculation: Int): Boolean
 
 !!! note
 
-    `checkSpeculatableTasks` is part of the [Schedulable Contract](Schedulable.md#contract).
+    `checkSpeculatableTasks` 是 [Schedulable 契约](Schedulable.md#contract)的一部分。
 
-`checkSpeculatableTasks` checks whether there are speculatable tasks in a `TaskSet`.
+`checkSpeculatableTasks` 检查 `TaskSet` 中是否有可推测执行的任务。
 
 !!! note
 
-    `checkSpeculatableTasks` is called when for [任务推测执行](../speculative-execution-of-tasks.md).
+    `checkSpeculatableTasks` 用于[任务推测执行](../speculative-execution-of-tasks.md)。
 
-If the TaskSetManager is zombie or has a single task in TaskSet, it assumes no speculatable tasks.
+如果 TaskSetManager 处于僵尸状态，或 TaskSet 中只有一个任务，它就认为没有可推测执行的任务。
 
-The method goes on with the assumption of no speculatable tasks by default.
+该方法默认假设没有可推测执行的任务，然后继续处理。
 
-It computes the minimum number of finished tasks for speculation (as [spark.speculation.quantile](../configuration-properties.md#spark.speculation.quantile) of all the finished tasks).
+它计算推测执行所需的最少已完成任务数（所有已完成任务数乘以 [spark.speculation.quantile](../configuration-properties.md#spark.speculation.quantile)）。
 
-You should see the DEBUG message in the logs:
+日志中会出现如下 DEBUG 消息：
 
 ```
 DEBUG Checking for speculative tasks: minFinished = [minFinishedForSpeculation]
 ```
 
-It then checks whether the number is equal or greater than the number of tasks completed successfully (using `tasksSuccessful`).
+然后检查该数字是否大于或等于成功完成的任务数（使用 `tasksSuccessful`）。
 
-Having done that, it computes the median duration of all the successfully completed tasks (using `taskInfos` internal registry) and task length threshold using the median duration multiplied by [spark.speculation.multiplier](../configuration-properties.md#spark.speculation.multiplier) that has to be equal or less than `100`.
+接着，它（使用内部注册表 `taskInfos`）计算所有成功完成任务的耗时中位数，并用中位数乘以 [spark.speculation.multiplier](../configuration-properties.md#spark.speculation.multiplier) 得到任务时长阈值，该阈值必须小于或等于 `100`。
 
-You should see the DEBUG message in the logs:
+日志中会出现如下 DEBUG 消息：
 
 ```
 DEBUG Task length threshold for speculation: [threshold]
 ```
 
-For each task (using `taskInfos` internal registry) that is not marked as successful yet (using `successful`) for which there is only one copy running (using `copiesRunning`) and the task takes more time than the calculated threshold, but it was not in `speculatableTasks` it is assumed *speculatable*.
+对于（内部注册表 `taskInfos` 中的）每个任务，如果它尚未被标记为成功（使用 `successful`）、只有一个副本在运行（使用 `copiesRunning`）、耗时超过计算出的阈值，且不在 `speculatableTasks` 中，就认为它 *可推测执行*。
 
-You should see the following INFO message in the logs:
+日志中会出现如下 INFO 消息：
 
 ```
 INFO Marking task [index] in stage [taskSet.id] (on [info.host]) as speculatable because it ran more than [threshold] ms
 ```
 
-The task gets added to the internal `speculatableTasks` collection. The method responds positively.
+该任务会被加入内部集合 `speculatableTasks`，方法返回真。
 
-## `getAllowedLocalityLevel` Internal Method { #getAllowedLocalityLevel }
+## 内部方法 `getAllowedLocalityLevel` { #getAllowedLocalityLevel }
 
 ```scala
 getAllowedLocalityLevel(curTime: Long): TaskLocality.TaskLocality
 ```
 
-`getAllowedLocalityLevel`...FIXME
+`getAllowedLocalityLevel`……FIXME
 
 !!! note
 
-    `getAllowedLocalityLevel` is used exclusively when `TaskSetManager` is requested to [find a task for execution (given a resource offer)](#resourceOffer).
+    只有在调用 `TaskSetManager` 的 [resourceOffer](#resourceOffer)（针对给定的资源 offer 查找要执行的任务）时，才会使用 `getAllowedLocalityLevel`。
 
-## Finding Task For Execution (Given Resource Offer) -- `resourceOffer` Method { #resourceOffer }
+## （针对给定的资源 offer）查找要执行的任务：方法 `resourceOffer` { #resourceOffer }
 
 ```scala
 resourceOffer(
@@ -774,51 +774,51 @@ resourceOffer(
   maxLocality: TaskLocality): Option[TaskDescription]
 ```
 
-(only if TaskSetBlacklist is defined) `resourceOffer` requests `TaskSetBlacklist` to check if the input [`execId` executor](TaskSetBlacklist.md#isExecutorBlacklistedForTaskSet) or [`host` node](TaskSetBlacklist.md#isNodeBlacklistedForTaskSet) are blacklisted.
+（仅当定义了 TaskSetBlacklist 时）`resourceOffer` 请求 `TaskSetBlacklist` 检查输入的 [executor `execId`](TaskSetBlacklist.md#isExecutorBlacklistedForTaskSet) 或[节点 `host`](TaskSetBlacklist.md#isNodeBlacklistedForTaskSet) 是否已被列入黑名单。
 
-When `TaskSetManager` is a zombie or the resource offer (as executor and host) is blacklisted, `resourceOffer` finds no tasks to execute (and returns no [TaskDescription](TaskDescription.md)).
-
-!!! note
-
-    `resourceOffer` finds a task to schedule for a resource offer when neither `TaskSetManager` is a zombie nor the resource offer is blacklisted.
-
-`resourceOffer` calculates the allowed task locality for task selection. When the input `maxLocality` is not `NO_PREF` task locality, `resourceOffer` getAllowedLocalityLevel (for the current time) and sets it as the current task locality if more localized (specific).
+如果 `TaskSetManager` 处于僵尸状态，或资源 offer（executor 和主机）已被列入黑名单，`resourceOffer` 就找不到要执行的任务（不返回 [TaskDescription](TaskDescription.md)）。
 
 !!! note
 
-    [TaskLocality](TaskSchedulerImpl.md) can be the most localized `PROCESS_LOCAL`, `NODE_LOCAL` through `NO_PREF` and `RACK_LOCAL` to `ANY`.
+    只有当 `TaskSetManager` 不处于僵尸状态、资源 offer 也未被列入黑名单时，`resourceOffer` 才会为该资源 offer 查找要调度的任务。
 
-`resourceOffer` dequeues a task tor execution (given locality information).
-
-If a task (index) is found, `resourceOffer` takes the [Task](Task.md) (from tasks registry).
-
-`resourceOffer` [requests `TaskSchedulerImpl` for the id for the new task](TaskSchedulerImpl.md).
-
-`resourceOffer` increments the number of the copies of the task that are currently running and finds the task attempt number (as the size of taskAttempts entries for the task index).
-
-`resourceOffer` creates a [TaskInfo](TaskInfo.md) that is then registered in taskInfos and taskAttempts.
-
-If the maximum acceptable task locality is not `NO_PREF`, `resourceOffer` [getLocalityIndex](#getLocalityIndex) (using the task's locality) and records it as [currentLocalityIndex](#currentLocalityIndex) with the current time as lastLaunchTime.
-
-`resourceOffer` serializes the task.
+`resourceOffer` 计算选择任务时允许的任务本地性。如果输入的 `maxLocality` 不是 `NO_PREF`，`resourceOffer` 会（针对当前时间）调用 getAllowedLocalityLevel；如果结果更本地化（更具体），就把它设为当前的任务本地性。
 
 !!! note
 
-    `resourceOffer` uses [`SparkEnv` to access the closure `Serializer`](../SparkEnv.md#closureSerializer) and [create an instance thereof](../serializer/Serializer.md#newInstance).
+    [TaskLocality](TaskSchedulerImpl.md) 从最本地化的 `PROCESS_LOCAL`、`NODE_LOCAL`，经 `NO_PREF` 和 `RACK_LOCAL`，到 `ANY`。
 
-If the task serialization fails, you should see the following ERROR message in the logs:
+`resourceOffer` （根据本地性信息）取出一个要执行的任务。
+
+如果找到了任务（索引），`resourceOffer` 会（从注册表 tasks 中）取出该 [Task](Task.md)。
+
+`resourceOffer` [从 `TaskSchedulerImpl` 获取新任务的 ID](TaskSchedulerImpl.md)。
+
+`resourceOffer` 递增该任务当前正在运行的副本数，并得到任务尝试编号（即该任务索引在 taskAttempts 中的条目数）。
+
+`resourceOffer` 创建一个 [TaskInfo](TaskInfo.md)，并把它登记到 taskInfos 和 taskAttempts 中。
+
+如果可接受的最大任务本地性不是 `NO_PREF`，`resourceOffer` 会（使用该任务的本地性）调用 [getLocalityIndex](#getLocalityIndex)，把结果记为 [currentLocalityIndex](#currentLocalityIndex)，并把当前时间记为 lastLaunchTime。
+
+`resourceOffer` 序列化该任务。
+
+!!! note
+
+    `resourceOffer` 使用 [`SparkEnv` 访问闭包 `Serializer`](../SparkEnv.md#closureSerializer)，并[创建它的实例](../serializer/Serializer.md#newInstance)。
+
+如果任务序列化失败，日志中会出现如下 ERROR 消息：
 
 ```text
 Failed to serialize task [taskId], not attempting to retry it.
 ```
 
-`resourceOffer` aborts the `TaskSet` with the following message and reports a `TaskNotSerializableException`.
+`resourceOffer` 以如下消息中止该 `TaskSet`，并报告 `TaskNotSerializableException`。
 
 ```text
 Failed to serialize task [taskId], not attempting to retry it. Exception during serialization: [exception]
 ```
 
-`resourceOffer` checks the size of the serialized task. If it is greater than `100` kB, you should see the following WARN message in the logs:
+`resourceOffer` 检查序列化后任务的大小。如果大于 `100` kB，日志中会出现如下 WARN 消息：
 
 ```text
 Stage [id] contains a task of very large size ([size] KB). The maximum recommended task size is 100 KB.
@@ -826,67 +826,67 @@ Stage [id] contains a task of very large size ([size] KB). The maximum recommend
 
 !!! note
 
-    The size of the serializable task, i.e. `100` kB, is not configurable.
+    序列化任务的大小阈值（即 `100` kB）不可配置。
 
-If however the serialization went well and the size is fine too, `resourceOffer` registers the task as running.
+如果序列化顺利且大小也合适，`resourceOffer` 会把该任务登记为正在运行。
 
-You should see the following INFO message in the logs:
+日志中会出现如下 INFO 消息：
 
 ```text
 Starting [name] (TID [id], [host], executor [id], partition [id], [taskLocality], [size] bytes)
 ```
 
-For example:
+例如：
 
 ```text
 Starting task 1.0 in stage 0.0 (TID 1, localhost, partition 1, PROCESS_LOCAL, 2054 bytes)
 ```
 
-`resourceOffer` [notifies `DAGScheduler` that the task has been started](DAGScheduler.md#taskStarted).
+`resourceOffer` [通知 `DAGScheduler` 该任务已启动](DAGScheduler.md#taskStarted)。
 
 !!! important
 
-    This is the moment when `TaskSetManager` informs `DAGScheduler` that a task has started.
+    此时 `TaskSetManager` 会告知 `DAGScheduler` 某个任务已启动。
 
 !!! note
 
-    `resourceOffer` is used exclusively when `TaskSchedulerImpl` is requested to [resourceOfferSingleTaskSet](TaskSchedulerImpl.md#resourceOfferSingleTaskSet).
+    只有在调用 `TaskSchedulerImpl` 的 [resourceOfferSingleTaskSet](TaskSchedulerImpl.md#resourceOfferSingleTaskSet) 时，才会使用 `resourceOffer`。
 
-## Dequeueing Task For Execution (Given Locality Information) -- `dequeueTask` Internal Method { #dequeueTask }
+## （根据本地性信息）取出要执行的任务：内部方法 `dequeueTask` { #dequeueTask }
 
 ```scala
 dequeueTask(execId: String, host: String, maxLocality: TaskLocality): Option[(Int, TaskLocality, Boolean)]
 ```
 
-`dequeueTask` tries to find the higest task index (meeting localization requirements) using tasks (indices) registered for execution on `execId` executor. If a task is found, `dequeueTask` returns its index, `PROCESS_LOCAL` task locality and the speculative marker disabled.
+`dequeueTask` 先在登记到 executor `execId` 上执行的任务（索引）中，查找满足本地性要求的最大任务索引。如果找到，`dequeueTask` 返回该索引、任务本地性 `PROCESS_LOCAL`，以及处于关闭状态的推测执行标记。
 
-`dequeueTask` then goes over all the possible [task localities](TaskSchedulerImpl.md#TaskLocality) and checks what locality is allowed given the input `maxLocality`.
+然后，`dequeueTask` 遍历所有可能的[任务本地性](TaskSchedulerImpl.md#TaskLocality)，检查在给定的 `maxLocality` 下允许哪些本地性。
 
-`dequeueTask` checks out `NODE_LOCAL`, `NO_PREF`, `RACK_LOCAL` and `ANY` in that order.
+`dequeueTask` 依次检查 `NODE_LOCAL`、`NO_PREF`、`RACK_LOCAL` 和 `ANY`。
 
-For `NODE_LOCAL` `dequeueTask` tries to find the higest task index (meeting localization requirements) using tasks (indices) registered for execution on `host` host and if found returns its index, `NODE_LOCAL` task locality and the speculative marker disabled.
+对于 `NODE_LOCAL`，`dequeueTask` 在登记到主机 `host` 上执行的任务（索引）中查找满足本地性要求的最大任务索引；如果找到，返回该索引、任务本地性 `NODE_LOCAL`，以及处于关闭状态的推测执行标记。
 
-For `NO_PREF` `dequeueTask` tries to find the higest task index (meeting localization requirements) using pendingTasksWithNoPrefs internal registry and if found returns its index, `PROCESS_LOCAL` task locality and the speculative marker disabled.
-
-!!! note
-
-    For `NO_PREF` the task locality is `PROCESS_LOCAL`.
-
-For `RACK_LOCAL` `dequeueTask` [finds the rack for the input `host`](TaskSchedulerImpl.md) and if available tries to find the higest task index (meeting localization requirements) using tasks (indices) registered for execution on the rack. If a task is found, `dequeueTask` returns its index, `RACK_LOCAL` task locality and the speculative marker disabled.
-
-For `ANY` `dequeueTask` tries to find the higest task index (meeting localization requirements) using allPendingTasks internal registry and if found returns its index, `ANY` task locality and the speculative marker disabled.
-
-In the end, when no task could be found, `dequeueTask` dequeueSpeculativeTask and if found returns its index, locality and the speculative marker enabled.
+对于 `NO_PREF`，`dequeueTask` 在内部注册表 pendingTasksWithNoPrefs 中查找满足本地性要求的最大任务索引；如果找到，返回该索引、任务本地性 `PROCESS_LOCAL`，以及处于关闭状态的推测执行标记。
 
 !!! note
 
-    The speculative marker is enabled for a task only when `dequeueTask` did not manage to find a task for the available task localities and did find a speculative task.
+    对于 `NO_PREF`，任务本地性为 `PROCESS_LOCAL`。
+
+对于 `RACK_LOCAL`，`dequeueTask` [查找输入 `host` 所在的机架](TaskSchedulerImpl.md)；如果有，就在登记到该机架上执行的任务（索引）中查找满足本地性要求的最大任务索引。如果找到，`dequeueTask` 返回该索引、任务本地性 `RACK_LOCAL`，以及处于关闭状态的推测执行标记。
+
+对于 `ANY`，`dequeueTask` 在内部注册表 allPendingTasks 中查找满足本地性要求的最大任务索引；如果找到，返回该索引、任务本地性 `ANY`，以及处于关闭状态的推测执行标记。
+
+最后，如果找不到任务，`dequeueTask` 会调用 dequeueSpeculativeTask；如果找到，返回其索引、本地性，以及处于打开状态的推测执行标记。
 
 !!! note
 
-    `dequeueTask` is used exclusively when `TaskSetManager` is requested to [find a task for execution (given a resource offer)](#resourceOffer).
+    只有当 `dequeueTask` 在可用的任务本地性中都没有找到任务、但找到了推测执行任务时，才会为该任务打开推测执行标记。
 
-## Finding Higest Task Index (Not Blacklisted, With No Copies Running and Not Completed Already) -- `dequeueTaskFromList` Internal Method { #dequeueTaskFromList }
+!!! note
+
+    只有在调用 `TaskSetManager` 的 [resourceOffer](#resourceOffer)（针对给定的资源 offer 查找要执行的任务）时，才会使用 `dequeueTask`。
+
+## 查找最大任务索引（未被列入黑名单、没有副本在运行且尚未完成）：内部方法 `dequeueTaskFromList` { #dequeueTaskFromList }
 
 ```scala
 dequeueTaskFromList(
@@ -895,89 +895,89 @@ dequeueTaskFromList(
   list: ArrayBuffer[Int]): Option[Int]
 ```
 
-`dequeueTaskFromList` takes task indices from the input `list` backwards (from the last to the first entry). For every index `dequeueTaskFromList` checks if it is not blacklisted on the input `execId` executor and `host` and if not, checks that:
+`dequeueTaskFromList` 从后往前（从最后一个条目到第一个条目）取出输入 `list` 中的任务索引。对于每个索引，`dequeueTaskFromList` 检查它在输入的 executor `execId` 和 `host` 上是否被列入黑名单；如果没有，再检查：
 
-* number of the copies of the task currently running is `0`
+* 该任务当前正在运行的副本数为 `0`
 
-* the task has not been marked as completed
+* 该任务尚未被标记为已完成
 
-If so, `dequeueTaskFromList` returns the task index.
+如果满足，`dequeueTaskFromList` 返回该任务索引。
 
-If `dequeueTaskFromList` has checked all the indices and no index has passed the checks, `dequeueTaskFromList` returns `None` (to indicate that no index has met the requirements).
+如果 `dequeueTaskFromList` 检查完所有索引后，没有任何索引通过检查，`dequeueTaskFromList` 就返回 `None`（表示没有满足要求的索引）。
 
 !!! note
 
-    `dequeueTaskFromList` is used exclusively when `TaskSetManager` is requested to dequeue a task for execution (given a locality information).
+    只有在调用 `TaskSetManager` 的 [dequeueTask](#dequeueTask)（根据给定的本地性信息取出要执行的任务）时，才会使用 `dequeueTaskFromList`。
 
-## Finding Tasks (Indices) Registered For Execution on Executor -- `getPendingTasksForExecutor` Internal Method { #getPendingTasksForExecutor }
+## 查找登记到 executor 上执行的任务（索引）：内部方法 `getPendingTasksForExecutor` { #getPendingTasksForExecutor }
 
 ```scala
 getPendingTasksForExecutor(executorId: String): ArrayBuffer[Int]
 ```
 
-`getPendingTasksForExecutor` finds pending tasks (indices) registered for execution on the input `executorId` executor (in pendingTasksForExecutor internal registry).
+`getPendingTasksForExecutor` （在内部注册表 pendingTasksForExecutor 中）查找登记到输入的 executor `executorId` 上执行的待执行任务（索引）。
 
 !!! note
 
-    `getPendingTasksForExecutor` may find no matching tasks and return an empty collection.
+    `getPendingTasksForExecutor` 可能找不到匹配的任务，此时返回空集合。
 
 !!! note
 
-    `getPendingTasksForExecutor` is used exclusively when `TaskSetManager` is requested to dequeue a task for execution (given a locality information).
+    只有在调用 `TaskSetManager` 的 [dequeueTask](#dequeueTask)（根据给定的本地性信息取出要执行的任务）时，才会使用 `getPendingTasksForExecutor`。
 
-## Finding Tasks (Indices) Registered For Execution on Host -- `getPendingTasksForHost` Internal Method { #getPendingTasksForHost }
+## 查找登记到主机上执行的任务（索引）：内部方法 `getPendingTasksForHost` { #getPendingTasksForHost }
 
 ```scala
 getPendingTasksForHost(host: String): ArrayBuffer[Int]
 ```
 
-`getPendingTasksForHost` finds pending tasks (indices) registered for execution on the input `host` host (in pendingTasksForHost internal registry).
+`getPendingTasksForHost` （在内部注册表 pendingTasksForHost 中）查找登记到输入的主机 `host` 上执行的待执行任务（索引）。
 
 !!! note
 
-    `getPendingTasksForHost` may find no matching tasks and return an empty collection.
+    `getPendingTasksForHost` 可能找不到匹配的任务，此时返回空集合。
 
 !!! note
 
-    `getPendingTasksForHost` is used exclusively when `TaskSetManager` is requested to dequeue a task for execution (given a locality information).
+    只有在调用 `TaskSetManager` 的 [dequeueTask](#dequeueTask)（根据给定的本地性信息取出要执行的任务）时，才会使用 `getPendingTasksForHost`。
 
-## Finding Tasks (Indices) Registered For Execution on Rack -- `getPendingTasksForRack` Internal Method { #getPendingTasksForRack }
+## 查找登记到机架上执行的任务（索引）：内部方法 `getPendingTasksForRack` { #getPendingTasksForRack }
 
 ```scala
 getPendingTasksForRack(rack: String): ArrayBuffer[Int]
 ```
 
-`getPendingTasksForRack` finds pending tasks (indices) registered for execution on the input `rack` rack (in pendingTasksForRack internal registry).
+`getPendingTasksForRack` （在内部注册表 pendingTasksForRack 中）查找登记到输入的机架 `rack` 上执行的待执行任务（索引）。
 
 !!! note
 
-    `getPendingTasksForRack` may find no matching tasks and return an empty collection.
+    `getPendingTasksForRack` 可能找不到匹配的任务，此时返回空集合。
 
 !!! note
 
-    `getPendingTasksForRack` is used exclusively when `TaskSetManager` is requested to dequeue a task for execution (given a locality information).
+    只有在调用 `TaskSetManager` 的 [dequeueTask](#dequeueTask)（根据给定的本地性信息取出要执行的任务）时，才会使用 `getPendingTasksForRack`。
 
-## Scheduling Tasks in TaskSet { #scheduling-tasks }
+## 调度 TaskSet 中的任务 { #scheduling-tasks }
 
 !!! caution
 
     FIXME
 
-For each submitted TaskSet, a new `TaskSetManager` is created. The TaskSetManager completely and exclusively owns a TaskSet submitted for execution.
+每提交一个 TaskSet，都会创建一个新的 `TaskSetManager`。提交执行的 TaskSet 完全由该 TaskSetManager 独占。
 
 !!! caution
 
-    FIXME A picture with `TaskSetManager` owning TaskSet
+    FIXME 一张 `TaskSetManager` 拥有 TaskSet 的示意图
 
 !!! caution
 
-    FIXME What component knows about TaskSet and TaskSetManager. Isn't it that TaskSets are *created* by  DAGScheduler while TaskSetManager is used by TaskSchedulerImpl only?
+    FIXME 哪个组件同时知道 TaskSet 和 TaskSetManager？TaskSet 不是由 DAGScheduler *创建*、而 TaskSetManager 只由 TaskSchedulerImpl 使用吗？
 
-TaskSetManager keeps track of the tasks pending execution per executor, host, rack or with no locality preferences.
+TaskSetManager 按 executor、主机、机架或无本地性偏好，分别记录待执行的任务。
 
-## Locality-Aware Scheduling aka Delay Scheduling { #locality-aware-scheduling }
+## 本地性感知调度（又称延迟调度） { #locality-aware-scheduling }
 
-TaskSetManager computes locality levels for the TaskSet for delay scheduling. While computing you should see the following DEBUG in the logs:
+TaskSetManager 为 TaskSet 计算用于延迟调度的本地性级别。计算过程中，日志中会出现如下 DEBUG 消息：
 
 ```
 DEBUG Valid locality levels for [taskSet]:  [levels]
@@ -985,17 +985,17 @@ DEBUG Valid locality levels for [taskSet]:  [levels]
 
 !!! caution
 
-    FIXME What's delay scheduling?
+    FIXME 什么是延迟调度？
 
-## Events { #events }
+## 事件 { #events }
 
-Once a task has finished, `TaskSetManager` informs [DAGScheduler](DAGScheduler.md#taskEnded).
+任务结束后，`TaskSetManager` 会通知 [DAGScheduler](DAGScheduler.md#taskEnded)。
 
 !!! caution
 
     FIXME
 
-## Recording Successful Task And Notifying DAGScheduler -- `handleSuccessfulTask` Method { #handleSuccessfulTask }
+## 记录成功的任务并通知 DAGScheduler：方法 `handleSuccessfulTask` { #handleSuccessfulTask }
 
 ```scala
 handleSuccessfulTask(
@@ -1003,19 +1003,19 @@ handleSuccessfulTask(
   result: DirectTaskResult[_]): Unit
 ```
 
-`handleSuccessfulTask` records the `tid` task as finished, [notifies the `DAGScheduler` that the task has ended](DAGScheduler.md#taskEnded) and attempts to mark the `TaskSet` finished.
+`handleSuccessfulTask` 把任务 `tid` 记录为已完成，[通知 `DAGScheduler` 该任务已结束](DAGScheduler.md#taskEnded)，并尝试把 `TaskSet` 标记为已完成。
 
 !!! note
 
-    `handleSuccessfulTask` is executed after [`TaskSchedulerImpl` has been informed that `tid` task finished successfully (and the task result was deserialized)](TaskSchedulerImpl.md#handleSuccessfulTask).
+    [`TaskSchedulerImpl` 获知任务 `tid` 已成功完成（且任务结果已反序列化）](TaskSchedulerImpl.md#handleSuccessfulTask)之后，会执行 `handleSuccessfulTask`。
 
-Internally, `handleSuccessfulTask` finds [TaskInfo](TaskInfo.md) (in taskInfos internal registry) and marks it as `FINISHED`.
+在内部，`handleSuccessfulTask` （在内部注册表 taskInfos 中）找到 [TaskInfo](TaskInfo.md)，并把它标记为 `FINISHED`。
 
-It then removes `tid` task from runningTasksSet internal registry.
+然后，它从内部注册表 runningTasksSet 中移除任务 `tid`。
 
-`handleSuccessfulTask` [notifies `DAGScheduler` that `tid` task ended successfully](DAGScheduler.md#taskEnded) (with the `Task` object from tasks internal registry and the result as `Success`).
+`handleSuccessfulTask` [通知 `DAGScheduler` 任务 `tid` 已成功结束](DAGScheduler.md#taskEnded)（传入内部注册表 tasks 中的 `Task` 对象，结果为 `Success`）。
 
-At this point, `handleSuccessfulTask` finds the other running task attempts of `tid` task and [requests `SchedulerBackend` to kill them](SchedulerBackend.md#killTask) (since they are no longer necessary now when at least one task attempt has completed successfully). You should see the following INFO message in the logs:
+此时，`handleSuccessfulTask` 找到任务 `tid` 的其他正在运行的任务尝试，并[请求 `SchedulerBackend` 杀死它们](SchedulerBackend.md#killTask)（既然至少有一次任务尝试已成功完成，它们就不再需要了）。日志中会出现如下 INFO 消息：
 
 ```text
 Killing attempt [attemptNumber] for task [id] in stage [id] (TID [id]) on [host] as the attempt [attemptNumber] succeeded on [host]
@@ -1023,53 +1023,53 @@ Killing attempt [attemptNumber] for task [id] in stage [id] (TID [id]) on [host]
 
 !!! caution
 
-    FIXME Review `taskAttempts`
+    FIXME 审校 `taskAttempts`
 
-If `tid` has _not_ yet been recorded as successful, `handleSuccessfulTask` increases tasksSuccessful counter. You should see the following INFO message in the logs:
+如果 `tid` _尚未_ 被记录为成功，`handleSuccessfulTask` 会递增计数器 tasksSuccessful。日志中会出现如下 INFO 消息：
 
 ```text
 Finished task [id] in stage [id] (TID [taskId]) in [duration] ms on [host] (executor [executorId]) ([tasksSuccessful]/[numTasks])
 ```
 
-`tid` task is marked as successful. If the number of task that have finished successfully is exactly the number of the tasks to execute (in the `TaskSet`), the `TaskSetManager` becomes a zombie.
+任务 `tid` 被标记为成功。如果成功完成的任务数恰好等于（`TaskSet` 中）要执行的任务数，`TaskSetManager` 就进入僵尸状态。
 
-If `tid` task was already recorded as successful, you should _merely_ see the following INFO message in the logs:
+如果任务 `tid` 已经被记录为成功，日志中 _只会_ 出现如下 INFO 消息：
 
 ```text
 Ignoring task-finished event for [id] in stage [id] because task [index] has already completed successfully
 ```
 
-Ultimately, `handleSuccessfulTask` attempts to mark the `TaskSet` finished.
+最后，`handleSuccessfulTask` 尝试把 `TaskSet` 标记为已完成。
 
 !!! note
 
-    `handleSuccessfulTask` is used exclusively when `TaskSchedulerImpl` is requested to [handleSuccessfulTask](TaskSchedulerImpl.md#handleSuccessfulTask).
+    只有在调用 `TaskSchedulerImpl` 的 [handleSuccessfulTask](TaskSchedulerImpl.md#handleSuccessfulTask) 时，才会使用 `handleSuccessfulTask`。
 
-## Attempting to Mark TaskSet Finished -- `maybeFinishTaskSet` Internal Method { #maybeFinishTaskSet }
+## 尝试把 TaskSet 标记为已完成：内部方法 `maybeFinishTaskSet` { #maybeFinishTaskSet }
 
 ```scala
 maybeFinishTaskSet(): Unit
 ```
 
-`maybeFinishTaskSet` [notifies `TaskSchedulerImpl` that a `TaskSet` has finished](TaskSchedulerImpl.md#taskSetFinished) when there are no other running tasks and the TaskSetManager is not in zombie state.
+当没有其他正在运行的任务、且 TaskSetManager 不处于僵尸状态时，`maybeFinishTaskSet` 会[通知 `TaskSchedulerImpl` 某个 `TaskSet` 已完成](TaskSchedulerImpl.md#taskSetFinished)。
 
-## Retrying Tasks on Failure { #task-retries }
+## 失败时重试任务 { #task-retries }
 
 !!! caution
 
     FIXME
 
-Up to [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures) attempts
+最多尝试 [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures) 次
 
-## Task retries and `spark.task.maxFailures`
+## 任务重试与 `spark.task.maxFailures`
 
-When you start Spark program you set up [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures) for the number of failures that are acceptable until `TaskSetManager` gives up and marks a job failed.
+启动 Spark 程序时，可以设置 [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures)，即 `TaskSetManager` 放弃并把作业标记为失败之前可接受的失败次数。
 
 !!! tip
 
-    In Spark shell with local master, [spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures) is fixed to `1` and you need to use [local-with-retries master](../local/index.md) to change it to some other value.
+    在使用 local master 的 Spark shell 中，[spark.task.maxFailures](../configuration-properties.md#spark.task.maxFailures) 固定为 `1`，需要使用 [local-with-retries master](../local/index.md) 才能把它改成其他值。
 
-In the following example, you are going to execute a job with two partitions and keep one failing at all times (by throwing an exception). The aim is to learn the behavior of retrying task execution in a stage in TaskSet. You will only look at a single task execution, namely `0.0`.
+下面的示例会执行一个有两个分区的作业，并让其中一个分区始终失败（抛出异常）。目的是了解 TaskSet 中某个阶段的任务执行重试行为。这里只看一次任务执行，即 `0.0`。
 
 ```
 $ ./bin/spark-shell --master "local[*, 5]"
@@ -1106,7 +1106,7 @@ java.lang.Exception: Partition 2 marked failed
 org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 1.0 failed 5 times, most recent failure: Lost task 0.4 in stage 1.0 (TID 7, localhost): java.lang.Exception: Partition 2 marked failed
 ```
 
-## Aborting TaskSet -- `abort` Method { #abort }
+## 中止 TaskSet：方法 `abort` { #abort }
 
 ```scala
 abort(
@@ -1114,27 +1114,27 @@ abort(
   exception: Option[Throwable] = None): Unit
 ```
 
-`abort` informs [`DAGScheduler` that the `TaskSet` has been aborted](DAGScheduler.md#taskSetFailed).
+`abort` 通知 [`DAGScheduler` 该 `TaskSet` 已被中止](DAGScheduler.md#taskSetFailed)。
 
 !!! caution
 
-    FIXME image with DAGScheduler call
+    FIXME 配一张调用 DAGScheduler 的图
 
-The TaskSetManager enters zombie state.
+TaskSetManager 进入僵尸状态。
 
-In the end, `abort` attempts to mark the `TaskSet` finished.
+最后，`abort` 尝试把 `TaskSet` 标记为已完成。
 
-`abort` is used when:
+以下情况会使用 `abort`：
 
-* `TaskResultGetter` is requested to [enqueueSuccessfulTask](TaskResultGetter.md#enqueueSuccessfulTask) (that has failed)
+* 调用 `TaskResultGetter` 的 [enqueueSuccessfulTask](TaskResultGetter.md#enqueueSuccessfulTask) 时（且该调用失败）
 
-* `TaskSchedulerImpl` is requested to [cancelTasks](TaskSchedulerImpl.md#cancelTasks) and [error](TaskSchedulerImpl.md)
+* 调用 `TaskSchedulerImpl` 的 [cancelTasks](TaskSchedulerImpl.md#cancelTasks) 和 [error](TaskSchedulerImpl.md) 时
 
-* `TaskSetManager` is requested to [resourceOffer](#resourceOffer), abortIfCompletelyBlacklisted, canFetchMoreResults, and handleFailedTask
+* 调用 `TaskSetManager` 的 [resourceOffer](#resourceOffer)、abortIfCompletelyBlacklisted、canFetchMoreResults 和 handleFailedTask 时
 
-* `DriverEndpoint` is requested to [launch tasks on executors](DriverEndpoint.md#launchTasks)
+* 请求 `DriverEndpoint` [在 executor 上启动任务](DriverEndpoint.md#launchTasks)时
 
-## Getting Notified that Task Failed -- `handleFailedTask` Method { #handleFailedTask }
+## 收到任务失败的通知：方法 `handleFailedTask` { #handleFailedTask }
 
 ```scala
 handleFailedTask(
@@ -1143,48 +1143,48 @@ handleFailedTask(
   reason: TaskFailedReason): Unit
 ```
 
-`handleFailedTask` finds [TaskInfo](TaskInfo.md) of `tid` task in taskInfos internal registry and simply quits if the task is already marked as failed or killed.
+`handleFailedTask` 在内部注册表 taskInfos 中找到任务 `tid` 的 [TaskInfo](TaskInfo.md)；如果该任务已被标记为失败或已被杀死，就直接退出。
 
-**TaskSetManager Gets Notified that Task Has Failed**
+**TaskSetManager 收到任务失败的通知**
 
 ![](../images/TaskSetManager-handleFailedTask.png)
 
 !!! note
 
-    `handleFailedTask` is executed after [`TaskSchedulerImpl` has been informed that `tid` task failed](TaskSchedulerImpl.md#handleFailedTask) or an executor was lost. In either case, tasks could not finish successfully or could not report their status back.
+    [`TaskSchedulerImpl` 获知任务 `tid` 失败](TaskSchedulerImpl.md#handleFailedTask)或 executor 丢失之后，会执行 `handleFailedTask`。无论哪种情况，任务都没能成功完成，或没能汇报自己的状态。
 
-`handleFailedTask` unregisters `tid` task from the internal registry of running tasks and then [marks the corresponding `TaskInfo` as finished](TaskInfo.md#markFinished) (passing in the input `state`).
+`handleFailedTask` 从正在运行任务的内部注册表中注销任务 `tid`，然后[把对应的 `TaskInfo` 标记为已结束](TaskInfo.md#markFinished)（传入输入的 `state`）。
 
-`handleFailedTask` decrements the number of the running copies of `tid` task (in copiesRunning internal registry).
+`handleFailedTask` 将内部注册表 copiesRunning 中任务 `tid` 正在运行的副本数减一。
 
 !!! note
 
-    With [任务推测执行](../speculative-execution-of-tasks.md) enabled, there can be many copies of a task running simultaneuosly.
+    启用[任务推测执行](../speculative-execution-of-tasks.md)后，同一个任务可能有多个副本同时运行。
 
-`handleFailedTask` uses the following pattern as the reason of the failure:
+`handleFailedTask` 使用以下模式作为失败原因：
 
 ```
 Lost task [id] in stage [taskSetId] (TID [tid], [host], executor [executorId]): [reason]
 ```
 
-`handleFailedTask` then calculates the failure exception per the input `reason` (follow the links for more details):
+然后，`handleFailedTask` 根据输入的 `reason` 计算失败异常（详情请点击链接）：
 
 * FetchFailed
 * ExceptionFailure
 * ExecutorLostFailure
-* other TaskFailedReasons
+* 其他 TaskFailedReason
 
 !!! note
 
-    Description of how the final failure exception is "computed" was moved to respective sections below to make the reading slightly more pleasant and comprehensible.
+    关于如何“计算”最终失败异常的说明已移到下面相应的小节，以便阅读起来更顺畅、更易理解。
 
-`handleFailedTask` [informs `DAGScheduler` that `tid` task has ended](DAGScheduler.md#taskEnded) (passing on the `Task` instance from tasks internal registry, the input `reason`, `null` result, calculated `accumUpdates` per failure, and the [TaskInfo](TaskInfo.md)).
+`handleFailedTask` [通知 `DAGScheduler` 任务 `tid` 已结束](DAGScheduler.md#taskEnded)（传入内部注册表 tasks 中的 `Task` 实例、输入的 `reason`、`null` 结果、按失败情况计算出的 `accumUpdates`，以及 [TaskInfo](TaskInfo.md)）。
 
 !!! important
 
-    This is the moment when `TaskSetManager` informs `DAGScheduler` that a task has ended.
+    此时 `TaskSetManager` 会告知 `DAGScheduler` 某个任务已结束。
 
-If `tid` task has already been marked as completed (in successful internal registry) you should see the following INFO message in the logs:
+如果任务 `tid` 已经（在内部注册表 successful 中）被标记为已完成，日志中会出现如下 INFO 消息：
 
 ```text
 Task [id] in stage [id] (TID [tid]) failed, but the task will not be re-executed (either because the task failed with a shuffle data fetch failure, so the previous stage needs to be re-run, or because a different copy of the task has already succeeded).
@@ -1192,198 +1192,198 @@ Task [id] in stage [id] (TID [tid]) failed, but the task will not be re-executed
 
 !!! tip
 
-    Read up on [任务推测执行](../speculative-execution-of-tasks.md) to find out why a single task could be executed multiple times.
+    阅读[任务推测执行](../speculative-execution-of-tasks.md)，了解为什么同一个任务可能被执行多次。
 
-If however `tid` task was not recorded as completed, `handleFailedTask` records it as pending.
+但如果任务 `tid` 未被记录为已完成，`handleFailedTask` 会把它记录为待执行。
 
-If the `TaskSetManager` is not a zombie and the task failed `reason` should be counted towards the maximum number of times the task is allowed to fail before the stage is aborted (i.e. `TaskFailedReason.countTowardsTaskFailures` attribute is enabled), the optional [`TaskSetBlacklist` is notified](TaskSetBlacklist.md#updateBlacklistForFailedTask) (passing on the host, executor and the task's index). `handleFailedTask` then increments the number of failures for `tid` task and checks if the number of failures is equal or greater than the [allowed number of task failures per `TaskSet`](#maxTaskFailures) (as defined when the [`TaskSetManager` was created](#creating-instance)).
+如果 `TaskSetManager` 不处于僵尸状态，并且根据失败原因 `reason`，本次失败应计入中止阶段前允许的最大任务失败次数（即启用了属性 `TaskFailedReason.countTowardsTaskFailures`），就会[通知可选的 `TaskSetBlacklist`](TaskSetBlacklist.md#updateBlacklistForFailedTask)（传入主机、executor 和任务索引）。然后，`handleFailedTask` 递增任务 `tid` 的失败次数，并检查失败次数是否大于或等于[每个 `TaskSet` 允许的任务失败次数](#maxTaskFailures)（在[创建 `TaskSetManager`](#creating-instance) 时定义）。
 
-If so, i.e. the number of task failures of `tid` task reached the maximum value, you should see the following ERROR message in the logs:
+如果是，即任务 `tid` 的失败次数达到最大值，日志中会出现如下 ERROR 消息：
 
 ```
 ERROR Task [id] in stage [id] failed [maxTaskFailures] times; aborting job
 ```
 
-And `handleFailedTask` aborts the `TaskSet` with the following message and then quits:
+然后，`handleFailedTask` 以如下消息中止该 `TaskSet` 并退出：
 
 ```
 Task [index] in stage [id] failed [maxTaskFailures] times, most recent failure: [failureReason]
 ```
 
-In the end (except when the number of failures of `tid` task grew beyond the acceptable number), `handleFailedTask` attempts to mark the `TaskSet` as finished.
+最后（任务 `tid` 的失败次数超过可接受次数的情况除外），`handleFailedTask` 尝试把 `TaskSet` 标记为已完成。
 
 !!! note
 
-    `handleFailedTask` is used when:
+    以下情况会使用 `handleFailedTask`：
 
-    * `TaskSchedulerImpl` is requested to [handle a failed task](TaskSchedulerImpl.md#handleFailedTask)
+    * 请求 `TaskSchedulerImpl` [处理失败的任务](TaskSchedulerImpl.md#handleFailedTask)时
 
-    * `TaskSetManager` is requested to handle a successful task and handle a lost executor
+    * 请求 `TaskSetManager` 处理成功的任务和处理丢失的 executor 时
 
-### `FetchFailed` TaskFailedReason { #handleFailedTask-FetchFailed }
+### TaskFailedReason `FetchFailed` { #handleFailedTask-FetchFailed }
 
-For `FetchFailed` you should see the following WARN message in the logs:
+对于 `FetchFailed`，日志中会出现如下 WARN 消息：
 
 ```
 WARN Lost task [id] in stage [id] (TID [tid], [host], executor [id]): [reason]
 ```
 
-Unless `tid` has already been marked as successful (in successful internal registry), it becomes so and the number of successful tasks in `TaskSet` gets increased.
+如果内部注册表 successful 尚未将 `tid` 标记为成功，就将其标记为成功，并增加 `TaskSet` 中成功任务的数量。
 
-The `TaskSetManager` enters zombie state.
+`TaskSetManager` 进入僵尸状态。
 
-The failure exception is empty.
+失败异常为空。
 
-### `ExceptionFailure` TaskFailedReason { #handleFailedTask-ExceptionFailure }
+### TaskFailedReason `ExceptionFailure` { #handleFailedTask-ExceptionFailure }
 
-For `ExceptionFailure`, `handleFailedTask` checks if the exception is of type `NotSerializableException`. If so, you should see the following ERROR message in the logs:
+对于 `ExceptionFailure`，`handleFailedTask` 检查异常是否为 `NotSerializableException` 类型。如果是，日志中会出现如下 ERROR 消息：
 
 ```
 ERROR Task [id] in stage [id] (TID [tid]) had a not serializable result: [description]; not retrying
 ```
 
-And `handleFailedTask` aborts the `TaskSet` and then quits.
+然后，`handleFailedTask` 中止该 `TaskSet` 并退出。
 
-Otherwise, if the exception is not of type `NotSerializableException`, `handleFailedTask` accesses accumulators and calculates whether to print the WARN message (with the failure reason) or the INFO message.
+否则，如果异常不是 `NotSerializableException` 类型，`handleFailedTask` 会访问累加器，并判断应打印（带有失败原因的）WARN 消息还是 INFO 消息。
 
-If the failure has already been reported (and is therefore a duplication), [spark.logging.exceptionPrintInterval](../configuration-properties.md) is checked before reprinting the duplicate exception in its entirety.
+如果该失败已经报告过（因此是重复的），会先检查 [spark.logging.exceptionPrintInterval](../configuration-properties.md)，再决定是否完整重新打印重复的异常。
 
-For full printout of the `ExceptionFailure`, the following WARN appears in the logs:
+完整打印 `ExceptionFailure` 时，日志中会出现如下 WARN 消息：
 
 ```
 WARN Lost task [id] in stage [id] (TID [tid], [host], executor [id]): [reason]
 ```
 
-Otherwise, the following INFO appears in the logs:
+否则，日志中会出现如下 INFO 消息：
 
 ```
 INFO Lost task [id] in stage [id] (TID [tid]) on [host], executor [id]: [className] ([description]) [duplicate [dupCount]]
 ```
 
-The exception in `ExceptionFailure` becomes the failure exception.
+`ExceptionFailure` 中的异常成为失败异常。
 
-### `ExecutorLostFailure` TaskFailedReason { #handleFailedTask-ExecutorLostFailure }
+### TaskFailedReason `ExecutorLostFailure` { #handleFailedTask-ExecutorLostFailure }
 
-For `ExecutorLostFailure` if not `exitCausedByApp`, you should see the following INFO in the logs:
+对于 `ExecutorLostFailure`，如果 `exitCausedByApp` 为假，日志中会出现如下 INFO 消息：
 
 ```
 INFO Task [tid] failed because while it was being computed, its executor exited for a reason unrelated to the task. Not counting this failure towards the maximum number of failures for the task.
 ```
 
-The failure exception is empty.
+失败异常为空。
 
-### Other TaskFailedReasons { #handleFailedTask-TaskFailedReason }
+### 其他 TaskFailedReason { #handleFailedTask-TaskFailedReason }
 
-For the other TaskFailedReasons, you should see the following WARN message in the logs:
+对于其他 TaskFailedReason，日志中会出现如下 WARN 消息：
 
 ```
 WARN Lost task [id] in stage [id] (TID [tid], [host], executor [id]): [reason]
 ```
 
-The failure exception is empty.
+失败异常为空。
 
-## Registering Task As Pending Execution (Per Preferred Locations) -- `addPendingTask` Internal Method { #addPendingTask }
+## （按首选位置）把任务登记为待执行：内部方法 `addPendingTask` { #addPendingTask }
 
 ```scala
 addPendingTask(index: Int): Unit
 ```
 
-`addPendingTask` registers a `index` task in the pending-task lists that the task should be eventually scheduled to (per its preferred locations).
+`addPendingTask` 根据任务的首选位置，把任务 `index` 登记到相应的待执行任务列表中，以供后续调度。
 
-Internally, `addPendingTask` takes the [preferred locations of the task](Task.md#preferredLocations) (given `index`) and registers the task in the internal pending-task registries for every preferred location:
+在内部，`addPendingTask` 根据给定的 `index` 获取[任务的首选位置](Task.md#preferredLocations)，并针对每个首选位置，把该任务登记到相应的内部待执行任务注册表中：
 
-* pendingTasksForExecutor when the [TaskLocation](TaskLocation.md) is `ExecutorCacheTaskLocation`.
-* pendingTasksForHost for the hosts of a [TaskLocation](TaskLocation.md).
-* pendingTasksForRack for the [racks from  `TaskSchedulerImpl` per the host](TaskSchedulerImpl.md) (of a [TaskLocation](TaskLocation.md)).
+* [TaskLocation](TaskLocation.md) 为 `ExecutorCacheTaskLocation` 时，登记到 pendingTasksForExecutor。
+* 针对 [TaskLocation](TaskLocation.md) 的主机，登记到 pendingTasksForHost。
+* 针对（[TaskLocation](TaskLocation.md) 的）主机，[从 `TaskSchedulerImpl` 获取所在机架](TaskSchedulerImpl.md)，登记到 pendingTasksForRack。
 
-For a [TaskLocation](TaskLocation.md) being `HDFSCacheTaskLocation`, `addPendingTask` [requests `TaskSchedulerImpl` for the executors on the host](TaskSchedulerImpl.md) (of a preferred location) and registers the task in pendingTasksForExecutor for every executor (if available).
+如果 [TaskLocation](TaskLocation.md) 是 `HDFSCacheTaskLocation`，`addPendingTask` 会[从 `TaskSchedulerImpl` 获取首选位置所在主机上的 executor](TaskSchedulerImpl.md)，并把该任务登记到 pendingTasksForExecutor 中每个 executor 名下（如果有）。
 
-You should see the following INFO message in the logs:
+日志中会出现如下 INFO 消息：
 
 ```
 INFO Pending task [index] has a cached location at [host] , where there are executors [executors]
 ```
 
-When `addPendingTask` could not find executors for a `HDFSCacheTaskLocation` preferred location, you should see the following DEBUG message in the logs:
+如果 `addPendingTask` 无法为首选位置 `HDFSCacheTaskLocation` 找到 executor，日志中会出现如下 DEBUG 消息：
 
 ```
 DEBUG Pending task [index] has a cached location at [host] , but there are no executors alive there.
 ```
 
-If the task has no location preferences, `addPendingTask` registers it in pendingTasksWithNoPrefs.
+如果该任务没有位置偏好，`addPendingTask` 会把它登记到 pendingTasksWithNoPrefs。
 
-`addPendingTask` always registers the task in allPendingTasks.
+`addPendingTask` 总是会把该任务登记到 allPendingTasks。
 
 !!! note
 
-    `addPendingTask` is used immediatelly when `TaskSetManager` [is created](#creating-instance) and later when handling a task failure or lost executor.
+    [创建 `TaskSetManager`](#creating-instance) 时会立即使用 `addPendingTask`，之后在处理任务失败或 executor 丢失时也会使用。
 
-## Re-enqueuing ShuffleMapTasks (with no ExternalShuffleService) and Reporting All Running Tasks on Lost Executor as Failed -- `executorLost` Method { #executorLost }
+## 重新入队 ShuffleMapTask（未使用 ExternalShuffleService 时）并把丢失 executor 上所有正在运行的任务报告为失败：方法 `executorLost` { #executorLost }
 
 ```scala
 executorLost(execId: String, host: String, reason: ExecutorLossReason): Unit
 ```
 
-`executorLost` re-enqueues all the [ShuffleMapTasks](ShuffleMapTask.md) that have completed already on the lost executor (when [external shuffle service](../external-shuffle-service/index.md) is not in use) and reports all currently-running tasks on the lost executor as failed.
+`executorLost` 在未使用[外部 shuffle 服务](../external-shuffle-service/index.md)时，会把丢失的 executor 上已完成的所有 [ShuffleMapTask](ShuffleMapTask.md) 重新入队。无论是否使用该服务，都会把该 executor 上正在运行的所有任务报告为失败。
 
 !!! note
 
-    `executorLost` is part of the [Schedulable contract](Schedulable.md#contract) that [`TaskSchedulerImpl` uses to inform `TaskSetManagers` about lost executors](TaskSchedulerImpl.md#removeExecutor).
+    `executorLost` 是 [Schedulable 契约](Schedulable.md#contract)的一部分，[`TaskSchedulerImpl` 用它把 executor 丢失的消息通知给各个 `TaskSetManagers`](TaskSchedulerImpl.md#removeExecutor)。
 
 !!! note
 
-    Since `TaskSetManager` manages execution of the tasks in a single [TaskSet](TaskSet.md), when an executor gets lost, the affected tasks that have been running on the failed executor need to be re-enqueued. `executorLost` is the mechanism to "announce" the event to all `TaskSetManagers`.
+    由于 `TaskSetManager` 管理单个 [TaskSet](TaskSet.md) 中任务的执行，当某个 executor 丢失时，曾在该失败 executor 上运行的受影响任务需要重新入队。`executorLost` 就是向所有 `TaskSetManagers`“宣告”这一事件的机制。
 
-Internally, `executorLost` first checks whether the tasks are [ShuffleMapTasks](ShuffleMapTask.md) and whether an [external shuffle service](../external-shuffle-service/index.md) is enabled (that could serve the map shuffle outputs in case of failure).
-
-!!! note
-
-    `executorLost` checks out the first task in tasks as it is assumed the other belong to the same stage. If the task is a [ShuffleMapTask](ShuffleMapTask.md), the entire [TaskSet](#taskSet) is for a [ShuffleMapStage](ShuffleMapStage.md).
+在内部，`executorLost` 首先检查这些任务是否为 [ShuffleMapTask](ShuffleMapTask.md)，以及是否启用了[外部 shuffle 服务](../external-shuffle-service/index.md)（发生故障时，它可以提供 map shuffle 输出）。
 
 !!! note
 
-    `executorLost` uses [`SparkEnv` to access the current `BlockManager`](../SparkEnv.md#blockManager) and finds out whether an [external shuffle service is enabled](../storage/BlockManager.md#externalShuffleServiceEnabled) or not (based on [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled) configuration property).
-
-If `executorLost` is indeed due to an executor lost that executed tasks for a [ShuffleMapStage](ShuffleMapStage.md) (that this `TaskSetManager` manages) and no external shuffle server is enabled, `executorLost` finds all the tasks that were scheduled on this lost executor and marks the ones that were already successfully completed as not executed yet.
+    `executorLost` 只检查 tasks 中的第一个任务，因为它假设其他任务属于同一个阶段。如果该任务是 [ShuffleMapTask](ShuffleMapTask.md)，整个 [TaskSet](#taskSet) 就是针对某个 [ShuffleMapStage](ShuffleMapStage.md) 的。
 
 !!! note
 
-    `executorLost` uses records every tasks on the lost executor in successful (as `false`) and decrements [copiesRunning copiesRunning](#copiesRunning copiesRunning), and tasksSuccessful for every task.
+    `executorLost` 使用 [`SparkEnv` 访问当前的 `BlockManager`](../SparkEnv.md#blockManager)，并（根据配置属性 [spark.shuffle.service.enabled](../external-shuffle-service/configuration-properties.md#spark.shuffle.service.enabled)）确定是否[启用了外部 shuffle 服务](../storage/BlockManager.md#externalShuffleServiceEnabled)。
 
-`executorLost` registers every task as pending execution (per preferred locations) and [informs `DAGScheduler` that the tasks (on the lost executor) have ended](DAGScheduler.md#taskEnded) (with [Resubmitted](DAGScheduler.md#handleTaskCompletion-Resubmitted) reason).
-
-!!! note
-
-    `executorLost` uses [`TaskSchedulerImpl` to access the `DAGScheduler`](TaskSchedulerImpl.md). `TaskSchedulerImpl` is given when the [`TaskSetManager` was created](#creating-instance).
-
-Regardless of whether this `TaskSetManager` manages `ShuffleMapTasks` or not (it could also manage [ResultTasks](ResultTask.md)) and whether the external shuffle service is used or not, `executorLost` finds all currently-running tasks on this lost executor and reports them as failed (with the task state `FAILED`).
+如果 `executorLost` 确实是因为执行过（该 `TaskSetManager` 所管理的）[ShuffleMapStage](ShuffleMapStage.md) 任务的 executor 丢失，并且没有启用外部 shuffle 服务，`executorLost` 会找出调度到这个丢失 executor 上的所有任务，并把其中已成功完成的任务标记为尚未执行。
 
 !!! note
 
-    `executorLost` finds out if the reason for the executor lost is due to application fault, i.e. assumes ``ExecutorExited``'s exit status as the indicator, `ExecutorKilled` for non-application's fault and any other reason is an application fault.
+    对于丢失 executor 上的每个任务，`executorLost` 都会在 successful 中把它记录为 `false`，并递减 [copiesRunning copiesRunning](#copiesRunning copiesRunning) 和 tasksSuccessful。
 
-`executorLost` [recomputes locality preferences](#recomputeLocality).
+`executorLost` （按首选位置）把每个任务登记为待执行，并[通知 `DAGScheduler`（丢失 executor 上的）这些任务已结束](DAGScheduler.md#taskEnded)（原因为 [Resubmitted](DAGScheduler.md#handleTaskCompletion-Resubmitted)）。
 
-## <span id="canFetchMoreResults"> Checking Available Memory For More Task Results
+!!! note
+
+    `executorLost` 使用 [`TaskSchedulerImpl` 访问 `DAGScheduler`](TaskSchedulerImpl.md)。`TaskSchedulerImpl` 是在[创建 `TaskSetManager`](#creating-instance) 时给定的。
+
+无论该 `TaskSetManager` 是否管理 `ShuffleMapTasks`（它也可能管理 [ResultTask](ResultTask.md)），也无论是否使用外部 shuffle 服务，`executorLost` 都会找出这个丢失 executor 上当前正在运行的所有任务，并把它们报告为失败（任务状态为 `FAILED`）。
+
+!!! note
+
+    `executorLost` 会判断 executor 丢失是否由应用程序故障引起：以 `ExecutorExited` 的退出状态为判断依据；`ExecutorKilled` 不算应用程序故障；其他任何原因都算应用程序故障。
+
+`executorLost` [重新计算本地性偏好](#recomputeLocality)。
+
+## <span id="canFetchMoreResults"> 检查是否有足够内存容纳更多任务结果
 
 ```scala
 canFetchMoreResults(
   size: Long): Boolean
 ```
 
-`canFetchMoreResults` checks whether there is enough memory to fetch the result of a task.
+`canFetchMoreResults` 检查是否有足够内存拉取某个任务的结果。
 
-Internally, `canFetchMoreResults` increments the internal totalResultSize with the input `size` (which is the size of the result of a task) and increments the internal calculatedTasks.
+在内部，`canFetchMoreResults` 把内部的 totalResultSize 加上输入的 `size`（即某个任务结果的大小），并递增内部的 calculatedTasks。
 
-If the current internal totalResultSize is bigger than the [maximum result size](../configuration-properties.md), `canFetchMoreResults` prints out the following ERROR message to the logs:
+如果当前内部的 totalResultSize 大于[最大结果大小](../configuration-properties.md)，`canFetchMoreResults` 会在日志中打印如下 ERROR 消息：
 
 ```text
 Total size of serialized results of [calculatedTasks] tasks ([totalResultSize]) is bigger than spark.driver.maxResultSize ([maxResultSize])
 ```
 
-In the end, `canFetchMoreResults` aborts the [TaskSet](#taskSet) and returns `false`.
+最后，`canFetchMoreResults` 中止该 [TaskSet](#taskSet) 并返回 `false`。
 
-Otherwise, `canFetchMoreResults` returns `true`.
+否则，`canFetchMoreResults` 返回 `true`。
 
-`canFetchMoreResults` is used when `TaskResultGetter` is requested to [enqueue a successful task](TaskResultGetter.md#enqueueSuccessfulTask).
+请求 `TaskResultGetter` [把成功的任务入队](TaskResultGetter.md#enqueueSuccessfulTask)时，会使用 `canFetchMoreResults`。
 -->
