@@ -94,148 +94,148 @@
 </span></code></pre></div> <p><code>getPreferredLocs</code> 从 DAGScheduler 获取指定 <a href=../rdd/RDD/ >RDD</a> 中分区 <code>partition</code> 的<a href=../scheduler/DAGScheduler/#getPreferredLocs>首选位置</a>。</p> <div class="admonition note"> <p class=admonition-title>Note</p> <p>RDD 分区的 <strong>首选位置</strong> 也称为 <em>放置偏好</em> 或 <em>本地性偏好</em>。</p> </div> <hr> <p>以下情况会使用 <code>getPreferredLocs</code>：</p> <ul> <li>调用 <code>CoalescedRDDPartition</code> 的 <code>localFraction</code> 时</li> <li>调用 <code>DefaultPartitionCoalescer</code> 的 <code>currPrefLocs</code> 时</li> <li>调用 <code>PartitionerAwareUnionRDD</code> 的 <code>currPrefLocs</code> 时</li> </ul> <h2 id=logging>日志<a class=headerlink href=#logging title="Permanent link">&para;</a></h2> <p>为 <code>org.apache.spark.SparkContext</code> logger 启用 <code>ALL</code> 日志级别，即可查看其内部运行情况。</p> <p>在 <code>conf/log4j2.properties</code> 中添加以下内容：</p> <div class="language-text highlight"><pre><span></span><code><span id=__span-32-1><a id=__codelineno-32-1 name=__codelineno-32-1 href=#__codelineno-32-1></a>logger.SparkContext.name = org.apache.spark.SparkContext
 </span><span id=__span-32-2><a id=__codelineno-32-2 name=__codelineno-32-2 href=#__codelineno-32-2></a>logger.SparkContext.level = all
 </span></code></pre></div> <p>参见<a href=../spark-logging/ >日志</a>。</p> <!---
-## To Be Reviewed
+## 待审校
 
-SparkContext offers the following functions:
+SparkContext 提供以下功能：
 
-* Getting current status of a Spark application
+* 获取 Spark 应用程序的当前状态
     * SparkEnv
     * SparkConf
-    * deployment environment (as master URL)
-    * application name
-    * unique identifier of execution attempt
-    * deploy mode
-    * default level of parallelism that specifies the number of [partitions](rdd/spark-rdd-partitions.md) in RDDs when they are created without specifying the number explicitly by a user.
-    * Spark user
-    * the time (in milliseconds) when SparkContext was created
-    * URL of web UI
-    * Spark version
-    * Storage status
+    * 部署环境（即 master URL）
+    * 应用程序名称
+    * 执行尝试的唯一标识符
+    * 部署模式
+    * 默认并行度：用户创建 RDD 时没有显式指定分区数，就用它作为 RDD 的[分区](rdd/spark-rdd-partitions.md)数。
+    * Spark 用户
+    * SparkContext 的创建时间（毫秒）
+    * Web UI 的 URL
+    * Spark 版本
+    * 存储状态
 
-* Setting Configuration
+* 设置配置
     * master URL
-    * [Local Properties](#localProperties)
-    * [Setting Local Properties to Group Spark Jobs](#setJobGroup)
-    * Default Logging Level
+    * [本地属性](#localProperties)
+    * [设置本地属性以对 Spark 作业分组](#setJobGroup)
+    * 默认日志级别
 
-* Creating Distributed Entities
+* 创建分布式实体
     * RDDs
-    * Accumulators
-    * Broadcast variables
+    * 累加器
+    * 广播变量
 
-* Accessing services, e.g. [AppStatusStore](#statusStore), TaskScheduler, [LiveListenerBus](scheduler/LiveListenerBus.md), [BlockManager](storage/BlockManager.md), [SchedulerBackends](scheduler/SchedulerBackend.md), [ShuffleManager](shuffle/ShuffleManager.md) and the optional ContextCleaner.
+* 访问各种服务，例如 [AppStatusStore](#statusStore)、TaskScheduler、[LiveListenerBus](scheduler/LiveListenerBus.md)、[BlockManager](storage/BlockManager.md)、[SchedulerBackend](scheduler/SchedulerBackend.md)、[ShuffleManager](shuffle/ShuffleManager.md) 以及可选的 ContextCleaner。
 
-* [Running jobs synchronously](#runJob)
-* Submitting jobs asynchronously
-* Cancelling a job
-* Cancelling a stage
-* Assigning custom Scheduler Backend, TaskScheduler and DAGScheduler
-* [Closure cleaning](#closure-cleaning)
-* Accessing persistent RDDs
-* Unpersisting RDDs, i.e. marking RDDs as non-persistent
-* Registering SparkListener
-* Programmable Dynamic Allocation
+* [同步运行作业](#runJob)
+* 异步提交作业
+* 取消作业
+* 取消阶段
+* 指定自定义的调度后端、TaskScheduler 和 DAGScheduler
+* [闭包清理](#closure-cleaning)
+* 访问持久化的 RDD
+* 取消持久化 RDD，即把 RDD 标记为非持久化
+* 注册 SparkListener
+* 可编程的动态分配
 
 !!! tip
 
-    Read the scaladoc of  [org.apache.spark.SparkContext](http://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.SparkContext).
+    参阅 [org.apache.spark.SparkContext](http://spark.apache.org/docs/latest/api/scala/index.html#org.apache.spark.SparkContext) 的 scaladoc。
 
-### <span id="unpersistRDD"> Removing RDD Blocks from BlockManagerMaster
+### <span id="unpersistRDD"> 从 BlockManagerMaster 移除 RDD 数据块
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="n">unpersistRDD</span><span class="p">(</span>
 </span><span id="__span-33-2"><a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="w">  </span><span class="n">rddId</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span>
 </span><span id="__span-33-3"><a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a><span class="w">  </span><span class="n">blocking</span><span class="p">:</span><span class="w"> </span><span class="nc">Boolean</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span><span class="p">):</span><span class="w"> </span><span class="nc">Unit</span>
 </span></code></pre></div>
 
-`unpersistRDD` requests `BlockManagerMaster` to [remove the blocks for the RDD](storage/BlockManagerMaster.md) (given `rddId`).
+`unpersistRDD` 请求 `BlockManagerMaster` [移除该 RDD 的数据块](storage/BlockManagerMaster.md)（由 `rddId` 指定）。
 
 !!! note
 
-    `unpersistRDD` uses `SparkEnv` [to access the current `BlockManager`](SparkEnv.md#blockManager) that is in turn used to [access the current `BlockManagerMaster`](storage/BlockManager.md#master).
+    `unpersistRDD` 使用 `SparkEnv` [访问当前的 `BlockManager`](SparkEnv.md#blockManager)，再由它[访问当前的 `BlockManagerMaster`](storage/BlockManager.md#master)。
 
-`unpersistRDD` removes `rddId` from persistentRdds registry.
+`unpersistRDD` 从注册表 persistentRdds 中移除 `rddId`。
 
-In the end, `unpersistRDD` posts a [SparkListenerUnpersistRDD](SparkListener.md) (with `rddId`) to LiveListenerBus Event Bus.
+最后，`unpersistRDD` 向 LiveListenerBus 事件总线发布一个 [SparkListenerUnpersistRDD](SparkListener.md)（包含 `rddId`）。
 
 !!! note
 
-    `unpersistRDD` is used when:
+    以下情况会使用 `unpersistRDD`：
 
-    * `ContextCleaner` does [doCleanupRDD](core/ContextCleaner.md#doCleanupRDD)
-    * SparkContext unpersists an RDD (i.e. marks an RDD as non-persistent)
+    * `ContextCleaner` 执行 [doCleanupRDD](core/ContextCleaner.md#doCleanupRDD) 时
+    * SparkContext 取消持久化某个 RDD（即把 RDD 标记为非持久化）时
 
-## Unique Identifier of Spark Application -- `applicationId` Method { #applicationId }
+## Spark 应用程序的唯一标识符：方法 `applicationId` { #applicationId }
 
 !!! caution
 
     FIXME
 
-## `postApplicationStart` Internal Method { #postApplicationStart }
+## 内部方法 `postApplicationStart` { #postApplicationStart }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="n">postApplicationStart</span><span class="p">():</span><span class="w"> </span><span class="nc">Unit</span>
 </span></code></pre></div>
 
-`postApplicationStart`...FIXME
+`postApplicationStart`……FIXME
 
-`postApplicationStart` is used exclusively when `SparkContext` is created.
+只有在创建 `SparkContext` 时才会使用 `postApplicationStart`。
 
-## `postApplicationEnd` Method { #postApplicationEnd }
-
-!!! caution
-
-    FIXME
-
-## `clearActiveContext` Method { #clearActiveContext }
+## 方法 `postApplicationEnd` { #postApplicationEnd }
 
 !!! caution
 
     FIXME
 
-## Accessing persistent RDDs -- `getPersistentRDDs` Method { #getPersistentRDDs }
+## 方法 `clearActiveContext` { #clearActiveContext }
+
+!!! caution
+
+    FIXME
+
+## 访问持久化的 RDD：方法 `getPersistentRDDs` { #getPersistentRDDs }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="n">getPersistentRDDs</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p">[</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">RDD</span><span class="p">[</span><span class="n">_</span><span class="p">]]</span>
 </span></code></pre></div>
 
-`getPersistentRDDs` returns the collection of RDDs that have marked themselves as persistent via [cache](rdd/spark-rdd-caching.md#cache).
+`getPersistentRDDs` 返回通过 [cache](rdd/spark-rdd-caching.md#cache) 把自身标记为持久化的 RDD 集合。
 
-Internally, `getPersistentRDDs` returns persistentRdds internal registry.
+在内部，`getPersistentRDDs` 返回内部注册表 persistentRdds。
 
-## Cancelling Job -- `cancelJob` Method { #cancelJob }
+## 取消作业：方法 `cancelJob` { #cancelJob }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="n">cancelJob</span><span class="p">(</span><span class="n">jobId</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">)</span>
 </span></code></pre></div>
 
-`cancelJob` requests `DAGScheduler` [to cancel a Spark job](scheduler/DAGScheduler.md#cancelJob).
+`cancelJob` 请求 `DAGScheduler` [取消一个 Spark 作业](scheduler/DAGScheduler.md#cancelJob)。
 
-## Cancelling Stage -- `cancelStage` Methods { #cancelStage }
+## 取消阶段：方法 `cancelStage` { #cancelStage }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="n">cancelStage</span><span class="p">(</span><span class="n">stageId</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">):</span><span class="w"> </span><span class="nc">Unit</span>
 </span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="n">cancelStage</span><span class="p">(</span><span class="n">stageId</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="n">reason</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">):</span><span class="w"> </span><span class="nc">Unit</span>
 </span></code></pre></div>
 
-`cancelStage` simply requests `DAGScheduler` [to cancel a Spark stage](scheduler/DAGScheduler.md#cancelJob) (with an optional `reason`).
+`cancelStage` 只是请求 `DAGScheduler` [取消一个 Spark 阶段](scheduler/DAGScheduler.md#cancelJob)（可附带 `reason`）。
 
 !!! note
 
-    `cancelStage` is used when `StagesTab` [handles a kill request](webui/StagesTab.md) (from a user in web UI).
+    `StagesTab` [处理用户在 Web UI 中发出的杀死阶段请求](webui/StagesTab.md)时，会使用 `cancelStage`。
 
-## <span id="dynamic-allocation"> Programmable Dynamic Allocation
+## <span id="dynamic-allocation"> 可编程的动态分配
 
-SparkContext offers the following methods as the developer API for [Dynamic Allocation of Executors](dynamic-allocation/index.md):
+SparkContext 提供以下方法，作为 [Executor 动态分配](dynamic-allocation/index.md)的开发者 API：
 
 * requestExecutors
 * killExecutors
 * requestTotalExecutors
-* (private!) getExecutorIds
+* （私有！）getExecutorIds
 
-### Requesting New Executors -- `requestExecutors` Method { #requestExecutors }
+### 申请新的 executor：方法 `requestExecutors` { #requestExecutors }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="n">requestExecutors</span><span class="p">(</span><span class="n">numAdditionalExecutors</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">):</span><span class="w"> </span><span class="nc">Boolean</span>
 </span></code></pre></div>
 
-`requestExecutors` requests `numAdditionalExecutors` executors from [CoarseGrainedSchedulerBackend](scheduler/CoarseGrainedSchedulerBackend.md).
+`requestExecutors` 向 [CoarseGrainedSchedulerBackend](scheduler/CoarseGrainedSchedulerBackend.md) 申请 `numAdditionalExecutors` 个 executor。
 
-### Requesting to Kill Executors -- `killExecutors` Method { #killExecutors }
+### 请求杀死 executor：方法 `killExecutors` { #killExecutors }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-39-1"><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="n">killExecutors</span><span class="p">(</span><span class="n">executorIds</span><span class="p">:</span><span class="w"> </span><span class="nc">Seq</span><span class="p">[</span><span class="nc">String</span><span class="p">]):</span><span class="w"> </span><span class="nc">Boolean</span>
 </span></code></pre></div>
@@ -244,7 +244,7 @@ SparkContext offers the following methods as the developer API for [Dynamic Allo
 
     FIXME
 
-### Requesting Total Executors -- `requestTotalExecutors` Method { #requestTotalExecutors }
+### 申请 executor 总数：方法 `requestTotalExecutors` { #requestTotalExecutors }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-40-1"><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="n">requestTotalExecutors</span><span class="p">(</span>
 </span><span id="__span-40-2"><a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a><span class="w">  </span><span class="n">numExecutors</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">,</span>
@@ -252,40 +252,40 @@ SparkContext offers the following methods as the developer API for [Dynamic Allo
 </span><span id="__span-40-4"><a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a><span class="w">  </span><span class="n">hostToLocalTaskCount</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p">[</span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="nc">Int</span><span class="p">]):</span><span class="w"> </span><span class="nc">Boolean</span>
 </span></code></pre></div>
 
-`requestTotalExecutors` is a `private[spark]` method that [requests the exact number of executors from a coarse-grained scheduler backend](scheduler/CoarseGrainedSchedulerBackend.md#requestTotalExecutors).
+`requestTotalExecutors` 是一个 `private[spark]` 方法，它[向粗粒度调度后端申请确切数量的 executor](scheduler/CoarseGrainedSchedulerBackend.md#requestTotalExecutors)。
 
 !!! note
 
-    It works for [coarse-grained scheduler backends](scheduler/CoarseGrainedSchedulerBackend.md) only.
+    它只适用于[粗粒度调度后端](scheduler/CoarseGrainedSchedulerBackend.md)。
 
-When called for other scheduler backends you should see the following WARN message in the logs:
+对其他调度后端调用时，日志中会出现如下 WARN 消息：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>Requesting executors is only supported in coarse-grained mode
 </span></code></pre></div>
 
-## <span id="getExecutorIds"> Executor IDs
+## <span id="getExecutorIds"> executor ID
 
-`getExecutorIds` is a `private[spark]` method that is part of [ExecutorAllocationClient contract](dynamic-allocation/ExecutorAllocationClient.md). It simply [passes the call on to the current coarse-grained scheduler backend, i.e. calls `getExecutorIds`](scheduler:CoarseGrainedSchedulerBackend.md#getExecutorIds).
+`getExecutorIds` 是一个 `private[spark]` 方法，属于 [ExecutorAllocationClient 契约](dynamic-allocation/ExecutorAllocationClient.md)。它只是[把调用转交给当前的粗粒度调度后端，即调用 `getExecutorIds`](scheduler:CoarseGrainedSchedulerBackend.md#getExecutorIds)。
 
 !!! important
-    It works for [coarse-grained scheduler backends](scheduler:CoarseGrainedSchedulerBackend.md) only.
+    它只适用于[粗粒度调度后端](scheduler:CoarseGrainedSchedulerBackend.md)。
 
-When called for other scheduler backends you should see the following WARN message in the logs:
+对其他调度后端调用时，日志中会出现如下 WARN 消息：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-42-1"><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>Requesting executors is only supported in coarse-grained mode
 </span></code></pre></div>
 
 !!! caution
 
-    FIXME Why does SparkContext implement the method for coarse-grained scheduler backends? Why doesn't SparkContext throw an exception when the method is called? Nobody seems to be using it (!)
+    FIXME 为什么 SparkContext 要为粗粒度调度后端实现该方法？为什么调用该方法时 SparkContext 不抛出异常？似乎没有人使用它（！）
 
-### Getting Existing or Creating New SparkContext -- `getOrCreate` Methods { #getOrCreate }
+### 获取已有的 SparkContext 或创建新的 SparkContext：方法 `getOrCreate` { #getOrCreate }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-43-1"><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="n">getOrCreate</span><span class="p">():</span><span class="w"> </span><span class="nc">SparkContext</span>
 </span><span id="__span-43-2"><a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a><span class="n">getOrCreate</span><span class="p">(</span><span class="n">conf</span><span class="p">:</span><span class="w"> </span><span class="nc">SparkConf</span><span class="p">):</span><span class="w"> </span><span class="nc">SparkContext</span>
 </span></code></pre></div>
 
-`getOrCreate` methods allow you to get the existing SparkContext or create a new one.
+`getOrCreate` 方法用于获取已有的 SparkContext，或创建一个新的 SparkContext。
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-44-1"><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="k">import</span><span class="w"> </span><span class="nn">org</span><span class="p">.</span><span class="nn">apache</span><span class="p">.</span><span class="nn">spark</span><span class="p">.</span><span class="nc">SparkContext</span>
 </span><span id="__span-44-2"><a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a><span class="kd">val</span><span class="w"> </span><span class="n">sc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">SparkContext</span><span class="p">.</span><span class="n">getOrCreate</span><span class="p">()</span>
@@ -298,9 +298,9 @@ When called for other scheduler backends you should see the following WARN messa
 </span><span id="__span-44-9"><a id="__codelineno-44-9" name="__codelineno-44-9" href="#__codelineno-44-9"></a><span class="kd">val</span><span class="w"> </span><span class="n">sc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">SparkContext</span><span class="p">.</span><span class="n">getOrCreate</span><span class="p">(</span><span class="n">conf</span><span class="p">)</span>
 </span></code></pre></div>
 
-The no-param `getOrCreate` method requires that the two mandatory Spark settings - master and application name - are specified using [spark-submit](tools/spark-submit/index.md).
+无参数的 `getOrCreate` 方法要求通过 [spark-submit](tools/spark-submit/index.md) 指定两个必需的 Spark 设置：master 和应用程序名称。
 
-### Constructors { #constructors }
+### 构造器 { #constructors }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-45-1"><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a><span class="nc">SparkContext</span><span class="p">()</span>
 </span><span id="__span-45-2"><a id="__codelineno-45-2" name="__codelineno-45-2" href="#__codelineno-45-2"></a><span class="nc">SparkContext</span><span class="p">(</span><span class="n">conf</span><span class="p">:</span><span class="w"> </span><span class="nc">SparkConf</span><span class="p">)</span>
@@ -313,7 +313,7 @@ The no-param `getOrCreate` method requires that the two mandatory Spark settings
 </span><span id="__span-45-9"><a id="__codelineno-45-9" name="__codelineno-45-9" href="#__codelineno-45-9"></a><span class="w">  </span><span class="n">environment</span><span class="p">:</span><span class="w"> </span><span class="nc">Map</span><span class="p">[</span><span class="nc">String</span><span class="p">,</span><span class="w"> </span><span class="nc">String</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">Map</span><span class="p">())</span>
 </span></code></pre></div>
 
-You can create a SparkContext instance using the four constructors.
+可以使用这四个构造器创建 SparkContext 实例。
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-46-1"><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a><span class="k">import</span><span class="w"> </span><span class="nn">org</span><span class="p">.</span><span class="nn">apache</span><span class="p">.</span><span class="nn">spark</span><span class="p">.</span><span class="nc">SparkConf</span>
 </span><span id="__span-46-2"><a id="__codelineno-46-2" name="__codelineno-46-2" href="#__codelineno-46-2"></a><span class="kd">val</span><span class="w"> </span><span class="n">conf</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nc">SparkConf</span><span class="p">()</span>
@@ -324,135 +324,135 @@ You can create a SparkContext instance using the four constructors.
 </span><span id="__span-46-7"><a id="__codelineno-46-7" name="__codelineno-46-7" href="#__codelineno-46-7"></a><span class="kd">val</span><span class="w"> </span><span class="n">sc</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nc">SparkContext</span><span class="p">(</span><span class="n">conf</span><span class="p">)</span>
 </span></code></pre></div>
 
-When a Spark context starts up you should see the following INFO in the logs (amongst the other messages that come from the Spark services):
+Spark 上下文启动时，日志中会出现如下 INFO 消息（夹杂在来自各个 Spark 服务的其他消息之间）：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-47-1"><a id="__codelineno-47-1" name="__codelineno-47-1" href="#__codelineno-47-1"></a>Running Spark version 2.0.0-SNAPSHOT
 </span></code></pre></div>
 
 !!! note
 
-    Only one SparkContext may be running in a single JVM (check out [SPARK-2243 Support multiple SparkContexts in the same JVM](https://issues.apache.org/jira/browse/SPARK-2243)). Sharing access to a SparkContext in the JVM is the solution to share data within Spark (without relying on other means of data sharing using external data stores).
+    单个 JVM 中只能运行一个 SparkContext（参见 [SPARK-2243 Support multiple SparkContexts in the same JVM](https://issues.apache.org/jira/browse/SPARK-2243)）。在 JVM 中共享对 SparkContext 的访问，就是在 Spark 内部共享数据的方案（无需借助外部数据存储等其他数据共享手段）。
 
-## Application Name -- `appName` Method { #appName }
+## 应用程序名称：方法 `appName` { #appName }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-48-1"><a id="__codelineno-48-1" name="__codelineno-48-1" href="#__codelineno-48-1"></a><span class="n">appName</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span>
 </span></code></pre></div>
 
-`appName` gives the value of the mandatory [spark.app.name](SparkConf.md) setting.
+`appName` 返回必需设置 [spark.app.name](SparkConf.md) 的值。
 
 !!! note
 
-    `appName` is used when `SparkDeploySchedulerBackend` starts, [`SparkUI` creates a web UI](webui/SparkUI.md#createLiveUI), when `postApplicationStart` is executed, and for Mesos and checkpointing in Spark Streaming.
+    以下情况会使用 `appName`：`SparkDeploySchedulerBackend` 启动时、[`SparkUI` 创建 Web UI](webui/SparkUI.md#createLiveUI) 时、执行 `postApplicationStart` 时。此外，Mesos 和 Spark Streaming 的检查点机制也会使用 `appName`。
 
-## Unique Identifier of Execution Attempt -- `applicationAttemptId` Method { #applicationAttemptId }
+## 执行尝试的唯一标识符：方法 `applicationAttemptId` { #applicationAttemptId }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-49-1"><a id="__codelineno-49-1" name="__codelineno-49-1" href="#__codelineno-49-1"></a><span class="n">applicationAttemptId</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p">[</span><span class="nc">String</span><span class="p">]</span>
 </span></code></pre></div>
 
-`applicationAttemptId` gives the  unique identifier of the execution attempt of a Spark application.
+`applicationAttemptId` 返回 Spark 应用程序本次执行尝试的唯一标识符。
 
 !!! note
 
-    `applicationAttemptId` is used when:
+    以下情况会使用 `applicationAttemptId`：
 
-    * [ShuffleMapTask](scheduler/ShuffleMapTask.md#creating-instance) and [ResultTask](scheduler/ResultTask.md#creating-instance) are created
+    * 创建 [ShuffleMapTask](scheduler/ShuffleMapTask.md#creating-instance) 和 [ResultTask](scheduler/ResultTask.md#creating-instance) 时
 
-    * SparkContext announces that a Spark application has started
+    * SparkContext 宣告 Spark 应用程序已启动时
 
-## Storage Status (of All BlockManagers) -- `getExecutorStorageStatus` Method { #getExecutorStorageStatus }
+## 所有 BlockManager 的存储状态：方法 `getExecutorStorageStatus` { #getExecutorStorageStatus }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-50-1"><a id="__codelineno-50-1" name="__codelineno-50-1" href="#__codelineno-50-1"></a><span class="n">getExecutorStorageStatus</span><span class="p">:</span><span class="w"> </span><span class="nc">Array</span><span class="p">[</span><span class="nc">StorageStatus</span><span class="p">]</span>
 </span></code></pre></div>
 
-`getExecutorStorageStatus` [requests `BlockManagerMaster` for storage status](storage/BlockManagerMaster.md) (of all [BlockManagers](storage/BlockManager.md)).
+`getExecutorStorageStatus` 从 [`BlockManagerMaster`](storage/BlockManagerMaster.md) 获取所有 [BlockManager](storage/BlockManager.md) 的存储状态。
 
 !!! note
 
-    `getExecutorStorageStatus` is a developer API.
+    `getExecutorStorageStatus` 是一个开发者 API。
 
-`getExecutorStorageStatus` is used when:
+以下情况会使用 `getExecutorStorageStatus`：
 
-* `SparkContext` is requested for [storage status of cached RDDs](#getRDDStorageInfo)
+* 从 `SparkContext` 获取[缓存 RDD 的存储状态](#getRDDStorageInfo)时
 
-* `SparkStatusTracker` is requested for [known executors](SparkStatusTracker.md#getExecutorInfos)
+* 从 `SparkStatusTracker` 获取[已知的 executor](SparkStatusTracker.md#getExecutorInfos)时
 
-## Schedulable (Pool) by Name -- `getPoolForName` Method { #getPoolForName }
+## 按名称获取 Schedulable（Pool）：方法 `getPoolForName` { #getPoolForName }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-51-1"><a id="__codelineno-51-1" name="__codelineno-51-1" href="#__codelineno-51-1"></a><span class="n">getPoolForName</span><span class="p">(</span><span class="n">pool</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">):</span><span class="w"> </span><span class="nc">Option</span><span class="p">[</span><span class="nc">Schedulable</span><span class="p">]</span>
 </span></code></pre></div>
 
-`getPoolForName` returns a [Schedulable](scheduler/Schedulable.md) by the `pool` name, if one exists.
+`getPoolForName` 按 `pool` 名称返回一个 [Schedulable](scheduler/Schedulable.md)（如果存在）。
 
 !!! note
 
-    `getPoolForName` is part of the Developer's API and may change in the future.
+    `getPoolForName` 属于开发者 API，将来可能会变化。
 
-Internally, it requests the [TaskScheduler for the root pool](scheduler/TaskScheduler.md#rootPool) and [looks up the `Schedulable` by the `pool` name](scheduler/Pool.md#schedulableNameToSchedulable).
+在内部，它从 [TaskScheduler 获取根池](scheduler/TaskScheduler.md#rootPool)，并[按 `pool` 名称查找 `Schedulable`](scheduler/Pool.md#schedulableNameToSchedulable)。
 
-It is exclusively used to [show pool details in web UI (for a stage)](webui/PoolPage.md).
+它只用于[在 Web UI 中显示某个阶段的调度池详情](webui/PoolPage.md)。
 
-## All Schedulable Pools -- `getAllPools` Method { #getAllPools }
+## 所有可调度池：方法 `getAllPools` { #getAllPools }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-52-1"><a id="__codelineno-52-1" name="__codelineno-52-1" href="#__codelineno-52-1"></a><span class="n">getAllPools</span><span class="p">:</span><span class="w"> </span><span class="nc">Seq</span><span class="p">[</span><span class="nc">Schedulable</span><span class="p">]</span>
 </span></code></pre></div>
 
-`getAllPools` collects the [Pools](scheduler/Pool.md) in [TaskScheduler.rootPool](scheduler/TaskScheduler.md#contract).
+`getAllPools` 收集 [TaskScheduler.rootPool](scheduler/TaskScheduler.md#contract) 中的 [Pool](scheduler/Pool.md)。
 
 !!! note
 
-    `TaskScheduler.rootPool` is part of the [TaskScheduler Contract](scheduler/TaskScheduler.md#contract).
+    `TaskScheduler.rootPool` 是 [TaskScheduler 契约](scheduler/TaskScheduler.md#contract)的一部分。
 
 !!! note
 
-    `getAllPools` is part of the Developer's API.
+    `getAllPools` 属于开发者 API。
 
 !!! caution
 
-    FIXME Where is the method used?
+    FIXME 该方法在哪里使用？
 
 !!! note
 
-    `getAllPools` is used to calculate pool names for [Stages tab in web UI](webui/AllStagesPage.md) with FAIR scheduling mode used.
+    使用 FAIR 调度模式时，`getAllPools` 用于为 [Web UI 的 Stages 标签页](webui/AllStagesPage.md)计算池名称。
 
-## Default Level of Parallelism { #defaultParallelism }
+## 默认并行度 { #defaultParallelism }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-53-1"><a id="__codelineno-53-1" name="__codelineno-53-1" href="#__codelineno-53-1"></a><span class="n">defaultParallelism</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span>
 </span></code></pre></div>
 
-`defaultParallelism` requests TaskScheduler for the [default level of parallelism](scheduler/TaskScheduler.md#defaultParallelism).
+`defaultParallelism` 从 TaskScheduler 获取[默认并行度](scheduler/TaskScheduler.md#defaultParallelism)。
 
 !!! note
 
-    *Default level of parallelism* specifies the number of [partitions](rdd/spark-rdd-partitions.md) in RDDs when created without specifying them explicitly by a user.
+    *默认并行度* 指用户创建 RDD 时没有显式指定分区数的情况下，RDD 的[分区](rdd/spark-rdd-partitions.md)数。
 
 !!! note
 
-    `defaultParallelism` is used in SparkContext.parallelize, `SparkContext.range` and SparkContext.makeRDD (as well as Spark Streaming's `DStream.countByValue` and `DStream.countByValueAndWindow` et al.).
+    `defaultParallelism` 用于 SparkContext.parallelize、`SparkContext.range` 和 SparkContext.makeRDD（以及 Spark Streaming 的 `DStream.countByValue`、`DStream.countByValueAndWindow` 等）。
 
-    `defaultParallelism` is also used to instantiate [HashPartitioner](rdd/HashPartitioner.md) and for the minimum number of partitions in [HadoopRDDs](rdd/HadoopRDD.md).
+    `defaultParallelism` 还用于实例化 [HashPartitioner](rdd/HashPartitioner.md)，以及用于确定 [HadoopRDD](rdd/HadoopRDD.md) 的最小分区数。
 
-## Current Spark Scheduler (aka TaskScheduler) -- `taskScheduler` Property { #taskScheduler }
+## 当前的 Spark 调度器（又称 TaskScheduler）：属性 `taskScheduler` { #taskScheduler }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-54-1"><a id="__codelineno-54-1" name="__codelineno-54-1" href="#__codelineno-54-1"></a><span class="n">taskScheduler</span><span class="p">:</span><span class="w"> </span><span class="nc">TaskScheduler</span>
 </span><span id="__span-54-2"><a id="__codelineno-54-2" name="__codelineno-54-2" href="#__codelineno-54-2"></a><span class="n">taskScheduler_=</span><span class="p">(</span><span class="n">ts</span><span class="p">:</span><span class="w"> </span><span class="nc">TaskScheduler</span><span class="p">):</span><span class="w"> </span><span class="nc">Unit</span>
 </span></code></pre></div>
 
-`taskScheduler` manages (i.e. reads or writes) _taskScheduler internal property.
+`taskScheduler` 管理（即读取或写入）内部属性 _taskScheduler。
 
-## Getting Spark Version -- `version` Property { #version }
+## 获取 Spark 版本：属性 `version` { #version }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-55-1"><a id="__codelineno-55-1" name="__codelineno-55-1" href="#__codelineno-55-1"></a><span class="n">version</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span>
 </span></code></pre></div>
 
-`version` returns the Spark version this SparkContext uses.
+`version` 返回该 SparkContext 使用的 Spark 版本。
 
-## `makeRDD` Method { #makeRDD }
+## 方法 `makeRDD` { #makeRDD }
 
 !!! caution
 
     FIXME
 
-## Submitting Jobs Asynchronously -- `submitJob` Method { #submitJob }
+## 异步提交作业：方法 `submitJob` { #submitJob }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-56-1"><a id="__codelineno-56-1" name="__codelineno-56-1" href="#__codelineno-56-1"></a><span class="n">submitJob</span><span class="p">[</span><span class="nc">T</span><span class="p">,</span><span class="w"> </span><span class="nc">U</span><span class="p">,</span><span class="w"> </span><span class="nc">R</span><span class="p">](</span>
 </span><span id="__span-56-2"><a id="__codelineno-56-2" name="__codelineno-56-2" href="#__codelineno-56-2"></a><span class="w">  </span><span class="n">rdd</span><span class="p">:</span><span class="w"> </span><span class="nc">RDD</span><span class="p">[</span><span class="nc">T</span><span class="p">],</span>
@@ -462,81 +462,81 @@ It is exclusively used to [show pool details in web UI (for a stage)](webui/Pool
 </span><span id="__span-56-6"><a id="__codelineno-56-6" name="__codelineno-56-6" href="#__codelineno-56-6"></a><span class="w">  </span><span class="n">resultFunc</span><span class="p">:</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nc">R</span><span class="p">):</span><span class="w"> </span><span class="nc">SimpleFutureAction</span><span class="p">[</span><span class="nc">R</span><span class="p">]</span>
 </span></code></pre></div>
 
-`submitJob` submits a job in an asynchronous, non-blocking way to [DAGScheduler](scheduler/DAGScheduler.md#submitJob).
+`submitJob` 以异步、非阻塞的方式向 [DAGScheduler](scheduler/DAGScheduler.md#submitJob) 提交作业。
 
-It cleans the `processPartition` input function argument and returns an instance of [SimpleFutureAction](rdd/spark-rdd-actions.md) that holds the [JobWaiter](scheduler/JobWaiter.md) instance.
+它清理输入的函数参数 `processPartition`，并返回一个持有 [JobWaiter](scheduler/JobWaiter.md) 实例的 [SimpleFutureAction](rdd/spark-rdd-actions.md) 实例。
 
 !!! caution
 
-    FIXME What are `resultFunc`?
+    FIXME `resultFunc` 是什么？
 
-It is used in:
+以下地方会使用它：
 
-* [AsyncRDDActions](rdd/spark-rdd-actions.md#AsyncRDDActions) methods
-* Spark Streaming for ReceiverTrackerEndpoint.startReceiver
+* [AsyncRDDActions](rdd/spark-rdd-actions.md#AsyncRDDActions) 的方法
+* Spark Streaming 的 ReceiverTrackerEndpoint.startReceiver
 
-## Spark Configuration { #spark-configuration }
+## Spark 配置 { #spark-configuration }
 
 !!! caution
 
     FIXME
 
-## SparkContext and RDDs { #sparkcontext-and-rdd }
+## SparkContext 与 RDD { #sparkcontext-and-rdd }
 
-You use a Spark context to create RDDs (see Creating RDD).
+使用 Spark 上下文创建 RDD（参见“创建 RDD”）。
 
-When an RDD is created, it belongs to and is completely owned by the Spark context it originated from. RDDs can't by design be shared between SparkContexts.
+RDD 创建后，就属于创建它的 Spark 上下文，并完全归其所有。按照设计，RDD 不能在多个 SparkContext 之间共享。
 
-**A Spark context creates a living space for RDDs.**
+**Spark 上下文为 RDD 提供了生存空间。**
 
 ![](images/diagrams/sparkcontext-rdds.png)
 
-## <span id="parallelize"></span>Creating RDD -- `parallelize` Method { #creating-rdds }
+## <span id="parallelize"></span>创建 RDD：方法 `parallelize` { #creating-rdds }
 
-SparkContext allows you to create many different RDDs from input sources like:
+SparkContext 可以从多种输入源创建各种 RDD，例如：
 
-* Scala's collections, i.e. `sc.parallelize(0 to 100)`
-* local or remote filesystems, i.e. `sc.textFile("README.md")`
-* Any Hadoop `InputSource` using `sc.newAPIHadoopFile`
+* Scala 的集合，例如 `sc.parallelize(0 to 100)`
+* 本地或远程文件系统，例如 `sc.textFile("README.md")`
+* 通过 `sc.newAPIHadoopFile` 使用任意 Hadoop `InputSource`
 
-Read [Creating RDDs](rdd/index.md#creating-rdds) in [RDD - Resilient Distributed Dataset](rdd/index.md).
+参见 [RDD：弹性分布式数据集](rdd/index.md)中的[创建 RDD](rdd/index.md#creating-rdds)。
 
-## Unpersisting RDD (Marking RDD as Non-Persistent) -- `unpersist` Method { #unpersist }
+## 取消持久化 RDD（把 RDD 标记为非持久化）：方法 `unpersist` { #unpersist }
 
 !!! caution
 
     FIXME
 
-`unpersist` removes an RDD from the master's [Block Manager](storage/BlockManager.md) (calls `removeRdd(rddId: Int, blocking: Boolean)`) and the internal persistentRdds mapping.
+`unpersist` 从 master 的 [Block Manager](storage/BlockManager.md) 中移除 RDD（调用 `removeRdd(rddId: Int, blocking: Boolean)`），并从内部映射 persistentRdds 中移除它。
 
-It finally posts [SparkListenerUnpersistRDD](SparkListener.md) message to `listenerBus`.
+最后，它向 `listenerBus` 发布 [SparkListenerUnpersistRDD](SparkListener.md) 消息。
 
-## Setting Checkpoint Directory -- `setCheckpointDir` Method { #setCheckpointDir }
+## 设置检查点目录：方法 `setCheckpointDir` { #setCheckpointDir }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-57-1"><a id="__codelineno-57-1" name="__codelineno-57-1" href="#__codelineno-57-1"></a><span class="n">setCheckpointDir</span><span class="p">(</span><span class="n">directory</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">)</span>
 </span></code></pre></div>
 
-`setCheckpointDir` method is used to set up the checkpoint directory...FIXME
+`setCheckpointDir` 方法用于设置检查点目录……FIXME
 
 !!! caution
 
     FIXME
 
-## Registering Accumulator -- `register` Methods { #register }
+## 注册累加器：方法 `register` { #register }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-58-1"><a id="__codelineno-58-1" name="__codelineno-58-1" href="#__codelineno-58-1"></a><span class="n">register</span><span class="p">(</span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="nc">AccumulatorV2</span><span class="p">[</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">]):</span><span class="w"> </span><span class="nc">Unit</span>
 </span><span id="__span-58-2"><a id="__codelineno-58-2" name="__codelineno-58-2" href="#__codelineno-58-2"></a><span class="n">register</span><span class="p">(</span><span class="n">acc</span><span class="p">:</span><span class="w"> </span><span class="nc">AccumulatorV2</span><span class="p">[</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">],</span><span class="w"> </span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">):</span><span class="w"> </span><span class="nc">Unit</span>
 </span></code></pre></div>
 
-`register` registers the `acc` [accumulator](accumulators/index.md). You can optionally give an accumulator a `name`.
+`register` 注册[累加器](accumulators/index.md) `acc`。还可以为累加器指定一个 `name`。
 
 !!! tip
 
-    You can create built-in accumulators for longs, doubles, and collection types using specialized methods.
+    可以使用专门的方法创建 long、double 和集合类型的内置累加器。
 
-Internally, `register` [registers `acc` accumulator](accumulators/index.md#register) (with the current SparkContext).
+在内部，`register` 向当前 SparkContext [注册累加器 `acc`](accumulators/index.md#register)。
 
-## <span id="longAccumulator"></span><span id="doubleAccumulator"></span><span id="collectionAccumulator"></span>Creating Built-In Accumulators { #creating-accumulators }
+## <span id="longAccumulator"></span><span id="doubleAccumulator"></span><span id="collectionAccumulator"></span>创建内置累加器 { #creating-accumulators }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-59-1"><a id="__codelineno-59-1" name="__codelineno-59-1" href="#__codelineno-59-1"></a><span class="n">longAccumulator</span><span class="p">:</span><span class="w"> </span><span class="nc">LongAccumulator</span>
 </span><span id="__span-59-2"><a id="__codelineno-59-2" name="__codelineno-59-2" href="#__codelineno-59-2"></a><span class="n">longAccumulator</span><span class="p">(</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">):</span><span class="w"> </span><span class="nc">LongAccumulator</span>
@@ -546,13 +546,13 @@ Internally, `register` [registers `acc` accumulator](accumulators/index.md#regis
 </span><span id="__span-59-6"><a id="__codelineno-59-6" name="__codelineno-59-6" href="#__codelineno-59-6"></a><span class="n">collectionAccumulator</span><span class="p">[</span><span class="nc">T</span><span class="p">](</span><span class="n">name</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">):</span><span class="w"> </span><span class="nc">CollectionAccumulator</span><span class="p">[</span><span class="nc">T</span><span class="p">]</span>
 </span></code></pre></div>
 
-You can use `longAccumulator`, `doubleAccumulator` or `collectionAccumulator` to create and register [accumulators](accumulators/index.md) for simple and collection values.
+可以使用 `longAccumulator`、`doubleAccumulator` 或 `collectionAccumulator` 为简单值和集合值创建并注册[累加器](accumulators/index.md)。
 
-`longAccumulator` returns [LongAccumulator](accumulators/index.md#LongAccumulator) with the zero value `0`.
+`longAccumulator` 返回零值为 `0` 的 [LongAccumulator](accumulators/index.md#LongAccumulator)。
 
-`doubleAccumulator` returns [DoubleAccumulator](accumulators/index.md#DoubleAccumulator) with the zero value `0.0`.
+`doubleAccumulator` 返回零值为 `0.0` 的 [DoubleAccumulator](accumulators/index.md#DoubleAccumulator)。
 
-`collectionAccumulator` returns [CollectionAccumulator](accumulators/index.md#CollectionAccumulator) with the zero value `java.util.List[T]`.
+`collectionAccumulator` 返回零值为 `java.util.List[T]` 的 [CollectionAccumulator](accumulators/index.md#CollectionAccumulator)。
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-60-1"><a id="__codelineno-60-1" name="__codelineno-60-1" href="#__codelineno-60-1"></a>scala&gt; val acc = sc.longAccumulator
 </span><span id="__span-60-2"><a id="__codelineno-60-2" name="__codelineno-60-2" href="#__codelineno-60-2"></a>acc: org.apache.spark.util.LongAccumulator = LongAccumulator(id: 0, name: None, value: 0)
@@ -569,46 +569,46 @@ You can use `longAccumulator`, `doubleAccumulator` or `collectionAccumulator` to
 </span><span id="__span-60-13"><a id="__codelineno-60-13" name="__codelineno-60-13" href="#__codelineno-60-13"></a>res3: Long = 45
 </span></code></pre></div>
 
-The `name` input parameter allows you to give a name to an accumulator and have it displayed in [Spark UI](webui/StagePage.md#accumulators) (under Stages tab for a given stage).
+输入参数 `name` 用于为累加器命名，使其显示在 [Spark UI](webui/StagePage.md#accumulators) 中（Stages 标签页中相应阶段的详情页上）。
 
-![Accumulators in the Spark UI](images/webui/spark-webui-accumulators.png)
+![Spark UI 中的累加器](images/webui/spark-webui-accumulators.png)
 
 !!! tip
-    You can register custom accumulators using [register](#register) methods.
+    可以使用 [register](#register) 方法注册自定义累加器。
 
-## Creating Broadcast Variable -- broadcast Method { #broadcast }
+## 创建广播变量：方法 broadcast { #broadcast }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-61-1"><a id="__codelineno-61-1" name="__codelineno-61-1" href="#__codelineno-61-1"></a><span class="n">broadcast</span><span class="p">[</span><span class="nc">T</span><span class="p">](</span>
 </span><span id="__span-61-2"><a id="__codelineno-61-2" name="__codelineno-61-2" href="#__codelineno-61-2"></a><span class="w">  </span><span class="n">value</span><span class="p">:</span><span class="w"> </span><span class="nc">T</span><span class="p">):</span><span class="w"> </span><span class="nc">Broadcast</span><span class="p">[</span><span class="nc">T</span><span class="p">]</span>
 </span></code></pre></div>
 
-broadcast method creates a [Broadcast](broadcast-variables/Broadcast.md). It is a shared memory with `value` (as broadcast blocks) on the driver and later on all Spark executors.
+broadcast 方法创建一个 [Broadcast](broadcast-variables/Broadcast.md)。它是一块共享内存，其 `value`（作为广播数据块）先存放在 driver 上，之后存放在所有 Spark executor 上。
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-62-1"><a id="__codelineno-62-1" name="__codelineno-62-1" href="#__codelineno-62-1"></a>val sc: SparkContext = ???
 </span><span id="__span-62-2"><a id="__codelineno-62-2" name="__codelineno-62-2" href="#__codelineno-62-2"></a>scala&gt; val hello = sc.broadcast("hello")
 </span><span id="__span-62-3"><a id="__codelineno-62-3" name="__codelineno-62-3" href="#__codelineno-62-3"></a>hello: org.apache.spark.broadcast.Broadcast[String] = Broadcast(0)
 </span></code></pre></div>
 
-Spark transfers the value to Spark executors _once_, and tasks can share it without incurring repetitive network transmissions when the broadcast variable is used multiple times.
+Spark 只把该值向 Spark executor 传输 _一次_，当广播变量被多次使用时，任务可以共享它，而不会产生重复的网络传输。
 
-![Broadcasting a value to executors](images/sparkcontext-broadcast-executors.png)
+![向 executor 广播值](images/sparkcontext-broadcast-executors.png)
 
-Internally, broadcast requests `BroadcastManager` for a [new broadcast variable](broadcast-variables/BroadcastManager.md#newBroadcast).
+在内部，broadcast 向 `BroadcastManager` 请求一个[新的广播变量](broadcast-variables/BroadcastManager.md#newBroadcast)。
 
 !!! note
 
-    The current `BroadcastManager` is available using [`SparkEnv.broadcastManager`](SparkEnv.md#broadcastManager) attribute and is always [BroadcastManager](broadcast-variables/BroadcastManager.md) (with few internal configuration changes to reflect where it runs, i.e. inside the driver or executors).
+    当前的 `BroadcastManager` 可以通过属性 [`SparkEnv.broadcastManager`](SparkEnv.md#broadcastManager) 获取，它始终是 [BroadcastManager](broadcast-variables/BroadcastManager.md)（只是根据运行位置，即 driver 内部还是 executor 内部，有少量内部配置差异）。
 
-You should see the following INFO message in the logs:
+日志中会出现如下 INFO 消息：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-63-1"><a id="__codelineno-63-1" name="__codelineno-63-1" href="#__codelineno-63-1"></a>Created broadcast [id] from [callSite]
 </span></code></pre></div>
 
-If `ContextCleaner` is defined, the [new broadcast variable is registered for cleanup](core/ContextCleaner.md).
+如果定义了 `ContextCleaner`，[新的广播变量会被注册以便清理](core/ContextCleaner.md)。
 
 !!! note
 
-    Spark does not support broadcasting RDDs.
+    Spark 不支持广播 RDD。
 
     <div class="language-text highlight"><pre><span></span><code><span id="__span-64-1"><a id="__codelineno-64-1" name="__codelineno-64-1" href="#__codelineno-64-1"></a>scala&gt; sc.broadcast(sc.range(0, 10))
 </span><span id="__span-64-2"><a id="__codelineno-64-2" name="__codelineno-64-2" href="#__codelineno-64-2"></a>java.lang.IllegalArgumentException: requirement failed: Can not directly broadcast RDDs; instead, call collect() and broadcast the result.
@@ -617,15 +617,15 @@ If `ContextCleaner` is defined, the [new broadcast variable is registered for cl
 </span><span id="__span-64-5"><a id="__codelineno-64-5" name="__codelineno-64-5" href="#__codelineno-64-5"></a>  ... 48 elided
 </span></code></pre></div>
 
-Once created, the broadcast variable (and other blocks) are displayed per executor and the driver in web UI.
+创建后，广播变量（以及其他数据块）会在 Web UI 中按 executor 和 driver 分别显示。
 
-![Broadcast Variables In web UI's Executors Tab](images/spark-broadcast-webui-executors-rdd-blocks.png)
+![Web UI 的 Executors 标签页中的广播变量](images/spark-broadcast-webui-executors-rdd-blocks.png)
 
-## Distribute JARs to workers { #jars }
+## 把 JAR 分发给 worker { #jars }
 
-The jar you specify with `SparkContext.addJar` will be copied to all the worker nodes.
+通过 `SparkContext.addJar` 指定的 jar 会被复制到所有 worker 节点。
 
-The configuration setting `spark.jars` is a comma-separated list of jar paths to be included in all tasks executed from this SparkContext. A path can either be a local file, a file in HDFS (or other Hadoop-supported filesystems), an HTTP, HTTPS or FTP URI, or `local:/path` for a file on every worker node.
+配置项 `spark.jars` 是以逗号分隔的 jar 路径列表，这些 jar 会包含在该 SparkContext 执行的所有任务中。路径可以是本地文件、HDFS（或其他 Hadoop 支持的文件系统）中的文件、HTTP、HTTPS 或 FTP URI，也可以是表示每个 worker 节点上文件的 `local:/path`。
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-65-1"><a id="__codelineno-65-1" name="__codelineno-65-1" href="#__codelineno-65-1"></a>scala&gt; sc.addJar("build.sbt")
 </span><span id="__span-65-2"><a id="__codelineno-65-2" name="__codelineno-65-2" href="#__codelineno-65-2"></a>15/11/11 21:54:54 Added JAR build.sbt at http://192.168.1.4:49427/jars/build.sbt with timestamp 1447275294457
@@ -633,142 +633,142 @@ The configuration setting `spark.jars` is a comma-separated list of jar paths to
 
 !!! caution
 
-    FIXME Why is HttpFileServer used for addJar?
+    FIXME 为什么 addJar 使用 HttpFileServer？
 
-### SparkContext as Application-Wide Counter
+### 作为应用程序级计数器的 SparkContext
 
-SparkContext keeps track of:
+SparkContext 记录以下内容：
 
 <span id="nextShuffleId"></span>
 
-* shuffle ids using `nextShuffleId` internal counter for [registering shuffle dependencies](scheduler/ShuffleMapStage.md) to [Shuffle Service](shuffle/ShuffleManager.md).
+* shuffle ID：使用内部计数器 `nextShuffleId`，用于向 [Shuffle 服务](shuffle/ShuffleManager.md)[注册 shuffle 依赖](scheduler/ShuffleMapStage.md)。
 
-## <span id="stopping"></span>Stopping SparkContext -- `stop` Method { #stop }
+## <span id="stopping"></span>停止 SparkContext：方法 `stop` { #stop }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-66-1"><a id="__codelineno-66-1" name="__codelineno-66-1" href="#__codelineno-66-1"></a><span class="n">stop</span><span class="p">():</span><span class="w"> </span><span class="nc">Unit</span>
 </span></code></pre></div>
 
-`stop` stops the SparkContext.
+`stop` 停止 SparkContext。
 
-Internally, `stop` enables `stopped` internal flag. If already stopped, you should see the following INFO message in the logs:
+在内部，`stop` 打开内部标志 `stopped`。如果已经停止，日志中会出现如下 INFO 消息：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-67-1"><a id="__codelineno-67-1" name="__codelineno-67-1" href="#__codelineno-67-1"></a>SparkContext already stopped.
 </span></code></pre></div>
 
-`stop` then does the following:
+然后，`stop` 执行以下操作：
 
-1. Removes `_shutdownHookRef` from `ShutdownHookManager`
-2. Posts a `SparkListenerApplicationEnd` (to LiveListenerBus Event Bus)
-3. [Stops web UI](webui/SparkUI.md#stop)
-4. [Requests `MetricSystem` to report metrics](metrics/MetricsSystem.md#report) (from all registered sinks)
-5. [Stops `ContextCleaner`](core/ContextCleaner.md#stop)
-6. [Requests `ExecutorAllocationManager` to stop](dynamic-allocation/ExecutorAllocationManager.md#stop)
-7. If `LiveListenerBus` was started, [requests `LiveListenerBus` to stop](scheduler/LiveListenerBus.md#stop)
-8. Requests [`EventLoggingListener` to stop](history-server/EventLoggingListener.md#stop)
-9. Requests [`DAGScheduler` to stop](scheduler/DAGScheduler.md#stop)
-10. Requests [RpcEnv to stop `HeartbeatReceiver` endpoint](rpc/index.md)
-11. Requests [`ConsoleProgressBar` to stop](ConsoleProgressBar.md#stop)
-12. Clears the reference to `TaskScheduler`, i.e. `_taskScheduler` is `null`
-13. Requests [`SparkEnv` to stop](SparkEnv.md) and clears `SparkEnv`
-14. Clears `SPARK_YARN_MODE` flag
-15. Clears an active SparkContext
+1. 从 `ShutdownHookManager` 中移除 `_shutdownHookRef`
+2. （向 LiveListenerBus 事件总线）发布 `SparkListenerApplicationEnd`
+3. [停止 Web UI](webui/SparkUI.md#stop)
+4. [请求 `MetricSystem` 报告指标](metrics/MetricsSystem.md#report)（来自所有已注册的 sink）
+5. [停止 `ContextCleaner`](core/ContextCleaner.md#stop)
+6. [请求 `ExecutorAllocationManager` 停止](dynamic-allocation/ExecutorAllocationManager.md#stop)
+7. 如果 `LiveListenerBus` 已经启动，[请求 `LiveListenerBus` 停止](scheduler/LiveListenerBus.md#stop)
+8. [请求 `EventLoggingListener` 停止](history-server/EventLoggingListener.md#stop)
+9. [请求 `DAGScheduler` 停止](scheduler/DAGScheduler.md#stop)
+10. [请求 RpcEnv 停止 `HeartbeatReceiver` 端点](rpc/index.md)
+11. [请求 `ConsoleProgressBar` 停止](ConsoleProgressBar.md#stop)
+12. 清除对 `TaskScheduler` 的引用，即把 `_taskScheduler` 设为 `null`
+13. [请求 `SparkEnv` 停止](SparkEnv.md)，并清除 `SparkEnv`
+14. 清除标志 `SPARK_YARN_MODE`
+15. 清除活跃的 SparkContext
 
-Ultimately, you should see the following INFO message in the logs:
+最后，日志中会出现如下 INFO 消息：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-68-1"><a id="__codelineno-68-1" name="__codelineno-68-1" href="#__codelineno-68-1"></a>Successfully stopped SparkContext
 </span></code></pre></div>
 
-## <span id="addSparkListener"> Registering SparkListener
+## <span id="addSparkListener"> 注册 SparkListener
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-69-1"><a id="__codelineno-69-1" name="__codelineno-69-1" href="#__codelineno-69-1"></a><span class="n">addSparkListener</span><span class="p">(</span>
 </span><span id="__span-69-2"><a id="__codelineno-69-2" name="__codelineno-69-2" href="#__codelineno-69-2"></a><span class="w">  </span><span class="n">listener</span><span class="p">:</span><span class="w"> </span><span class="nc">SparkListenerInterface</span><span class="p">):</span><span class="w"> </span><span class="nc">Unit</span>
 </span></code></pre></div>
 
-`addSparkListener` registers a custom [SparkListenerInterface](SparkListenerInterface.md).
+`addSparkListener` 注册一个自定义的 [SparkListenerInterface](SparkListenerInterface.md)。
 
 !!! note
-    Custom listeners can also be registered declaratively using [spark.extraListeners](configuration-properties.md#spark.extraListeners) configuration property.
+    也可以使用配置属性 [spark.extraListeners](configuration-properties.md#spark.extraListeners) 以声明方式注册自定义监听器。
 
-## Custom SchedulerBackend, TaskScheduler and DAGScheduler { #custom-schedulers }
+## 自定义 SchedulerBackend、TaskScheduler 和 DAGScheduler { #custom-schedulers }
 
-By default, SparkContext uses (`private[spark]` class) `org.apache.spark.scheduler.DAGScheduler`, but you can develop your own custom DAGScheduler implementation, and use (`private[spark]`) `SparkContext.dagScheduler_=(ds: DAGScheduler)` method to assign yours.
+默认情况下，SparkContext 使用 `private[spark]` 类 `org.apache.spark.scheduler.DAGScheduler`。你也可以自行实现 DAGScheduler，并通过 `private[spark]` 方法 `SparkContext.dagScheduler_=(ds: DAGScheduler)` 指定该实现。
 
-It is also applicable to `SchedulerBackend` and `TaskScheduler` using `schedulerBackend_=(sb: SchedulerBackend)` and `taskScheduler_=(ts: TaskScheduler)` methods, respectively.
+`SchedulerBackend` 和 `TaskScheduler` 也是如此，分别使用方法 `schedulerBackend_=(sb: SchedulerBackend)` 和 `taskScheduler_=(ts: TaskScheduler)`。
 
 !!! caution
 
-    FIXME Make it an advanced exercise.
+    FIXME 把它改成一个进阶练习。
 
-## Events { #events }
+## 事件 { #events }
 
-When a Spark context starts, it triggers [SparkListenerEnvironmentUpdate](SparkListener.md) and [SparkListenerApplicationStart](SparkListener.md) messages.
+Spark 上下文启动时，会触发 [SparkListenerEnvironmentUpdate](SparkListener.md) 和 [SparkListenerApplicationStart](SparkListener.md) 消息。
 
-Refer to the section [SparkContext's initialization](#creating-instance).
+参见 [SparkContext 的初始化](#creating-instance)一节。
 
-## <span id="setting-default-log-level"></span>Setting Default Logging Level -- `setLogLevel` Method { #setLogLevel }
+## <span id="setting-default-log-level"></span>设置默认日志级别：方法 `setLogLevel` { #setLogLevel }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-70-1"><a id="__codelineno-70-1" name="__codelineno-70-1" href="#__codelineno-70-1"></a><span class="n">setLogLevel</span><span class="p">(</span><span class="n">logLevel</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">)</span>
 </span></code></pre></div>
 
-`setLogLevel` allows you to set the root logging level in a Spark application, e.g. [Spark shell](tools/spark-shell.md).
+`setLogLevel` 用于设置 Spark 应用程序（例如 [Spark shell](tools/spark-shell.md)）的根日志级别。
 
-Internally, `setLogLevel` calls [org.apache.log4j.LogManager.getRootLogger().setLevel(level)](http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/Level.html#toLevel(java.lang.String)`[org.apache.log4j.Level.toLevel(logLevel)] that it then uses to set using `http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/LogManager.html#getRootLogger()).
+在内部，`setLogLevel` 调用 [org.apache.log4j.LogManager.getRootLogger().setLevel(level)](http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/Level.html#toLevel(java.lang.String)`[org.apache.log4j.Level.toLevel(logLevel)] that it then uses to set using `http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/LogManager.html#getRootLogger())。
 
 !!! tip
 
-    You can directly set the logging level using [org.apache.log4j.LogManager.getLogger()](http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/LogManager.html#getLogger()).
+    可以直接使用 [org.apache.log4j.LogManager.getLogger()](http://logging.apache.org/log4j/2.x/log4j-api/apidocs/org/apache/logging/log4j/LogManager.html#getLogger()) 设置日志级别。
 
     <div class="language-scala highlight"><pre><span></span><code><span id="__span-71-1"><a id="__codelineno-71-1" name="__codelineno-71-1" href="#__codelineno-71-1"></a><span class="nc">LogManager</span><span class="p">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s">"org"</span><span class="p">).</span><span class="n">setLevel</span><span class="p">(</span><span class="nc">Level</span><span class="p">.</span><span class="nc">OFF</span><span class="p">)</span>
 </span></code></pre></div>
 
-## Hadoop Configuration { #hadoopConfiguration }
+## Hadoop 配置 { #hadoopConfiguration }
 
-While a [SparkContext is being created](#creating-instance), so is a Hadoop configuration (as an instance of [org.apache.hadoop.conf.Configuration](https://hadoop.apache.org/docs/current/api/org/apache/hadoop/conf/Configuration.html) that is available as `_hadoopConfiguration`).
+[创建 SparkContext](#creating-instance) 时，也会创建一个 Hadoop 配置（即 [org.apache.hadoop.conf.Configuration](https://hadoop.apache.org/docs/current/api/org/apache/hadoop/conf/Configuration.html) 的实例，可通过 `_hadoopConfiguration` 获取）。
 
 !!! note
 
-    SparkHadoopUtil.get.newConfiguration is used.
+    使用的是 SparkHadoopUtil.get.newConfiguration。
 
-If a SparkConf is provided it is used to build the configuration as described. Otherwise, the default `Configuration` object is returned.
+如果提供了 SparkConf，就按上述方式用它构建配置；否则返回默认的 `Configuration` 对象。
 
-If `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` are both available, the following settings are set for the Hadoop configuration:
+如果 `AWS_ACCESS_KEY_ID` 和 `AWS_SECRET_ACCESS_KEY` 都可用，会为 Hadoop 配置设置以下各项：
 
-* `fs.s3.awsAccessKeyId`, `fs.s3n.awsAccessKeyId`, `fs.s3a.access.key` are set to the value of `AWS_ACCESS_KEY_ID`
-* `fs.s3.awsSecretAccessKey`, `fs.s3n.awsSecretAccessKey`, and `fs.s3a.secret.key` are set to the value of `AWS_SECRET_ACCESS_KEY`
+* `fs.s3.awsAccessKeyId`、`fs.s3n.awsAccessKeyId` 和 `fs.s3a.access.key` 设为 `AWS_ACCESS_KEY_ID` 的值
+* `fs.s3.awsSecretAccessKey`、`fs.s3n.awsSecretAccessKey` 和 `fs.s3a.secret.key` 设为 `AWS_SECRET_ACCESS_KEY` 的值
 
-Every `spark.hadoop.` setting becomes a setting of the configuration with the prefix `spark.hadoop.` removed for the key.
+每个 `spark.hadoop.` 设置都会成为该配置中的一项设置，其键去掉前缀 `spark.hadoop.`。
 
-The value of `spark.buffer.size` (default: `65536`) is used as the value of `io.file.buffer.size`.
+`spark.buffer.size` 的值（默认值：`65536`）用作 `io.file.buffer.size` 的值。
 
-## `listenerBus` -- `LiveListenerBus` Event Bus { #listenerBus }
+## `listenerBus`：事件总线 `LiveListenerBus` { #listenerBus }
 
-`listenerBus` is a [LiveListenerBus](scheduler/LiveListenerBus.md) object that acts as a mechanism to announce events to other services on the [driver](driver.md).
+`listenerBus` 是一个 [LiveListenerBus](scheduler/LiveListenerBus.md) 对象，用作向 [driver](driver.md) 上的其他服务宣告事件的机制。
 
-`LiveListenerBus` is created and started when `SparkContext` is created and, since it is a single-JVM event bus, is exclusively used on the driver.
+`LiveListenerBus` 在创建 `SparkContext` 时创建并启动；由于它是单 JVM 事件总线，只在 driver 上使用。
 
-## Time when SparkContext was Created -- `startTime` Property { #startTime }
+## SparkContext 的创建时间：属性 `startTime` { #startTime }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-72-1"><a id="__codelineno-72-1" name="__codelineno-72-1" href="#__codelineno-72-1"></a><span class="n">startTime</span><span class="p">:</span><span class="w"> </span><span class="nc">Long</span>
 </span></code></pre></div>
 
-`startTime` is the time in milliseconds when [SparkContext was created](#creating-instance).
+`startTime` 是[创建 SparkContext](#creating-instance) 的时间（毫秒）。
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-73-1"><a id="__codelineno-73-1" name="__codelineno-73-1" href="#__codelineno-73-1"></a><span class="n">scala</span><span class="o">&gt;</span><span class="w"> </span><span class="n">sc</span><span class="p">.</span><span class="n">startTime</span>
 </span><span id="__span-73-2"><a id="__codelineno-73-2" name="__codelineno-73-2" href="#__codelineno-73-2"></a><span class="n">res0</span><span class="p">:</span><span class="w"> </span><span class="nc">Long</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1464425605653</span>
 </span></code></pre></div>
 
-## Cancelling Job Group -- `cancelJobGroup` Method { #cancelJobGroup }
+## 取消作业组：方法 `cancelJobGroup` { #cancelJobGroup }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-74-1"><a id="__codelineno-74-1" name="__codelineno-74-1" href="#__codelineno-74-1"></a><span class="n">cancelJobGroup</span><span class="p">(</span><span class="n">groupId</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">)</span>
 </span></code></pre></div>
 
-`cancelJobGroup` requests `DAGScheduler` [to cancel a group of active Spark jobs](scheduler/DAGScheduler.md#cancelJobGroup).
+`cancelJobGroup` 请求 `DAGScheduler` [取消一组活跃的 Spark 作业](scheduler/DAGScheduler.md#cancelJobGroup)。
 
 !!! note
 
-    `cancelJobGroup` is used exclusively when `SparkExecuteStatementOperation` does `cancel`.
+    只有 `SparkExecuteStatementOperation` 执行 `cancel` 时才会使用 `cancelJobGroup`。
 
-## Cancelling All Running and Scheduled Jobs -- `cancelAllJobs` Method { #cancelAllJobs }
+## 取消所有正在运行和已调度的作业：方法 `cancelAllJobs` { #cancelAllJobs }
 
 !!! caution
 
@@ -776,77 +776,77 @@ The value of `spark.buffer.size` (default: `65536`) is used as the value of `io.
 
 !!! note
 
-    `cancelAllJobs` is used when [spark-shell](tools/spark-shell.md) is terminated (e.g. using Ctrl+C, so it can in turn terminate all active Spark jobs) or `SparkSQLCLIDriver` is terminated.
+    终止 [spark-shell](tools/spark-shell.md) 时（例如使用 Ctrl+C，以便进而终止所有活跃的 Spark 作业），或终止 `SparkSQLCLIDriver` 时，会使用 `cancelAllJobs`。
 
 ## ContextCleaner { #cleaner }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-75-1"><a id="__codelineno-75-1" name="__codelineno-75-1" href="#__codelineno-75-1"></a><span class="n">cleaner</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p">[</span><span class="nc">ContextCleaner</span><span class="p">]</span>
 </span></code></pre></div>
 
-SparkContext may have a [ContextCleaner](core/ContextCleaner.md) defined.
+SparkContext 可能定义了一个 [ContextCleaner](core/ContextCleaner.md)。
 
-`ContextCleaner` is created when `SparkContext` is created with [spark.cleaner.referenceTracking](configuration-properties.md#spark.cleaner.referenceTracking) configuration property enabled.
+启用配置属性 [spark.cleaner.referenceTracking](configuration-properties.md#spark.cleaner.referenceTracking) 时，创建 `SparkContext` 的同时会创建 `ContextCleaner`。
 
-## Registering RDD in persistentRdds Internal Registry -- `persistRDD` Internal Method { #persistRDD }
+## 在内部注册表 persistentRdds 中注册 RDD：内部方法 `persistRDD` { #persistRDD }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-76-1"><a id="__codelineno-76-1" name="__codelineno-76-1" href="#__codelineno-76-1"></a><span class="n">persistRDD</span><span class="p">(</span><span class="n">rdd</span><span class="p">:</span><span class="w"> </span><span class="nc">RDD</span><span class="p">[</span><span class="n">_</span><span class="p">]):</span><span class="w"> </span><span class="nc">Unit</span>
 </span></code></pre></div>
 
-`persistRDD` registers `rdd` in persistentRdds internal registry.
+`persistRDD` 在内部注册表 persistentRdds 中注册 `rdd`。
 
 !!! note
 
-    `persistRDD` is used exclusively when `RDD` is [persisted or locally checkpointed](rdd/index.md).
+    只有在[持久化 `RDD` 或为其设置本地检查点](rdd/index.md)时，才会使用 `persistRDD`。
 
-## Getting Storage Status of Cached RDDs (as RDDInfos) -- `getRDDStorageInfo` Methods { #getRDDStorageInfo }
+## 获取缓存 RDD 的存储状态（以 RDDInfo 形式）：方法 `getRDDStorageInfo` { #getRDDStorageInfo }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-77-1"><a id="__codelineno-77-1" name="__codelineno-77-1" href="#__codelineno-77-1"></a><span class="n">getRDDStorageInfo</span><span class="p">:</span><span class="w"> </span><span class="nc">Array</span><span class="p">[</span><span class="nc">RDDInfo</span><span class="p">]</span><span class="w"> </span><span class="c1">// &lt;1&gt;</span>
 </span><span id="__span-77-2"><a id="__codelineno-77-2" name="__codelineno-77-2" href="#__codelineno-77-2"></a><span class="n">getRDDStorageInfo</span><span class="p">(</span><span class="n">filter</span><span class="p">:</span><span class="w"> </span><span class="nc">RDD</span><span class="p">[</span><span class="n">_</span><span class="p">]</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nc">Boolean</span><span class="p">):</span><span class="w"> </span><span class="nc">Array</span><span class="p">[</span><span class="nc">RDDInfo</span><span class="p">]</span><span class="w">  </span><span class="c1">// &lt;2&gt;</span>
 </span></code></pre></div>
 
-1. Part of Spark's Developer API that uses <2> filtering no RDDs
+1. Spark 开发者 API 的一部分，它使用 <2> 且不过滤任何 RDD
 
-`getRDDStorageInfo` takes all the RDDs (from persistentRdds registry) that match `filter` and creates a collection of [RDDInfo](storage/RDDInfo.md) instances.
+`getRDDStorageInfo` 从注册表 persistentRdds 中取出所有匹配 `filter` 的 RDD，并创建一组 [RDDInfo](storage/RDDInfo.md) 实例。
 
-`getRDDStorageInfo`...FIXME
+`getRDDStorageInfo`……FIXME
 
-In the end, `getRDDStorageInfo` gives only the RDD that are cached (i.e. the sum of memory and disk sizes as well as the number of partitions cached are greater than `0`).
+最后，`getRDDStorageInfo` 只返回已缓存的 RDD（即内存和磁盘大小之和以及已缓存的分区数都大于 `0`）。
 
-`getRDDStorageInfo` is used when"
+以下情况会使用 `getRDDStorageInfo`：
 
-* `RDD` is requested for [RDD lineage graph](rdd/lineage.md#toDebugString)
+* 从 `RDD` 获取 [RDD 血缘图](rdd/lineage.md#toDebugString)时
 
-## Accessing AppStatusStore { #statusStore }
+## 访问 AppStatusStore { #statusStore }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-78-1"><a id="__codelineno-78-1" name="__codelineno-78-1" href="#__codelineno-78-1"></a><span class="n">statusStore</span><span class="p">:</span><span class="w"> </span><span class="nc">AppStatusStore</span>
 </span></code></pre></div>
 
-statusStore gives the current [AppStatusStore](status/AppStatusStore.md).
+statusStore 返回当前的 [AppStatusStore](status/AppStatusStore.md)。
 
-statusStore is used when:
+以下情况会使用 statusStore：
 
-* SparkContext is requested to [getRDDStorageInfo](#getRDDStorageInfo)
+* 调用 SparkContext 的 [getRDDStorageInfo](#getRDDStorageInfo) 时
 
-* `ConsoleProgressBar` is requested to [refresh](ConsoleProgressBar.md#refresh)
+* 调用 `ConsoleProgressBar` 的 [refresh](ConsoleProgressBar.md#refresh) 时
 
-* SharedState (Spark SQL) is requested for a SQLAppStatusStore
+* 从 SharedState（Spark SQL）获取 SQLAppStatusStore 时
 
-## Requesting URL of web UI -- `uiWebUrl` Method { #uiWebUrl }
+## 获取 Web UI 的 URL：方法 `uiWebUrl` { #uiWebUrl }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-79-1"><a id="__codelineno-79-1" name="__codelineno-79-1" href="#__codelineno-79-1"></a><span class="n">uiWebUrl</span><span class="p">:</span><span class="w"> </span><span class="nc">Option</span><span class="p">[</span><span class="nc">String</span><span class="p">]</span>
 </span></code></pre></div>
 
-`uiWebUrl` requests the `SparkUI` for [webUrl](webui/WebUI.md#webUrl).
+`uiWebUrl` 从 `SparkUI` 获取 [webUrl](webui/WebUI.md#webUrl)。
 
-## Environment Variables { #environment-variables }
+## 环境变量 { #environment-variables }
 
-**Environment Variables**
+**环境变量**
 
 <table markdown="1">
 <tr markdown="1">
-<th markdown="span">Environment Variable</th>
-<th markdown="span">Default Value</th>
-<th markdown="span">Description</th>
+<th markdown="span">环境变量</th>
+<th markdown="span">默认值</th>
+<th markdown="span">说明</th>
 </tr>
 <tr markdown="1">
 <td markdown="block">
@@ -861,9 +861,9 @@ statusStore is used when:
 </td>
 <td markdown="block">
 
-Amount of memory to allocate for a Spark executor in  MB.
+为 Spark executor 分配的内存量，单位为 MB。
 
-See [Executor Memory](executor/Executor.md).
+参见 [Executor 内存](executor/Executor.md)。
 
 </td>
 </tr>
@@ -878,24 +878,24 @@ See [Executor Memory](executor/Executor.md).
 </td>
 <td markdown="block">
 
-The user who is running SparkContext. Available later as sparkUser.
+运行 SparkContext 的用户。之后可通过 sparkUser 获取。
 
 </td>
 </tr>
 </table>
 
-## `addJar` Method { #addJar-internals }
+## 方法 `addJar` { #addJar-internals }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-80-1"><a id="__codelineno-80-1" name="__codelineno-80-1" href="#__codelineno-80-1"></a><span class="n">addJar</span><span class="p">(</span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">):</span><span class="w"> </span><span class="nc">Unit</span>
 </span></code></pre></div>
 
-`addJar`...FIXME
+`addJar`……FIXME
 
 !!! note
 
-    `addJar` is used when...FIXME
+    以下情况会使用 `addJar`：……FIXME
 
-## Running Approximate Job { #runApproximateJob }
+## 运行近似作业 { #runApproximateJob }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-81-1"><a id="__codelineno-81-1" name="__codelineno-81-1" href="#__codelineno-81-1"></a><span class="n">runApproximateJob</span><span class="p">[</span><span class="nc">T</span><span class="p">,</span><span class="w"> </span><span class="nc">U</span><span class="p">,</span><span class="w"> </span><span class="nc">R</span><span class="p">](</span>
 </span><span id="__span-81-2"><a id="__codelineno-81-2" name="__codelineno-81-2" href="#__codelineno-81-2"></a><span class="w">  </span><span class="n">rdd</span><span class="p">:</span><span class="w"> </span><span class="nc">RDD</span><span class="p">[</span><span class="nc">T</span><span class="p">],</span>
@@ -904,15 +904,15 @@ The user who is running SparkContext. Available later as sparkUser.
 </span><span id="__span-81-5"><a id="__codelineno-81-5" name="__codelineno-81-5" href="#__codelineno-81-5"></a><span class="w">  </span><span class="n">timeout</span><span class="p">:</span><span class="w"> </span><span class="nc">Long</span><span class="p">):</span><span class="w"> </span><span class="nc">PartialResult</span><span class="p">[</span><span class="nc">R</span><span class="p">]</span>
 </span></code></pre></div>
 
-runApproximateJob...FIXME
+runApproximateJob……FIXME
 
-runApproximateJob is used when:
+以下情况会使用 runApproximateJob：
 
-* DoubleRDDFunctions is requested to meanApprox and sumApprox
+* 调用 DoubleRDDFunctions 的 meanApprox 和 sumApprox 时
 
-* RDD is requested to countApprox and countByValueApprox
+* 调用 RDD 的 countApprox 和 countByValueApprox 时
 
-## Killing Task { #killTaskAttempt }
+## 杀死任务 { #killTaskAttempt }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-82-1"><a id="__codelineno-82-1" name="__codelineno-82-1" href="#__codelineno-82-1"></a><span class="n">killTaskAttempt</span><span class="p">(</span>
 </span><span id="__span-82-2"><a id="__codelineno-82-2" name="__codelineno-82-2" href="#__codelineno-82-2"></a><span class="w">  </span><span class="n">taskId</span><span class="p">:</span><span class="w"> </span><span class="nc">Long</span><span class="p">,</span>
@@ -920,41 +920,41 @@ runApproximateJob is used when:
 </span><span id="__span-82-4"><a id="__codelineno-82-4" name="__codelineno-82-4" href="#__codelineno-82-4"></a><span class="w">  </span><span class="n">reason</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">"killed via SparkContext.killTaskAttempt"</span><span class="p">):</span><span class="w"> </span><span class="nc">Boolean</span>
 </span></code></pre></div>
 
-killTaskAttempt requests the [DAGScheduler](#dagScheduler) to [kill a task](scheduler/DAGScheduler.md#killTaskAttempt).
+killTaskAttempt 请求 [DAGScheduler](#dagScheduler) [杀死一个任务](scheduler/DAGScheduler.md#killTaskAttempt)。
 
-## checkpointFile Internal Method { #checkpointFile }
+## 内部方法 checkpointFile { #checkpointFile }
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-83-1"><a id="__codelineno-83-1" name="__codelineno-83-1" href="#__codelineno-83-1"></a><span class="n">checkpointFile</span><span class="p">[</span><span class="nc">T</span><span class="p">:</span><span class="w"> </span><span class="nc">ClassTag</span><span class="p">](</span>
 </span><span id="__span-83-2"><a id="__codelineno-83-2" name="__codelineno-83-2" href="#__codelineno-83-2"></a><span class="w">  </span><span class="n">path</span><span class="p">:</span><span class="w"> </span><span class="nc">String</span><span class="p">):</span><span class="w"> </span><span class="nc">RDD</span><span class="p">[</span><span class="nc">T</span><span class="p">]</span>
 </span></code></pre></div>
 
-checkpointFile...FIXME
+checkpointFile……FIXME
 
-## Logging { #logging }
+## 日志 { #logging }
 
-Enable `ALL` logging level for `org.apache.spark.SparkContext` logger to see what happens inside.
+为 `org.apache.spark.SparkContext` logger 启用 `ALL` 日志级别，即可查看其内部运行情况。
 
-Add the following line to `conf/log4j.properties`:
+在 `conf/log4j.properties` 中添加以下内容：
 
 <div class="language-text highlight"><pre><span></span><code><span id="__span-84-1"><a id="__codelineno-84-1" name="__codelineno-84-1" href="#__codelineno-84-1"></a>log4j.logger.org.apache.spark.SparkContext=ALL
 </span></code></pre></div>
 
-Refer to [Logging](spark-logging.md).
+参见[日志](spark-logging.md)。
 
-## Internal Properties { #internal-properties }
+## 内部属性 { #internal-properties }
 
-### persistentRdds Lookup Table { #persistentRdds }
+### 查找表 persistentRdds { #persistentRdds }
 
-Lookup table of persistent/cached RDDs per their ids.
+按 ID 查找持久化/已缓存 RDD 的查找表。
 
-Used when SparkContext is requested to:
+调用 SparkContext 的以下方法时使用：
 
 * persistRDD
 * [getRDDStorageInfo](#getRDDStorageInfo)
 * getPersistentRDDs
 * unpersistRDD
 
-## <span id="createSparkEnv"> Creating SparkEnv for Driver
+## <span id="createSparkEnv"> 为 driver 创建 SparkEnv
 
 <div class="language-scala highlight"><pre><span></span><code><span id="__span-85-1"><a id="__codelineno-85-1" name="__codelineno-85-1" href="#__codelineno-85-1"></a><span class="n">createSparkEnv</span><span class="p">(</span>
 </span><span id="__span-85-2"><a id="__codelineno-85-2" name="__codelineno-85-2" href="#__codelineno-85-2"></a><span class="w">  </span><span class="n">conf</span><span class="p">:</span><span class="w"> </span><span class="nc">SparkConf</span><span class="p">,</span>
@@ -962,7 +962,7 @@ Used when SparkContext is requested to:
 </span><span id="__span-85-4"><a id="__codelineno-85-4" name="__codelineno-85-4" href="#__codelineno-85-4"></a><span class="w">  </span><span class="n">listenerBus</span><span class="p">:</span><span class="w"> </span><span class="nc">LiveListenerBus</span><span class="p">):</span><span class="w"> </span><span class="nc">SparkEnv</span>
 </span></code></pre></div>
 
-`createSparkEnv` uses the `SparkEnv` utility to [create a SparkEnv for the driver](SparkEnv.md#createDriverEnv) (with the arguments and [numDriverCores](#numDriverCores)).
+`createSparkEnv` 使用工具 `SparkEnv` [为 driver 创建 SparkEnv](SparkEnv.md#createDriverEnv)（传入参数和 [numDriverCores](#numDriverCores)）。
 
 ### <span id="numDriverCores"> numDriverCores
 
@@ -971,5 +971,5 @@ Used when SparkContext is requested to:
 </span><span id="__span-86-3"><a id="__codelineno-86-3" name="__codelineno-86-3" href="#__codelineno-86-3"></a><span class="w">  </span><span class="n">conf</span><span class="p">:</span><span class="w"> </span><span class="nc">SparkConf</span><span class="p">):</span><span class="w"> </span><span class="nc">Int</span>
 </span></code></pre></div>
 
-`numDriverCores`...FIXME
+`numDriverCores`……FIXME
 --> </article> </div> <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script> <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script> </div> <button type=button class="md-top md-icon" data-md-component=top hidden> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg> 回到页面顶部 </button> </main> <footer class=md-footer> <div class="md-footer-meta md-typeset"> <div class="md-footer-meta__inner md-grid"> <div class=md-copyright> <div class=md-copyright__highlight> 原著 Copyright &copy; 2026 Jacek Laskowski · 中文翻译 <a href=https://github.com/path-pass>path-pass</a> · Apache License 2.0 </div> Made with <a href=https://squidfunk.github.io/mkdocs-material/ target=_blank rel=noopener> Material for MkDocs </a> </div> <div class=md-social> <a href=https://github.com/jaceklaskowski target=_blank rel=noopener title=github.com class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 512 512"><!-- Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg> </a> <a href=https://bsky.app/profile/books.japila.pl target=_blank rel=noopener title=bsky.app class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 576 512"><!-- Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M407.8 294.7c-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3M288 227.1c-26.1-50.7-97.1-145.2-163.1-191.8C61.6-9.4 37.5-1.7 21.6 5.5 3.3 13.8 0 41.9 0 58.4S9.1 194 15 213.9c19.5 65.7 89.1 87.9 153.2 80.7 3.3-.5 6.6-.9 10-1.4-3.3.5-6.6 1-10 1.4-93.9 14-177.3 48.2-67.9 169.9C220.6 589.1 265.1 437.8 288 361.1c22.9 76.7 49.2 222.5 185.6 103.4 102.4-103.4 28.1-156-65.8-169.9-3.3-.4-6.7-.8-10-1.3 3.4.4 6.7.9 10 1.3 64.1 7.1 133.6-15.1 153.2-80.7C566.9 194 576 75 576 58.4s-3.3-44.7-21.6-52.9c-15.8-7.1-40-14.9-103.2 29.8C385.1 81.9 314.1 176.4 288 227.1"/></svg> </a> <a href=https://twitter.com/jaceklaskowski target=_blank rel=noopener title=twitter.com class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 512 512"><!-- Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M459.4 151.7c.3 4.5.3 9.1.3 13.6 0 138.7-105.6 298.6-298.6 298.6-59.5 0-114.7-17.2-161.1-47.1 8.4 1 16.6 1.3 25.3 1.3 49.1 0 94.2-16.6 130.3-44.8-46.1-1-84.8-31.2-98.1-72.8 6.5 1 13 1.6 19.8 1.6 9.4 0 18.8-1.3 27.6-3.6-48.1-9.7-84.1-52-84.1-103v-1.3c14 7.8 30.2 12.7 47.4 13.3-28.3-18.8-46.8-51-46.8-87.4 0-19.5 5.2-37.4 14.3-53C87.4 130.8 165 172.4 252.1 176.9c-1.6-7.8-2.6-15.9-2.6-24C249.5 95.1 296.3 48 354.4 48c30.2 0 57.5 12.7 76.7 33.1 23.7-4.5 46.5-13.3 66.6-25.3-7.8 24.4-24.4 44.8-46.1 57.8 21.1-2.3 41.6-8.1 60.4-16.2-14.3 20.8-32.2 39.3-52.6 54.3"/></svg> </a> <a href=https://linkedin.com/in/jaceklaskowski target=_blank rel=noopener title=linkedin.com class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 448 512"><!-- Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg> </a> <a href=https://jaceklaskowski.medium.com target=_blank rel=noopener title=jaceklaskowski.medium.com class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 448 512"><!-- Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M369.4 32c43.4 0 78.6 35.2 78.6 78.6v83.8c-1.9-.1-3.8-.2-5.7-.2h-.4c-10 0-22.3 2.4-31.1 6.8-10 4.6-18.7 11.5-26 20.6-11.8 14.6-18.9 34.3-20.6 56.4-.1.7-.1 1.3-.2 2s-.1 1.2-.1 1.9c-.1 1.2-.1 2.4-.1 3.6 0 1.9-.1 3.8 0 5.8 1.2 50.1 28.2 90.2 76.3 90.2 2.7 0 5.3-.1 7.9-.4v20.4c0 43.4-35.2 78.6-78.6 78.6L78.6 480C35.2 480 0 444.8 0 401.4V110.6C0 67.2 35.2 32 78.6 32zM82.3 138.9l.3.1c13.2 3 19.8 7.4 19.8 23.4v187.2c0 16-6.7 20.4-19.9 23.4l-.3.1v2.8H135v-2.8l-.3-.1c-13.2-3-19.9-7.4-19.9-23.4V173.3l86.1 202.5h4.9l88.6-208.2v186.6c-1.1 12.6-7.8 16.5-19.7 19.2l-.3.1v2.7h91.9v-2.7l-.3-.1c-11.9-2.7-18.7-6.6-19.9-19.2l-.1-191.8h.1c0-16 6.7-20.4 19.9-23.4l.3-.1v-2.7h-72.2l-67 157.4-67-157.4H82.3zM448 340.3c-25.1-7.4-43-35.1-41.2-67.8h41.1v67.8zm-6.4-135.6c2.3 0 4.4.3 6.4.9V263h-40.2c1.5-33.6 13.6-57.9 33.8-58.3"/></svg> </a> <a href=https://fosstodon.org/@jaceklaskowski target=_blank rel="noopener me" title=fosstodon.org class=md-social__link> <svg xmlns=http://www.w3.org/2000/svg viewbox="0 0 448 512"><!-- Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M433 179.1c0-97.2-63.7-125.7-63.7-125.7-62.5-28.7-228.6-28.4-290.5 0 0 0-63.7 28.5-63.7 125.7 0 115.7-6.6 259.4 105.6 289.1 40.5 10.7 75.3 13 103.3 11.4 50.8-2.8 79.3-18.1 79.3-18.1l-1.7-36.9s-36.3 11.4-77.1 10.1c-40.4-1.4-83-4.4-89.6-54-.6-4.6-.9-9.3-.9-13.9 85.6 20.9 158.7 9.1 178.7 6.7 56.1-6.7 105-41.3 111.2-72.9 9.8-49.8 9-121.5 9-121.5zm-75.1 125.2h-46.6V190.1c0-49.7-64-51.6-64 6.9v62.5H201V197c0-58.5-64-56.6-64-6.9v114.2H90.3c0-122.1-5.2-147.9 18.4-175 25.9-28.9 79.8-30.8 103.8 6.1l11.6 19.5 11.6-19.5c24.1-37.1 78.1-34.8 103.8-6.1 23.7 27.3 18.4 53 18.4 175"/></svg> </a> </div> </div> </div> </footer> </div> <div class=md-dialog data-md-component=dialog> <div class="md-dialog__inner md-typeset"></div> </div> <script id=__config type=application/json>{"annotate": null, "base": "..", "features": ["content.code.annotate", "content.code.copy", "content.tabs.link", "content.tooltips", "navigation.indexes", "navigation.instant", "navigation.path", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": {"DeveloperApi": "developerapi"}, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script> <script src=../assets/javascripts/bundle.a5f9d56c.min.js></script> </body> </html>
