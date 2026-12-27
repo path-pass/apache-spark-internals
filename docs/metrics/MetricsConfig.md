@@ -1,5 +1,9 @@
 # MetricsConfig { #metricsconfig }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `MetricsConfig` 是 [MetricsSystem](MetricsSystem.md) 的配置（即指标[源](Source.md)和 [sink](Sink.md)）。
 
 创建 [MetricsSystem](MetricsSystem.md#creating-instance) 时，会[创建](#creating-instance) `MetricsConfig`。
@@ -151,4 +155,7 @@ getInstance(inst: String): Properties
 
 !!! note
 
-    以下情况会使用 `getInstance`：……FIXME
+    以下情况会使用 `getInstance`：
+
+    * 调用 `MetricsSystem` 的 [registerSources](MetricsSystem.md#registerSources) 时
+    * 调用 `MetricsSystem` 的 [registerSinks](MetricsSystem.md#registerSinks) 时

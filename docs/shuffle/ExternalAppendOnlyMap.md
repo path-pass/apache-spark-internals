@@ -1,5 +1,9 @@
 # ExternalAppendOnlyMap { #externalappendonlymap }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `ExternalAppendOnlyMap` 是一种以 SizeTracker 为集合类型的 [Spillable](Spillable.md)。
 
 `ExternalAppendOnlyMap[K, V, C]` 是一个参数化类型，其中 `K` 表示键的类型，`V` 表示值的类型，`C` 表示（部分）合并值的类型。
@@ -78,7 +82,11 @@ iterator: Iterator[(K, C)]
 
 iterator……FIXME
 
-iterator 用于……FIXME
+以下情况会使用 `iterator`：
+
+* 使用 `Aggregator` 执行 [combineValuesByKey](../rdd/Aggregator.md#combineValuesByKey) 和 [combineCombinersByKey](../rdd/Aggregator.md#combineCombinersByKey) 时
+* 计算 [CoGroupedRDD](../rdd/CoGroupedRDD.md) 的分区时
+* 使用 `RDD.distinct` 算子，且可以在分区内直接去重时
 
 ## 在必要时溢写到磁盘 { #spill }
 
@@ -89,7 +97,10 @@ spill(
 
 spill……FIXME
 
-spill 用于……FIXME
+以下情况会使用 `spill`：
+
+* 插入元素之前，需要把已有的内存数据[溢写到磁盘](Spillable.md#maybeSpill)时
+* [强制溢写到磁盘](#forceSpill)，且尚未开始读取数据时
 
 ## 强制溢写到磁盘 { #forceSpill }
 
@@ -128,4 +139,7 @@ spillMemoryIteratorToDisk(
 
 spillMemoryIteratorToDisk……FIXME
 
-spillMemoryIteratorToDisk 用于……FIXME
+以下情况会使用 `spillMemoryIteratorToDisk`：
+
+* [溢写到磁盘](#spill)时
+* 正在使用的 SpillableIterator 被要求溢写时

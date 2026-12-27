@@ -1,6 +1,10 @@
 # ApplicationCacheOperations { #ApplicationCacheOperations }
 
-`ApplicationCacheOperations` 是……FIXME 的[契约](#contract)
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
+`ApplicationCacheOperations` 是 [ApplicationCache](ApplicationCache.md) 加载、挂载和卸载 Spark 应用程序 UI 所需操作的[契约](#contract)
 
 <span id="contract"></span>
 

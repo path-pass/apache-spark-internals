@@ -1,5 +1,9 @@
 # SparkUI { #sparkui }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `SparkUI` 是 Spark 应用程序的 [WebUI](WebUI.md)。
 
 ![Web UI 首页：Jobs 标签页](../images/webui/spark-webui-jobs.png)
@@ -222,7 +226,7 @@ getAppName: String
 
 !!! note
 
-    以下情况会使用 `getAppName`：……FIXME
+    Spark Streaming 的 REST API（`BaseStreamingAppResource`）找不到流式监听器，需要在错误消息中给出应用程序名称时使用 `getAppName`。
 
 ## 创建 SparkUI 实例：工厂方法 `create` { #create_1 }
 

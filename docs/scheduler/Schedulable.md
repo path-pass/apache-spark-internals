@@ -1,5 +1,9 @@
 # Schedulable 契约：可调度实体 { #Schedulable }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `Schedulable` 是[可调度实体](#implementations)的[抽象](#contract)，它管理 [schedulableQueue](#schedulableQueue)，并且可以执行 [getSortedTaskSetQueue](#getSortedTaskSetQueue)。
 
 <span id="contract"></span>
@@ -49,7 +53,10 @@ checkSpeculatableTasks
 checkSpeculatableTasks(minTimeToSpeculation: Int): Boolean
 ```
 
-以下情况会使用：……FIXME
+以下情况会使用：
+
+* 调用 `TaskSchedulerImpl` 的 [checkSpeculatableTasks](TaskSchedulerImpl.md#checkSpeculatableTasks) 时
+* `Pool` 递归检查其中的 `Schedulable` 时
 
 </td>
 </tr>
@@ -96,7 +103,10 @@ getSchedulableByName(name: String): Schedulable
 
 按名称查找 [Schedulable](#)
 
-以下情况会使用：……FIXME
+以下情况会使用：
+
+* 调用 `FairSchedulableBuilder` 的 [buildDefaultPool](FairSchedulableBuilder.md#buildDefaultPool) 和 [addTaskSetManager](FairSchedulableBuilder.md#addTaskSetManager) 时
+* `Pool` 递归[按名称查找](Pool.md#getSchedulableByName)时
 
 </td>
 </tr>
@@ -138,7 +148,10 @@ minShare
 minShare: Int
 ```
 
-以下情况会使用：……FIXME
+以下情况会使用：
+
+* `FairSchedulingAlgorithm` 比较两个 `Schedulable` 时
+* 请求 Web UI 的 `PoolTable` 渲染显示调度池的页面（`poolRow`）时
 
 </td>
 </tr>
@@ -156,7 +169,11 @@ name
 name: String
 ```
 
-以下情况会使用：……FIXME
+以下情况会使用：
+
+* `FairSchedulingAlgorithm` 比较两个 `Schedulable` 时（其他条件都相同时，按名称排序）
+* 调用 `Pool` 的 [addSchedulable](Pool.md#addSchedulable) 和 [removeSchedulable](Pool.md#removeSchedulable) 时
+* Web UI 的 [AllStagesPage](../webui/AllStagesPage.md) 查找各调度池的状态时
 
 </td>
 </tr>
@@ -174,7 +191,11 @@ parent
 parent: Pool
 ```
 
-以下情况会使用：……FIXME
+以下情况会使用：
+
+* `Pool` [注册一个 Schedulable](Pool.md#addSchedulable) 时（设置 `parent`）
+* 向上级调度池逐级更新[正在运行的任务数](#runningTasks)时
+* [任务集完成](TaskSchedulerImpl.md#taskSetFinished)后，从所在的调度池中移除 `TaskSetManager` 时
 
 </td>
 </tr>
@@ -192,7 +213,7 @@ priority
 priority: Int
 ```
 
-以下情况会使用：……FIXME
+`FIFOSchedulingAlgorithm` 比较两个 `Schedulable` 时使用，数值较小的优先
 
 </td>
 </tr>
@@ -210,7 +231,7 @@ removeSchedulable
 removeSchedulable(schedulable: Schedulable): Unit
 ```
 
-以下情况会使用：……FIXME
+调用 `TaskSchedulerImpl` 的 [taskSetFinished](TaskSchedulerImpl.md#taskSetFinished) 时使用
 
 </td>
 </tr>
@@ -228,7 +249,11 @@ runningTasks
 runningTasks: Int
 ```
 
-以下情况会使用：……FIXME
+以下情况会使用：
+
+* `FairSchedulingAlgorithm` 比较两个 `Schedulable` 时
+* [TaskSetManager](TaskSetManager.md) 判断任务集是否可以结束时（`maybeFinishTaskSet`）
+* 请求 Web UI 的 `PoolTable` 渲染显示调度池的页面（`poolRow`）时
 
 </td>
 </tr>
@@ -294,7 +319,7 @@ stageId
 stageId: Int
 ```
 
-以下情况会使用：……FIXME
+`FIFOSchedulingAlgorithm` 比较两个 `Schedulable` 时使用：[priority](#priority) 相同时，数值较小的优先
 
 </td>
 </tr>
@@ -312,7 +337,10 @@ weight
 weight: Int
 ```
 
-以下情况会使用：……FIXME
+以下情况会使用：
+
+* `FairSchedulingAlgorithm` 比较两个 `Schedulable` 时
+* 请求 Web UI 的 `PoolTable` 渲染显示调度池的页面（`poolRow`）时
 
 </td>
 </tr>

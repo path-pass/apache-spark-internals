@@ -1,5 +1,9 @@
 # MapOutputTrackerMaster { #mapoutputtrackermaster }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `MapOutputTrackerMaster` 是 driver 上的 [MapOutputTracker](MapOutputTracker.md)。
 
 `MapOutputTrackerMaster` 是 [shuffle map 输出位置](#shuffleStatuses)的权威来源。
@@ -20,7 +24,9 @@
 
 ## <span id="maxRpcMessageSize"> maxRpcMessageSize { #maxrpcmessagesize }
 
-`maxRpcMessageSize` 是……FIXME
+`maxRpcMessageSize` 是 [RPC 消息的最大大小](../rpc/RpcUtils.md#maxMessageSizeBytes)（字节），由配置属性 `spark.rpc.message.maxSize` 决定。
+
+创建 `MapOutputTrackerMaster` 时，会检查配置属性 `spark.shuffle.mapOutput.minSizeForBroadcast` 是否不超过 `maxRpcMessageSize`。如果超过，会抛出 `IllegalArgumentException`。
 
 ## <span id="broadcastManager"><span id="BroadcastManager"> BroadcastManager { #broadcastmanager }
 

@@ -1,6 +1,10 @@
 # ApplicationCache { #ApplicationCache }
 
-`ApplicationCache` 是……FIXME
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
+`ApplicationCache` 是 [HistoryServer](HistoryServer.md) 中 Spark 应用程序 UI（[SparkUI](../webui/SparkUI.md)）的缓存。缓存的 UI 数量不超过 [retainedApplications](#retainedApplications)。
 
 仅在[创建](HistoryServer.md) `HistoryServer` 时[创建](#creating-instance) `ApplicationCache`。
 
@@ -25,7 +29,7 @@
 
 <span id="appLoader"></span> Google Guava 的 [CacheLoader](https://google.github.io/guava/releases/14.0/api/docs/com/google/common/cache/CacheLoader.html)，带有自定义的 [load](https://google.github.io/guava/releases/14.0/api/docs/com/google/common/cache/CacheLoader.html#load(K))，即 [loadApplicationEntry](#loadApplicationEntry)。
 
-以下情况会使用：……FIXME
+创建 [appCache](#appCache) 时使用
 
 </td>
 </tr>

@@ -1,5 +1,9 @@
 # StorageStatus { #StorageStatus }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `StorageStatus` 是一个开发者 API，Spark 用它在各服务之间传递有关 Spark 应用程序中已注册 [BlockManager](BlockManager.md) 的信息，信息量以“刚好够用”为限。这些信息主要供 [Web UI](../webui/index.md) 或 [SparkListener](../SparkListener.md) 等用于监控。
 
 !!! note
@@ -33,7 +37,10 @@
 
 以 `BlockId` 为键的 `BlockIds` 查找表。
 
-以下情况会使用……FIXME
+以下情况会使用：
+
+* [注册](#addBlock)和[获取](#getBlock)非 RDD 数据块的状态时
+* 获取所有数据块时（`blocks`）
 
 </td>
 </tr>
@@ -47,7 +54,11 @@
 
 以 RDD ID 为键的查找表，记录 `BlockIds` 及其对应的 `BlockStatus`。
 
-以下情况会使用……FIXME
+以下情况会使用：
+
+* [注册](#addBlock)和[获取](#getBlock) RDD 数据块的状态时
+* 获取所有 RDD 数据块（`rddBlocks`）或所有数据块（`blocks`）时
+* 计算磁盘用量时（`diskUsed`）
 
 </td>
 </tr>
@@ -65,7 +76,7 @@ updateStorageInfo(
 
 !!! note
 
-    以下情况会使用 `updateStorageInfo`……FIXME
+    [注册数据块状态](#addBlock)时使用 `updateStorageInfo`。
 
 ## 创建 StorageStatus 实例 { #creating-instance }
 
@@ -112,7 +123,7 @@ addBlock(
 
 !!! note
 
-    以下情况会使用 `addBlock`……FIXME
+    [创建](#creating-instance) `StorageStatus` 并传入初始数据块时使用 `addBlock`。
 
 ## `getBlock` 方法 { #getBlock }
 
@@ -124,4 +135,4 @@ getBlock(blockId: BlockId): Option[BlockStatus]
 
 !!! note
 
-    以下情况会使用 `getBlock`……FIXME
+    [更新存储信息](#updateStorageInfo)，需要获取数据块原来的状态时使用 `getBlock`。

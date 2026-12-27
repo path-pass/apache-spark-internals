@@ -1,5 +1,9 @@
 # LiveListenerBus { #livelistenerbus }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `LiveListenerBus` 是一个事件总线，负责把 Spark 事件分发给已注册的 [SparkListener](../SparkListener.md)。
 
 ![LiveListenerBus、SparkListenerEvent 及其发送方](../images/scheduler/spark-sparklistener-event-senders.png)
@@ -76,7 +80,7 @@ post(
 
 只有在启用了 `stopped` 标志时才能发布事件。
 
-以下情况会使用 `post`：……FIXME
+Spark 的各个组件发布事件时使用 `post`，例如 [SparkContext](../SparkContext.md)、[DAGScheduler](DAGScheduler.md)、[CoarseGrainedSchedulerBackend](CoarseGrainedSchedulerBackend.md) 和 [BlockManagerMasterEndpoint](../storage/BlockManagerMasterEndpoint.md)。
 
 ### <span id="postToQueues"> postToQueues { #posttoqueues }
 

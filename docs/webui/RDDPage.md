@@ -1,5 +1,9 @@
 # RDDPage { #RDDPage }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 <span id="prefix"></span>
 `RDDPage` 是一种 [WebUIPage](WebUIPage.md)，其[前缀](WebUIPage.md#prefix)为 *rdd*。
 
@@ -19,6 +23,6 @@ render(request: HttpServletRequest): Seq[Node]
 
 !!! note
 
-    `render` 是 [WebUIPage 契约](WebUIPage.md#render)的一部分，用于……FIXME。
+    `render` 是 [WebUIPage 契约](WebUIPage.md#render)的一部分，用于生成页面的 HTML 内容。
 
 `render`……FIXME

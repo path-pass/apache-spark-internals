@@ -1,5 +1,9 @@
 # ShuffleInMemorySorter
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 [ShuffleExternalSorter](ShuffleExternalSorter.md#inMemSorter) 借助 `ShuffleInMemorySorter`，使用[基数排序或 Tim 排序](#useRadixSort)[对键值记录的指针和分区 ID 进行排序](#getSortedIterator)。
 
 ![ShuffleInMemorySorter 与 ShuffleExternalSorter](../images/shuffle/ShuffleInMemorySorter.png)
@@ -34,7 +38,7 @@ void reset()
 
 reset……FIXME
 
-reset 用于……FIXME
+调用 ShuffleExternalSorter 的 [spill](ShuffleExternalSorter.md#spill) 时会使用 reset。
 
 ## numRecords 方法 { #numRecords }
 
@@ -44,7 +48,7 @@ int numRecords()
 
 numRecords……FIXME
 
-numRecords 用于……FIXME
+调用 ShuffleExternalSorter 的 [spill](ShuffleExternalSorter.md#spill) 和 [insertRecord](ShuffleExternalSorter.md#insertRecord) 时会使用 numRecords。
 
 ## 计算可用容量 { #getUsableCapacity }
 
@@ -54,7 +58,11 @@ int getUsableCapacity()
 
 getUsableCapacity 计算可用容量，即 [LongArray](#array) 所用内存的一半或三分之二。
 
-getUsableCapacity 用于……FIXME
+以下情况会使用 getUsableCapacity：
+
+* 创建 ShuffleInMemorySorter 时
+* [重置](#reset) ShuffleInMemorySorter 时
+* 扩展 [LongArray](#array) 时（`expandPointerArray`）
 
 ## 日志 { #logging }
 

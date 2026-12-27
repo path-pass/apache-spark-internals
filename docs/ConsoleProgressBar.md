@@ -1,5 +1,9 @@
 # ConsoleProgressBar { #consoleprogressbar }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `ConsoleProgressBar` 把活动阶段的进度显示到标准错误输出，即 `stderr`。它使用 [SparkStatusTracker](SparkStatusTracker.md) 定期轮询阶段的状态，并打印出包含多个任务的活动阶段。它会不断覆盖自身，使输出保持在一行内，同一时间最多显示前 3 个并发阶段。
 
 ```text
@@ -106,4 +110,4 @@ refresh(): Unit
 
 !!! note
 
-    以下情况会使用 `refresh`：……FIXME
+    `refresh progress` 定时线程定期执行 `refresh`。

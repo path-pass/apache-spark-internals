@@ -1,5 +1,9 @@
 # ApplicationListResource：URI applications 的处理器 { #ApplicationListResource }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `ApplicationListResource` 是一种 [ApiRequestContext](ApiRequestContext.md)，[ApiRootResource](ApiRootResource.md#applications) 用它处理 URI 路径 [applications](#root)。
 
 <span id="paths"></span>
@@ -79,4 +83,4 @@ appList(
 
 !!! note
 
-    以下情况会使用 `appList`：……FIXME
+    处理 HTTP 请求 `GET /api/v1/applications` 时使用 `appList`。

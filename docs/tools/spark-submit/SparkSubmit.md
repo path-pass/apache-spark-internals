@@ -1,5 +1,9 @@
 # SparkSubmit { #sparksubmit }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `SparkSubmit` 是 shell 脚本 [spark-submit](index.md) 的[入口点](#main)。
 
 ## <span id="shells"><span id="SPARK_SHELL"><span id="SPARKR_SHELL"> 特殊的主资源名称 { #special-primary-resource-names }
@@ -208,7 +212,7 @@ prepareSubmitEnvironment(
 
 `prepareSubmitEnvironment`……FIXME
 
-以下情况会使用 `prepareSubmitEnvironment`：……FIXME
+调用 `SparkSubmit` 的 [runMain](#runMain) 时使用 `prepareSubmitEnvironment`。
 
 ### childMainClass { #childMainClass }
 

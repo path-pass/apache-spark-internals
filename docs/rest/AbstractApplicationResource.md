@@ -1,5 +1,9 @@
 # AbstractApplicationResource { #AbstractApplicationResource }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `AbstractApplicationResource` 是一种 [BaseAppResource](BaseAppResource.md)，带有一组各[实现](#implementations)通用的 [URI 路径](#paths)。
 
 ```
@@ -86,7 +90,7 @@ rddList(): Seq[RDDStorageInfo]
 
 !!! note
 
-    以下情况会使用 `rddList`：……FIXME
+    处理 HTTP 请求 `GET storage/rdd` 时使用 `rddList`。
 
 ## `environmentInfo` 方法 { #environmentInfo }
 
@@ -98,7 +102,7 @@ environmentInfo(): ApplicationEnvironmentInfo
 
 !!! note
 
-    以下情况会使用 `environmentInfo`：……FIXME
+    处理 HTTP 请求 `GET environment` 时使用 `environmentInfo`。
 
 ## `rddData` 方法 { #rddData }
 
@@ -110,7 +114,7 @@ rddData(@PathParam("rddId") rddId: Int): RDDStorageInfo
 
 !!! note
 
-    以下情况会使用 `rddData`：……FIXME
+    处理 HTTP 请求 `GET storage/rdd/{rddId}` 时使用 `rddData`。
 
 ## `allExecutorList` 方法 { #allExecutorList }
 
@@ -122,7 +126,7 @@ allExecutorList(): Seq[ExecutorSummary]
 
 !!! note
 
-    以下情况会使用 `allExecutorList`：……FIXME
+    处理 HTTP 请求 `GET allexecutors` 时使用 `allExecutorList`。
 
 ## `executorList` 方法 { #executorList }
 
@@ -134,7 +138,7 @@ executorList(): Seq[ExecutorSummary]
 
 !!! note
 
-    以下情况会使用 `executorList`：……FIXME
+    处理 HTTP 请求 `GET executors` 时使用 `executorList`。
 
 ## `oneJob` 方法 { #oneJob }
 
@@ -146,7 +150,7 @@ oneJob(@PathParam("jobId") jobId: Int): JobData
 
 !!! note
 
-    以下情况会使用 `oneJob`：……FIXME
+    处理 HTTP 请求 `GET jobs/{jobId}` 时使用 `oneJob`。
 
 ## `jobsList` 方法 { #jobsList }
 
@@ -158,4 +162,4 @@ jobsList(@QueryParam("status") statuses: JList[JobExecutionStatus]): Seq[JobData
 
 !!! note
 
-    以下情况会使用 `jobsList`：……FIXME
+    处理 HTTP 请求 `GET jobs` 时使用 `jobsList`。

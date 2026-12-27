@@ -1,5 +1,9 @@
 # BlockManagerMasterEndpoint { #blockmanagermasterendpoint }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 *BlockManagerMasterEndpoint* 是用于 [BlockManagerMaster](BlockManagerMaster.md) 的 [ThreadSafeRpcEndpoint](../rpc/RpcEndpoint.md#ThreadSafeRpcEndpoint)。
 
 BlockManagerMasterEndpoint 以名称 *BlockManagerMaster* 注册。
@@ -36,7 +40,7 @@ BlockManagerHeartbeat(
 
 收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-以下情况会发送该消息……FIXME
+在 Spark 4.2.0 中，该消息由 [BlockManagerMasterHeartbeatEndpoint](BlockManagerMasterHeartbeatEndpoint.md#BlockManagerHeartbeat) 处理。[DAGScheduler](../scheduler/DAGScheduler.md) [收到 executor 的心跳](../scheduler/DAGScheduler.md#executorHeartbeatReceived)时，会发送该消息。
 
 ### GetLocations { #GetLocations }
 
@@ -58,7 +62,7 @@ GetLocationsAndStatus(
 
 收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-以下情况会发送该消息……FIXME
+[BlockManager](BlockManager.md) [获取远程数据块](BlockManager.md#getRemoteBlock)时，会发送该消息。
 
 ### GetLocationsMultipleBlockIds { #GetLocationsMultipleBlockIds }
 
@@ -93,7 +97,7 @@ GetExecutorEndpointRef(
 
 收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-以下情况会发送该消息……FIXME
+`SparkContext` 获取某个 executor（不包括 driver）的线程转储（`getExecutorThreadDump`）或堆直方图（`getExecutorHeapHistogram`）时，会发送该消息。
 
 ### GetMemoryStatus { #GetMemoryStatus }
 
@@ -103,7 +107,10 @@ GetMemoryStatus
 
 收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-以下情况会发送该消息……FIXME
+以下情况会发送该消息：
+
+* 调用 `SparkContext` 的 `getExecutorMemoryStatus` 时
+* Spark Streaming 的 `ReceiverTracker` 获取 executor 列表时（非 local 模式）
 
 ### GetStorageStatus { #GetStorageStatus }
 
@@ -113,7 +120,7 @@ GetStorageStatus
 
 收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-以下情况会发送该消息……FIXME
+[BlockManagerSource](BlockManagerSource.md) 报告存储相关的指标时，会发送该消息。
 
 ### GetBlockStatus { #GetBlockStatus }
 
@@ -125,7 +132,7 @@ GetBlockStatus(
 
 收到该消息时，会调用 BlockManagerMasterEndpoint 的 blockStatus。
 
-以下情况会发送该消息……FIXME
+该消息由 `BlockManagerMaster` 的 `getBlockStatus` 发送，仅用于测试。
 
 ### GetMatchingBlockIds { #GetMatchingBlockIds }
 
@@ -137,7 +144,7 @@ GetMatchingBlockIds(
 
 收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-以下情况会发送该消息……FIXME
+查询（`PythonWorkerLogsExec`）或清理（`cleanupPythonWorkerLogs`）某个会话的 Python worker 日志，需要找出相应的数据块时，会发送该消息。
 
 ### HasCachedBlocks { #HasCachedBlocks }
 
@@ -148,7 +155,7 @@ HasCachedBlocks(
 
 收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-以下情况会发送该消息……FIXME
+在 Spark 4.2.0 中，该消息已不存在。
 
 ### RegisterBlockManager { #RegisterBlockManager }
 
@@ -173,7 +180,7 @@ RemoveRdd(
 
 收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-以下情况会发送该消息……FIXME
+`SparkContext` 取消 RDD 的持久化（`unpersistRDD`）时，会发送该消息。
 
 ### RemoveShuffle { #RemoveShuffle }
 
@@ -184,7 +191,10 @@ RemoveShuffle(
 
 收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-以下情况会发送该消息……FIXME
+以下情况会发送该消息（通过 `LocalDiskShuffleDriverComponents`）：
+
+* [ContextCleaner](../core/ContextCleaner.md) [清理 shuffle](../core/ContextCleaner.md#doCleanupShuffle) 时
+* SQL 查询执行结束，且 shuffle 清理模式为 `RemoveShuffleFiles` 时（`SQLExecution`）
 
 ### RemoveBroadcast { #RemoveBroadcast }
 
@@ -196,7 +206,10 @@ RemoveBroadcast(
 
 收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-以下情况会发送该消息……FIXME
+以下情况会发送该消息：
+
+* [取消广播变量的持久化或销毁广播变量](../broadcast-variables/TorrentBroadcast.md#unpersist)时
+* [ContextCleaner](../core/ContextCleaner.md) 清理广播变量时（`doCleanupBroadcast`）
 
 ### RemoveBlock { #RemoveBlock }
 
@@ -207,7 +220,12 @@ RemoveBlock(
 
 收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-以下情况会发送该消息……FIXME
+以下情况会发送该消息：
+
+* [TaskResultGetter](../scheduler/TaskResultGetter.md) [处理成功的任务](../scheduler/TaskResultGetter.md#enqueueSuccessfulTask)，且任务结果是间接结果（`IndirectTaskResult`）时：结果过大而放弃，或已成功拉取
+* 移除 `BlockRDD` 的数据块时（Spark Streaming）
+* 清理某个会话的 Python worker 日志时（`cleanupPythonWorkerLogs`）
+* Python 流式数据源清理预取的数据时（`PythonStreamingInputPartition.dropCache`）
 
 ### RemoveExecutor { #RemoveExecutor }
 
@@ -228,7 +246,7 @@ StopBlockManagerMaster
 
 收到该消息时，BlockManagerMasterEndpoint……FIXME
 
-以下情况会发送该消息……FIXME
+在 driver 上停止 [SparkEnv](../SparkEnv.md) 时，会发送该消息。
 
 ### UpdateBlockInfo { #UpdateBlockInfo }
 

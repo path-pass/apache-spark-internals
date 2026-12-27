@@ -1,5 +1,9 @@
 # BlockId { #blockid }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `BlockId` 是[数据块标识符](#implementations)的[抽象](#contract)，这些标识符基于唯一的[名称](#name)。
 
 ## 契约 { #contract }
@@ -44,11 +48,11 @@ name: String
 
 ### CacheId { #CacheId }
 
-用于……FIXME 的 `BlockId`
+用于会话中按哈希值缓存的数据（例如 Spark Connect 的本地关系）的 `BlockId`
 
 ### PythonStreamBlockId { #PythonStreamBlockId }
 
-用于……FIXME 的 `BlockId`
+用于 Python 流式数据源预取的数据的 `BlockId`，仅限不划分分区的 `SimpleStreamReader`
 
 ### RDDBlockId { #RDDBlockId }
 
@@ -72,7 +76,7 @@ name: String
 
 ### ShuffleBlockBatchId { #ShuffleBlockBatchId }
 
-用于……FIXME 的 `BlockId`
+用于一批连续 shuffle 数据块的 `BlockId`。这些数据块来自同一个 map 任务的输出，reduce ID 从 `startReduceId` 到 `endReduceId`（不含 `endReduceId`）。批量拉取 shuffle 数据块时使用。
 
 ### ShuffleBlockChunkId { #ShuffleBlockChunkId }
 
@@ -108,39 +112,39 @@ name: String
 
 ### ShuffleChecksumBlockId { #ShuffleChecksumBlockId }
 
-用于……FIXME 的 `BlockId`
+用于 shuffle 校验和文件的 `BlockId`
 
 ### ShuffleDataBlockId { #ShuffleDataBlockId }
 
-用于……FIXME 的 `BlockId`
+用于 shuffle 数据文件的 `BlockId`
 
 ### ShuffleIndexBlockId { #ShuffleIndexBlockId }
 
-用于……FIXME 的 `BlockId`
+用于 shuffle 索引文件的 `BlockId`
 
 ### ShuffleMergedBlockId { #ShuffleMergedBlockId }
 
-用于……FIXME 的 `BlockId`
+用于[基于推送的 Shuffle](../push-based-shuffle.md) 中合并后的 shuffle 分区的 `BlockId`
 
 ### ShuffleMergedDataBlockId { #ShuffleMergedDataBlockId }
 
-用于……FIXME 的 `BlockId`
+用于[基于推送的 Shuffle](../push-based-shuffle.md) 中合并后的 shuffle 数据文件的 `BlockId`
 
 ### ShuffleMergedIndexBlockId { #ShuffleMergedIndexBlockId }
 
-用于……FIXME 的 `BlockId`
+用于[基于推送的 Shuffle](../push-based-shuffle.md) 中合并后的 shuffle 索引文件的 `BlockId`
 
 ### ShuffleMergedMetaBlockId { #ShuffleMergedMetaBlockId }
 
-用于……FIXME 的 `BlockId`
+用于[基于推送的 Shuffle](../push-based-shuffle.md) 中合并后的 shuffle 元数据文件的 `BlockId`
 
 ### ShufflePushBlockId { #ShufflePushBlockId }
 
-用于……FIXME 的 `BlockId`
+用于[基于推送的 Shuffle](../push-based-shuffle.md) 中由 [ShuffleBlockPusher](../shuffle/ShuffleBlockPusher.md) 推送的 shuffle 数据块的 `BlockId`
 
 ### StreamBlockId { #StreamBlockId }
 
-用于……FIXME 的 `BlockId`：
+用于接收器（receiver）收到的流数据的 `BlockId`：
 
 * `streamId`
 * `uniqueId`
@@ -155,19 +159,19 @@ input-[streamId]-[uniqueId]
 
 ### TaskResultBlockId { #TaskResultBlockId }
 
-用于……FIXME 的 `BlockId`
+用于任务结果的 `BlockId`。任务结果太大、无法直接发送给 driver，但未超过 `spark.driver.maxResultSize` 时，executor 会把它存入 [BlockManager](BlockManager.md)，再把该 `BlockId` 发送给 driver。
 
 ### TempLocalBlockId { #TempLocalBlockId }
 
-用于……FIXME 的 `BlockId`
+用于本地临时文件的 `BlockId`，例如 [ExternalAppendOnlyMap](../shuffle/ExternalAppendOnlyMap.md) 的溢写文件
 
 ### TempShuffleBlockId { #TempShuffleBlockId }
 
-用于……FIXME 的 `BlockId`
+用于 shuffle 临时文件的 `BlockId`，例如 [ExternalSorter](../shuffle/ExternalSorter.md) 的溢写文件
 
 ### TestBlockId { #TestBlockId }
 
-用于……FIXME 的 `BlockId`
+用于测试的 `BlockId`
 
 ## 按名称创建 BlockId { #apply }
 

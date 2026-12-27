@@ -1,5 +1,9 @@
 # DiskBlockObjectWriter { #diskblockobjectwriter }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `DiskBlockObjectWriter` 是 [BlockManager](BlockManager.md#getDiskWriter) 的磁盘写入器。
 
 `DiskBlockObjectWriter` 是 [BlockManager](BlockManager.md#getDiskWriter) 提供的一种 `OutputStream`（[Java]({{ java.api }}/java/io/OutputStream.html)），用于[将数据块写入磁盘](#write)。
@@ -126,7 +130,10 @@ revertPartialWritesAndClose(): File
 
 `revertPartialWritesAndClose`……FIXME
 
-以下情况会使用 `revertPartialWritesAndClose`……FIXME
+以下情况会使用 `revertPartialWritesAndClose`：
+
+* 调用 `ExternalSorter` 的 [spillMemoryIteratorToDisk](../shuffle/ExternalSorter.md#spillMemoryIteratorToDisk) 时（遍历结束，且没有尚未提交的记录）
+* 调用 `ExternalAppendOnlyMap` 的 [spillMemoryIteratorToDisk](../shuffle/ExternalAppendOnlyMap.md#spillMemoryIteratorToDisk) 时（遍历结束，且没有尚未提交的记录）
 
 ## <span id="write-bytes"> 写出字节（从字节数组的指定偏移量开始） { #writing-bytes-from-byte-array-starting-from-offset }
 
@@ -139,7 +146,11 @@ write(
 
 `write`……FIXME
 
-以下情况会使用 `write`……FIXME
+以下情况会使用 `write`：
+
+* 调用 `ShuffleExternalSorter` 的 [writeSortedFile](../shuffle/ShuffleExternalSorter.md#writeSortedFile) 时
+* 创建 [UnsafeSorterSpillWriter](../memory/UnsafeSorterSpillWriter.md) 时（写入记录总数）
+* `UnsafeSorterSpillWriter` [写入记录](../memory/UnsafeSorterSpillWriter.md#write)时
 
 ## <span id="open"> 打开 DiskBlockObjectWriter { #opening-diskblockobjectwriter }
 
@@ -184,7 +195,7 @@ initialize(): Unit
 
 ## <span id="checksumEnabled"> checksumEnabled 标志 { #checksumenabled-flag }
 
-`DiskBlockObjectWriter` 定义了 `checksumEnabled` 标志，用于……FIXME
+`DiskBlockObjectWriter` 定义了 `checksumEnabled` 标志，用于控制写入时是否计算数据的校验和
 
 `checksumEnabled` 默认为 `false`，可以通过 [setChecksum](#setChecksum) 启用。
 

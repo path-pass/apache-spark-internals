@@ -1,5 +1,9 @@
 # BaseAppResource { #BaseAppResource }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `BaseAppResource` 为一类 [ApiRequestContext](ApiRequestContext.md) 定义了契约。这类请求上下文支持 [withUI](#withUI)，并可在 URI 路径中使用 [appId](#appId) 和 [attemptId](#attemptId) 这两个路径参数。
 
 <span id="path-params"></span>
@@ -21,7 +25,7 @@
 
 <span id="appId"></span> `@PathParam("appId")`
 
-以下情况会使用：……FIXME
+调用 [withUI](#withUI) 和 `checkUIViewPermissions` 时使用，用于指定应用程序
 
 </td>
 </tr>
@@ -35,7 +39,7 @@
 
 <span id="attemptId"></span> `@PathParam("attemptId")`
 
-以下情况会使用：……FIXME
+调用 [withUI](#withUI) 和 `checkUIViewPermissions` 时使用，用于指定应用程序尝试
 
 </td>
 </tr>
@@ -65,4 +69,4 @@ withUI[T](fn: SparkUI => T): T
 
 !!! note
 
-    以下情况会使用 `withUI`：……FIXME
+    [AbstractApplicationResource](AbstractApplicationResource.md)、[StagesResource](StagesResource.md)、`BaseStreamingAppResource` 和 `SqlResource`（Spark SQL）处理 HTTP 请求时使用 `withUI`。

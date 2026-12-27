@@ -1,6 +1,10 @@
 # StagesResource { #StagesResource }
 
-`StagesResource` 是……FIXME
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
+`StagesResource` 是一种 [BaseAppResource](BaseAppResource.md)，处理与应用程序的阶段有关的 REST API 请求（`stages` 路径）。
 
 <span id="paths"></span>
 
@@ -24,7 +28,7 @@ stageList(@QueryParam("status") statuses: JList[StageStatus]): Seq[StageData]
 
 !!! note
 
-    以下情况会使用 `stageList`：……FIXME
+    处理 HTTP 请求 `GET stages` 时使用 `stageList`。
 
 ## `stageData` 方法 { #stageData }
 
@@ -38,7 +42,7 @@ stageData(
 
 !!! note
 
-    以下情况会使用 `stageData`：……FIXME
+    处理 HTTP 请求 `GET stages/{stageId}` 时使用 `stageData`。
 
 ## `oneAttemptData` 方法 { #oneAttemptData }
 
@@ -53,7 +57,7 @@ oneAttemptData(
 
 !!! note
 
-    以下情况会使用 `oneAttemptData`：……FIXME
+    处理 HTTP 请求 `GET stages/{stageId}/{stageAttemptId}` 时使用 `oneAttemptData`。
 
 ## `taskSummary` 方法 { #taskSummary }
 
@@ -69,7 +73,7 @@ taskSummary(
 
 !!! note
 
-    以下情况会使用 `taskSummary`：……FIXME
+    处理 HTTP 请求 `GET stages/{stageId}/{stageAttemptId}/taskSummary` 时使用 `taskSummary`。
 
 ## `taskList` 方法 { #taskList }
 
@@ -86,4 +90,4 @@ taskList(
 
 !!! note
 
-    以下情况会使用 `taskList`：……FIXME
+    处理 HTTP 请求 `GET stages/{stageId}/{stageAttemptId}/taskList` 时使用 `taskList`。

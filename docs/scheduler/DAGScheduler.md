@@ -6,6 +6,10 @@ code {
 
 # DAGScheduler { #dagscheduler }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 !!! note
     下面的介绍在很大程度上参考了 [org.apache.spark.scheduler.DAGScheduler](https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/scheduler/DAGScheduler.scala) 的 scaladoc。由于 `DAGScheduler` 是一个 `private class`，它不会出现在官方 API 文档中。强烈建议你先阅读[源代码](https://github.com/apache/spark/blob/master/core/src/main/scala/org/apache/spark/scheduler/DAGScheduler.scala)，然后再阅读本页及相关页面。
 
@@ -393,7 +397,14 @@ markStageAsFinished(
 
 `markStageAsFinished`……FIXME
 
-以下情况会使用 `markStageAsFinished`：……FIXME
+以下情况会使用 `markStageAsFinished`：
+
+* 停止调度器后[清理](#cleanUpAfterSchedulerStop)，结束所有正在运行的阶段时
+* [提交阶段中缺失的任务](#submitMissingTasks)，但没有需要运行的任务时（`ResultStage`）
+* [处理任务完成事件](#handleTaskCompletion)时：`ResultStage` 的所有任务都已完成；或阶段的当前尝试拉取 shuffle 数据失败（且该阶段仍在运行）；或 barrier 阶段的当前尝试中有任务失败
+* `ShuffleMapStage` [完成](#processShuffleMapStageCompletion)时
+* 取消并尝试重新提交 `ShuffleMapStage` 时（`cancelStageAndTryResubmit`）
+* 作业完成、失败或取消时，结束只属于该作业且正在运行（或有失败尝试）的阶段时（`cancelRunningIndependentStages`）
 
 ## 查找 ShuffleDependency 对应的 ShuffleMapStage { #getOrCreateShuffleMapStage }
 
@@ -473,7 +484,10 @@ Job [id] not registered for stage [id] even though that stage was registered for
 
     `failJobAndIndependentStages` 使用内部注册表 [jobIdToStageIds](#jobIdToStageIds)、[stageIdToStage](#stageIdToStage) 和 [runningStages](#runningStages)。
 
-以下情况会使用 `failJobAndIndependentStages`：……FIXME
+以下情况会使用 `failJobAndIndependentStages`：
+
+* [处理作业取消](#handleJobCancellation)时
+* [中止阶段](#abortStage)，使依赖该阶段的作业失败时
 
 ## 中止阶段 { #abortStage }
 

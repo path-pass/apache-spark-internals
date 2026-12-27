@@ -1,5 +1,9 @@
 # LauncherBackend { #LauncherBackend }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `LauncherBackend` 是[启动器后端](#implementations)的[抽象](#contract)，可以 FIXME。
 
 <span id="contract"></span>
@@ -81,7 +85,12 @@ _isConnected
 
 默认值：`false`
 
-以下情况会使用：……FIXME
+以下情况会使用：
+
+* [连接](#connect)成功后，设为 `true`
+* `BackendConnection` 关闭时，设为 `false`
+* 调用 `LauncherBackend` 的 [setAppId](#setAppId) 和 [setState](#setState) 时（只有已连接才发送消息）
+* Spark on YARN 的 `Client` 提交应用程序后，决定是否继续监控该应用程序时（`run`）
 
 </td>
 </tr>
@@ -95,7 +104,10 @@ clientThread
 
 <span id="clientThread"></span> Java 的 [java.lang.Thread](https://docs.oracle.com/javase/8/docs/api/java/lang/Thread.html)
 
-以下情况会使用：……FIXME
+以下情况会使用：
+
+* [连接](#connect)时，如果启动器的端口和密钥都已设置，就创建并启动该线程，用于处理来自启动器的消息
+* [关闭](#close)时，等待该线程结束
 
 </td>
 </tr>
@@ -109,7 +121,11 @@ connection
 
 <span id="connection"></span> `BackendConnection`
 
-以下情况会使用：……FIXME
+以下情况会使用：
+
+* [连接](#connect)时，如果启动器的端口和密钥都已设置，就创建该连接
+* [关闭](#close)时关闭
+* 调用 `LauncherBackend` 的 [setAppId](#setAppId) 和 [setState](#setState) 时，用于发送消息
 
 </td>
 </tr>
@@ -123,7 +139,7 @@ lastState
 
 <span id="lastState"></span> `SparkAppHandle.State`
 
-以下情况会使用：……FIXME
+调用 `LauncherBackend` 的 [setState](#setState) 时使用，避免重复发送相同的状态
 
 </td>
 </tr>
@@ -150,7 +166,11 @@ close(): Unit
 
 !!! note
 
-    以下情况会使用 `close`：……FIXME
+    以下情况会使用 `close`：
+
+    * 停止 [LocalSchedulerBackend](LocalSchedulerBackend.md) 时
+    * 停止 Spark Standalone 的 `StandaloneSchedulerBackend` 时
+    * 停止 Spark on YARN 的 `Client` 时
 
 ## 连接：`connect` 方法 { #connect }
 
@@ -194,7 +214,7 @@ onDisconnected(): Unit
 
 !!! note
 
-    以下情况会使用 `onDisconnected`：……FIXME
+    `BackendConnection` 关闭时使用 `onDisconnected`。
 
 ## `setAppId` 方法 { #setAppId }
 
@@ -206,7 +226,11 @@ setAppId(appId: String): Unit
 
 !!! note
 
-    以下情况会使用 `setAppId`：……FIXME
+    以下情况会使用 `setAppId`：
+
+    * 启动 [LocalSchedulerBackend](LocalSchedulerBackend.md) 时
+    * Spark Standalone 的 `StandaloneSchedulerBackend` 连接到 master，并取得应用程序 ID 时（`connected`）
+    * Spark on YARN 的 `Client` 提交应用程序时（`submitApplication`）
 
 ## `setState` 方法 { #setState }
 
@@ -218,4 +242,8 @@ setState(state: SparkAppHandle.State): Unit
 
 !!! note
 
-    以下情况会使用 `setState`：……FIXME
+    以下情况会使用 `setState`：
+
+    * 启动和停止 [LocalSchedulerBackend](LocalSchedulerBackend.md) 时
+    * 启动和停止 Spark Standalone 的 `StandaloneSchedulerBackend` 时，以及应用程序被杀死时（`dead`）
+    * Spark on YARN 的 `Client` 报告应用程序状态时（`reportLauncherState`），以及收到停止请求、但不直接杀死 YARN 应用程序时

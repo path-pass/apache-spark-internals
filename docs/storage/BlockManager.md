@@ -1,5 +1,9 @@
 # BlockManager { #blockmanager }
 
+!!! note "中文版补充"
+
+    本页部分在英文原版中标为 FIXME 的说明（使用场景、用途），由中文版根据 Spark 4.2.0 源码补写。
+
 `BlockManager` 管理数据块（_数据片段_）的存储，这些数据块可以存放在[内存](#memoryStore)和[磁盘](#diskStore)中。
 
 ![BlockManager 与存储](../images/storage/BlockManager.png)
@@ -1054,7 +1058,7 @@ tryToReportBlockStatus(
 
 ## <span id="execution-context"> 执行上下文 { #execution-context }
 
-**block-manager-future** 是用于……FIXME 的执行上下文
+**block-manager-future** 是用于异步执行阻塞操作的执行上下文，例如[重新注册](#reregister)，以及在存储字节形式的数据块时将其[复制](#replicate)到其他节点
 
 ## <span id="ByteBuffer"> ByteBuffer { #bytebuffer }
 
